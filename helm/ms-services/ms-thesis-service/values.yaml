@@ -1,0 +1,43 @@
+deploymentName: thesis-service
+appLabel: thesis-service
+replicaCount: 1
+serviceName: thesis-service
+namespace: ms-services
+
+service:
+  type: ClusterIP
+  port: 8083
+  targetPort: 8083
+
+image:
+  repository: "ms-thesis-service"
+  tag: "latest"
+
+containerPort: 8083
+
+grpcEnabled: true
+grpcPort: 6567
+
+global:
+  configMapName: ms-thesis-service-config
+  activeProfile: dev
+  discoveryServerURL: http://spring-cloud-kubernetes-discoveryserver:80
+  kafkaBrokerURL: kafka-headless.kafka:9092
+  mongodbUri: mongodb://root:sapassword@mongodb-0.mongodb-headless.databases.svc.cluster.local:27017,mongodb-1.mongodb-headless.databases.svc.cluster.local:27017/?replicaSet=rs0&authSource=admin
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 512Mi
+  limits:
+    cpu: 100m
+    memory: 512Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 1
+  maxReplicas: 1
+  targetCPUUtilizationPercentage: 60
+  targetMemoryUtilizationPercentage: 70
+
+

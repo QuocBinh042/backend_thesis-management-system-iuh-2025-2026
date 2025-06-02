@@ -1,0 +1,21 @@
+# https://artifacthub.io/packages/helm/bitnami/redis
+
+b0. do mongo first then do this
+
+b1. helm install redis bitnami/redis --values value.yaml --namespace databases
+
+b2. kubectl get all -n databases
+
+b3. redis -h <host> -p <port> -a <password>
+  Redis-cli:
+    Download: https://redis.io/docs/latest/operate/oss_and_stack/install/archive/install-redis/install-redis-on-windows/
+    CMD:
+        redis -h <service_name>.<namespace>.svc.cluster.local -p 26379 -a sapassword
+      * redis-cli -h redis.database.svc.cluster.local -p 26379 -a sapassword
+  CMD:
+      * kubectl exec -it redis-node-0 -n databases -- redis-cli -h localhost -p 6379
+      * AUTH sapassword
+      * SET key "value"
+      * GET key
+
+note: No configuration yet tls, pv, pvc, storageclass

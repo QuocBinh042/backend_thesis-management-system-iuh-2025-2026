@@ -1,0 +1,9 @@
+architecture: replication
+
+auth:
+  enabled: true
+  password: "sapassword"
+
+sentinel:
+  enabled: true
+  replicas: 3

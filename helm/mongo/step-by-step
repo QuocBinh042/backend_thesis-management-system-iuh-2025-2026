@@ -1,0 +1,42 @@
+# click: https://artifacthub.io/packages/helm/bitnami/mongodb
+
+--------------------
+
+b1. kubectl create namespace databases
+
+b2. helm repo add bitnami https://charts.bitnami.com/bitnami
+
+b3. helm install mongodb bitnami/mongodb --values values.yaml --namespace databases
+
+b4. kubectl get all -n databases
+
+b5. kubectl exec -it -n databases mongodb-0 -- bash
+
+b6. mongosh -u root -p sapassword --authenticationDatabase admin
+
+# b7. mongo -u root -p sapassword --authenticationDatabase admin
+
+b7. rs.status()
+
+Một node có stateStr: "PRIMARY"
+Một node có stateStr: "SECONDARY"
+Arbiter có stateStr: "ARBITER"
+
+b8.
+
+use iam_db
+
+db.users.insertOne({
+  createdDate: ISODate("2025-05-07T09:31:19.545Z"),
+  lastModifiedDate: ISODate("2025-05-07T09:31:19.545Z"),
+  createdBy: null,
+  lastModifiedBy: null,
+  username: "hoangle",
+  password: "123456"
+});
+
+test-postman: http://api.iuh.edu.com/api/v1/auth/users
+
+-----------------------------------
+note: No configuration yet tls, pv, pvc, storageclass
+

@@ -1,0 +1,80 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: mysql
+    restart: always
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: sapassword
+      MYSQL_DATABASE: iam_db
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-psapassword" ]
+      interval: 5s
+      timeout: 10s
+      retries: 5
+    volumes:
+      - ./mysql-data:/var/lib/mysql
+
+  mongo1:
+    image: mongo:6.0
+    container_name: mongo1
+    ports:
+      - "27017:27017"
+    hostname: mongo1
+    entrypoint: ["mongod", "--replSet", "myReplicaSet", "--bind_ip_all"]
+    healthcheck:
+      test: [ "CMD", "mongo", "--eval", "db.adminCommand('ping')" ]
+      interval: 5s
+      timeout: 10s
+      retries: 5
+    volumes:
+      - ./mongo-data/mongo1:/data/db
+
+  mongo2:
+    image: mongo:6.0
+    container_name: mongo2
+    ports:
+      - "27018:27017"
+    hostname: mongo2
+    entrypoint: ["mongod", "--replSet", "myReplicaSet", "--bind_ip_all"]
+    healthcheck:
+      test: [ "CMD", "mongo", "--eval", "db.adminCommand('ping')" ]
+      interval: 5s
+      timeout: 10s
+      retries: 5
+    volumes:
+      - ./mongo-data/mongo2:/data/db
+
+  mongo3:
+    image: mongo:6.0
+    container_name: mongo3
+    ports:
+      - "27019:27017"
+    hostname: mongo3
+    entrypoint: [ "mongod", "--replSet", "myReplicaSet", "--bind_ip_all" ]
+    healthcheck:
+      test: [ "CMD", "mongo", "--eval", "db.adminCommand('ping')" ]
+      interval: 5s
+      timeout: 10s
+      retries: 5
+    volumes:
+      - ./mongo-data/mongo3:/data/db
+  mongo-setup:
+    image: mongo:6
+    depends_on:
+      - mongo1
+      - mongo2
+      - mongo3
+    volumes:
+      - ./scripts:/scripts
+    restart: "no"
+    entrypoint: [ "bash", "/scripts/mongo_setup.sh" ]
+volumes:
+  mysql-data:
+  mongo-data:
+    driver: local
+    driver_opts:
+      type: none
+      device: ./mongo-data
+      o: bind
