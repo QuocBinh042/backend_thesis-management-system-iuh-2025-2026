@@ -54,7 +54,7 @@ public class SecurityConfiguration {
                 .securityMatcher(new PathPatternParserServerWebExchangeMatcher("/api/**"))
                 .authorizeExchange(exchanges -> exchanges
                         .pathMatchers("/api/v1/auth/signIn").permitAll()
-                        .pathMatchers("/api/v1/auth").hasAuthority("SUPER_ADMIN")
+                        .pathMatchers("/api/v1/auth").hasAuthority("STUDENT:SUBMIT-OUTLINE")
                         .anyExchange().authenticated()
                 )
                 .oauth2ResourceServer(oauth2 -> oauth2
@@ -139,5 +139,4 @@ public class SecurityConfiguration {
 
         return new ReactiveJwtAuthenticationConverterAdapter(jwtAuthenticationConverter);
     }
-
 }

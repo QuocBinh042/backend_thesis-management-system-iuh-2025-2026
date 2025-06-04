@@ -27,4 +27,8 @@ public class Permission {
     private String id;
     private String name;
     private String description;
+
+    public String getName() {
+        return name;
+    }
 }

@@ -3,14 +3,14 @@ spring:
     name: file-service
   profiles:
     active: ${SPRING_PROFILES_ACTIVE:default}
-#  data:
-#    mongodb:
-#      uri: ${SPRING_DATA_MONGODB_URI}
-#      database: "file_storage_db"
+  #  data:
+  #    mongodb:
+  #      uri: ${SPRING_DATA_MONGODB_URI}
+  #      database: "file_storage_db"
   data:
     mongodb:
       database: "file_storage_db"
-      uri:  mongodb://127.0.0.1:27017/file_storage_db?directConnection=true&serverSelectionTimeoutMS=2000&appName=mongosh+2.5.0
+      uri: mongodb://127.0.0.1:27017/file_storage_db?directConnection=true&serverSelectionTimeoutMS=2000&appName=mongosh+2.5.0
   grpc:
     server:
       port: 6566
@@ -30,7 +30,11 @@ logging:
   level:
     root: info
 eureka:
+  instance:
+    lease-renewal-interval-in-seconds: 5 # Gửi heartbeat mỗi 5 giây
+    lease-expiration-duration-in-seconds: 10 # Xóa instance nếu không nhận heartbeat trong 10 giây
   client:
+    registry-fetch-interval-seconds: 5
     service-url:
       defaultZone: http://localhost:8761/eureka
 server:

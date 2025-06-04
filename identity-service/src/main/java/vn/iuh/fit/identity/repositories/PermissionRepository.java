@@ -2,6 +2,7 @@ package vn.iuh.fit.identity.repositories;
 
 
 import org.springframework.data.mongodb.repository.ReactiveMongoRepository;
+import reactor.core.publisher.Flux;
 import vn.iuh.fit.identity.domain.Permission;
 
 import java.util.Optional;
@@ -16,6 +17,8 @@ import java.util.Optional;
  * @since 1.0
  */
 
+
 public interface PermissionRepository extends ReactiveMongoRepository<Permission, String> {
-    Optional<Permission> findByName(String s);
+
+    Flux<Permission> findAll();
 }

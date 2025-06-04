@@ -21,6 +21,7 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -47,10 +48,10 @@ public class SecurityUtil {
 
     private final JwtEncoder jwtEncoder;
 
-    public String createAccessToken(User user, String role) {
+    public String createAccessToken(User user, String role, @Nullable Set<String> permissions) {
         Instant now = Instant.now();
         Instant validity = now.plus(accessTokenExpiration, ChronoUnit.SECONDS);
-        String scope = buildScope(role, null);
+        String scope = buildScope(role, permissions);
 
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuer("IUH-Development-Team")
@@ -83,7 +84,7 @@ public class SecurityUtil {
         }
     }
 
-    private String buildScope(String roleName, @Nullable List<String> permissions) {
+    private String buildScope(String roleName, @Nullable Set<String> permissions) {
         List<String> scopes = new ArrayList<>();
         if (roleName != null) {
             scopes.add(roleName.toUpperCase());

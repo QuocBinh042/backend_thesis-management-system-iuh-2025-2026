@@ -18,7 +18,6 @@ import java.util.Optional;
  * @since 1.0
  */
 
-@Repository
 public interface RoleRepository extends ReactiveMongoRepository<Role, String> {
     Mono<Role> findByName(String name);
 }

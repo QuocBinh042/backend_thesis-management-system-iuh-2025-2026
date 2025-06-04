@@ -47,7 +47,8 @@ public class AuthServiceImpl implements AuthService {
                                         roleRepository.findById(user.getRole())
                                                 .switchIfEmpty(Mono.error(new RuntimeException("Role not found")))
                                                 .flatMap(role -> {
-                                                    String accessToken = securityUtil.createAccessToken(user, role.getName());
+                                                    log.info("role getPermissions: {}", role.getPermissions());
+                                                    String accessToken = securityUtil.createAccessToken(user, role.getName(), role.getPermissions());
                                                     return Mono.just(userMapper.toResSignInDTO(user, role, accessToken));
                                                 })
                                 )
