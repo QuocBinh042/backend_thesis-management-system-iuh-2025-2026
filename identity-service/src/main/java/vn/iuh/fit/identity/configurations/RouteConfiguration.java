@@ -1,6 +1,7 @@
 package vn.iuh.fit.identity.configurations;
 
 import lombok.RequiredArgsConstructor;
+import lombok.SneakyThrows;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.reactive.function.server.RouterFunction;
@@ -8,8 +9,7 @@ import org.springframework.web.reactive.function.server.RouterFunctions;
 import org.springframework.web.reactive.function.server.ServerResponse;
 import vn.iuh.fit.identity.handlers.AuthHandler;
 
-import static org.springframework.web.reactive.function.server.RequestPredicates.GET;
-import static org.springframework.web.reactive.function.server.RequestPredicates.path;
+import static org.springframework.web.reactive.function.server.RequestPredicates.*;
 
 /**
  * @author IUH Software Development Team
@@ -26,6 +26,7 @@ import static org.springframework.web.reactive.function.server.RequestPredicates
 public class RouteConfiguration {
     private final AuthHandler authHandler;
 
+    @SneakyThrows
     @Bean
     public RouterFunction<ServerResponse> userRoutes() {
         return RouterFunctions.nest(
@@ -33,6 +34,8 @@ public class RouteConfiguration {
                 RouterFunctions
                         .route(GET("/send-text-to-file-service"), authHandler::sendTextToFileService)
                         .andRoute(GET(""), authHandler::homeController)
+                        .andRoute(POST("/signIn"), authHandler::signIn)
+                        .andRoute(POST("/introspect"), authHandler::introspect)
         );
     }
 

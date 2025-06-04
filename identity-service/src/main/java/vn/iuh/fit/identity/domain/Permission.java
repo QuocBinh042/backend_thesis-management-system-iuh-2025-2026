@@ -1,14 +1,26 @@
-package vn.iuh.fit.identity.domain; 
+package vn.iuh.fit.identity.domain;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 /**
- * @file Permission.java
  * @author IUH Software Development Team
- * @date 6/3/2025 3:38 PM
  * @version 1.0
+ * @file Permission.java
+ * @date 6/3/2025 3:38 PM
  * @project Thesis Management System
- * @since 1.0
  * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
+ * @since 1.0
  */
- 
+
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class Permission {
+    private String name;
+
+    private String description;
 }

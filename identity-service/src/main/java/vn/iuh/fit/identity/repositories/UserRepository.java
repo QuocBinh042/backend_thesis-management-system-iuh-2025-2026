@@ -1,7 +1,7 @@
 package vn.iuh.fit.identity.repositories;
 
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
+import org.springframework.data.mongodb.repository.ReactiveMongoRepository;
+import reactor.core.publisher.Mono;
 import vn.iuh.fit.identity.domain.User;
 
 import java.util.UUID;
@@ -16,6 +16,6 @@ import java.util.UUID;
  * @since 1.0
  */
 
-@Repository
-public interface UserRepository extends JpaRepository<User, UUID> {
+public interface UserRepository extends ReactiveMongoRepository<User, String> {
+    Mono<User> findByUsername(String username);
 }

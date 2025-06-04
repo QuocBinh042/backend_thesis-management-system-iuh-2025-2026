@@ -1,15 +1,23 @@
 package vn.iuh.fit.identity.repositories;
 
 
+import org.springframework.data.mongodb.repository.ReactiveMongoRepository;
+import org.springframework.stereotype.Repository;
+import vn.iuh.fit.identity.domain.Role;
+
+import java.util.Optional;
+
 /**
- * @file RoleRepository.java
  * @author IUH Software Development Team
- * @date 6/3/2025 3:39 PM
  * @version 1.0
+ * @file RoleRepository.java
+ * @date 6/3/2025 3:39 PM
  * @project Thesis Management System
- * @since 1.0
  * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
+ * @since 1.0
  */
- 
-public interface RoleRepository {
+
+@Repository
+public interface RoleRepository extends ReactiveMongoRepository<Role, String> {
+    Optional<Role> findByName(String name);
 }

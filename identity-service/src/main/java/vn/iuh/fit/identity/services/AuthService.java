@@ -1,0 +1,22 @@
+package vn.iuh.fit.identity.services;
+
+
+import reactor.core.publisher.Mono;
+import vn.iuh.fit.identity.domain.request.ReqSignInDTO;
+import vn.iuh.fit.identity.domain.response.ResSignInDTO;
+
+/**
+ * @author IUH Software Development Team
+ * @version 1.0
+ * @file AuthService.java
+ * @date 6/4/2025 1:32 AM
+ * @project Thesis Management System
+ * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
+ * @since 1.0
+ */
+
+public interface AuthService {
+    Mono<ResSignInDTO> signIn(ReqSignInDTO reqSignInDTO);
+
+    Mono<Boolean> introspect(String token);
+}
