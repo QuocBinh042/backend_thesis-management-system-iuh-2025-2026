@@ -1,5 +1,6 @@
 package vn.iuh.fit.identity.utils;
 
+import com.mongodb.lang.Nullable;
 import com.nimbusds.jose.util.Base64;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -12,11 +13,14 @@ import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.stereotype.Service;
 import org.springframework.security.oauth2.jwt.*;
 import reactor.core.publisher.Mono;
+import vn.iuh.fit.identity.domain.User;
 
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -43,16 +47,18 @@ public class SecurityUtil {
 
     private final JwtEncoder jwtEncoder;
 
-    public String createAccessToken(String username) {
+    public String createAccessToken(User user, String role) {
         Instant now = Instant.now();
         Instant validity = now.plus(accessTokenExpiration, ChronoUnit.SECONDS);
+        String scope = buildScope(role, null);
+
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuer("IUH-Development-Team")
-                .subject(username)
+                .subject(user.getUsername())
                 .issuedAt(now)
                 .id(UUID.randomUUID().toString())
                 .expiresAt(validity)
-                .claim("scope", "read write")
+                .claim("scope", scope)
                 .build();
         JwsHeader jwsHeader = JwsHeader.with(JWT_ALGORITHM).build();
         return this.jwtEncoder.encode(JwtEncoderParameters.from(jwsHeader, claims)).getTokenValue();
@@ -76,4 +82,18 @@ public class SecurityUtil {
             throw new RuntimeException("Invalid JWT token", e);
         }
     }
+
+    private String buildScope(String roleName, @Nullable List<String> permissions) {
+        List<String> scopes = new ArrayList<>();
+        if (roleName != null) {
+            scopes.add(roleName.toUpperCase());
+        }
+        if (permissions != null && !permissions.isEmpty()) {
+            scopes.addAll(permissions.stream()
+                    .map(String::toUpperCase)
+                    .toList());
+        }
+        return String.join(" ", scopes);
+    }
+
 }

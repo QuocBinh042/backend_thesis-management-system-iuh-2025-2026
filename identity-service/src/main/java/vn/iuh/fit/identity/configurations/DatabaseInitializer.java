@@ -27,16 +27,12 @@ public class DatabaseInitializer implements CommandLineRunner {
     @Override
     public void run(String... args) throws Exception {
         System.out.println("Initializing database...");
-        userRepository.count()
-                .filter(count -> count == 0)
-                .flatMap(count -> {
-                    System.out.println("Database is empty, initializing with default data...");
-                    return initializeDatabase();
-                })
+        initializeRoles()
+                .then(initializeUsers())
                 .subscribe(
                         null,
-                        error -> System.err.println("Error initializing database: " + error.getMessage()),
-                        () -> System.out.println("Database initialization completed successfully.")
+                        error -> System.err.println("Initialization error: " + error.getMessage()),
+                        () -> System.out.println("Database initialization completed.")
                 );
 
 //        long countUsers = userRepository.count();
@@ -360,24 +356,71 @@ public class DatabaseInitializer implements CommandLineRunner {
 //        System.out.println("Database initialization completed successfully.");
     }
 
-    private Mono<Void> initializeDatabase() {
-        return Mono.when(
-                initializeUsers()
-        );
+
+    private Mono<Void> initializeRoles() {
+        return roleRepository.count()
+                .flatMap(count -> {
+                    if (count > 0) return Mono.empty();
+                    System.out.println("No roles found, initializing with default roles...");
+                    return roleRepository.saveAll(Set.of(
+                            Role.builder().name("STUDENT").description("Học viên").build(),
+                            Role.builder().name("LECTURER_ADVISOR").description("Giảng viên hướng dẫn").build(),
+                            Role.builder().name("LECTURER_REVIEWER").description("Giảng viên phản biện").build(),
+                            Role.builder().name("LECTURER_SECRETARY").description("Thư ký hội đồng").build(),
+                            Role.builder().name("LECTURER_PRESIDENT").description("Chủ tịch hội đồng").build(),
+                            Role.builder().name("DEPARTMENT_STAFF").description("Giáo vụ khoa").build(),
+                            Role.builder().name("HEAD_OF_DEPARTMENT").description("Trưởng khoa").build(),
+                            Role.builder().name("POSTGRADUATE_STAFF").description("Giáo vụ sau đại học").build(),
+                            Role.builder().name("POSTGRADUATE_MANAGER").description("Trưởng phòng SĐH").build(),
+                            Role.builder().name("SUPER_ADMIN").description("Quản trị hệ thống").build()
+                    )).then();
+                });
     }
 
     private Mono<Void> initializeUsers() {
         return userRepository.count()
-                .filter(count -> count == 0)
                 .flatMap(count -> {
-                    User adminUser = User.builder()
-                            .username("admin")
-                            .password(passwordEncoder.encode("123456"))
-                            .enabled(true)
-                            .build();
+                    if (count > 0) return Mono.empty();
+                    System.out.println("No users found, initializing with default users...");
 
-                    return userRepository.save(adminUser).then();
+                    Mono<Role> superAdminMono = roleRepository.findByName("SUPER_ADMIN")
+                            .switchIfEmpty(Mono.error(new RuntimeException("Role not found: SUPER_ADMIN")));
+
+                    Mono<Role> masterStudentMono = roleRepository.findByName("STUDENT")
+                            .switchIfEmpty(Mono.error(new RuntimeException("Role not found: STUDENT")));
+
+                    return Mono.zip(superAdminMono, masterStudentMono)
+                            .flatMap(tuple -> {
+                                Role superAdminRole = tuple.getT1();
+                                Role masterStudentRole = tuple.getT2();
+
+                                User user = User.builder()
+                                        .username("admin")
+                                        .fullName("Administrator")
+                                        .password(passwordEncoder.encode("123456"))
+                                        .enabled(true)
+                                        .role(superAdminRole.getId())
+                                        .build();
+
+                                User student = User.builder()
+                                        .username("22734501")
+                                        .fullName("Phan Thị Đạm Hương")
+                                        .email("tantienquoc@gmail.com")
+                                        .dateOfBirth(LocalDate.of(1983, 11, 28))
+                                        .program(ProgramEnum.MASTER)
+                                        .gender(false)
+                                        .startDate(LocalDate.of(2023, 9, 1))
+                                        .enabled(true)
+                                        .password(passwordEncoder.encode("123456"))
+                                        .role(masterStudentRole.getId())
+                                        .build();
+
+
+                                return userRepository.saveAll(Set.of(user, student))
+                                        .then();
+                            });
                 });
     }
+
 
 }

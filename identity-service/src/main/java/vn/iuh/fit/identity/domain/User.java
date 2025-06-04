@@ -58,5 +58,5 @@ public class User {
     private Integer supervisorQuota;
     private String password;
     private boolean enabled = false;
-//    private Set<Role> roles;
+    private String role;
 }

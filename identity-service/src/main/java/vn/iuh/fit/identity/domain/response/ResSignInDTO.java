@@ -1,8 +1,13 @@
 package vn.iuh.fit.identity.domain.response;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
+import org.springframework.data.mongodb.core.mapping.Field;
+import vn.iuh.fit.identity.constants.ProgramEnum;
+
+import java.time.LocalDate;
 
 /**
  * @author IUH Software Development Team
@@ -17,7 +22,24 @@ import lombok.Setter;
 @Getter
 @Setter
 @Builder
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class ResSignInDTO {
+    private String id;
     private String username;
+    private String fullName;
+    private String email;
+    private LocalDate dateOfBirth;
+    private Boolean gender;
+    private LocalDate startDate;
+    private LocalDate endDate;
+    private ProgramEnum program;
+    private String major;
+    private String organization;
+    private String position;
+    private String faculty;
+    private String academicTitle;
+    private Integer supervisorQuota;
+    private boolean enabled;
+    private String role;
     private String token;
 }

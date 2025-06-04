@@ -23,7 +23,7 @@ public class FileServiceGrpcImpl extends FileServiceGrpc.FileServiceImplBase {
     @Override
     public void sendText(TextRequest request, StreamObserver<TextResponse> responseObserver) {
         String input = request.getMessage();
-        String reply = "FileService received: " + input;
+        String reply = "FileService received:: " + input;
         long now = System.currentTimeMillis();
 
         TextResponse response = TextResponse.newBuilder()

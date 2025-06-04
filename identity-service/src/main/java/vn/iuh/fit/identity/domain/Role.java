@@ -28,6 +28,6 @@ public class Role {
 
     private String description;
 
-//    Set<Permission> permissions;
+    private Set<String> permissions;
 
 }

@@ -4,15 +4,13 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.ReactiveAuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.ReactiveSecurityContextHolder;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
 import vn.iuh.fit.identity.domain.request.ReqSignInDTO;
 import vn.iuh.fit.identity.domain.response.ResSignInDTO;
+import vn.iuh.fit.identity.mappers.UserMapper;
+import vn.iuh.fit.identity.repositories.RoleRepository;
+import vn.iuh.fit.identity.repositories.UserRepository;
 import vn.iuh.fit.identity.services.AuthService;
 import vn.iuh.fit.identity.utils.SecurityUtil;
 
@@ -31,6 +29,9 @@ import vn.iuh.fit.identity.utils.SecurityUtil;
 @RequiredArgsConstructor
 public class AuthServiceImpl implements AuthService {
     private final SecurityUtil securityUtil;
+    private final UserRepository userRepository;
+    private final RoleRepository roleRepository;
+    private final UserMapper userMapper;
     private final ReactiveAuthenticationManager reactiveAuthenticationManager;
 
     @Override
@@ -39,15 +40,20 @@ public class AuthServiceImpl implements AuthService {
                 new UsernamePasswordAuthenticationToken(reqSignInDTO.getUsername(), reqSignInDTO.getPassword());
 
         return reactiveAuthenticationManager.authenticate(authenticationToken)
-                .flatMap(authentication -> {
-                    String accessToken = securityUtil.createAccessToken(authentication.getName());
-                    ResSignInDTO resSignInDTO = ResSignInDTO.builder()
-                            .username(authentication.getName())
-                            .token(accessToken)
-                            .build();
-                    return Mono.just(resSignInDTO);
-                });
+                .flatMap(authentication ->
+                        userRepository.findByUsername(authentication.getName())
+                                .switchIfEmpty(Mono.error(new RuntimeException("User not found")))
+                                .flatMap(user ->
+                                        roleRepository.findById(user.getRole())
+                                                .switchIfEmpty(Mono.error(new RuntimeException("Role not found")))
+                                                .flatMap(role -> {
+                                                    String accessToken = securityUtil.createAccessToken(user, role.getName());
+                                                    return Mono.just(userMapper.toResSignInDTO(user, role, accessToken));
+                                                })
+                                )
+                );
     }
+
 
     @Override
     public Mono<Boolean> introspect(String token) {

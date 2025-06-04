@@ -32,11 +32,21 @@ public class RouteConfiguration {
         return RouterFunctions.nest(
                 path("/api/v1/auth"),
                 RouterFunctions
-                        .route(GET("/send-text-to-file-service"), authHandler::sendTextToFileService)
-                        .andRoute(GET(""), authHandler::homeController)
+                        .route(GET(""), authHandler::homeController)
                         .andRoute(POST("/signIn"), authHandler::signIn)
                         .andRoute(POST("/introspect"), authHandler::introspect)
         );
     }
+
+    @SneakyThrows
+    @Bean
+    public RouterFunction<ServerResponse> fileRoutes() {
+        return RouterFunctions.nest(
+                path("/api/v1/user"),
+                RouterFunctions
+                        .route(GET("/sendTextToFileService"), authHandler::sendTextToFileService)
+        );
+    }
+
 
 }

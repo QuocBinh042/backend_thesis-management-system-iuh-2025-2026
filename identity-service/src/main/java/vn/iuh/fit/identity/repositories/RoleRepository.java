@@ -3,6 +3,7 @@ package vn.iuh.fit.identity.repositories;
 
 import org.springframework.data.mongodb.repository.ReactiveMongoRepository;
 import org.springframework.stereotype.Repository;
+import reactor.core.publisher.Mono;
 import vn.iuh.fit.identity.domain.Role;
 
 import java.util.Optional;
@@ -19,5 +20,5 @@ import java.util.Optional;
 
 @Repository
 public interface RoleRepository extends ReactiveMongoRepository<Role, String> {
-    Optional<Role> findByName(String name);
+    Mono<Role> findByName(String name);
 }

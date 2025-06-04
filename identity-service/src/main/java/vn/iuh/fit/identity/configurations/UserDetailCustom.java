@@ -5,8 +5,10 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.ReactiveUserDetailsService;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Mono;
+import vn.iuh.fit.identity.repositories.RoleRepository;
 import vn.iuh.fit.identity.services.UserService;
 
 import java.util.Collections;
@@ -25,14 +27,24 @@ import java.util.Collections;
 @RequiredArgsConstructor
 public class UserDetailCustom implements ReactiveUserDetailsService {
     private final UserService userService;
+    private final RoleRepository roleRepository;
 
     @Override
     public Mono<UserDetails> findByUsername(String username) {
         return userService.getUserByUsernameReactive(username)
-                .map(appUser -> User.withUsername(appUser.getUsername())
-                        .password(appUser.getPassword())
-                        .authorities(Collections.singletonList(new SimpleGrantedAuthority("ROLE_USER")))
-                        .build()
+                .switchIfEmpty(Mono.error(new UsernameNotFoundException("User not found")))
+                .flatMap(user ->
+                        roleRepository.findById(user.getRole())
+                                .switchIfEmpty(Mono.error(new RuntimeException("Role not found")))
+                                .map(role -> {
+                                    return User.withUsername(user.getUsername())
+                                            .password(user.getPassword())
+                                            .authorities(Collections.singletonList(
+                                                    new SimpleGrantedAuthority(role.getName())
+                                            ))
+                                            .build();
+                                })
                 );
     }
+
 }
