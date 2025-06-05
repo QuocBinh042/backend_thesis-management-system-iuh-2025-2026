@@ -45,6 +45,11 @@ dependencies {
 		implementation("org.springframework.grpc:spring-grpc-spring-boot-starter")
 		testImplementation("org.springframework.grpc:spring-grpc-test")
 		implementation(project(":common-library"))
+//		implementation("org.springframework.boot:spring-boot-starter-data-jpa")
+		implementation("org.springframework.boot:spring-boot-starter-validation")
+		implementation("org.mapstruct:mapstruct:1.5.5.Final")
+		annotationProcessor("org.mapstruct:mapstruct-processor:1.5.5.Final")
+		developmentOnly("org.springframework.boot:spring-boot-devtools")
 
 	}
 }

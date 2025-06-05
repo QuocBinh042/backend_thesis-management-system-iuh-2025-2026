@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.SerializerProvider;
 import vn.fit.iuh.thesis_service.constants.ErrorDetails;
 
 import java.io.IOException;
+
 /**
  * @author IUH Software Development Team
  * @version 1.0
@@ -26,3 +27,4 @@ public class ErrorDetailsSerializer extends JsonSerializer<ErrorDetails> {
         gen.writeEndObject();
     }
 }
+
