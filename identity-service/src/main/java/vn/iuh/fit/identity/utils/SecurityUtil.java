@@ -1,18 +1,13 @@
 package vn.iuh.fit.identity.utils;
 
-import com.mongodb.lang.Nullable;
 import com.nimbusds.jose.util.Base64;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.ReactiveRedisTemplate;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
-import org.springframework.security.oauth2.jwt.JwsHeader;
-import org.springframework.security.oauth2.jwt.JwtClaimsSet;
-import org.springframework.security.oauth2.jwt.JwtEncoder;
-import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
-import org.springframework.stereotype.Service;
 import org.springframework.security.oauth2.jwt.*;
+import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
 import vn.iuh.fit.identity.domain.User;
 
@@ -20,7 +15,6 @@ import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -44,6 +38,8 @@ public class SecurityUtil {
     private String jwtSecret;
     @Value("${spring.security.authentication.jwt.access-token-validity-in-seconds}")
     private Long accessTokenExpiration;
+
+    private final ReactiveRedisTemplate<String, String> redisTemplate;
 
 
     private final JwtEncoder jwtEncoder;
@@ -73,18 +69,33 @@ public class SecurityUtil {
     }
 
     public Mono<Jwt> checkToken(String token) {
-        JwtDecoder jwtDecoder = NimbusJwtDecoder.withSecretKey(
-                getSecretKey()).macAlgorithm(JWT_ALGORITHM).build();
+        JwtDecoder jwtDecoder = NimbusJwtDecoder
+                .withSecretKey(getSecretKey())
+                .macAlgorithm(JWT_ALGORITHM)
+                .build();
+
         try {
             Jwt jwt = jwtDecoder.decode(token);
-            log.info("Decoded JWT token: {}", jwt);
-            return Mono.just(jwt);
+            String jti = jwt.getId();
+            String sub = jwt.getSubject();
+
+            String key = "logout_blacklist_" + sub + "_" + jti;
+            log.info("Checking blacklist with key: {}", key);
+
+            return redisTemplate.hasKey(key)
+                    .flatMap(isBlacklisted -> {
+                        if (Boolean.TRUE.equals(isBlacklisted)) {
+                            return Mono.error(new RuntimeException("Token is blacklisted"));
+                        }
+                        return Mono.just(jwt);
+                    });
 
         } catch (Exception e) {
             log.error("Error decoding JWT token: {}", e.getMessage());
-            throw new RuntimeException("Invalid JWT token", e);
+            return Mono.error(new RuntimeException("Invalid JWT token", e));
         }
     }
+
 
     private String buildScope(List<String> permissions) {
         return permissions == null ? "" : String.join(" ", permissions.stream()

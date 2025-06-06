@@ -7,6 +7,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
 import org.springframework.core.Ordered;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -22,6 +23,7 @@ import vn.iuh.fit.api_gateway.dtos.ApiResponse;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 
 /**
  * @author IUH Software Development Team
@@ -83,12 +85,24 @@ public class CustomGlobalFilter implements GlobalFilter, Ordered {
                 .uri("http://localhost:8081/api/v1/auth/introspect")
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
                 .retrieve()
-                .bodyToMono(Boolean.class)
+                .bodyToMono(new ParameterizedTypeReference<Map<String, Object>>() {
+                })
+                .flatMap(responseMap -> {
+                    Boolean isValid = (Boolean) responseMap.get("valid");
+                    if (Boolean.TRUE.equals(isValid)) {
+                        return Mono.just(true);
+                    } else {
+                        Integer code = (Integer) responseMap.get("code");
+                        String message = (String) responseMap.get("message");
+                        log.warn("Token invalid (code {}): {}", code, message);
+                        return Mono.just(false);
+                    }
+                })
+
                 .onErrorResume(e -> {
                     log.error("Error during token validation: {}", e.getMessage());
                     return Mono.just(false);
-                })
-                .doOnNext(isValid -> log.info("Token is valid: {}", isValid));
+                });
     }
 
 

@@ -76,14 +76,19 @@ public class AuthHandler {
         String token = request.headers().firstHeader("Authorization");
 
         return authService.introspect(token)
-                .flatMap(resIntrospectDTO -> {
-                    return ServerResponse.ok()
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .bodyValue(true);
-                })
-                .switchIfEmpty(ServerResponse.ok()
+                .flatMap(result -> ServerResponse.ok()
                         .contentType(MediaType.APPLICATION_JSON)
-                        .bodyValue(false));
+                        .bodyValue(Map.of("valid", true)))
+                .onErrorResume(e -> {
+                    log.warn("Token introspection failed: {}", e.getMessage());
+                    return ServerResponse.status(HttpStatus.UNAUTHORIZED)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .bodyValue(Map.of(
+                                    "valid", false,
+                                    "code", 401,
+                                    "message", e.getMessage()
+                            ));
+                });
     }
 
     public Mono<ServerResponse> getAccount(ServerRequest request) {

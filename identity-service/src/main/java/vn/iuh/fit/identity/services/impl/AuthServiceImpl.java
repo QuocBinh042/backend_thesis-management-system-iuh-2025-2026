@@ -91,26 +91,25 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public Mono<Boolean> introspect(String token) {
+        log.info("Received introspection request with token: {}", token);
         if (token == null || token.isEmpty()) {
             log.warn("Token is null or empty");
-            return Mono.just(false);
+            return Mono.error(new RuntimeException("Token is missing"));
         }
         if (!token.startsWith("Bearer ")) {
             log.warn("Token does not start with 'Bearer '");
-            return Mono.just(false);
+            return Mono.error(new RuntimeException("Token must start with Bearer"));
         }
+
         token = token.substring(7);
 
         return securityUtil.checkToken(token)
                 .map(jwt -> {
                     log.info("Token is valid for subject: {}", jwt.getSubject());
                     return true;
-                })
-                .onErrorResume(e -> {
-                    log.warn("JWT validation failed: {}", e.getMessage());
-                    return Mono.just(false);
                 });
     }
+
 
     @Override
     public Mono<ResAccountDTO> getAccount(String username) {
@@ -154,26 +153,32 @@ public class AuthServiceImpl implements AuthService {
             return Mono.empty();
         }
 
+        Duration ttl = Duration.between(Instant.now(), exp);
+        if (ttl.isNegative() || ttl.isZero()) {
+            log.warn("Expiration time is already passed or zero");
+            return Mono.empty();
+        }
 
         String key = "logout_blacklist_" + sub + "_" + jti;
         return reactiveRedisTemplate.opsForValue()
-                .set(key, "1", Duration.between(Instant.now(), exp))
+                .set(key, "1", ttl)
+                .doOnSuccess(ok -> log.info("Blacklisted token for sub={} with jti={}, TTL={}", sub, jti, ttl))
                 .then();
     }
 
     @Override
     public Mono<ResSignInDTO> refreshToken(String jti, String sub, Instant exp) {
         log.info("Received refresh token request: jti={}, sub={}, exp={}", jti, sub, exp);
-        reactiveRedisTemplate.opsForValue()
-                .set("refresh_blacklist_" + sub + "_" + jti, "1", Duration.between(Instant.now(), exp))
-                .doOnSuccess(ok -> log.info("Blacklisted refresh token for sub={} with jti={}, TTL={}", sub, jti, Duration.between(Instant.now(), exp)))
-                .then();
+
         if (jti == null || jti.isEmpty() || sub == null || sub.isEmpty() || exp == null) {
             log.warn("Missing jti, sub or expiration");
             return Mono.empty();
         }
 
-        return userRepository.findByUsername(sub)
+        return reactiveRedisTemplate.opsForValue()
+                .set("refresh_blacklist_" + sub + "_" + jti, "1", Duration.between(Instant.now(), exp))
+                .doOnSuccess(ok -> log.info("Blacklisted refresh token for sub={} with jti={}, TTL={}", sub, jti, Duration.between(Instant.now(), exp)))
+                .then(userRepository.findByUsername(sub))
                 .flatMap(user -> {
                     if (user == null) {
                         log.warn("User not found for username: {}", sub);
@@ -201,7 +206,6 @@ public class AuthServiceImpl implements AuthService {
                                         roleNames,
                                         permissions
                                 );
-
 
                                 return Mono.just(userMapper.toResSignInDTO(user, roleNames, accessToken));
                             });
