@@ -14,9 +14,11 @@ import org.springframework.web.reactive.function.server.ServerResponse;
 import reactor.core.publisher.Mono;
 import vn.iuh.fit.identity.configurations.RequestValidator;
 import vn.iuh.fit.identity.domain.request.ReqSignInDTO;
-import vn.iuh.fit.identity.domain.response.ResAccountDTO;
 import vn.iuh.fit.identity.services.AuthService;
 import vn.iuh.fit.identity.services.grpc.FileGrpcClientService;
+
+import java.time.Instant;
+import java.util.Map;
 
 /**
  * @author IUH Software Development Team
@@ -34,7 +36,7 @@ public class AuthHandler {
     private final FileGrpcClientService grpcClientService;
     private final RequestValidator validator;
     private final AuthService authService;
-    @Value("${spring.security.authentication.jwt.refresh-token-validity-in-seconds}")
+    @Value("${spring.security.authentication.jwt.access-token-validity-in-seconds}")
     private Long token;
 
     public Mono<ServerResponse> homeController(ServerRequest request) {
@@ -72,7 +74,6 @@ public class AuthHandler {
 
     public Mono<ServerResponse> introspect(ServerRequest request) {
         String token = request.headers().firstHeader("Authorization");
-        log.info("Received introspection request with token: {}", token);
 
         return authService.introspect(token)
                 .flatMap(resIntrospectDTO -> {
@@ -91,9 +92,79 @@ public class AuthHandler {
                 .flatMap(token -> {
                     Jwt jwt = token.getToken();
                     String username = jwt.getSubject();
+                    Instant expiresAtInstant = jwt.getExpiresAt();
+                    Long expiresAtMillis = expiresAtInstant != null ? expiresAtInstant.toEpochMilli() : null;
                     return authService.getAccount(username)
+                            .map(dto -> {
+                                dto.setExpiresAt(expiresAtMillis);
+                                return dto;
+                            })
                             .flatMap(dto -> ServerResponse.ok().bodyValue(dto))
                             .switchIfEmpty(ServerResponse.notFound().build());
+                });
+    }
+
+    public Mono<ServerResponse> signOut(ServerRequest request) {
+        return request.principal()
+                .cast(JwtAuthenticationToken.class)
+                .flatMap(token -> {
+                    Jwt jwt = token.getToken();
+                    String jti = jwt.getId();
+                    String sub = jwt.getSubject();
+                    Instant exp = jwt.getExpiresAt();
+
+                    if (jti == null || exp == null) {
+                        return ServerResponse.badRequest().bodyValue("Missing jti or exp in JWT");
+                    }
+
+                    return authService.signOut(jti, sub, exp)
+                            .then(ServerResponse.ok()
+                                    .cookie(ResponseCookie.from("session_token", "")
+                                            .httpOnly(true)
+                                            .secure(false)
+                                            .path("/")
+                                            .maxAge(0)
+                                            .build())
+                                    .contentType(MediaType.APPLICATION_JSON)
+                                    .bodyValue(Map.of("message", "Signed out successfully")));
+                });
+    }
+
+    public Mono<ServerResponse> refreshToken(ServerRequest request) {
+        return request.principal()
+                .cast(JwtAuthenticationToken.class)
+                .flatMap(access_token -> {
+                    Jwt jwt = access_token.getToken();
+                    String jti = jwt.getId();
+                    String sub = jwt.getSubject();
+                    Instant exp = jwt.getExpiresAt();
+
+                    if (jti == null || exp == null) {
+                        return ServerResponse.badRequest().bodyValue("Missing jti or exp in JWT");
+                    }
+
+                    Instant now = Instant.now();
+                    long secondsLeft = exp.getEpochSecond() - now.getEpochSecond();
+
+                    if (secondsLeft > 60) {
+                        return ServerResponse.badRequest()
+                                .bodyValue("Token vẫn còn hiệu lực, chưa cần làm mới.");
+                    }
+
+                    return authService.refreshToken(jti, sub, exp)
+                            .flatMap(resSignInDTO -> {
+                                ResponseCookie cookie = ResponseCookie.from("session_token", resSignInDTO.getToken())
+                                        .httpOnly(true)
+                                        .path("/")
+                                        .secure(false)
+                                        .maxAge(token)
+                                        .build();
+
+                                return ServerResponse.ok()
+                                        .cookie(cookie)
+                                        .contentType(MediaType.APPLICATION_JSON)
+                                        .bodyValue(resSignInDTO);
+                            });
                 });
     }
 

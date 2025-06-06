@@ -50,6 +50,7 @@ dependencies {
     testImplementation("org.springframework.grpc:spring-grpc-test")
     implementation("org.springframework.boot:spring-boot-starter-validation")
     implementation("org.springframework.boot:spring-boot-starter-data-mongodb-reactive")
+    implementation("org.springframework.boot:spring-boot-starter-data-redis-reactive")
     implementation(project(":common-library"))
 
 }

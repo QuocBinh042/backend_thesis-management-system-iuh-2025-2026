@@ -1,5 +1,10 @@
 package vn.iuh.fit.identity.controllers;
 
+import jakarta.annotation.PostConstruct;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.redis.connection.RedisStandaloneConfiguration;
+import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
+import org.springframework.data.redis.core.ReactiveRedisTemplate;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -20,11 +25,28 @@ import reactor.core.publisher.Mono;
 
 @RestController
 @RequestMapping("/api/v1/auth")
+@RequiredArgsConstructor
 public class HomeController {
+    private final ReactiveRedisTemplate<String, String> reactiveRedisTemplate;
+
+
     @GetMapping("/hello")
-    public String home() {
-        return "Welcome to the Identity Service!";
+    public Mono<String> home() {
+        return reactiveRedisTemplate.opsForValue()
+                .set("hello", "worldsdsadsa")
+                .doOnSuccess(ok -> System.out.println("Đã ghi hello=world vào Redis"))
+                .then(reactiveRedisTemplate.opsForValue().get("hello"))
+                .doOnNext(value -> System.out.println("Giá trị đọc được từ Redis: " + value));
     }
+
+    @GetMapping("/hello-redis")
+    public Mono<String> helloRedis() {
+        return reactiveRedisTemplate.opsForValue()
+                .get("hello")
+                .doOnNext(value -> System.out.println("Giá trị đọc được từ Redis: " + value))
+                .switchIfEmpty(Mono.just("No value found for key 'hello'"));
+    }
+
 
     @GetMapping("/me")
     public Mono<String> me(Mono<Authentication> authentication) {

@@ -6,6 +6,8 @@ import vn.iuh.fit.identity.domain.request.ReqSignInDTO;
 import vn.iuh.fit.identity.domain.response.ResAccountDTO;
 import vn.iuh.fit.identity.domain.response.ResSignInDTO;
 
+import java.time.Instant;
+
 /**
  * @author IUH Software Development Team
  * @version 1.0
@@ -22,4 +24,8 @@ public interface AuthService {
     Mono<Boolean> introspect(String token);
 
     Mono<ResAccountDTO> getAccount(String token);
+
+    Mono<Void> signOut(String jti, String sub, Instant exp);
+
+    Mono<ResSignInDTO> refreshToken(String jti, String sub, Instant exp);
 }

@@ -13,9 +13,8 @@ spring:
     authentication:
       jwt:
         # openssl rand -base64 64
-        base64-secret: JiVwmU8P8Qxxve2xufKi3VGUKJyX0rBpOz4GUnOuLtlS0ZZ8LLFqIra1V2XdmlF4IByjZsB4zAuGPP78GyR5ig==
+        base64-secret: YTwQoI5e3OjbPsvbRgXFdbGAz3ML2jTezUQTD0CO82VOl/ZrzSyJvQ5b6t1YyS9bqiT4jA1bny2MhHn4RNcu9A==
         access-token-validity-in-seconds: 86400
-        refresh-token-validity-in-seconds: 86400
   grpc:
     server:
       port: 6565

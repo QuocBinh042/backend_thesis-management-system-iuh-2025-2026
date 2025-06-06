@@ -36,6 +36,8 @@ public class RouteConfiguration {
                         .andRoute(POST("/signIn"), authHandler::signIn)
                         .andRoute(POST("/introspect"), authHandler::introspect)
                         .andRoute(GET("/account"), authHandler::getAccount)
+                        .andRoute(POST("/signOut"), authHandler::signOut)
+                        .andRoute(POST("/refresh"), authHandler::refreshToken)
         );
     }
 

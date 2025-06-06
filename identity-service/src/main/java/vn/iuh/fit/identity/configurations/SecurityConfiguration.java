@@ -72,7 +72,6 @@ public class SecurityConfiguration {
                 .exceptionHandling(exceptionHandling -> exceptionHandling
                         .accessDeniedHandler(customAccessDeniedHandler)
                 )
-
                 .csrf(ServerHttpSecurity.CsrfSpec::disable);
 
         return http.build();

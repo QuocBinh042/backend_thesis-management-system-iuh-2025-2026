@@ -5,6 +5,7 @@ import com.nimbusds.jose.util.Base64;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.redis.core.ReactiveRedisTemplate;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
@@ -43,8 +44,7 @@ public class SecurityUtil {
     private String jwtSecret;
     @Value("${spring.security.authentication.jwt.access-token-validity-in-seconds}")
     private Long accessTokenExpiration;
-    @Value("${spring.security.authentication.jwt.refresh-token-validity-in-seconds}")
-    private Long refreshTokenExpiration;
+
 
     private final JwtEncoder jwtEncoder;
 
@@ -77,8 +77,9 @@ public class SecurityUtil {
                 getSecretKey()).macAlgorithm(JWT_ALGORITHM).build();
         try {
             Jwt jwt = jwtDecoder.decode(token);
-            log.info("Decoded JWT: {}", jwt);
+            log.info("Decoded JWT token: {}", jwt);
             return Mono.just(jwt);
+
         } catch (Exception e) {
             log.error("Error decoding JWT token: {}", e.getMessage());
             throw new RuntimeException("Invalid JWT token", e);
