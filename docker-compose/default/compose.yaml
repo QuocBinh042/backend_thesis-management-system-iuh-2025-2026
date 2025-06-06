@@ -70,6 +70,7 @@ services:
       - ./scripts:/scripts
     restart: "no"
     entrypoint: [ "bash", "/scripts/mongo_setup.sh" ]
+
 volumes:
   #  mysql-data:
   mongo-data:

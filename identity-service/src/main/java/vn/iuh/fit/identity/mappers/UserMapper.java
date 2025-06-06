@@ -4,9 +4,11 @@ package vn.iuh.fit.identity.mappers;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Mappings;
-import vn.iuh.fit.identity.domain.Role;
 import vn.iuh.fit.identity.domain.User;
+import vn.iuh.fit.identity.domain.response.ResAccountDTO;
 import vn.iuh.fit.identity.domain.response.ResSignInDTO;
+
+import java.util.Set;
 
 /**
  * @author IUH Software Development Team
@@ -22,7 +24,17 @@ import vn.iuh.fit.identity.domain.response.ResSignInDTO;
 public interface UserMapper {
     @Mappings({
             @Mapping(source = "user.id", target = "id"),
-            @Mapping(source = "role.name", target = "role"),
+            @Mapping(source = "roles", target = "roles"),
+            @Mapping(source = "token", target = "token")
     })
-    ResSignInDTO toResSignInDTO(User user, Role role, String token);
+    ResSignInDTO toResSignInDTO(User user, Set<String> roles, String token);
+
+    @Mappings({
+            @Mapping(source = "user.id", target = "id"),
+            @Mapping(source = "roleNames", target = "roles"),
+            @Mapping(source = "permissions", target = "permissions")
+    })
+    ResAccountDTO toResAccountDTO(User user, Set<String> roleNames, Set<String> permissions);
+
 }
+

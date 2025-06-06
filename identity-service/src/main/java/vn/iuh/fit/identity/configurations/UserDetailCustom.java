@@ -11,17 +11,9 @@ import reactor.core.publisher.Mono;
 import vn.iuh.fit.identity.repositories.RoleRepository;
 import vn.iuh.fit.identity.services.UserService;
 
-import java.util.Collections;
-
-/**
- * @author IUH Software Development Team
- * @version 1.0
- * @file UserDetailCustom.java
- * @date 6/4/2025 2:08 AM
- * @project Thesis Management System
- * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
- * @since 1.0
- */
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
@@ -33,18 +25,23 @@ public class UserDetailCustom implements ReactiveUserDetailsService {
     public Mono<UserDetails> findByUsername(String username) {
         return userService.getUserByUsernameReactive(username)
                 .switchIfEmpty(Mono.error(new UsernameNotFoundException("User not found")))
-                .flatMap(user ->
-                        roleRepository.findById(user.getRole())
-                                .switchIfEmpty(Mono.error(new RuntimeException("Role not found")))
-                                .map(role -> {
-                                    return User.withUsername(user.getUsername())
-                                            .password(user.getPassword())
-                                            .authorities(Collections.singletonList(
-                                                    new SimpleGrantedAuthority(role.getName())
-                                            ))
-                                            .build();
-                                })
-                );
-    }
+                .flatMap(user -> {
+                    Set<String> roleNames = user.getRole();
+                    return roleRepository.findAllByNameIn(roleNames)
+                            .collectList()
+                            .switchIfEmpty(Mono.error(new RuntimeException("Roles not found")))
+                            .map(roles -> {
+                                List<SimpleGrantedAuthority> authorities = roles.stream()
+                                        .flatMap(role -> role.getPermissions().stream())
+                                        .distinct()
+                                        .map(SimpleGrantedAuthority::new)
+                                        .collect(Collectors.toList());
 
+                                return User.withUsername(user.getUsername())
+                                        .password(user.getPassword())
+                                        .authorities(authorities)
+                                        .build();
+                            });
+                });
+    }
 }

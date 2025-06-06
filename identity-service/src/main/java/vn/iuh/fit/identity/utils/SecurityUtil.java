@@ -48,10 +48,10 @@ public class SecurityUtil {
 
     private final JwtEncoder jwtEncoder;
 
-    public String createAccessToken(User user, String role, @Nullable Set<String> permissions) {
+    public String createAccessToken(User user, Set<String> roles, List<String> permissions) {
         Instant now = Instant.now();
         Instant validity = now.plus(accessTokenExpiration, ChronoUnit.SECONDS);
-        String scope = buildScope(role, permissions);
+        String scope = buildScope(permissions);
 
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuer("IUH-Development-Team")
@@ -59,6 +59,7 @@ public class SecurityUtil {
                 .issuedAt(now)
                 .id(UUID.randomUUID().toString())
                 .expiresAt(validity)
+                .claim("roles", roles)
                 .claim("scope", scope)
                 .build();
         JwsHeader jwsHeader = JwsHeader.with(JWT_ALGORITHM).build();
@@ -84,17 +85,11 @@ public class SecurityUtil {
         }
     }
 
-    private String buildScope(String roleName, @Nullable Set<String> permissions) {
-        List<String> scopes = new ArrayList<>();
-        if (roleName != null) {
-            scopes.add(roleName.toUpperCase());
-        }
-        if (permissions != null && !permissions.isEmpty()) {
-            scopes.addAll(permissions.stream()
-                    .map(String::toUpperCase)
-                    .toList());
-        }
-        return String.join(" ", scopes);
+    private String buildScope(List<String> permissions) {
+        return permissions == null ? "" : String.join(" ", permissions.stream()
+                .map(String::toUpperCase)
+                .toList());
     }
+
 
 }

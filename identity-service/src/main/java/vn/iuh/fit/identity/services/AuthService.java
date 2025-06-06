@@ -3,6 +3,7 @@ package vn.iuh.fit.identity.services;
 
 import reactor.core.publisher.Mono;
 import vn.iuh.fit.identity.domain.request.ReqSignInDTO;
+import vn.iuh.fit.identity.domain.response.ResAccountDTO;
 import vn.iuh.fit.identity.domain.response.ResSignInDTO;
 
 /**
@@ -19,4 +20,6 @@ public interface AuthService {
     Mono<ResSignInDTO> signIn(ReqSignInDTO reqSignInDTO);
 
     Mono<Boolean> introspect(String token);
+
+    Mono<ResAccountDTO> getAccount(String token);
 }

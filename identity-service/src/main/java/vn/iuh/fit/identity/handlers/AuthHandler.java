@@ -2,13 +2,19 @@ package vn.iuh.fit.identity.handlers;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseCookie;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.server.ServerRequest;
 import org.springframework.web.reactive.function.server.ServerResponse;
 import reactor.core.publisher.Mono;
 import vn.iuh.fit.identity.configurations.RequestValidator;
 import vn.iuh.fit.identity.domain.request.ReqSignInDTO;
+import vn.iuh.fit.identity.domain.response.ResAccountDTO;
 import vn.iuh.fit.identity.services.AuthService;
 import vn.iuh.fit.identity.services.grpc.FileGrpcClientService;
 
@@ -28,6 +34,8 @@ public class AuthHandler {
     private final FileGrpcClientService grpcClientService;
     private final RequestValidator validator;
     private final AuthService authService;
+    @Value("${spring.security.authentication.jwt.refresh-token-validity-in-seconds}")
+    private Long token;
 
     public Mono<ServerResponse> homeController(ServerRequest request) {
         return ServerResponse.ok().bodyValue("Hello Identity Service Reactive World from IUH Software Development Team!");
@@ -43,12 +51,23 @@ public class AuthHandler {
     }
 
     public Mono<ServerResponse> signIn(ServerRequest request) {
-
         return request.bodyToMono(ReqSignInDTO.class)
                 .flatMap(validator::validate)
                 .flatMap(authService::signIn)
-                .flatMap(resSignInDTO -> ServerResponse.ok()
-                        .bodyValue(resSignInDTO));
+                .flatMap(resSignInDTO -> {
+                    ResponseCookie cookie = ResponseCookie.from("session_token", resSignInDTO.getToken())
+                            .httpOnly(true)
+                            .path("/")
+                            .secure(false)
+                            .maxAge(token)
+                            .build();
+
+                    return ServerResponse.ok()
+                            .cookie(cookie)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .bodyValue(resSignInDTO);
+                })
+                .switchIfEmpty(ServerResponse.status(HttpStatus.BAD_REQUEST).build());
     }
 
     public Mono<ServerResponse> introspect(ServerRequest request) {
@@ -65,5 +84,18 @@ public class AuthHandler {
                         .contentType(MediaType.APPLICATION_JSON)
                         .bodyValue(false));
     }
+
+    public Mono<ServerResponse> getAccount(ServerRequest request) {
+        return request.principal()
+                .cast(JwtAuthenticationToken.class)
+                .flatMap(token -> {
+                    Jwt jwt = token.getToken();
+                    String username = jwt.getSubject();
+                    return authService.getAccount(username)
+                            .flatMap(dto -> ServerResponse.ok().bodyValue(dto))
+                            .switchIfEmpty(ServerResponse.notFound().build());
+                });
+    }
+
 
 }

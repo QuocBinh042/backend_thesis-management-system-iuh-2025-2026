@@ -14,15 +14,13 @@ import org.springframework.security.authentication.ReactiveAuthenticationManager
 import org.springframework.security.authentication.UserDetailsRepositoryReactiveAuthenticationManager;
 import org.springframework.security.config.annotation.web.reactive.EnableWebFluxSecurity;
 import org.springframework.security.config.web.server.ServerHttpSecurity;
-import org.springframework.security.core.userdetails.MapReactiveUserDetailsService;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.ReactiveUserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.*;
-import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
-import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
-import org.springframework.security.oauth2.server.resource.authentication.ReactiveJwtAuthenticationConverterAdapter;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.security.web.server.SecurityWebFilterChain;
 import org.springframework.security.web.server.util.matcher.PathPatternParserServerWebExchangeMatcher;
 import reactor.core.publisher.Mono;
@@ -30,6 +28,10 @@ import vn.iuh.fit.identity.utils.SecurityUtil;
 
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.List;
 
 /**
  * @author IUH Software Development Team
@@ -46,6 +48,9 @@ import javax.crypto.spec.SecretKeySpec;
 public class SecurityConfiguration {
     @Value("${spring.security.authentication.jwt.base64-secret}")
     private String jwtSecret;
+    String[] whiteList = {
+            "/api/v1/auth/signIn"
+    };
 
     @Bean
     @Order(Ordered.HIGHEST_PRECEDENCE)
@@ -53,7 +58,7 @@ public class SecurityConfiguration {
         http
                 .securityMatcher(new PathPatternParserServerWebExchangeMatcher("/api/**"))
                 .authorizeExchange(exchanges -> exchanges
-                        .pathMatchers("/api/v1/auth/signIn").permitAll()
+                        .pathMatchers(whiteList).permitAll()
                         .pathMatchers("/api/v1/auth").hasAuthority("STUDENT:SUBMIT-OUTLINE")
                         .anyExchange().authenticated()
                 )
@@ -131,12 +136,23 @@ public class SecurityConfiguration {
 
     @Bean
     public Converter<Jwt, Mono<AbstractAuthenticationToken>> jwtAuthenticationConverter() {
-        JwtGrantedAuthoritiesConverter jwtGrantedAuthoritiesConverter = new JwtGrantedAuthoritiesConverter();
-        jwtGrantedAuthoritiesConverter.setAuthorityPrefix("");
+        return jwt -> {
+            Collection<GrantedAuthority> authorities = new ArrayList<>();
 
-        JwtAuthenticationConverter jwtAuthenticationConverter = new JwtAuthenticationConverter();
-        jwtAuthenticationConverter.setJwtGrantedAuthoritiesConverter(jwtGrantedAuthoritiesConverter);
+            List<String> roles = jwt.getClaimAsStringList("roles");
+            if (roles != null) {
+                roles.forEach(role -> authorities.add(new SimpleGrantedAuthority("ROLE_" + role)));
+            }
 
-        return new ReactiveJwtAuthenticationConverterAdapter(jwtAuthenticationConverter);
+            String scope = jwt.getClaimAsString("scope");
+            if (scope != null && !scope.isBlank()) {
+                Arrays.stream(scope.split(" "))
+                        .filter(s -> !s.isBlank())
+                        .forEach(permission -> authorities.add(new SimpleGrantedAuthority(permission)));
+            }
+
+            return Mono.just(new JwtAuthenticationToken(jwt, authorities));
+        };
     }
+
 }

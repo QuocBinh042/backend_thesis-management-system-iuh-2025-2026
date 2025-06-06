@@ -19,6 +19,5 @@ import java.util.Optional;
 
 
 public interface PermissionRepository extends ReactiveMongoRepository<Permission, String> {
-
     Flux<Permission> findAll();
 }

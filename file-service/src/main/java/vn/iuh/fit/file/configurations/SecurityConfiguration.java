@@ -41,7 +41,7 @@ public class SecurityConfiguration {
         http
                 .securityMatcher(new PathPatternParserServerWebExchangeMatcher("/api/**"))
                 .authorizeExchange(exchanges -> exchanges
-                        .pathMatchers("/api/v1/file").hasAuthority("ADVISOR:CONFIRM-ADVISING")
+                        .pathMatchers("/api/v1/file").hasAuthority("STUDENT:REGISTER-TOPIC")
                         .anyExchange().authenticated()
                 )
                 .oauth2ResourceServer(oauth2 -> oauth2

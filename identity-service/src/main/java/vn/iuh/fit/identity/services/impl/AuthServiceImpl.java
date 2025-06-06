@@ -2,17 +2,25 @@ package vn.iuh.fit.identity.services.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.ResponseCookie;
 import org.springframework.security.authentication.ReactiveAuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextImpl;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
+import vn.iuh.fit.identity.domain.Role;
 import vn.iuh.fit.identity.domain.request.ReqSignInDTO;
+import vn.iuh.fit.identity.domain.response.ResAccountDTO;
 import vn.iuh.fit.identity.domain.response.ResSignInDTO;
 import vn.iuh.fit.identity.mappers.UserMapper;
 import vn.iuh.fit.identity.repositories.RoleRepository;
 import vn.iuh.fit.identity.repositories.UserRepository;
 import vn.iuh.fit.identity.services.AuthService;
 import vn.iuh.fit.identity.utils.SecurityUtil;
+
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * @author IUH Software Development Team
@@ -44,12 +52,34 @@ public class AuthServiceImpl implements AuthService {
                         userRepository.findByUsername(authentication.getName())
                                 .switchIfEmpty(Mono.error(new RuntimeException("User not found")))
                                 .flatMap(user ->
-                                        roleRepository.findById(user.getRole())
-                                                .switchIfEmpty(Mono.error(new RuntimeException("Role not found")))
-                                                .flatMap(role -> {
-                                                    log.info("role getPermissions: {}", role.getPermissions());
-                                                    String accessToken = securityUtil.createAccessToken(user, role.getName(), role.getPermissions());
-                                                    return Mono.just(userMapper.toResSignInDTO(user, role, accessToken));
+                                        roleRepository.findAllByNameIn(user.getRole())
+                                                .collectList()
+                                                .flatMap(roles -> {
+                                                    if (roles.isEmpty()) {
+                                                        return Mono.error(new RuntimeException("Role not found"));
+                                                    }
+                                                    List<String> permissions = roles.stream()
+                                                            .flatMap(role -> role.getPermissions().stream())
+                                                            .distinct()
+                                                            .toList();
+
+
+                                                    String accessToken = securityUtil.createAccessToken(
+                                                            user,
+                                                            roles.stream().map(Role::getName).collect(Collectors.toSet()),
+                                                            permissions
+                                                    );
+
+
+                                                    Set<String> roleNames = roles.stream()
+                                                            .map(Role::getName)
+                                                            .collect(Collectors.toSet());
+                                                    ResponseCookie cookie = ResponseCookie.from("session_token", accessToken)
+                                                            .httpOnly(true).path("/")
+                                                            .secure(false)
+                                                            .build();
+
+                                                    return Mono.just(userMapper.toResSignInDTO(user, roleNames, accessToken));
                                                 })
                                 )
                 );
@@ -79,4 +109,38 @@ public class AuthServiceImpl implements AuthService {
                     return Mono.just(false);
                 });
     }
+
+    @Override
+    public Mono<ResAccountDTO> getAccount(String username) {
+        log.info("Received account request with token: {}", username);
+
+        return userRepository.findByUsername(username)
+                .flatMap(user -> {
+                    if (user == null) {
+                        log.warn("User not found for username: {}", username);
+                        return Mono.error(new RuntimeException("User not found"));
+                    }
+
+                    return roleRepository.findAllByNameIn(user.getRole())
+                            .collectList()
+                            .map(roles -> {
+                                if (roles.isEmpty()) {
+                                    log.warn("No roles found for user: {}", username);
+                                    return userMapper.toResAccountDTO(user, Set.of(), Set.of());
+                                }
+
+                                Set<String> roleNames = roles.stream()
+                                        .map(Role::getName)
+                                        .collect(Collectors.toSet());
+
+                                Set<String> permissions = roles.stream()
+                                        .flatMap(role -> role.getPermissions().stream())
+                                        .collect(Collectors.toSet());
+
+                                return userMapper.toResAccountDTO(user, roleNames, permissions);
+                            });
+                })
+                .switchIfEmpty(Mono.error(new RuntimeException("User not found")));
+    }
+
 }
