@@ -1,4 +1,4 @@
-package vn.fit.iuh.thesis_service.domain;
+package vn.fit.iuh.thesis_service.domain.value;
 
 import lombok.Data;
 import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;

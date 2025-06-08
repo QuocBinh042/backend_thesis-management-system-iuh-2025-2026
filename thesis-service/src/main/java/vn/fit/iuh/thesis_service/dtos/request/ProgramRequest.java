@@ -1,9 +1,10 @@
 package vn.fit.iuh.thesis_service.dtos.request;
 
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
-import vn.fit.iuh.thesis_service.domain.ProgramConfigVersion;
-import vn.fit.iuh.thesis_service.domain.ProgramStrategy;
+import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
 
 import java.util.List;
 
@@ -17,10 +18,12 @@ import java.util.List;
  * @since 1.0
  */
 @Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class ProgramRequest {
-    private String id;
     private DegreeLevel degreeLevel;
-    private ProgramStrategy strategy;
-    private ProgramConfigVersion currentVersion;
-    private List<ProgramConfigVersion> versions;
+    private MasterTrack track;
+    private String name;
+    private String description;
+    private List<String> versionIds;
 }

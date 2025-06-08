@@ -1,6 +1,7 @@
 package vn.fit.iuh.thesis_service.mappers;
 
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 import vn.fit.iuh.thesis_service.domain.Program;
 import vn.fit.iuh.thesis_service.dtos.request.ProgramRequest;
 import vn.fit.iuh.thesis_service.dtos.response.ProgramResponse;
@@ -14,11 +15,18 @@ import vn.fit.iuh.thesis_service.dtos.response.ProgramResponse;
  * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
  * @since 1.0
  */
-@Mapper(componentModel = "spring")
+@Mapper(componentModel = "spring", uses = DateTimeMapper.class)
 public interface ProgramMapper {
-    Program toEntity(ProgramRequest dto);
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "createdAt", ignore = true)
+    @Mapping(target = "updatedAt", ignore = true)
+    @Mapping(target = "createdBy", ignore = true)
+    @Mapping(target = "updatedBy", ignore = true)
+    Program toEntity(ProgramRequest request);
 
-    ProgramResponse toResponse(Program entity);
+    @Mapping(target = "createdAt", source = "createdAt", qualifiedByName = "instantToLocalDateTime")
+    @Mapping(target = "updatedAt", source = "updatedAt", qualifiedByName = "instantToLocalDateTime")
+    ProgramResponse toResponse(Program program);
 
     ProgramRequest toRequest(Program entity);
 }

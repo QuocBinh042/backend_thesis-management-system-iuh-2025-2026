@@ -1,0 +1,25 @@
+package vn.fit.iuh.thesis_service.repositories;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.mongodb.repository.MongoRepository;
+import org.springframework.stereotype.Repository;
+import vn.fit.iuh.thesis_service.domain.Student;
+
+/**
+ * @author IUH Software Development Team
+ * @version 1.0
+ * @file StudentRepository.java
+ * @date 6/8/2025 4:47 PM
+ * @project Thesis Management System
+ * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
+ * @since 1.0
+ */
+@Repository
+public interface StudentRepository extends MongoRepository<Student, String> {
+    Page<Student> findByDepartmentId(String departmentId, Pageable pageable);
+    Page<Student> findByCohortId(String cohortId, Pageable pageable);
+    Page<Student> findBySupervisorId(String supervisorId, Pageable pageable);
+    Page<Student> findByRegisteredTopicId(String topicId, Pageable pageable);
+    boolean existsByEmail(String email);
+}

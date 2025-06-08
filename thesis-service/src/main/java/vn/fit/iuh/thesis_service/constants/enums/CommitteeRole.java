@@ -1,5 +1,8 @@
 package vn.fit.iuh.thesis_service.constants.enums;
 
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+
 /**
  * @author IUH Software Development Team
  * @version 1.0
@@ -9,10 +12,31 @@ package vn.fit.iuh.thesis_service.constants.enums;
  * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
  * @since 1.0
  */
+@Getter
+@AllArgsConstructor
 public enum CommitteeRole {
-    CHAIR,       // Chủ tịch
-    SECRETARY,   // Thư ký
-    REVIEWER,    // Phản biện
-    MEMBER,      // Thành viên
-    OTHER        // Vai trò khác (tùy chỉnh)
+
+    CHAIR("CT", "Chủ tịch"),
+    SECRETARY("TK", "Thư ký"),
+    REVIEWER("PB", "Phản biện"),
+    MEMBER("UV", "Ủy viên"),
+    OTHER("KHAC", "Vai trò khác");
+
+    private final String code;
+    private final String label;
+
+    public static CommitteeRole fromCode(String code) {
+        for (CommitteeRole role : values()) {
+            if (role.code.equalsIgnoreCase(code)) {
+                return role;
+            }
+        }
+        throw new IllegalArgumentException("Unknown CommitteeRole code: " + code);
+    }
+
+    @Override
+    public String toString() {
+        return label;
+    }
 }
+
