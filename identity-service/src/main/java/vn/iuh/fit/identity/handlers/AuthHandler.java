@@ -3,6 +3,7 @@ package vn.iuh.fit.identity.handlers;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpCookie;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseCookie;
@@ -16,6 +17,7 @@ import vn.iuh.fit.identity.configurations.RequestValidator;
 import vn.iuh.fit.identity.domain.request.ReqSignInDTO;
 import vn.iuh.fit.identity.services.AuthService;
 import vn.iuh.fit.identity.services.grpc.FileGrpcClientService;
+import vn.iuh.fit.identity.utils.SecurityUtil;
 
 import java.time.Instant;
 import java.util.Map;
@@ -37,7 +39,11 @@ public class AuthHandler {
     private final RequestValidator validator;
     private final AuthService authService;
     @Value("${spring.security.authentication.jwt.access-token-validity-in-seconds}")
-    private Long token;
+    private Long accessTokenValidityInSeconds;
+    @Value("${spring.security.authentication.jwt.refresh-token-validity-in-seconds}")
+    private Long refreshTokenValidityInSeconds;
+    private final SecurityUtil securityUtil;
+
 
     public Mono<ServerResponse> homeController(ServerRequest request) {
         return ServerResponse.ok().bodyValue("Hello Identity Service Reactive World from IUH Software Development Team!");
@@ -57,15 +63,23 @@ public class AuthHandler {
                 .flatMap(validator::validate)
                 .flatMap(authService::signIn)
                 .flatMap(resSignInDTO -> {
-                    ResponseCookie cookie = ResponseCookie.from("session_token", resSignInDTO.getToken())
+                    ResponseCookie refreshToken = ResponseCookie.from("refresh_token", resSignInDTO.getRefreshToken())
                             .httpOnly(true)
                             .path("/")
                             .secure(false)
-                            .maxAge(token)
+                            .maxAge(refreshTokenValidityInSeconds)
+                            .build();
+                    ResponseCookie accessCookie = ResponseCookie.from("access_token", resSignInDTO.getAccessToken())
+                            .httpOnly(true)
+                            .path("/")
+                            .secure(false)
+                            .maxAge(accessTokenValidityInSeconds)
                             .build();
 
+
                     return ServerResponse.ok()
-                            .cookie(cookie)
+                            .cookie(refreshToken)
+                            .cookie(accessCookie)
                             .contentType(MediaType.APPLICATION_JSON)
                             .bodyValue(resSignInDTO);
                 })
@@ -73,7 +87,11 @@ public class AuthHandler {
     }
 
     public Mono<ServerResponse> introspect(ServerRequest request) {
-        String token = request.headers().firstHeader("Authorization");
+        HttpCookie cookie = request.cookies().getFirst("access_token");
+        log.info("Introspecting token from cookie: {}", cookie);
+        String token = cookie != null ? cookie.getValue() : null;
+        log.info("Token extracted from cookie: {}", token);
+
 
         return authService.introspect(token)
                 .flatMap(result -> ServerResponse.ok()
@@ -90,6 +108,7 @@ public class AuthHandler {
                             ));
                 });
     }
+
 
     public Mono<ServerResponse> getAccount(ServerRequest request) {
         return request.principal()
@@ -136,39 +155,49 @@ public class AuthHandler {
     }
 
     public Mono<ServerResponse> refreshToken(ServerRequest request) {
-        return request.principal()
-                .cast(JwtAuthenticationToken.class)
-                .flatMap(access_token -> {
-                    Jwt jwt = access_token.getToken();
-                    String jti = jwt.getId();
-                    String sub = jwt.getSubject();
-                    Instant exp = jwt.getExpiresAt();
+        return Mono.justOrEmpty(request.cookies().getFirst("refresh_token"))
+                .map(HttpCookie::getValue)
+                .switchIfEmpty(Mono.error(new RuntimeException("Refresh token not found in cookies")))
+                .flatMap(refreshToken -> {
+                    return securityUtil.checkToken(refreshToken)
+                            .flatMap(jwt -> {
+                                if (jwt == null || jwt.getId() == null || jwt.getSubject() == null || jwt.getExpiresAt() == null) {
+                                    return ServerResponse.badRequest().bodyValue("Invalid refresh token payload");
+                                }
 
-                    if (jti == null || exp == null) {
-                        return ServerResponse.badRequest().bodyValue("Missing jti or exp in JWT");
-                    }
+                                String jti = jwt.getId();
+                                String sub = jwt.getSubject();
+                                Instant exp = jwt.getExpiresAt();
+                                Instant now = Instant.now();
+//                                long secondsLeft = exp.getEpochSecond() - now.getEpochSecond();
+//
+//                                if (secondsLeft > 60) {
+//                                    return ServerResponse.badRequest()
+//                                            .bodyValue("Refresh token vẫn còn hiệu lực, chưa cần làm mới.");
+//                                }
 
-                    Instant now = Instant.now();
-                    long secondsLeft = exp.getEpochSecond() - now.getEpochSecond();
+                                return authService.refreshToken(jti, sub, exp)
+                                        .flatMap(resSignInDTO -> {
+                                            ResponseCookie accessCookie = ResponseCookie.from("access_token", resSignInDTO.getAccessToken())
+                                                    .httpOnly(true)
+                                                    .path("/")
+                                                    .secure(false)
+                                                    .maxAge(accessTokenValidityInSeconds)
+                                                    .build();
 
-                    if (secondsLeft > 60) {
-                        return ServerResponse.badRequest()
-                                .bodyValue("Token vẫn còn hiệu lực, chưa cần làm mới.");
-                    }
+                                            ResponseCookie refreshCookie = ResponseCookie.from("refresh_token", resSignInDTO.getRefreshToken())
+                                                    .httpOnly(true)
+                                                    .path("/")
+                                                    .secure(false)
+                                                    .maxAge(refreshTokenValidityInSeconds)
+                                                    .build();
 
-                    return authService.refreshToken(jti, sub, exp)
-                            .flatMap(resSignInDTO -> {
-                                ResponseCookie cookie = ResponseCookie.from("session_token", resSignInDTO.getToken())
-                                        .httpOnly(true)
-                                        .path("/")
-                                        .secure(false)
-                                        .maxAge(token)
-                                        .build();
-
-                                return ServerResponse.ok()
-                                        .cookie(cookie)
-                                        .contentType(MediaType.APPLICATION_JSON)
-                                        .bodyValue(resSignInDTO);
+                                            return ServerResponse.ok()
+                                                    .cookie(accessCookie)
+                                                    .cookie(refreshCookie)
+                                                    .contentType(MediaType.APPLICATION_JSON)
+                                                    .bodyValue(resSignInDTO);
+                                        });
                             });
                 });
     }

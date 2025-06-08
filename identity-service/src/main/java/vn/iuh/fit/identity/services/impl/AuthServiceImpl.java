@@ -2,8 +2,8 @@ package vn.iuh.fit.identity.services.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.ReactiveRedisTemplate;
-import org.springframework.http.ResponseCookie;
 import org.springframework.security.authentication.ReactiveAuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.stereotype.Service;
@@ -44,6 +44,9 @@ public class AuthServiceImpl implements AuthService {
     private final UserMapper userMapper;
     private final ReactiveAuthenticationManager reactiveAuthenticationManager;
     private final ReactiveRedisTemplate<String, String> reactiveRedisTemplate;
+    @Value("${spring.security.authentication.jwt.refresh-token-validity-in-seconds}")
+    private Long refreshTokenValidityInSeconds;
+
 
     @Override
     public Mono<ResSignInDTO> signIn(ReqSignInDTO reqSignInDTO) {
@@ -51,41 +54,29 @@ public class AuthServiceImpl implements AuthService {
                 new UsernamePasswordAuthenticationToken(reqSignInDTO.getUsername(), reqSignInDTO.getPassword());
 
         return reactiveAuthenticationManager.authenticate(authenticationToken)
-                .flatMap(authentication ->
-                        userRepository.findByUsername(authentication.getName())
-                                .switchIfEmpty(Mono.error(new RuntimeException("User not found")))
-                                .flatMap(user ->
-                                        roleRepository.findAllByNameIn(user.getRole())
-                                                .collectList()
-                                                .flatMap(roles -> {
-                                                    if (roles.isEmpty()) {
-                                                        return Mono.error(new RuntimeException("Role not found"));
-                                                    }
-                                                    List<String> permissions = roles.stream()
-                                                            .flatMap(role -> role.getPermissions().stream())
-                                                            .distinct()
-                                                            .toList();
+                .flatMap(authentication -> userRepository.findByUsername(authentication.getName()))
+                .switchIfEmpty(Mono.error(new RuntimeException("User not found")))
+                .flatMap(user -> roleRepository.findAllByNameIn(user.getRole())
+                        .collectList()
+                        .flatMap(roles -> {
+                            if (roles.isEmpty()) {
+                                return Mono.error(new RuntimeException("Role not found"));
+                            }
 
+                            List<String> permissions = roles.stream()
+                                    .flatMap(role -> role.getPermissions().stream())
+                                    .distinct()
+                                    .toList();
 
-                                                    String accessToken = securityUtil.createAccessToken(
-                                                            user,
-                                                            roles.stream().map(Role::getName).collect(Collectors.toSet()),
-                                                            permissions
-                                                    );
+                            Set<String> roleNames = roles.stream()
+                                    .map(Role::getName)
+                                    .collect(Collectors.toSet());
 
+                            String accessToken = securityUtil.createAccessToken(user, roleNames, permissions);
+                            String refreshToken = securityUtil.createRefreshToken(user, roleNames, permissions);
 
-                                                    Set<String> roleNames = roles.stream()
-                                                            .map(Role::getName)
-                                                            .collect(Collectors.toSet());
-                                                    ResponseCookie cookie = ResponseCookie.from("session_token", accessToken)
-                                                            .httpOnly(true).path("/")
-                                                            .secure(false)
-                                                            .build();
-
-                                                    return Mono.just(userMapper.toResSignInDTO(user, roleNames, accessToken));
-                                                })
-                                )
-                );
+                            return Mono.just(userMapper.toResSignInDTO(user, roleNames, accessToken, refreshToken));
+                        }));
     }
 
 
@@ -96,17 +87,15 @@ public class AuthServiceImpl implements AuthService {
             log.warn("Token is null or empty");
             return Mono.error(new RuntimeException("Token is missing"));
         }
-        if (!token.startsWith("Bearer ")) {
-            log.warn("Token does not start with 'Bearer '");
-            return Mono.error(new RuntimeException("Token must start with Bearer"));
-        }
-
-        token = token.substring(7);
 
         return securityUtil.checkToken(token)
                 .map(jwt -> {
                     log.info("Token is valid for subject: {}", jwt.getSubject());
                     return true;
+                })
+                .onErrorResume(e -> {
+                    log.error("Token introspection failed: {}", e.getMessage());
+                    return Mono.just(false);
                 });
     }
 
@@ -175,9 +164,11 @@ public class AuthServiceImpl implements AuthService {
             return Mono.empty();
         }
 
+        Duration ttl = Duration.between(Instant.now(), exp);
+
         return reactiveRedisTemplate.opsForValue()
-                .set("refresh_blacklist_" + sub + "_" + jti, "1", Duration.between(Instant.now(), exp))
-                .doOnSuccess(ok -> log.info("Blacklisted refresh token for sub={} with jti={}, TTL={}", sub, jti, Duration.between(Instant.now(), exp)))
+                .set("refresh_blacklist_" + sub + "_" + jti, "1", ttl)
+                .doOnSuccess(ok -> log.info("Blacklisted old refresh token for sub={} with jti={}, TTL={}", sub, jti, ttl))
                 .then(userRepository.findByUsername(sub))
                 .flatMap(user -> {
                     if (user == null) {
@@ -201,15 +192,13 @@ public class AuthServiceImpl implements AuthService {
                                         .flatMap(role -> role.getPermissions().stream())
                                         .collect(Collectors.toList());
 
-                                String accessToken = securityUtil.createAccessToken(
-                                        user,
-                                        roleNames,
-                                        permissions
-                                );
+                                String accessToken = securityUtil.createAccessToken(user, roleNames, permissions);
+                                String refreshToken = securityUtil.createRefreshToken(user, roleNames, permissions);
 
-                                return Mono.just(userMapper.toResSignInDTO(user, roleNames, accessToken));
+                                return Mono.just(userMapper.toResSignInDTO(user, roleNames, accessToken, refreshToken));
                             });
                 });
     }
+
 
 }

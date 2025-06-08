@@ -38,6 +38,8 @@ public class SecurityUtil {
     private String jwtSecret;
     @Value("${spring.security.authentication.jwt.access-token-validity-in-seconds}")
     private Long accessTokenExpiration;
+    @Value("${spring.security.authentication.jwt.refresh-token-validity-in-seconds}")
+    private Long refreshTokenExpiration;
 
     private final ReactiveRedisTemplate<String, String> redisTemplate;
 
@@ -62,37 +64,72 @@ public class SecurityUtil {
         return this.jwtEncoder.encode(JwtEncoderParameters.from(jwsHeader, claims)).getTokenValue();
     }
 
+    public String createRefreshToken(User user, Set<String> roles, List<String> permissions) {
+        Instant now = Instant.now();
+        Instant validity = now.plus(refreshTokenExpiration, ChronoUnit.SECONDS);
+        String scope = buildScope(permissions);
+
+        JwtClaimsSet claims = JwtClaimsSet.builder()
+                .issuer("IUH-Development-Team")
+                .subject(user.getUsername())
+                .issuedAt(now)
+                .id(UUID.randomUUID().toString())
+                .expiresAt(validity)
+                .claim("roles", roles)
+                .claim("scope", scope)
+                .build();
+        JwsHeader jwsHeader = JwsHeader.with(JWT_ALGORITHM).build();
+        return this.jwtEncoder.encode(JwtEncoderParameters.from(jwsHeader, claims)).getTokenValue();
+    }
+
+
     private SecretKey getSecretKey() {
         byte[] keyBytes = Base64.from(jwtSecret).decode();
         return new SecretKeySpec(keyBytes, 0, keyBytes.length,
                 JWT_ALGORITHM.getName());
     }
 
-    public Mono<Jwt> checkToken(String token) {
-        JwtDecoder jwtDecoder = NimbusJwtDecoder
-                .withSecretKey(getSecretKey())
-                .macAlgorithm(JWT_ALGORITHM)
-                .build();
+//    public Mono<Jwt> checkToken(String token) {
+//        JwtDecoder jwtDecoder = NimbusJwtDecoder
+//                .withSecretKey(getSecretKey())
+//                .macAlgorithm(JWT_ALGORITHM)
+//                .build();
+//
+//        try {
+//            Jwt jwt = jwtDecoder.decode(token);
+//            String jti = jwt.getId();
+//            String sub = jwt.getSubject();
+//
+//            String key = "logout_blacklist_" + sub + "_" + jti;
+//            log.info("Checking blacklist with key: {}", key);
+//
+//            return redisTemplate.hasKey(key)
+//                    .flatMap(isBlacklisted -> {
+//                        if (Boolean.TRUE.equals(isBlacklisted)) {
+//                            return Mono.error(new RuntimeException("Token is blacklisted"));
+//                        }
+//                        return Mono.just(jwt);
+//                    });
+//
+//        } catch (Exception e) {
+//            log.error("Error decoding JWT token: {}", e.getMessage());
+//            return Mono.error(new RuntimeException("Invalid JWT token", e));
+//        }
+//    }
 
+    public Mono<Jwt> checkToken(String token) {
+        if (token == null || token.trim().isEmpty()) {
+            throw new RuntimeException("Access token is null or empty");
+        }
+        JwtDecoder jwtDecoder = NimbusJwtDecoder.withSecretKey(
+                getSecretKey()).macAlgorithm(JWT_ALGORITHM).build();
         try {
             Jwt jwt = jwtDecoder.decode(token);
-            String jti = jwt.getId();
-            String sub = jwt.getSubject();
-
-            String key = "logout_blacklist_" + sub + "_" + jti;
-            log.info("Checking blacklist with key: {}", key);
-
-            return redisTemplate.hasKey(key)
-                    .flatMap(isBlacklisted -> {
-                        if (Boolean.TRUE.equals(isBlacklisted)) {
-                            return Mono.error(new RuntimeException("Token is blacklisted"));
-                        }
-                        return Mono.just(jwt);
-                    });
-
+            log.info("Decoded JWT: {}", jwt);
+            return Mono.just(jwt);
         } catch (Exception e) {
             log.error("Error decoding JWT token: {}", e.getMessage());
-            return Mono.error(new RuntimeException("Invalid JWT token", e));
+            throw new RuntimeException("Invalid JWT token", e);
         }
     }
 
@@ -102,6 +139,4 @@ public class SecurityUtil {
                 .map(String::toUpperCase)
                 .toList());
     }
-
-
 }

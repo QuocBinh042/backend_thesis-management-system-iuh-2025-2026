@@ -42,5 +42,8 @@ public class ResSignInDTO {
     private Integer supervisorQuota;
     private boolean enabled;
     private Set<String> roles;
-    private String token;
+    @JsonInclude
+    private String accessToken;
+    @JsonInclude
+    private String refreshToken;
 }

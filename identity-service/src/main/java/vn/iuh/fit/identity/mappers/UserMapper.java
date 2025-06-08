@@ -25,9 +25,10 @@ public interface UserMapper {
     @Mappings({
             @Mapping(source = "user.id", target = "id"),
             @Mapping(source = "roles", target = "roles"),
-            @Mapping(source = "token", target = "token")
+            @Mapping(source = "accessToken", target = "accessToken"),
+            @Mapping(source = "refreshToken", target = "refreshToken")
     })
-    ResSignInDTO toResSignInDTO(User user, Set<String> roles, String token);
+    ResSignInDTO toResSignInDTO(User user, Set<String> roles, String accessToken, String refreshToken);
 
     @Mappings({
             @Mapping(source = "user.id", target = "id"),
