@@ -12,15 +12,20 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.server.ServerRequest;
 import org.springframework.web.reactive.function.server.ServerResponse;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import vn.iuh.fit.identity.configurations.RequestValidator;
+import vn.iuh.fit.identity.domain.Permission;
 import vn.iuh.fit.identity.domain.request.ReqSignInDTO;
+import vn.iuh.fit.identity.domain.response.ResRolesToPermissionsDTO;
+import vn.iuh.fit.identity.repositories.RoleRepository;
 import vn.iuh.fit.identity.services.AuthService;
 import vn.iuh.fit.identity.services.grpc.FileGrpcClientService;
 import vn.iuh.fit.identity.utils.SecurityUtil;
 
 import java.time.Instant;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * @author IUH Software Development Team
@@ -43,6 +48,7 @@ public class AuthHandler {
     @Value("${spring.security.authentication.jwt.refresh-token-validity-in-seconds}")
     private Long refreshTokenValidityInSeconds;
     private final SecurityUtil securityUtil;
+    private final RoleRepository roleRepository;
 
 
     public Mono<ServerResponse> homeController(ServerRequest request) {
@@ -200,6 +206,12 @@ public class AuthHandler {
                                         });
                             });
                 });
+    }
+
+    public Mono<ServerResponse> getRolesToPermissions(ServerRequest request) {
+        return ServerResponse.ok()
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(authService.getRolesToPermissions(), ResRolesToPermissionsDTO.class);
     }
 
 

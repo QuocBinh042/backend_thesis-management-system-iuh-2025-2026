@@ -6,6 +6,7 @@ import org.mapstruct.Mapping;
 import org.mapstruct.Mappings;
 import vn.iuh.fit.identity.domain.User;
 import vn.iuh.fit.identity.domain.response.ResAccountDTO;
+import vn.iuh.fit.identity.domain.response.ResRolesToPermissionsDTO;
 import vn.iuh.fit.identity.domain.response.ResSignInDTO;
 
 import java.util.Set;
@@ -36,6 +37,8 @@ public interface UserMapper {
             @Mapping(source = "permissions", target = "permissions")
     })
     ResAccountDTO toResAccountDTO(User user, Set<String> roleNames, Set<String> permissions);
+
+    ResRolesToPermissionsDTO toResRolesToPermissionsDTO(String name, Set<String> permissions);
 
 }
 

@@ -39,6 +39,7 @@ public class CustomGlobalFilter implements GlobalFilter, Ordered {
             "/api/v1/auth/signIn",
             "/api/v1/auth/refresh",
             "/api/v1/auth/introspect",
+            "/api/v1/auth/roles-to-permissions",
     };
 
     /**

@@ -38,6 +38,7 @@ public class RouteConfiguration {
                         .andRoute(GET("/account"), authHandler::getAccount)
                         .andRoute(POST("/signOut"), authHandler::signOut)
                         .andRoute(POST("/refresh"), authHandler::refreshToken)
+                        .andRoute(GET("/roles-to-permissions"), authHandler::getRolesToPermissions)
         );
     }
 

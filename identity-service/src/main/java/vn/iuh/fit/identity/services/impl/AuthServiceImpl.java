@@ -7,10 +7,13 @@ import org.springframework.data.redis.core.ReactiveRedisTemplate;
 import org.springframework.security.authentication.ReactiveAuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.stereotype.Service;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+import vn.iuh.fit.identity.domain.Permission;
 import vn.iuh.fit.identity.domain.Role;
 import vn.iuh.fit.identity.domain.request.ReqSignInDTO;
 import vn.iuh.fit.identity.domain.response.ResAccountDTO;
+import vn.iuh.fit.identity.domain.response.ResRolesToPermissionsDTO;
 import vn.iuh.fit.identity.domain.response.ResSignInDTO;
 import vn.iuh.fit.identity.mappers.UserMapper;
 import vn.iuh.fit.identity.repositories.RoleRepository;
@@ -198,6 +201,12 @@ public class AuthServiceImpl implements AuthService {
                                 return Mono.just(userMapper.toResSignInDTO(user, roleNames, accessToken, refreshToken));
                             });
                 });
+    }
+
+    @Override
+    public Flux<ResRolesToPermissionsDTO> getRolesToPermissions() {
+        return roleRepository.findAll()
+                .map(role -> userMapper.toResRolesToPermissionsDTO(role.getName(), role.getPermissions()));
     }
 
 
