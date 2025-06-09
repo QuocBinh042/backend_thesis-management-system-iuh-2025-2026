@@ -8,6 +8,7 @@ import org.springframework.data.mongodb.core.mapping.Field;
 import vn.iuh.fit.identity.constants.ProgramEnum;
 
 import java.time.LocalDate;
+import java.util.Set;
 
 /**
  * @author IUH Software Development Team
@@ -40,6 +41,9 @@ public class ResSignInDTO {
     private String academicTitle;
     private Integer supervisorQuota;
     private boolean enabled;
-    private String role;
-    private String token;
+    private Set<String> roles;
+    @JsonInclude
+    private String accessToken;
+    @JsonInclude
+    private String refreshToken;
 }

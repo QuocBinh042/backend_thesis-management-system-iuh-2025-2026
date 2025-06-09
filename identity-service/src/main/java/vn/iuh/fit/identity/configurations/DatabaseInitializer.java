@@ -367,81 +367,66 @@ public class DatabaseInitializer implements CommandLineRunner {
                     System.out.println("No permissions found, initializing with default permissions...");
 
                     return permissionRepository.saveAll(Set.of(
-                            Permission.builder().name("student:read").description("Xem thông tin cá nhân").build(),
-                            Permission.builder().name("student:update").description("Cập nhật thông tin cá nhân").build(),
-                            Permission.builder().name("student:register-advisor").description("Đăng ký người hướng dẫn").build(),
-                            Permission.builder().name("student:register-topic").description("Đăng ký đề tài").build(),
-                            Permission.builder().name("student:submit-outline").description("Nộp đề cương").build(),
-                            Permission.builder().name("student:upload-documents").description("Upload tài liệu minh chứng").build(),
-                            Permission.builder().name("student:submit-progress").description("Nộp báo cáo tiến độ").build(),
-                            Permission.builder().name("student:register-defense").description("Đăng ký bảo vệ").build(),
-                            Permission.builder().name("student:submit-application").description("Gửi đơn từ").build(),
-                            Permission.builder().name("student:view-progress").description("Xem tiến độ").build(),
-                            Permission.builder().name("student:view-notifications").description("Xem thông báo").build(),
+                            // Sinh viên
+                            Permission.builder().name("student:read").description("Xem thông tin cá nhân").module("STUDENT").build(),
+                            Permission.builder().name("student:update").description("Cập nhật thông tin cá nhân").module("STUDENT").build(),
+                            Permission.builder().name("student:register-advisor").description("Đăng ký người hướng dẫn").module("STUDENT").build(),
+                            Permission.builder().name("student:register-topic").description("Đăng ký đề tài").module("STUDENT").build(),
+                            Permission.builder().name("student:submit-outline").description("Nộp đề cương").module("STUDENT").build(),
+                            Permission.builder().name("student:upload-documents").description("Upload tài liệu minh chứng").module("STUDENT").build(),
+                            Permission.builder().name("student:submit-progress").description("Nộp báo cáo tiến độ").module("STUDENT").build(),
+                            Permission.builder().name("student:register-defense").description("Đăng ký bảo vệ").module("STUDENT").build(),
+                            Permission.builder().name("student:submit-application").description("Gửi đơn từ").module("STUDENT").build(),
+                            Permission.builder().name("student:view-progress").description("Xem tiến độ").module("STUDENT").build(),
+                            Permission.builder().name("student:view-notifications").description("Xem thông báo").module("STUDENT").build(),
 
                             // Giảng viên
-                            Permission.builder().name("advisor:read").description("Xem thông tin cá nhân").build(),
-                            Permission.builder().name("advisor:view-students").description("Xem danh sách học viên").build(),
-                            Permission.builder().name("advisor:confirm-advising").description("Xác nhận hướng dẫn").build(),
-                            Permission.builder().name("advisor:comment-outline").description("Nhận xét đề cương").build(),
-                            Permission.builder().name("advisor:comment-progress").description("Nhận xét tiến độ").build(),
-                            Permission.builder().name("advisor:view-schedules").description("Xem lịch bảo vệ").build(),
+                            Permission.builder().name("advisor:read").description("Xem thông tin cá nhân").module("ADVISOR").build(),
+                            Permission.builder().name("advisor:view-students").description("Xem danh sách học viên").module("ADVISOR").build(),
+                            Permission.builder().name("advisor:confirm-advising").description("Xác nhận hướng dẫn").module("ADVISOR").build(),
+                            Permission.builder().name("advisor:comment-outline").description("Nhận xét đề cương").module("ADVISOR").build(),
+                            Permission.builder().name("advisor:comment-progress").description("Nhận xét tiến độ").module("ADVISOR").build(),
+                            Permission.builder().name("advisor:view-schedules").description("Xem lịch bảo vệ").module("ADVISOR").build(),
 
                             // Hội đồng
-                            Permission.builder().name("council:review-outline").description("Phản biện đề cương").build(),
-                            Permission.builder().name("council:evaluate-defense").description("Đánh giá bảo vệ").build(),
-                            Permission.builder().name("council:enter-results").description("Nhập kết quả bảo vệ ").build(),
+                            Permission.builder().name("council:review-outline").description("Phản biện đề cương").module("COUNCIL").build(),
+                            Permission.builder().name("council:evaluate-defense").description("Đánh giá bảo vệ").module("COUNCIL").build(),
+                            Permission.builder().name("council:enter-results").description("Nhập kết quả bảo vệ ").module("COUNCIL").build(),
+
                             // Khoa
-                            Permission.builder().name("department:manage-students").description("Quản lý học viên").build(),
-                            Permission.builder().name("department:assign-advisor").description("Phân công người hướng dẫn").build(),
-                            Permission.builder().name("department:approve-advisor").description("Duyệt người hướng dẫn").build(),
-                            Permission.builder().name("department:approve-topic").description("Duyệt đề tài").build(),
-                            Permission.builder().name("department:approve-outline").description("Duyệt đề cương").build(),
-                            Permission.builder().name("department:approve-defense").description("Duyệt bảo vệ").build(),
-                            Permission.builder().name("department:manage-councils").description("Quản lý hội đồng").build(),
-                            Permission.builder().name("department:schedule-defense").description("Lên lịch bảo vệ").build(),
-                            Permission.builder().name("department:enter-results").description("Nhập kết quả bảo vệ").build(),
-                            Permission.builder().name("department:generate-reports").description("Tạo báo cáo").build(),
+                            Permission.builder().name("department:manage-students").description("Quản lý học viên").module("DEPARTMENT").build(),
+                            Permission.builder().name("department:assign-advisor").description("Phân công người hướng dẫn").module("DEPARTMENT").build(),
+                            Permission.builder().name("department:approve-advisor").description("Duyệt người hướng dẫn").module("DEPARTMENT").build(),
+                            Permission.builder().name("department:approve-topic").description("Duyệt đề tài").module("DEPARTMENT").build(),
+                            Permission.builder().name("department:approve-outline").description("Duyệt đề cương").module("DEPARTMENT").build(),
+                            Permission.builder().name("department:approve-defense").description("Duyệt bảo vệ").module("DEPARTMENT").build(),
+                            Permission.builder().name("department:manage-councils").description("Quản lý hội đồng").module("DEPARTMENT").build(),
+                            Permission.builder().name("department:schedule-defense").description("Lên lịch bảo vệ").module("DEPARTMENT").build(),
+                            Permission.builder().name("department:enter-results").description("Nhập kết quả bảo vệ").module("DEPARTMENT").build(),
+                            Permission.builder().name("department:generate-reports").description("Tạo báo cáo").module("DEPARTMENT").build(),
+
                             // Viện SĐH
-                            Permission.builder().name("institute:manage-students").description("Quản lý học viên toàn trường").build(),
-                            Permission.builder().name("institute:approve-councils").description("Duyệt hội đồng").build(),
-                            Permission.builder().name("institute:manage-defense").description("Quản lý bảo vệ cấp Trường").build(),
-                            Permission.builder().name("institute:enter-results").description("Nhập kết quả cấp Trường").build(),
-                            Permission.builder().name("institute:generate-reports").description("Tạo báo cáo tổng hợp").build(),
-                            Permission.builder().name("institute:import-data").description("Import dữ liệu").build(),
-                            Permission.builder().name("institute:export-data").description("Xuất dữ liệu").build(),
+                            Permission.builder().name("institute:manage-students").description("Quản lý học viên toàn trường").module("INSTITUTE").build(),
+                            Permission.builder().name("institute:approve-councils").description("Duyệt hội đồng").module("INSTITUTE").build(),
+                            Permission.builder().name("institute:manage-defense").description("Quản lý bảo vệ cấp Trường").module("INSTITUTE").build(),
+                            Permission.builder().name("institute:enter-results").description("Nhập kết quả cấp Trường").module("INSTITUTE").build(),
+                            Permission.builder().name("institute:generate-reports").description("Tạo báo cáo tổng hợp").module("INSTITUTE").build(),
+                            Permission.builder().name("institute:import-data").description("Import dữ liệu").module("INSTITUTE").build(),
+                            Permission.builder().name("institute:export-data").description("Xuất dữ liệu").module("INSTITUTE").build(),
+
                             // Hệ thống/Admin
-                            Permission.builder().name("user:create").description("Tạo người dùng").build(),
-                            Permission.builder().name("user:read").description("Xem thông tin người dùng").build(),
-                            Permission.builder().name("user:update").description("Cập nhật người dùng").build(),
-                            Permission.builder().name("user:delete").description("Xóa người dùng").build(),
-                            Permission.builder().name("role:assign").description("Gán vai trò").build(),
-                            Permission.builder().name("permission:manage").description("Quản lý quyền").build(),
-                            Permission.builder().name("system:configure").description("Cấu hình hệ thống").build(),
-                            Permission.builder().name("system:backup").description("Sao lưu dữ liệu").build()
+                            Permission.builder().name("user:create").description("Tạo người dùng").module("SYSTEM").build(),
+                            Permission.builder().name("user:read").description("Xem thông tin người dùng").module("SYSTEM").build(),
+                            Permission.builder().name("user:update").description("Cập nhật người dùng").module("SYSTEM").build(),
+                            Permission.builder().name("user:delete").description("Xóa người dùng").module("SYSTEM").build(),
+                            Permission.builder().name("role:assign").description("Gán vai trò").module("SYSTEM").build(),
+                            Permission.builder().name("permission:manage").description("Quản lý quyền").module("SYSTEM").build(),
+                            Permission.builder().name("system:configure").description("Cấu hình hệ thống").module("SYSTEM").build(),
+                            Permission.builder().name("system:backup").description("Sao lưu dữ liệu").module("SYSTEM").build()
                     )).then();
                 });
     }
 
-    //    private Mono<Void> initializeRoles() {
-//        return roleRepository.count()
-//                .flatMap(count -> {
-//                    if (count > 0) return Mono.empty();
-//                    System.out.println("No roles found, initializing with default roles...");
-//                    return roleRepository.saveAll(Set.of(
-//                            Role.builder().name("STUDENT").description("Học viên").build(),
-//                            Role.builder().name("LECTURER_ADVISOR").description("Giảng viên hướng dẫn").build(),
-//                            Role.builder().name("LECTURER_REVIEWER").description("Giảng viên phản biện").build(),
-//                            Role.builder().name("LECTURER_SECRETARY").description("Thư ký hội đồng").build(),
-//                            Role.builder().name("LECTURER_PRESIDENT").description("Chủ tịch hội đồng").build(),
-//                            Role.builder().name("DEPARTMENT_STAFF").description("Giáo vụ khoa").build(),
-//                            Role.builder().name("HEAD_OF_DEPARTMENT").description("Trưởng khoa").build(),
-//                            Role.builder().name("POSTGRADUATE_STAFF").description("Giáo vụ sau đại học").build(),
-//                            Role.builder().name("POSTGRADUATE_MANAGER").description("Trưởng phòng SĐH").build(),
-//                            Role.builder().name("SUPER_ADMIN").description("Quản trị hệ thống").build()
-//                    )).then();
-//                });
-//    }
     private Mono<Void> initializeRoles() {
         return roleRepository.count()
                 .flatMap(count -> {
@@ -585,7 +570,7 @@ public class DatabaseInitializer implements CommandLineRunner {
                                         .fullName("Administrator")
                                         .password(passwordEncoder.encode("123456"))
                                         .enabled(true)
-                                        .role(superAdminRole.getId())
+                                        .role(Set.of("SUPER_ADMIN", "POSTGRADUATE_STAFF"))
                                         .build();
 
                                 User student = User.builder()
@@ -598,7 +583,7 @@ public class DatabaseInitializer implements CommandLineRunner {
                                         .startDate(LocalDate.of(2023, 9, 1))
                                         .enabled(true)
                                         .password(passwordEncoder.encode("123456"))
-                                        .role(masterStudentRole.getId())
+                                        .role(Set.of("STUDENT"))
                                         .build();
 
 

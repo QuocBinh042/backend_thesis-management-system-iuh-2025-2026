@@ -1,9 +1,14 @@
 package vn.iuh.fit.identity.services;
 
 
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import vn.iuh.fit.identity.domain.request.ReqSignInDTO;
+import vn.iuh.fit.identity.domain.response.ResAccountDTO;
+import vn.iuh.fit.identity.domain.response.ResRolesToPermissionsDTO;
 import vn.iuh.fit.identity.domain.response.ResSignInDTO;
+
+import java.time.Instant;
 
 /**
  * @author IUH Software Development Team
@@ -19,4 +24,12 @@ public interface AuthService {
     Mono<ResSignInDTO> signIn(ReqSignInDTO reqSignInDTO);
 
     Mono<Boolean> introspect(String token);
+
+    Mono<ResAccountDTO> getAccount(String token);
+
+    Mono<Void> signOut(String jti, String sub, Instant exp);
+
+    Mono<ResSignInDTO> refreshToken(String jti, String sub, Instant exp);
+
+    Mono<ResRolesToPermissionsDTO> getRolesToPermissions();
 }

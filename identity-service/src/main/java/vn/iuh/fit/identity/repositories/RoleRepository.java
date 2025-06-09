@@ -3,10 +3,12 @@ package vn.iuh.fit.identity.repositories;
 
 import org.springframework.data.mongodb.repository.ReactiveMongoRepository;
 import org.springframework.stereotype.Repository;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import vn.iuh.fit.identity.domain.Role;
 
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * @author IUH Software Development Team
@@ -19,5 +21,7 @@ import java.util.Optional;
  */
 
 public interface RoleRepository extends ReactiveMongoRepository<Role, String> {
+    Flux<Role> findAllByNameIn(Set<String> names);
+
     Mono<Role> findByName(String name);
 }

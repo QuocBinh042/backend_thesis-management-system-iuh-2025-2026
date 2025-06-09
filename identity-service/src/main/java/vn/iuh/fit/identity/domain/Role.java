@@ -21,7 +21,7 @@ import java.util.Set;
 @AllArgsConstructor
 @Builder
 @Document(collection = "roles")
-public class Role {
+public class Role extends Auditable {
     @Id
     private String id;
     private String name;
@@ -29,5 +29,9 @@ public class Role {
     private String description;
 
     private Set<String> permissions;
+
+    public String getName() {
+        return name;
+    }
 
 }
