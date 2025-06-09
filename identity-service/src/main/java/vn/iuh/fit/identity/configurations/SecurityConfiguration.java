@@ -75,7 +75,7 @@ public class SecurityConfiguration {
                 .securityMatcher(new PathPatternParserServerWebExchangeMatcher("/api/**"))
                 .authorizeExchange(exchanges -> exchanges
                         .pathMatchers(whiteList).permitAll()
-                        .pathMatchers("/api/v1/auth").hasRole("STUDENT")
+                        .pathMatchers("/api/v1/auth").hasAuthority("STUDENT:READ")
                         .pathMatchers("/api/v1/user/**").hasRole("SUPER_ADMIN")
                         .anyExchange().authenticated()
                 )

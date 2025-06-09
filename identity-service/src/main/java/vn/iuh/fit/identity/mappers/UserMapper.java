@@ -38,7 +38,6 @@ public interface UserMapper {
     })
     ResAccountDTO toResAccountDTO(User user, Set<String> roleNames, Set<String> permissions);
 
-    ResRolesToPermissionsDTO toResRolesToPermissionsDTO(String name, Set<String> permissions);
 
 }
 

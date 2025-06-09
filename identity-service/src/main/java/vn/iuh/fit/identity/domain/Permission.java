@@ -26,9 +26,15 @@ public class Permission extends Auditable {
     @Id
     private String id;
     private String name;
+    private String module;
     private String description;
 
     public String getName() {
         return name;
     }
+
+    public String getModule() {
+        return module;
+    }
+
 }

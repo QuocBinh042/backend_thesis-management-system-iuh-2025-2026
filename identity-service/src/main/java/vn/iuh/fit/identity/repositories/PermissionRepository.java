@@ -6,6 +6,7 @@ import reactor.core.publisher.Flux;
 import vn.iuh.fit.identity.domain.Permission;
 
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * @author IUH Software Development Team
@@ -20,4 +21,6 @@ import java.util.Optional;
 
 public interface PermissionRepository extends ReactiveMongoRepository<Permission, String> {
     Flux<Permission> findAll();
+
+    Flux<Permission> findByNameIn(Set<String> names);
 }

@@ -31,5 +31,5 @@ public interface AuthService {
 
     Mono<ResSignInDTO> refreshToken(String jti, String sub, Instant exp);
 
-    Flux<ResRolesToPermissionsDTO> getRolesToPermissions();
+    Mono<ResRolesToPermissionsDTO> getRolesToPermissions();
 }

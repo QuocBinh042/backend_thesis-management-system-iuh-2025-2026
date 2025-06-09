@@ -49,7 +49,7 @@ public class SecurityConfiguration {
         http
                 .securityMatcher(new PathPatternParserServerWebExchangeMatcher("/api/**"))
                 .authorizeExchange(exchanges -> exchanges
-                        .pathMatchers("/api/v1/file").hasRole("STUDENT")
+                        .pathMatchers("/api/v1/file").hasAuthority("INSTITUTE:MANAGE-STUDENTS")
                         .anyExchange().authenticated()
                 )
                 .oauth2ResourceServer(oauth2 -> oauth2

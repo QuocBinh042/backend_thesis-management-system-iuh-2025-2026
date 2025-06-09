@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -22,6 +23,6 @@ import java.util.Set;
 @AllArgsConstructor
 @NoArgsConstructor
 public class ResRolesToPermissionsDTO {
-    private String name;
-    private Set<String> permissions;
+    private Map<String, Set<String>> modules;
+    private Set<String> roles;
 }

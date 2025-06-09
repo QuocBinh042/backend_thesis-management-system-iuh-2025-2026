@@ -16,6 +16,7 @@ import vn.iuh.fit.identity.domain.response.ResAccountDTO;
 import vn.iuh.fit.identity.domain.response.ResRolesToPermissionsDTO;
 import vn.iuh.fit.identity.domain.response.ResSignInDTO;
 import vn.iuh.fit.identity.mappers.UserMapper;
+import vn.iuh.fit.identity.repositories.PermissionRepository;
 import vn.iuh.fit.identity.repositories.RoleRepository;
 import vn.iuh.fit.identity.repositories.UserRepository;
 import vn.iuh.fit.identity.services.AuthService;
@@ -23,7 +24,9 @@ import vn.iuh.fit.identity.utils.SecurityUtil;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -50,6 +53,7 @@ public class AuthServiceImpl implements AuthService {
     @Value("${spring.security.authentication.jwt.refresh-token-validity-in-seconds}")
     private Long refreshTokenValidityInSeconds;
 
+    private final PermissionRepository permissionRepository;
 
     @Override
     public Mono<ResSignInDTO> signIn(ReqSignInDTO reqSignInDTO) {
@@ -204,9 +208,25 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
-    public Flux<ResRolesToPermissionsDTO> getRolesToPermissions() {
-        return roleRepository.findAll()
-                .map(role -> userMapper.toResRolesToPermissionsDTO(role.getName(), role.getPermissions()));
+    public Mono<ResRolesToPermissionsDTO> getRolesToPermissions() {
+        Mono<Map<String, Set<String>>> modulesMono = permissionRepository.findAll()
+                .collectMultimap(Permission::getModule, Permission::getName)
+                .map(map -> map.entrySet().stream()
+                        .collect(Collectors.toMap(
+                                Map.Entry::getKey,
+                                e -> new HashSet<>(e.getValue())
+                        ))
+                );
+
+        Mono<Set<String>> rolesMono = roleRepository.findAll()
+                .map(Role::getName)
+                .collect(Collectors.toSet());
+
+        return Mono.zip(modulesMono, rolesMono)
+                .map(tuple -> new ResRolesToPermissionsDTO(
+                        tuple.getT1(),
+                        tuple.getT2()
+                ));
     }
 
 
