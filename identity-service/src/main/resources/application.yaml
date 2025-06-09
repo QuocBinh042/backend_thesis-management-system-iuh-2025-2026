@@ -16,7 +16,7 @@ spring:
       jwt:
         # openssl rand -base64 64
         base64-secret: YTwQoI5e3OjbPsvbRgXFdbGAz3ML2jTezUQTD0CO82VOl/ZrzSyJvQ5b6t1YyS9bqiT4jA1bny2MhHn4RNcu9A==
-        access-token-validity-in-seconds: 60
+        access-token-validity-in-seconds: 86400
         refresh-token-validity-in-seconds: 2592000
   grpc:
     server:
