@@ -1,9 +1,14 @@
 package vn.fit.iuh.thesis_service.repositories;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.stereotype.Repository;
 import vn.fit.iuh.thesis_service.domain.Program;
+import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
+import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
 
+import java.util.List;
 
 /**
  * @author IUH Software Development Team
@@ -17,4 +22,8 @@ import vn.fit.iuh.thesis_service.domain.Program;
 
 @Repository
 public interface ProgramRepository extends MongoRepository<Program, String> {
+    Page<Program> findByDegreeLevel(DegreeLevel degreeLevel, Pageable pageable);
+    Page<Program> findByTrack(MasterTrack track, Pageable pageable);
+    List<Program> findByVersionIdsContaining(String versionId);
+    boolean existsByName(String name);
 }

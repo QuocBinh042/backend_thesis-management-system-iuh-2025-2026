@@ -1,14 +1,15 @@
 package vn.fit.iuh.thesis_service.controllers;
 
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import vn.fit.iuh.thesis_service.constants.AppConstants;
+import vn.fit.iuh.thesis_service.dtos.request.ProgramRequest;
+import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.ProgramResponse;
 import vn.fit.iuh.thesis_service.services.ProgramService;
-
-import java.util.List;
 
 /**
  * @author IUH Software Development Team
@@ -19,18 +20,45 @@ import java.util.List;
  * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
  * @since 1.0
  */
-@Slf4j
 @RestController
-@RequestMapping ("/api/v1/programs")
+@RequestMapping("/api/v1/programs")
 @RequiredArgsConstructor
 public class ProgramController {
     private final ProgramService programService;
 
-    @GetMapping
-    public List<ProgramResponse> getAllPrograms() {
-        List<ProgramResponse> data = programService.getAllPrograms();
-        log.info("getAllPrograms: {}", data.size());
-        return data;
+    @PostMapping
+    public ResponseEntity<ProgramResponse> create(@RequestBody ProgramRequest request) {
+        return ResponseEntity.ok(programService.create(request));
     }
 
+    @PutMapping("/{id}")
+    public ResponseEntity<ProgramResponse> update(@PathVariable String id, @RequestBody ProgramRequest request) {
+        return ResponseEntity.ok(programService.update(id, request));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable String id) {
+        programService.delete(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<ProgramResponse> findById(@PathVariable String id) {
+        return ResponseEntity.ok(programService.findById(id));
+    }
+
+    @GetMapping
+    public ResponseEntity<PaginationResponse<ProgramResponse>> findAll(
+            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
+        return ResponseEntity.ok(programService.findAll(page, pageSize));
+    }
+
+    @GetMapping("/degree-level/{degreeLevel}")
+    public ResponseEntity<PaginationResponse<ProgramResponse>> findByDegreeLevel(
+            @PathVariable String degreeLevel,
+            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
+        return ResponseEntity.ok(programService.findByDegreeLevel(degreeLevel, page, pageSize));
+    }
 }

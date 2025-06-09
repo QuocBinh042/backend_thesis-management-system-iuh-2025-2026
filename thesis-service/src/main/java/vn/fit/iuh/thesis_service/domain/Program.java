@@ -7,6 +7,7 @@ import lombok.Setter;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
+import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
 
 import java.util.List;
 
@@ -25,12 +26,18 @@ import java.util.List;
 @NoArgsConstructor
 @Getter
 @Setter
-public class Program extends Auditable{
+public class Program extends Auditable {
     @Id
     private String id;
+
     private DegreeLevel degreeLevel;
 
-    private ProgramStrategy strategy;
-    private ProgramConfigVersion currentVersion;
-    private List<ProgramConfigVersion> versions;
+    private MasterTrack track;
+
+    private String name;
+
+    private String description;
+
+    private List<String> versionIds;
+
 }
