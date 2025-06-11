@@ -22,7 +22,7 @@ import vn.fit.iuh.thesis_service.dtos.response.ProgramVersionResponse;
 import vn.fit.iuh.thesis_service.services.ProgramVersionService;
 
 @RestController
-@RequestMapping("/api/v1/program-versions")
+@RequestMapping("/program-versions")
 @RequiredArgsConstructor
 public class ProgramVersionController {
     private final ProgramVersionService programVersionService;

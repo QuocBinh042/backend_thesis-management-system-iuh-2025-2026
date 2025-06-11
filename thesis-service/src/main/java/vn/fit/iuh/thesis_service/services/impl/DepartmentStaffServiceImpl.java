@@ -8,10 +8,12 @@ import org.springframework.stereotype.Service;
 import vn.fit.iuh.thesis_service.domain.DepartmentStaff;
 import vn.fit.iuh.thesis_service.dtos.request.DepartmentStaffRequest;
 import vn.fit.iuh.thesis_service.dtos.response.DepartmentStaffResponse;
+import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
 import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;
 import vn.fit.iuh.thesis_service.mappers.DepartmentStaffMapper;
 import vn.fit.iuh.thesis_service.repositories.DepartmentStaffRepository;
 import vn.fit.iuh.thesis_service.services.DepartmentStaffService;
+import vn.fit.iuh.thesis_service.services.PaginationService;
 
 /**
  * @author IUH Software Development Team
@@ -28,6 +30,7 @@ import vn.fit.iuh.thesis_service.services.DepartmentStaffService;
 public class DepartmentStaffServiceImpl implements DepartmentStaffService {
     private final DepartmentStaffRepository departmentStaffRepository;
     private final DepartmentStaffMapper departmentStaffMapper;
+    private final PaginationService paginationService;
 
     @Override
     public DepartmentStaffResponse create(DepartmentStaffRequest request) {
@@ -97,26 +100,26 @@ public class DepartmentStaffServiceImpl implements DepartmentStaffService {
     }
 
     @Override
-    public Page<DepartmentStaffResponse> findAll(Pageable pageable) {
-        log.info("Finding all department staff with page: {}, size: {}", pageable.getPageNumber(), pageable.getPageSize());
-        
-        return departmentStaffRepository.findAll(pageable)
-                .map(departmentStaffMapper::toResponse);
+    public PaginationResponse<DepartmentStaffResponse> findAll(int page, int pageSize) {
+        log.info("Finding all department staff with page: {}, size: {}", page, pageSize);
+        Pageable pageable = paginationService.createPageable(page, pageSize);
+        Page<DepartmentStaff> staff = departmentStaffRepository.findAll(pageable);
+        return paginationService.paginate(staff.map(departmentStaffMapper::toResponse));
     }
 
     @Override
-    public Page<DepartmentStaffResponse> findByDepartmentId(String departmentId, Pageable pageable) {
-        log.info("Finding department staff for department: {}", departmentId);
-        
-        return departmentStaffRepository.findByDepartmentId(departmentId, pageable)
-                .map(departmentStaffMapper::toResponse);
+    public PaginationResponse<DepartmentStaffResponse> findByDepartmentId(String departmentId, int page, int pageSize) {
+        log.info("Finding department staff for department: {} with page: {}, size: {}", departmentId, page, pageSize);
+        Pageable pageable = paginationService.createPageable(page, pageSize);
+        Page<DepartmentStaff> staff = departmentStaffRepository.findByDepartmentId(departmentId, pageable);
+        return paginationService.paginate(staff.map(departmentStaffMapper::toResponse));
     }
 
     @Override
-    public Page<DepartmentStaffResponse> findByIsActive(Boolean isActive, Pageable pageable) {
-        log.info("Finding department staff with isActive: {}", isActive);
-        
-        return departmentStaffRepository.findByIsActive(isActive, pageable)
-                .map(departmentStaffMapper::toResponse);
+    public PaginationResponse<DepartmentStaffResponse> findByIsActive(Boolean isActive, int page, int pageSize) {
+        log.info("Finding department staff with isActive: {} with page: {}, size: {}", isActive, page, pageSize);
+        Pageable pageable = paginationService.createPageable(page, pageSize);
+        Page<DepartmentStaff> staff = departmentStaffRepository.findByIsActive(isActive, pageable);
+        return paginationService.paginate(staff.map(departmentStaffMapper::toResponse));
     }
 }

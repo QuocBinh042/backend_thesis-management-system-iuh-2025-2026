@@ -8,10 +8,12 @@ import org.springframework.stereotype.Service;
 import vn.fit.iuh.thesis_service.domain.InstituteStaff;
 import vn.fit.iuh.thesis_service.dtos.request.InstituteStaffRequest;
 import vn.fit.iuh.thesis_service.dtos.response.InstituteStaffResponse;
+import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
 import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;
 import vn.fit.iuh.thesis_service.mappers.InstituteStaffMapper;
 import vn.fit.iuh.thesis_service.repositories.InstituteStaffRepository;
 import vn.fit.iuh.thesis_service.services.InstituteStaffService;
+import vn.fit.iuh.thesis_service.services.PaginationService;
 
 /**
  * @author IUH Software Development Team
@@ -28,6 +30,7 @@ import vn.fit.iuh.thesis_service.services.InstituteStaffService;
 public class InstituteStaffServiceImpl implements InstituteStaffService {
     private final InstituteStaffRepository instituteStaffRepository;
     private final InstituteStaffMapper instituteStaffMapper;
+    private final PaginationService paginationService;
 
     @Override
     public InstituteStaffResponse create(InstituteStaffRequest request) {
@@ -97,18 +100,18 @@ public class InstituteStaffServiceImpl implements InstituteStaffService {
     }
 
     @Override
-    public Page<InstituteStaffResponse> findAll(Pageable pageable) {
-        log.info("Finding all institute staff with page: {}, size: {}", pageable.getPageNumber(), pageable.getPageSize());
-        
-        return instituteStaffRepository.findAll(pageable)
-                .map(instituteStaffMapper::toResponse);
+    public PaginationResponse<InstituteStaffResponse> findAll(int page, int pageSize) {
+        log.info("Finding all institute staff with page: {}, size: {}", page, pageSize);
+        Pageable pageable = paginationService.createPageable(page, pageSize);
+        Page<InstituteStaff> staff = instituteStaffRepository.findAll(pageable);
+        return paginationService.paginate(staff.map(instituteStaffMapper::toResponse));
     }
 
     @Override
-    public Page<InstituteStaffResponse> findByInstituteName(String instituteName, Pageable pageable) {
-        log.info("Finding institute staff for institute: {}", instituteName);
-        
-        return instituteStaffRepository.findByInstituteNameContainingIgnoreCase(instituteName, pageable)
-                .map(instituteStaffMapper::toResponse);
+    public PaginationResponse<InstituteStaffResponse> findByInstituteName(String instituteName, int page, int pageSize) {
+        log.info("Finding institute staff for institute: {} with page: {}, size: {}", instituteName, page, pageSize);
+        Pageable pageable = paginationService.createPageable(page, pageSize);
+        Page<InstituteStaff> staff = instituteStaffRepository.findByInstituteName(instituteName, pageable);
+        return paginationService.paginate(staff.map(instituteStaffMapper::toResponse));
     }
 }

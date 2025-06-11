@@ -1,9 +1,8 @@
 package vn.fit.iuh.thesis_service.services;
 
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import vn.fit.iuh.thesis_service.dtos.request.MajorRequest;
 import vn.fit.iuh.thesis_service.dtos.response.MajorResponse;
+import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
 
 /**
  * @author IUH Software Development Team
@@ -25,11 +24,11 @@ public interface MajorService {
     
     MajorResponse findByCode(String code);
     
-    Page<MajorResponse> findAll(Pageable pageable);
+    PaginationResponse<MajorResponse> findAll(int page, int pageSize);
     
-    Page<MajorResponse> findByDepartmentId(String departmentId, Pageable pageable);
+    PaginationResponse<MajorResponse> findByDepartmentId(String departmentId, int page, int pageSize);
     
-    Page<MajorResponse> findByIsActive(Boolean isActive, Pageable pageable);
+    PaginationResponse<MajorResponse> findByIsActive(Boolean isActive, int page, int pageSize);
     
-    Page<MajorResponse> search(String keyword, Pageable pageable);
+    PaginationResponse<MajorResponse> search(String keyword, int page, int pageSize);
 }

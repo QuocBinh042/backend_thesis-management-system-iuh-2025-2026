@@ -36,7 +36,7 @@ public class SupervisorInitializer {
         List<Supervisor> supervisors = List.of(
                 Supervisor.builder()
                         .userId("0199900137")
-                        .degree(AcademicDegree.DOCTOR)
+                        .degrees(List.of(AcademicDegree.DOCTOR))
                         .isInternal(true)
                         .isApproved(true)
                         .currentStudentCount(0)
@@ -45,7 +45,7 @@ public class SupervisorInitializer {
 
                 Supervisor.builder()
                         .userId("01028018")
-                        .degree(AcademicDegree.DOCTOR)
+                        .degrees(List.of(AcademicDegree.DOCTOR))
                         .isInternal(true)
                         .isApproved(true)
                         .currentStudentCount(0)
@@ -54,7 +54,7 @@ public class SupervisorInitializer {
 
                 Supervisor.builder()
                         .userId("01019002")
-                        .degree(AcademicDegree.ASSOCIATE_PROFESSOR)
+                        .degrees(List.of(AcademicDegree.ASSOCIATE_PROFESSOR, AcademicDegree.DOCTOR))
                         .isInternal(true)
                         .isApproved(true)
                         .currentStudentCount(0)

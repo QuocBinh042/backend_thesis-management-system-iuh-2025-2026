@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import vn.fit.iuh.thesis_service.domain.SupervisorAssignment;
 import vn.fit.iuh.thesis_service.dtos.request.SupervisorAssignmentRequest;
 import vn.fit.iuh.thesis_service.dtos.response.SupervisorAssignmentResponse;
+import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
 import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;
 import vn.fit.iuh.thesis_service.mappers.SupervisorAssignmentMapper;
 import vn.fit.iuh.thesis_service.repositories.SupervisorAssignmentRepository;
@@ -15,6 +16,7 @@ import vn.fit.iuh.thesis_service.services.SupervisorAssignmentService;
 import vn.fit.iuh.thesis_service.services.StudentService;
 import vn.fit.iuh.thesis_service.services.SupervisorService;
 import vn.fit.iuh.thesis_service.constants.enums.StageKey;
+import vn.fit.iuh.thesis_service.services.PaginationService;
 
 /**
  * Implementation of the SupervisorAssignmentService interface that handles all business logic
@@ -36,6 +38,7 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
     private final SupervisorAssignmentMapper supervisorAssignmentMapper;
     private final StudentService studentService;
     private final SupervisorService supervisorService;
+    private final PaginationService paginationService;
 
     /**
      * Creates a new supervisor assignment after validating the student and supervisor existence
@@ -129,54 +132,43 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
     }
 
     @Override
-    public Page<SupervisorAssignmentResponse> findAll(Pageable pageable) {
-        log.info("Finding all supervisor assignments with page: {}, size: {}", 
-                pageable.getPageNumber(), pageable.getPageSize());
-        
-        return supervisorAssignmentRepository.findAll(pageable)
-                .map(supervisorAssignmentMapper::toResponse);
+    public PaginationResponse<SupervisorAssignmentResponse> findAll(int page, int pageSize) {
+        log.info("Finding all supervisor assignments with page: {}, size: {}", page, pageSize);
+        Pageable pageable = paginationService.createPageable(page, pageSize);
+        Page<SupervisorAssignment> assignments = supervisorAssignmentRepository.findAll(pageable);
+        return paginationService.paginate(assignments.map(supervisorAssignmentMapper::toResponse));
     }
 
     @Override
-    public Page<SupervisorAssignmentResponse> findByStudentId(String studentId, Pageable pageable) {
-        log.info("Finding supervisor assignments for student: {}", studentId);
-        
-        return supervisorAssignmentRepository.findByStudentId(studentId, pageable)
-                .map(supervisorAssignmentMapper::toResponse);
+    public PaginationResponse<SupervisorAssignmentResponse> findByStudentId(String studentId, int page, int pageSize) {
+        log.info("Finding supervisor assignments for student: {} with page: {}, size: {}", studentId, page, pageSize);
+        Pageable pageable = paginationService.createPageable(page, pageSize);
+        Page<SupervisorAssignment> assignments = supervisorAssignmentRepository.findByStudentId(studentId, pageable);
+        return paginationService.paginate(assignments.map(supervisorAssignmentMapper::toResponse));
     }
 
     @Override
-    public Page<SupervisorAssignmentResponse> findBySupervisorId(String supervisorId, Pageable pageable) {
-        log.info("Finding supervisor assignments for supervisor: {}", supervisorId);
-        
-        return supervisorAssignmentRepository.findBySupervisorId(supervisorId, pageable)
-                .map(supervisorAssignmentMapper::toResponse);
+    public PaginationResponse<SupervisorAssignmentResponse> findBySupervisorId(String supervisorId, int page, int pageSize) {
+        log.info("Finding supervisor assignments for supervisor: {} with page: {}, size: {}", supervisorId, page, pageSize);
+        Pageable pageable = paginationService.createPageable(page, pageSize);
+        Page<SupervisorAssignment> assignments = supervisorAssignmentRepository.findBySupervisorId(supervisorId, pageable);
+        return paginationService.paginate(assignments.map(supervisorAssignmentMapper::toResponse));
     }
 
     @Override
-    public Page<SupervisorAssignmentResponse> findByMilestoneStageKey(StageKey stageKey, Pageable pageable) {
-        log.info("Finding supervisor assignments for milestone stage: {}", stageKey);
-        
-        return supervisorAssignmentRepository.findByMilestoneStageKey(stageKey, pageable)
-                .map(supervisorAssignmentMapper::toResponse);
+    public PaginationResponse<SupervisorAssignmentResponse> findByMilestoneStageKey(StageKey stageKey, int page, int pageSize) {
+        log.info("Finding supervisor assignments for milestone stage: {} with page: {}, size: {}", stageKey, page, pageSize);
+        Pageable pageable = paginationService.createPageable(page, pageSize);
+        Page<SupervisorAssignment> assignments = supervisorAssignmentRepository.findByMilestoneStageKey(stageKey, pageable);
+        return paginationService.paginate(assignments.map(supervisorAssignmentMapper::toResponse));
     }
 
-    /**
-     * Finds supervisor assignments by both student and supervisor IDs.
-     *
-     * @param studentId The student ID
-     * @param supervisorId The supervisor ID
-     * @param pageable Pagination information
-     * @return Page of supervisor assignments
-     */
     @Override
-    public Page<SupervisorAssignmentResponse> findByStudentIdAndSupervisorId(
-            String studentId, String supervisorId, Pageable pageable) {
-        log.info("Finding supervisor assignments for student: {} and supervisor: {}", 
-                studentId, supervisorId);
-        
-        return supervisorAssignmentRepository.findByStudentIdAndSupervisorId(studentId, supervisorId, pageable)
-                .map(supervisorAssignmentMapper::toResponse);
+    public PaginationResponse<SupervisorAssignmentResponse> findByStudentIdAndSupervisorId(String studentId, String supervisorId, int page, int pageSize) {
+        log.info("Finding supervisor assignments for student: {} and supervisor: {} with page: {}, size: {}", studentId, supervisorId, page, pageSize);
+        Pageable pageable = paginationService.createPageable(page, pageSize);
+        Page<SupervisorAssignment> assignments = supervisorAssignmentRepository.findByStudentIdAndSupervisorId(studentId, supervisorId, pageable);
+        return paginationService.paginate(assignments.map(supervisorAssignmentMapper::toResponse));
     }
 
     /**

@@ -20,4 +20,6 @@ public interface InstituteStaffRepository extends MongoRepository<InstituteStaff
     
     @Query("{'instituteName': {$regex: ?0, $options: 'i'}}")
     Page<InstituteStaff> findByInstituteNameContainingIgnoreCase(String instituteName, Pageable pageable);
+
+    Page<InstituteStaff> findByInstituteName(String instituteName, Pageable pageable);
 }

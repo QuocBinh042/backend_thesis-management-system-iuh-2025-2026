@@ -7,10 +7,12 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import vn.fit.iuh.thesis_service.domain.Supervisor;
 import vn.fit.iuh.thesis_service.dtos.request.SupervisorRequest;
+import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.SupervisorResponse;
 import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;
 import vn.fit.iuh.thesis_service.mappers.SupervisorMapper;
 import vn.fit.iuh.thesis_service.repositories.SupervisorRepository;
+import vn.fit.iuh.thesis_service.services.PaginationService;
 import vn.fit.iuh.thesis_service.services.SupervisorService;
 
 /**
@@ -28,6 +30,7 @@ import vn.fit.iuh.thesis_service.services.SupervisorService;
 public class SupervisorServiceImpl implements SupervisorService {
     private final SupervisorRepository supervisorRepository;
     private final SupervisorMapper supervisorMapper;
+    private final PaginationService paginationService;
 
     @Override
     public SupervisorResponse create(SupervisorRequest request) {
@@ -97,42 +100,42 @@ public class SupervisorServiceImpl implements SupervisorService {
     }
 
     @Override
-    public Page<SupervisorResponse> findAll(Pageable pageable) {
-        log.info("Finding all supervisors with page: {}, size: {}", pageable.getPageNumber(), pageable.getPageSize());
-        
-        return supervisorRepository.findAll(pageable)
-                .map(supervisorMapper::toResponse);
+    public PaginationResponse<SupervisorResponse> findAll(int page, int pageSize) {
+        log.info("Finding all supervisors with page: {}, size: {}", page, pageSize);
+        Pageable pageable = paginationService.createPageable(page, pageSize);
+        Page<Supervisor> supervisors = supervisorRepository.findAll(pageable);
+        return paginationService.paginate(supervisors.map(supervisorMapper::toResponse));
     }
 
     @Override
-    public Page<SupervisorResponse> findByDepartmentId(String departmentId, Pageable pageable) {
-        log.info("Finding supervisors for department: {}", departmentId);
-        
-        return supervisorRepository.findByDepartmentId(departmentId, pageable)
-                .map(supervisorMapper::toResponse);
+    public PaginationResponse<SupervisorResponse> findByDepartmentId(String departmentId, int page, int pageSize) {
+        log.info("Finding supervisors for department: {} with page: {}, size: {}", departmentId, page, pageSize);
+        Pageable pageable = paginationService.createPageable(page, pageSize);
+        Page<Supervisor> supervisors = supervisorRepository.findByDepartmentId(departmentId, pageable);
+        return paginationService.paginate(supervisors.map(supervisorMapper::toResponse));
     }
 
     @Override
-    public Page<SupervisorResponse> findByMajorId(String majorId, Pageable pageable) {
-        log.info("Finding supervisors for major: {}", majorId);
-        
-        return supervisorRepository.findByMajorId(majorId, pageable)
-                .map(supervisorMapper::toResponse);
+    public PaginationResponse<SupervisorResponse> findByMajorId(String majorId, int page, int pageSize) {
+        log.info("Finding supervisors for major: {} with page: {}, size: {}", majorId, page, pageSize);
+        Pageable pageable = paginationService.createPageable(page, pageSize);
+        Page<Supervisor> supervisors = supervisorRepository.findByMajorId(majorId, pageable);
+        return paginationService.paginate(supervisors.map(supervisorMapper::toResponse));
     }
 
     @Override
-    public Page<SupervisorResponse> findByIsInternal(Boolean isInternal, Pageable pageable) {
-        log.info("Finding supervisors with isInternal: {}", isInternal);
-        
-        return supervisorRepository.findByIsInternal(isInternal, pageable)
-                .map(supervisorMapper::toResponse);
+    public PaginationResponse<SupervisorResponse> findByIsInternal(Boolean isInternal, int page, int pageSize) {
+        log.info("Finding supervisors with isInternal: {} with page: {}, size: {}", isInternal, page, pageSize);
+        Pageable pageable = paginationService.createPageable(page, pageSize);
+        Page<Supervisor> supervisors = supervisorRepository.findByIsInternal(isInternal, pageable);
+        return paginationService.paginate(supervisors.map(supervisorMapper::toResponse));
     }
 
     @Override
-    public Page<SupervisorResponse> findByIsApproved(Boolean isApproved, Pageable pageable) {
-        log.info("Finding supervisors with isApproved: {}", isApproved);
-        
-        return supervisorRepository.findByIsApproved(isApproved, pageable)
-                .map(supervisorMapper::toResponse);
+    public PaginationResponse<SupervisorResponse> findByIsApproved(Boolean isApproved, int page, int pageSize) {
+        log.info("Finding supervisors with isApproved: {} with page: {}, size: {}", isApproved, page, pageSize);
+        Pageable pageable = paginationService.createPageable(page, pageSize);
+        Page<Supervisor> supervisors = supervisorRepository.findByIsApproved(isApproved, pageable);
+        return paginationService.paginate(supervisors.map(supervisorMapper::toResponse));
     }
 }

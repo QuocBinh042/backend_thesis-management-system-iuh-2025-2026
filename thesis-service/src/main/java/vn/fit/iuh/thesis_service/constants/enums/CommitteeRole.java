@@ -16,27 +16,13 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum CommitteeRole {
 
-    CHAIR("CT", "Chủ tịch"),
-    SECRETARY("TK", "Thư ký"),
-    REVIEWER("PB", "Phản biện"),
-    MEMBER("UV", "Ủy viên"),
-    OTHER("KHAC", "Vai trò khác");
+    CHAIR("Chủ tịch"),
+    SECRETARY("Thư ký"),
+    REVIEWER("Phản biện"),
+    MEMBER("Ủy viên"),
+    OTHER("Vai trò khác");
 
-    private final String code;
     private final String label;
 
-    public static CommitteeRole fromCode(String code) {
-        for (CommitteeRole role : values()) {
-            if (role.code.equalsIgnoreCase(code)) {
-                return role;
-            }
-        }
-        throw new IllegalArgumentException("Unknown CommitteeRole code: " + code);
-    }
-
-    @Override
-    public String toString() {
-        return label;
-    }
 }
 

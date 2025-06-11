@@ -1,10 +1,9 @@
 package vn.fit.iuh.thesis_service.services;
 
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import vn.fit.iuh.thesis_service.constants.enums.StageKey;
 import vn.fit.iuh.thesis_service.dtos.request.SupervisorAssignmentRequest;
 import vn.fit.iuh.thesis_service.dtos.response.SupervisorAssignmentResponse;
+import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
 
 /**
  * @author IUH Software Development Team
@@ -24,13 +23,13 @@ public interface SupervisorAssignmentService {
     
     SupervisorAssignmentResponse findById(String id);
     
-    Page<SupervisorAssignmentResponse> findAll(Pageable pageable);
+    PaginationResponse<SupervisorAssignmentResponse> findAll(int page, int pageSize);
     
-    Page<SupervisorAssignmentResponse> findByStudentId(String studentId, Pageable pageable);
+    PaginationResponse<SupervisorAssignmentResponse> findByStudentId(String studentId, int page, int pageSize);
     
-    Page<SupervisorAssignmentResponse> findBySupervisorId(String supervisorId, Pageable pageable);
-
-    Page<SupervisorAssignmentResponse> findByStudentIdAndSupervisorId(String studentId, String supervisorId, Pageable pageable);
-
-    Page<SupervisorAssignmentResponse> findByMilestoneStageKey(StageKey stageKey, Pageable pageable);
+    PaginationResponse<SupervisorAssignmentResponse> findBySupervisorId(String supervisorId, int page, int pageSize);
+    
+    PaginationResponse<SupervisorAssignmentResponse> findByMilestoneStageKey(StageKey stageKey, int page, int pageSize);
+    
+    PaginationResponse<SupervisorAssignmentResponse> findByStudentIdAndSupervisorId(String studentId, String supervisorId, int page, int pageSize);
 }

@@ -24,7 +24,7 @@ import java.util.List;
 public class SupervisorResponse {
     private String id;
     private String userId;
-    private AcademicDegree degree;
+    private List<AcademicDegree> degrees;
     private Boolean isInternal;
     private Boolean isApproved;
     private Integer currentStudentCount;
