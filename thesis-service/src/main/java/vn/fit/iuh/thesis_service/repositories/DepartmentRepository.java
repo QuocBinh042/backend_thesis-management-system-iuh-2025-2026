@@ -19,8 +19,5 @@ import java.util.List;
  */
 @Repository
 public interface DepartmentRepository extends MongoRepository<Department, String> {
-    List<Department> findByProgramIdsContaining(String programId);
-    List<Department> findByTopicIdsContaining(String topicId);
-    List<Department> findByStudentIdsContaining(String studentId);
     boolean existsByName(String name);
 }

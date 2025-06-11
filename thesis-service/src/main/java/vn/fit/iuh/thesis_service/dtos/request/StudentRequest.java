@@ -26,6 +26,8 @@ public class StudentRequest {
     private LocalDate dateOfBirth;
     private String cohortId;
     private String departmentId;
+    private String majorId;
+    private String classGroupId;
     private String registeredTopicId;
     private String supervisorId;
     private String proposalId;

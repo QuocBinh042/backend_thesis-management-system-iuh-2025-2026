@@ -1,9 +1,6 @@
 package vn.fit.iuh.thesis_service.domain;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
@@ -23,15 +20,17 @@ import java.util.List;
 @AllArgsConstructor
 @Getter
 @Setter
+@Builder
 public class Department extends Auditable{
     @Id
-    private String departmentId;
+    private String id;
+
+    private String code;
 
     private String name;
 
-    private List<String> topicIds;
-    private List<String> studentIds;
-    private List<String> committeeIds;
-    private List<String> programIds;
+    private boolean isActive;
+
+    private List<String> majors;
 
 }

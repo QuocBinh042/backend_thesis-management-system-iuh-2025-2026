@@ -34,7 +34,7 @@ public class ReviewPolicyInitializer {
                         new DefenseConfig("Final Defense", 1)
                 },
                 new ExtensionConfig[] {
-                        new ExtensionConfig(StageKey.PROPOSAL_DEFENSE, 1, 3, true),
+                        new ExtensionConfig(StageKey.PROPOSAL_APPROVAL, 1, 3, true),
                         new ExtensionConfig(StageKey.THESIS_EXECUTION, 2, 6, true)
                 }
         );
@@ -55,7 +55,7 @@ public class ReviewPolicyInitializer {
                         new DefenseConfig("Final Defense", 1)
                 },
                 new ExtensionConfig[] {
-                        new ExtensionConfig(StageKey.PROPOSAL_DEFENSE, 1, 2, false),
+                        new ExtensionConfig(StageKey.PROPOSAL_APPROVAL, 1, 2, false),
                         new ExtensionConfig(StageKey.THESIS_EXECUTION, 1, 3, false)
                 }
         );

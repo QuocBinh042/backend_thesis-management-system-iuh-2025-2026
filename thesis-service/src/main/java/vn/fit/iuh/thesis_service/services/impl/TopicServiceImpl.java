@@ -44,7 +44,7 @@ public class TopicServiceImpl implements TopicService {
         Topic entity = topicRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Topic not found"));
         Topic updated = topicMapper.toEntity(request);
-        updated.setTopicId(id);
+        updated.setId(id);
         return topicMapper.toResponse(topicRepository.save(updated));
     }
 
@@ -71,19 +71,4 @@ public class TopicServiceImpl implements TopicService {
         return paginationService.paginate(topicPage);
     }
 
-    @Override
-    public PaginationResponse<TopicResponse> findByDepartmentId(String departmentId, int page, int pageSize) {
-        Pageable pageable = paginationService.createPageable(page, pageSize);
-        Page<TopicResponse> topicPage = topicRepository.findByDepartmentId(departmentId, pageable)
-                .map(topicMapper::toResponse);
-        return paginationService.paginate(topicPage);
-    }
-
-    @Override
-    public PaginationResponse<TopicResponse> findBySupervisorId(String supervisorId, int page, int pageSize) {
-        Pageable pageable = paginationService.createPageable(page, pageSize);
-        Page<TopicResponse> topicPage = topicRepository.findBySupervisorId(supervisorId, pageable)
-                .map(topicMapper::toResponse);
-        return paginationService.paginate(topicPage);
-    }
 } 
