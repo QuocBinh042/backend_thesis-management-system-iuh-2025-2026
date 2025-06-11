@@ -8,10 +8,15 @@ import org.springframework.stereotype.Service;
 import vn.fit.iuh.thesis_service.domain.Major;
 import vn.fit.iuh.thesis_service.dtos.request.MajorRequest;
 import vn.fit.iuh.thesis_service.dtos.response.MajorResponse;
+import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
 import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;
 import vn.fit.iuh.thesis_service.mappers.MajorMapper;
 import vn.fit.iuh.thesis_service.repositories.MajorRepository;
 import vn.fit.iuh.thesis_service.services.MajorService;
+import vn.fit.iuh.thesis_service.services.PaginationService;
+
+import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * @author IUH Software Development Team
@@ -28,7 +33,7 @@ import vn.fit.iuh.thesis_service.services.MajorService;
 public class MajorServiceImpl implements MajorService {
     private final MajorRepository majorRepository;
     private final MajorMapper majorMapper;
-
+    private final PaginationService paginationService;
     @Override
     public MajorResponse create(MajorRequest request) {
         log.info("Creating new major with code: {}", request.getCode());
@@ -97,34 +102,34 @@ public class MajorServiceImpl implements MajorService {
     }
 
     @Override
-    public Page<MajorResponse> findAll(Pageable pageable) {
-        log.info("Finding all majors with page: {}, size: {}", pageable.getPageNumber(), pageable.getPageSize());
-        
-        return majorRepository.findAll(pageable)
-                .map(majorMapper::toResponse);
+    public PaginationResponse<MajorResponse> findAll(int page, int pageSize) {
+        log.info("Finding all majors with page: {}, size: {}", page, pageSize);
+        Pageable pageable = paginationService.createPageable(page, pageSize);
+        Page<Major> majors = majorRepository.findAll(pageable);
+        return paginationService.paginate(majors.map(majorMapper::toResponse));
     }
 
     @Override
-    public Page<MajorResponse> findByDepartmentId(String departmentId, Pageable pageable) {
-        log.info("Finding majors for department: {}", departmentId);
-        
-        return majorRepository.findByDepartmentId(departmentId, pageable)
-                .map(majorMapper::toResponse);
+    public PaginationResponse<MajorResponse> findByDepartmentId(String departmentId, int page, int pageSize) {
+        log.info("Finding majors for department: {} with page: {}, size: {}", departmentId, page, pageSize);
+        Pageable pageable = paginationService.createPageable(page, pageSize);
+        Page<Major> majors = majorRepository.findByDepartmentId(departmentId, pageable);
+        return paginationService.paginate(majors.map(majorMapper::toResponse));
     }
 
     @Override
-    public Page<MajorResponse> findByIsActive(Boolean isActive, Pageable pageable) {
-        log.info("Finding majors with isActive: {}", isActive);
-        
-        return majorRepository.findByIsActive(isActive, pageable)
-                .map(majorMapper::toResponse);
+    public PaginationResponse<MajorResponse> findByIsActive(Boolean isActive, int page, int pageSize) {
+        log.info("Finding majors with isActive: {} with page: {}, size: {}", isActive, page, pageSize);
+        Pageable pageable = paginationService.createPageable(page, pageSize);
+        Page<Major> majors = majorRepository.findByIsActive(isActive, pageable);
+        return paginationService.paginate(majors.map(majorMapper::toResponse));
     }
 
     @Override
-    public Page<MajorResponse> search(String keyword, Pageable pageable) {
-        log.info("Searching majors with keyword: {}", keyword);
-        
-        return majorRepository.search(keyword, pageable)
-                .map(majorMapper::toResponse);
+    public PaginationResponse<MajorResponse> search(String keyword, int page, int pageSize) {
+        log.info("Searching majors with keyword: {} with page: {}, size: {}", keyword, page, pageSize);
+        Pageable pageable = paginationService.createPageable(page, pageSize);
+        Page<Major> majors = majorRepository.search(keyword, pageable);
+        return paginationService.paginate(majors.map(majorMapper::toResponse));
     }
 }

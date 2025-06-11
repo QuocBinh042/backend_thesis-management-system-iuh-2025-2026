@@ -31,9 +31,6 @@ public enum DegreeLevel {
         throw new IllegalArgumentException("Unknown DegreeLevel code: " + code);
     }
 
-    @Override
-    public String toString() {
-        return label;
-    }
+
 }
 

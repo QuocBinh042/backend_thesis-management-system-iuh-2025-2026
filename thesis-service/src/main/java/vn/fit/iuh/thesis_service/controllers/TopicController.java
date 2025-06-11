@@ -22,7 +22,7 @@ import vn.fit.iuh.thesis_service.dtos.response.TopicResponse;
 import vn.fit.iuh.thesis_service.services.TopicService;
 
 @RestController
-@RequestMapping("/api/v1/topics")
+@RequestMapping("/topics")
 @RequiredArgsConstructor
 public class TopicController {
     private final TopicService topicService;

@@ -23,7 +23,7 @@ public class DataInitializer {
     private final StudentInitializer studentInitializer;
     private final ClassGroupInitializer classGroupInitializer;
     private final TopicInitializer topicInitializer;
-
+    private final SupervisorInitializer supervisorInitializer;
     @PostConstruct
     public void init() {
         if (programRepository.count() > 0) {
@@ -86,6 +86,10 @@ public class DataInitializer {
 
             log.info("Khởi tạo Student...");
             studentInitializer.initStudents();
+
+            log.info("Khởi tạo Supervisor...");
+            supervisorInitializer.initSupervisors();
+
 
             // Phase 6: Khởi tạo đề tài
             log.info("=== Phase 6: Khởi tạo đề tài ===");

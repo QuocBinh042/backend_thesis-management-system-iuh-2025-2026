@@ -3,12 +3,12 @@ package vn.fit.iuh.thesis_service.controllers;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import vn.fit.iuh.thesis_service.constants.AppConstants;
 import vn.fit.iuh.thesis_service.dtos.request.DepartmentStaffRequest;
 import vn.fit.iuh.thesis_service.dtos.response.DepartmentStaffResponse;
+import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
 import vn.fit.iuh.thesis_service.services.DepartmentStaffService;
 
 /**
@@ -23,7 +23,7 @@ import vn.fit.iuh.thesis_service.services.DepartmentStaffService;
 @Slf4j
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/department-staff")
+@RequestMapping("/department-staff")
 public class DepartmentStaffController {
     private final DepartmentStaffService departmentStaffService;
 
@@ -61,24 +61,28 @@ public class DepartmentStaffController {
     }
 
     @GetMapping
-    public ResponseEntity<Page<DepartmentStaffResponse>> findAll(Pageable pageable) {
-        log.info("Finding all department staff with page: {}, size: {}", pageable.getPageNumber(), pageable.getPageSize());
-        return ResponseEntity.ok(departmentStaffService.findAll(pageable));
+    public ResponseEntity<PaginationResponse<DepartmentStaffResponse>> findAll(
+            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
+        log.info("Finding all department staff with page: {}, size: {}", page, pageSize);
+        return ResponseEntity.ok(departmentStaffService.findAll(page, pageSize));
     }
 
     @GetMapping("/department/{departmentId}")
-    public ResponseEntity<Page<DepartmentStaffResponse>> findByDepartmentId(
+    public ResponseEntity<PaginationResponse<DepartmentStaffResponse>> findByDepartmentId(
             @PathVariable String departmentId,
-            Pageable pageable) {
+            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
         log.info("Finding department staff for department: {}", departmentId);
-        return ResponseEntity.ok(departmentStaffService.findByDepartmentId(departmentId, pageable));
+        return ResponseEntity.ok(departmentStaffService.findByDepartmentId(departmentId, page, pageSize));
     }
 
     @GetMapping("/active/{isActive}")
-    public ResponseEntity<Page<DepartmentStaffResponse>> findByIsActive(
+    public ResponseEntity<PaginationResponse<DepartmentStaffResponse>> findByIsActive(
             @PathVariable Boolean isActive,
-            Pageable pageable) {
+            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
         log.info("Finding department staff with isActive: {}", isActive);
-        return ResponseEntity.ok(departmentStaffService.findByIsActive(isActive, pageable));
+        return ResponseEntity.ok(departmentStaffService.findByIsActive(isActive, page, pageSize));
     }
 }

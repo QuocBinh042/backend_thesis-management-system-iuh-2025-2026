@@ -3,12 +3,12 @@ package vn.fit.iuh.thesis_service.controllers;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import vn.fit.iuh.thesis_service.constants.AppConstants;
 import vn.fit.iuh.thesis_service.dtos.request.InstituteStaffRequest;
 import vn.fit.iuh.thesis_service.dtos.response.InstituteStaffResponse;
+import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
 import vn.fit.iuh.thesis_service.services.InstituteStaffService;
 
 /**
@@ -23,7 +23,7 @@ import vn.fit.iuh.thesis_service.services.InstituteStaffService;
 @Slf4j
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/institute-staff")
+@RequestMapping("/institute-staff")
 public class InstituteStaffController {
     private final InstituteStaffService instituteStaffService;
 
@@ -61,16 +61,19 @@ public class InstituteStaffController {
     }
 
     @GetMapping
-    public ResponseEntity<Page<InstituteStaffResponse>> findAll(Pageable pageable) {
-        log.info("Finding all institute staff with page: {}, size: {}", pageable.getPageNumber(), pageable.getPageSize());
-        return ResponseEntity.ok(instituteStaffService.findAll(pageable));
+    public ResponseEntity<PaginationResponse<InstituteStaffResponse>> findAll(
+            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
+        log.info("Finding all institute staff with page: {}, size: {}", page, pageSize);
+        return ResponseEntity.ok(instituteStaffService.findAll(page, pageSize));
     }
 
     @GetMapping("/institute/{instituteName}")
-    public ResponseEntity<Page<InstituteStaffResponse>> findByInstituteName(
+    public ResponseEntity<PaginationResponse<InstituteStaffResponse>> findByInstituteName(
             @PathVariable String instituteName,
-            Pageable pageable) {
+            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
         log.info("Finding institute staff for institute: {}", instituteName);
-        return ResponseEntity.ok(instituteStaffService.findByInstituteName(instituteName, pageable));
+        return ResponseEntity.ok(instituteStaffService.findByInstituteName(instituteName, page, pageSize));
     }
 }

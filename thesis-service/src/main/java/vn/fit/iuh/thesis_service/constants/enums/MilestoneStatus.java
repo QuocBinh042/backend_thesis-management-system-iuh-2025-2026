@@ -29,9 +29,6 @@ public enum MilestoneStatus {
         return MilestoneStatus.valueOf(name.toUpperCase());
     }
 
-    @Override
-    public String toString() {
-        return label;
-    }
+
 }
 

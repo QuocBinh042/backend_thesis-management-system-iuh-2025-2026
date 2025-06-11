@@ -24,8 +24,5 @@ public enum MasterTrack {
         return MasterTrack.valueOf(name.toUpperCase());
     }
 
-    @Override
-    public String toString() {
-        return label;
-    }
+
 }

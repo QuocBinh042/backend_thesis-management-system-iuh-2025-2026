@@ -28,11 +28,13 @@ public class Supervisor extends Auditable{
 
     private String userId;
 
-    private AcademicDegree degree;
+    private List<AcademicDegree> degrees;
 
     private boolean isInternal;
 
     private boolean isApproved;
+
+    private String organization;
 
     private int currentStudentCount;
 

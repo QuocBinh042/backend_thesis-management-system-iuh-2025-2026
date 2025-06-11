@@ -46,7 +46,7 @@ public class SecurityConfiguration {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(authz -> authz
-                        .requestMatchers("/api/v1/thesis").hasAuthority("DEPARTMENT:APPROVE-DEFENSE")
+                        .requestMatchers("/").hasAuthority("DEPARTMENT:APPROVE-DEFENSE")
                         .anyRequest().authenticated()
                 )
                 .oauth2ResourceServer(oauth2 -> oauth2

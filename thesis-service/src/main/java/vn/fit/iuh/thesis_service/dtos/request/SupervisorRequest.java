@@ -24,8 +24,7 @@ public class SupervisorRequest {
     @NotBlank(message = "User ID is required")
     private String userId;
 
-    @NotNull(message = "Academic degree is required")
-    private AcademicDegree degree;
+    private List<AcademicDegree> degrees;
 
     @NotNull(message = "Internal status is required")
     private Boolean isInternal;

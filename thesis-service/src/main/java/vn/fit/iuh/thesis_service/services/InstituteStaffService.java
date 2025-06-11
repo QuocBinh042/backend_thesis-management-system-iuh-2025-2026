@@ -1,9 +1,8 @@
 package vn.fit.iuh.thesis_service.services;
 
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import vn.fit.iuh.thesis_service.dtos.request.InstituteStaffRequest;
 import vn.fit.iuh.thesis_service.dtos.response.InstituteStaffResponse;
+import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
 
 /**
  * @author IUH Software Development Team
@@ -25,7 +24,7 @@ public interface InstituteStaffService {
     
     InstituteStaffResponse findByUserId(String userId);
     
-    Page<InstituteStaffResponse> findAll(Pageable pageable);
+    PaginationResponse<InstituteStaffResponse> findAll(int page, int pageSize);
     
-    Page<InstituteStaffResponse> findByInstituteName(String instituteName, Pageable pageable);
+    PaginationResponse<InstituteStaffResponse> findByInstituteName(String instituteName, int page, int pageSize);
 }

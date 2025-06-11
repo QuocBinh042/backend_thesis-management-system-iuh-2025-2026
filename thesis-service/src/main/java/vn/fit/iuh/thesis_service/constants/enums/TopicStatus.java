@@ -25,8 +25,5 @@ public enum TopicStatus {
         return TopicStatus.valueOf(name.toUpperCase());
     }
 
-    @Override
-    public String toString() {
-        return label;
-    }
+
 }

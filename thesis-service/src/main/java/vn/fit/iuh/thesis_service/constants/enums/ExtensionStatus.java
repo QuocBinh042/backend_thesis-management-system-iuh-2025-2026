@@ -30,9 +30,5 @@ public enum ExtensionStatus {
         }
     }
 
-    @Override
-    public String toString() {
-        return label;
-    }
 }
 

@@ -42,9 +42,5 @@ public enum StageKey {
         return StageKey.valueOf(name.toUpperCase());
     }
 
-    @Override
-    public String toString() {
-        return label;
-    }
 }
 

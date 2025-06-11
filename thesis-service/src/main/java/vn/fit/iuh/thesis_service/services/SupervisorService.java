@@ -1,8 +1,7 @@
 package vn.fit.iuh.thesis_service.services;
 
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import vn.fit.iuh.thesis_service.dtos.request.SupervisorRequest;
+import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.SupervisorResponse;
 
 /**
@@ -25,13 +24,13 @@ public interface SupervisorService {
     
     SupervisorResponse findByUserId(String userId);
     
-    Page<SupervisorResponse> findAll(Pageable pageable);
+    PaginationResponse<SupervisorResponse> findAll(int page, int pageSize);
     
-    Page<SupervisorResponse> findByDepartmentId(String departmentId, Pageable pageable);
+    PaginationResponse<SupervisorResponse> findByDepartmentId(String departmentId, int page, int pageSize);
     
-    Page<SupervisorResponse> findByMajorId(String majorId, Pageable pageable);
+    PaginationResponse<SupervisorResponse> findByMajorId(String majorId, int page, int pageSize);
     
-    Page<SupervisorResponse> findByIsInternal(Boolean isInternal, Pageable pageable);
+    PaginationResponse<SupervisorResponse> findByIsInternal(Boolean isInternal, int page, int pageSize);
     
-    Page<SupervisorResponse> findByIsApproved(Boolean isApproved, Pageable pageable);
+    PaginationResponse<SupervisorResponse> findByIsApproved(Boolean isApproved, int page, int pageSize);
 }

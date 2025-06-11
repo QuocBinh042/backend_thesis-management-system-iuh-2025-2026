@@ -3,12 +3,12 @@ package vn.fit.iuh.thesis_service.controllers;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import vn.fit.iuh.thesis_service.constants.AppConstants;
 import vn.fit.iuh.thesis_service.dtos.request.MajorRequest;
 import vn.fit.iuh.thesis_service.dtos.response.MajorResponse;
+import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
 import vn.fit.iuh.thesis_service.services.MajorService;
 
 /**
@@ -23,7 +23,7 @@ import vn.fit.iuh.thesis_service.services.MajorService;
 @Slf4j
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/majors")
+@RequestMapping("/majors")
 public class MajorController {
     private final MajorService majorService;
 
@@ -61,32 +61,37 @@ public class MajorController {
     }
 
     @GetMapping
-    public ResponseEntity<Page<MajorResponse>> findAll(Pageable pageable) {
-        log.info("Finding all majors with page: {}, size: {}", pageable.getPageNumber(), pageable.getPageSize());
-        return ResponseEntity.ok(majorService.findAll(pageable));
+    public ResponseEntity<PaginationResponse<MajorResponse>> findAll(
+            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
+        log.info("Finding all majors with page: {}, size: {}", page, pageSize);
+        return ResponseEntity.ok(majorService.findAll(page, pageSize));
     }
 
     @GetMapping("/department/{departmentId}")
-    public ResponseEntity<Page<MajorResponse>> findByDepartmentId(
+    public ResponseEntity<PaginationResponse<MajorResponse>> findByDepartmentId(
             @PathVariable String departmentId,
-            Pageable pageable) {
+            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
         log.info("Finding majors for department: {}", departmentId);
-        return ResponseEntity.ok(majorService.findByDepartmentId(departmentId, pageable));
+        return ResponseEntity.ok(majorService.findByDepartmentId(departmentId, page, pageSize));
     }
 
     @GetMapping("/active/{isActive}")
-    public ResponseEntity<Page<MajorResponse>> findByIsActive(
+    public ResponseEntity<PaginationResponse<MajorResponse>> findByIsActive(
             @PathVariable Boolean isActive,
-            Pageable pageable) {
+            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
         log.info("Finding majors with isActive: {}", isActive);
-        return ResponseEntity.ok(majorService.findByIsActive(isActive, pageable));
+        return ResponseEntity.ok(majorService.findByIsActive(isActive, page, pageSize));
     }
 
     @GetMapping("/search")
-    public ResponseEntity<Page<MajorResponse>> search(
+    public ResponseEntity<PaginationResponse<MajorResponse>> search(
             @RequestParam String keyword,
-            Pageable pageable) {
+            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
         log.info("Searching majors with keyword: {}", keyword);
-        return ResponseEntity.ok(majorService.search(keyword, pageable));
+        return ResponseEntity.ok(majorService.search(keyword, page, pageSize));
     }
 }

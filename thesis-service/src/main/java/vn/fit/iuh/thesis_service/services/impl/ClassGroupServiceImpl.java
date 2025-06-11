@@ -8,10 +8,12 @@ import org.springframework.stereotype.Service;
 import vn.fit.iuh.thesis_service.domain.ClassGroup;
 import vn.fit.iuh.thesis_service.dtos.request.ClassGroupRequest;
 import vn.fit.iuh.thesis_service.dtos.response.ClassGroupResponse;
+import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
 import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;
 import vn.fit.iuh.thesis_service.mappers.ClassGroupMapper;
 import vn.fit.iuh.thesis_service.repositories.ClassGroupRepository;
 import vn.fit.iuh.thesis_service.services.ClassGroupService;
+import vn.fit.iuh.thesis_service.services.PaginationService;
 
 /**
  * @author IUH Software Development Team
@@ -28,6 +30,7 @@ import vn.fit.iuh.thesis_service.services.ClassGroupService;
 public class ClassGroupServiceImpl implements ClassGroupService {
     private final ClassGroupRepository classGroupRepository;
     private final ClassGroupMapper classGroupMapper;
+    private final PaginationService paginationService;
 
     @Override
     public ClassGroupResponse create(ClassGroupRequest request) {
@@ -97,42 +100,42 @@ public class ClassGroupServiceImpl implements ClassGroupService {
     }
 
     @Override
-    public Page<ClassGroupResponse> findAll(Pageable pageable) {
-        log.info("Finding all class groups with page: {}, size: {}", pageable.getPageNumber(), pageable.getPageSize());
-        
-        return classGroupRepository.findAll(pageable)
-                .map(classGroupMapper::toResponse);
+    public PaginationResponse<ClassGroupResponse> findAll(int page, int pageSize) {
+        log.info("Finding all class groups with page: {}, size: {}", page, pageSize);
+        Pageable pageable = paginationService.createPageable(page, pageSize);
+        Page<ClassGroup> classGroups = classGroupRepository.findAll(pageable);
+        return paginationService.paginate(classGroups.map(classGroupMapper::toResponse));
     }
 
     @Override
-    public Page<ClassGroupResponse> findByCohortId(String cohortId, Pageable pageable) {
-        log.info("Finding class groups for cohort: {}", cohortId);
-        
-        return classGroupRepository.findByCohortId(cohortId, pageable)
-                .map(classGroupMapper::toResponse);
+    public PaginationResponse<ClassGroupResponse> findByCohortId(String cohortId, int page, int pageSize) {
+        log.info("Finding class groups for cohort: {} with page: {}, size: {}", cohortId, page, pageSize);
+        Pageable pageable = paginationService.createPageable(page, pageSize);
+        Page<ClassGroup> classGroups = classGroupRepository.findByCohortId(cohortId, pageable);
+        return paginationService.paginate(classGroups.map(classGroupMapper::toResponse));
     }
 
     @Override
-    public Page<ClassGroupResponse> findByMajorId(String majorId, Pageable pageable) {
-        log.info("Finding class groups for major: {}", majorId);
-        
-        return classGroupRepository.findByMajorId(majorId, pageable)
-                .map(classGroupMapper::toResponse);
+    public PaginationResponse<ClassGroupResponse> findByMajorId(String majorId, int page, int pageSize) {
+        log.info("Finding class groups for major: {} with page: {}, size: {}", majorId, page, pageSize);
+        Pageable pageable = paginationService.createPageable(page, pageSize);
+        Page<ClassGroup> classGroups = classGroupRepository.findByMajorId(majorId, pageable);
+        return paginationService.paginate(classGroups.map(classGroupMapper::toResponse));
     }
 
     @Override
-    public Page<ClassGroupResponse> findByIsActive(Boolean isActive, Pageable pageable) {
-        log.info("Finding class groups with isActive: {}", isActive);
-        
-        return classGroupRepository.findByIsActive(isActive, pageable)
-                .map(classGroupMapper::toResponse);
+    public PaginationResponse<ClassGroupResponse> findByIsActive(Boolean isActive, int page, int pageSize) {
+        log.info("Finding class groups with isActive: {} with page: {}, size: {}", isActive, page, pageSize);
+        Pageable pageable = paginationService.createPageable(page, pageSize);
+        Page<ClassGroup> classGroups = classGroupRepository.findByIsActive(isActive, pageable);
+        return paginationService.paginate(classGroups.map(classGroupMapper::toResponse));
     }
 
     @Override
-    public Page<ClassGroupResponse> search(String keyword, Pageable pageable) {
-        log.info("Searching class groups with keyword: {}", keyword);
-        
-        return classGroupRepository.search(keyword, pageable)
-                .map(classGroupMapper::toResponse);
+    public PaginationResponse<ClassGroupResponse> search(String keyword, int page, int pageSize) {
+        log.info("Searching class groups with keyword: {} with page: {}, size: {}", keyword, page, pageSize);
+        Pageable pageable = paginationService.createPageable(page, pageSize);
+        Page<ClassGroup> classGroups = classGroupRepository.search(keyword, pageable);
+        return paginationService.paginate(classGroups.map(classGroupMapper::toResponse));
     }
 }

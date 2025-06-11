@@ -3,12 +3,12 @@ package vn.fit.iuh.thesis_service.controllers;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import vn.fit.iuh.thesis_service.constants.AppConstants;
 import vn.fit.iuh.thesis_service.dtos.request.ClassGroupRequest;
 import vn.fit.iuh.thesis_service.dtos.response.ClassGroupResponse;
+import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
 import vn.fit.iuh.thesis_service.services.ClassGroupService;
 
 /**
@@ -23,7 +23,7 @@ import vn.fit.iuh.thesis_service.services.ClassGroupService;
 @Slf4j
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/class-groups")
+@RequestMapping("/class-groups")
 public class ClassGroupController {
     private final ClassGroupService classGroupService;
 
@@ -61,40 +61,46 @@ public class ClassGroupController {
     }
 
     @GetMapping
-    public ResponseEntity<Page<ClassGroupResponse>> findAll(Pageable pageable) {
-        log.info("Finding all class groups with page: {}, size: {}", pageable.getPageNumber(), pageable.getPageSize());
-        return ResponseEntity.ok(classGroupService.findAll(pageable));
+    public ResponseEntity<PaginationResponse<ClassGroupResponse>> findAll(
+            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
+        log.info("Finding all class groups with page: {}, size: {}", page, pageSize);
+        return ResponseEntity.ok(classGroupService.findAll(page, pageSize));
     }
 
     @GetMapping("/cohort/{cohortId}")
-    public ResponseEntity<Page<ClassGroupResponse>> findByCohortId(
+    public ResponseEntity<PaginationResponse<ClassGroupResponse>> findByCohortId(
             @PathVariable String cohortId,
-            Pageable pageable) {
+            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
         log.info("Finding class groups for cohort: {}", cohortId);
-        return ResponseEntity.ok(classGroupService.findByCohortId(cohortId, pageable));
+        return ResponseEntity.ok(classGroupService.findByCohortId(cohortId, page, pageSize));
     }
 
     @GetMapping("/major/{majorId}")
-    public ResponseEntity<Page<ClassGroupResponse>> findByMajorId(
+    public ResponseEntity<PaginationResponse<ClassGroupResponse>> findByMajorId(
             @PathVariable String majorId,
-            Pageable pageable) {
+            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
         log.info("Finding class groups for major: {}", majorId);
-        return ResponseEntity.ok(classGroupService.findByMajorId(majorId, pageable));
+        return ResponseEntity.ok(classGroupService.findByMajorId(majorId, page, pageSize));
     }
 
     @GetMapping("/active/{isActive}")
-    public ResponseEntity<Page<ClassGroupResponse>> findByIsActive(
+    public ResponseEntity<PaginationResponse<ClassGroupResponse>> findByIsActive(
             @PathVariable Boolean isActive,
-            Pageable pageable) {
+            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
         log.info("Finding class groups with isActive: {}", isActive);
-        return ResponseEntity.ok(classGroupService.findByIsActive(isActive, pageable));
+        return ResponseEntity.ok(classGroupService.findByIsActive(isActive, page, pageSize));
     }
 
     @GetMapping("/search")
-    public ResponseEntity<Page<ClassGroupResponse>> search(
+    public ResponseEntity<PaginationResponse<ClassGroupResponse>> search(
             @RequestParam String keyword,
-            Pageable pageable) {
+            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
         log.info("Searching class groups with keyword: {}", keyword);
-        return ResponseEntity.ok(classGroupService.search(keyword, pageable));
+        return ResponseEntity.ok(classGroupService.search(keyword, page, pageSize));
     }
 }
