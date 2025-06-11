@@ -26,7 +26,4 @@ public interface TopicService {
 
     PaginationResponse<TopicResponse> findAll(int page, int pageSize);
 
-    PaginationResponse<TopicResponse> findByDepartmentId(String departmentId, int page, int pageSize);
-
-    PaginationResponse<TopicResponse> findBySupervisorId(String supervisorId, int page, int pageSize);
 }

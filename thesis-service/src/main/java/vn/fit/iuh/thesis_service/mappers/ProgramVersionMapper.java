@@ -19,10 +19,6 @@ import vn.fit.iuh.thesis_service.dtos.response.ProgramVersionResponse;
 @Mapper(componentModel = "spring", uses = DateTimeMapper.class)
 public interface ProgramVersionMapper {
     @Mapping(target = "id", ignore = true)
-    @Mapping(target = "createdAt", ignore = true)
-    @Mapping(target = "updatedAt", ignore = true)
-    @Mapping(target = "createdBy", ignore = true)
-    @Mapping(target = "updatedBy", ignore = true)
     ProgramVersion toEntity(ProgramVersionRequest request);
 
     @Mapping(target = "createdAt", source = "createdAt", qualifiedByName = "instantToLocalDateTime")

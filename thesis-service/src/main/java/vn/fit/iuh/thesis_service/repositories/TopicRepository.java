@@ -20,9 +20,5 @@ import java.util.List;
  */
 @Repository
 public interface TopicRepository extends MongoRepository<Topic, String> {
-    Page<Topic> findByDepartmentId(String departmentId, Pageable pageable);
-    Page<Topic> findBySupervisorId(String supervisorId, Pageable pageable);
-    Page<Topic> findByStatus(TopicStatus status, Pageable pageable);
-    List<Topic> findByDepartmentIdAndStatus(String departmentId, TopicStatus status);
     boolean existsByTitle(String title);
 }

@@ -19,7 +19,4 @@ import vn.fit.iuh.thesis_service.domain.Student;
 public interface StudentRepository extends MongoRepository<Student, String> {
     Page<Student> findByDepartmentId(String departmentId, Pageable pageable);
     Page<Student> findByCohortId(String cohortId, Pageable pageable);
-    Page<Student> findBySupervisorId(String supervisorId, Pageable pageable);
-    Page<Student> findByRegisteredTopicId(String topicId, Pageable pageable);
-    boolean existsByEmail(String email);
 }

@@ -82,7 +82,7 @@ public class CohortInitializer {
                 "Nộp đề cương luận văn", "2025-02-01", "2025-02-28", true,
                 List.of(DegreeLevel.MASTER)));
 
-        config.getStageConfigs().put(StageKey.PROPOSAL_DEFENSE, createStageConfig(
+        config.getStageConfigs().put(StageKey.PROPOSAL_APPROVAL, createStageConfig(
                 "Xét duyệt đề cương", "2025-03-01", "2025-03-15", true,
                 List.of(DegreeLevel.MASTER)));
 
@@ -102,7 +102,7 @@ public class CohortInitializer {
                 "Bảo vệ luận văn", "2025-10-01", "2025-10-15", true,
                 List.of(DegreeLevel.MASTER)));
 
-        config.getStageConfigs().put(StageKey.RESULT_APPROVAL, createStageConfig(
+        config.getStageConfigs().put(StageKey.FINAL_APPROVAL, createStageConfig(
                 "Lưu kết quả bảo vệ", "2025-10-16", "2025-10-20", true,
                 List.of(DegreeLevel.MASTER)));
 
@@ -152,7 +152,7 @@ public class CohortInitializer {
                 "Bảo vệ luận án cấp Trường", "2026-08-01", "2026-08-15", true,
                 List.of(DegreeLevel.DOCTORAL)));
 
-        config.getStageConfigs().put(StageKey.RESULT_APPROVAL, createStageConfig(
+        config.getStageConfigs().put(StageKey.PROPOSAL_APPROVAL, createStageConfig(
                 "Lưu kết quả bảo vệ", "2026-08-16", "2026-08-31", true,
                 List.of(DegreeLevel.DOCTORAL)));
 
