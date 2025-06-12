@@ -24,4 +24,6 @@ public interface RoleRepository extends ReactiveMongoRepository<Role, String> {
     Flux<Role> findAllByNameIn(Set<String> names);
 
     Mono<Role> findByName(String name);
+
+
 }
