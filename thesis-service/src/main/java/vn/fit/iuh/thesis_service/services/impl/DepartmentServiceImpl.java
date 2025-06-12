@@ -40,7 +40,7 @@ public class DepartmentServiceImpl implements DepartmentService {
         Department entity = departmentRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Department not found"));
         Department updated = departmentMapper.toEntity(request);
-        updated.setDepartmentId(id);
+        updated.setId(id);
         return departmentMapper.toResponse(departmentRepository.save(updated));
     }
 

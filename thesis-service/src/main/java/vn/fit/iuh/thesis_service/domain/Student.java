@@ -1,9 +1,6 @@
 package vn.fit.iuh.thesis_service.domain;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
@@ -26,29 +23,38 @@ import java.util.List;
 @AllArgsConstructor
 @Getter
 @Setter
+@Builder
 public class Student extends Auditable{
     @Id
     private String id;
-    @Field(name = "full_name")
-    private String fullName;
 
-    private String email;
+    private String userId;
 
-    @Field(name = "date_of_birth")
-    private LocalDate dateOfBirth;
     private String cohortId;
+    private String cohortName;
+
     private String departmentId;
+    private String departmentName;
+
+    private String majorId;
+    private String majorName;
+
+    private String classGroupId;
+    private String className;
 
     private String registeredTopicId;
-    private String supervisorId;
+    private String topicTitle;
     private String proposalId;
     private String thesisId;
 
     private Integer accumulatedCredits;
+
     private Boolean englishCompleted;
+
     private Float avgGrade;
+
+    private DocumentStatus status;
 
     private List<StudentMilestone> milestones;
 
-    private DocumentStatus status;
 }

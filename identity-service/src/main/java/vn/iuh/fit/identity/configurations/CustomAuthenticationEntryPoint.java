@@ -10,7 +10,6 @@ import org.springframework.security.web.server.ServerAuthenticationEntryPoint;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
-import vn.iuh.fit.identity.domain.response.RestResponse;
 
 import java.net.URI;
 import java.time.Instant;

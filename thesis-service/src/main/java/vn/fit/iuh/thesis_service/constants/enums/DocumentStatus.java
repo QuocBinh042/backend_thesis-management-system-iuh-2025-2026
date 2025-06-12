@@ -32,9 +32,6 @@ public enum DocumentStatus {
         }
     }
 
-    @Override
-    public String toString() {
-        return label;
-    }
+
 }
 

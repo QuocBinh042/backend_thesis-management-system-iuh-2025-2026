@@ -1,17 +1,13 @@
 package vn.iuh.fit.identity.utils;
 
-import com.mongodb.lang.Nullable;
 import com.nimbusds.jose.util.Base64;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.redis.core.ReactiveRedisTemplate;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
-import org.springframework.security.oauth2.jwt.JwsHeader;
-import org.springframework.security.oauth2.jwt.JwtClaimsSet;
-import org.springframework.security.oauth2.jwt.JwtEncoder;
-import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
-import org.springframework.stereotype.Service;
 import org.springframework.security.oauth2.jwt.*;
+import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
 import vn.iuh.fit.identity.domain.User;
 
@@ -19,7 +15,6 @@ import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -46,12 +41,15 @@ public class SecurityUtil {
     @Value("${spring.security.authentication.jwt.refresh-token-validity-in-seconds}")
     private Long refreshTokenExpiration;
 
+    private final ReactiveRedisTemplate<String, String> redisTemplate;
+
+
     private final JwtEncoder jwtEncoder;
 
-    public String createAccessToken(User user, String role, @Nullable Set<String> permissions) {
+    public String createAccessToken(User user, Set<String> roles, List<String> permissions) {
         Instant now = Instant.now();
         Instant validity = now.plus(accessTokenExpiration, ChronoUnit.SECONDS);
-        String scope = buildScope(role, permissions);
+        String scope = buildScope(permissions);
 
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuer("IUH-Development-Team")
@@ -59,11 +57,31 @@ public class SecurityUtil {
                 .issuedAt(now)
                 .id(UUID.randomUUID().toString())
                 .expiresAt(validity)
+                .claim("roles", roles)
                 .claim("scope", scope)
                 .build();
         JwsHeader jwsHeader = JwsHeader.with(JWT_ALGORITHM).build();
         return this.jwtEncoder.encode(JwtEncoderParameters.from(jwsHeader, claims)).getTokenValue();
     }
+
+    public String createRefreshToken(User user, Set<String> roles, List<String> permissions) {
+        Instant now = Instant.now();
+        Instant validity = now.plus(refreshTokenExpiration, ChronoUnit.SECONDS);
+        String scope = buildScope(permissions);
+
+        JwtClaimsSet claims = JwtClaimsSet.builder()
+                .issuer("IUH-Development-Team")
+                .subject(user.getUsername())
+                .issuedAt(now)
+                .id(UUID.randomUUID().toString())
+                .expiresAt(validity)
+                .claim("roles", roles)
+                .claim("scope", scope)
+                .build();
+        JwsHeader jwsHeader = JwsHeader.with(JWT_ALGORITHM).build();
+        return this.jwtEncoder.encode(JwtEncoderParameters.from(jwsHeader, claims)).getTokenValue();
+    }
+
 
     private SecretKey getSecretKey() {
         byte[] keyBytes = Base64.from(jwtSecret).decode();
@@ -71,7 +89,38 @@ public class SecurityUtil {
                 JWT_ALGORITHM.getName());
     }
 
+//    public Mono<Jwt> checkToken(String token) {
+//        JwtDecoder jwtDecoder = NimbusJwtDecoder
+//                .withSecretKey(getSecretKey())
+//                .macAlgorithm(JWT_ALGORITHM)
+//                .build();
+//
+//        try {
+//            Jwt jwt = jwtDecoder.decode(token);
+//            String jti = jwt.getId();
+//            String sub = jwt.getSubject();
+//
+//            String key = "logout_blacklist_" + sub + "_" + jti;
+//            log.info("Checking blacklist with key: {}", key);
+//
+//            return redisTemplate.hasKey(key)
+//                    .flatMap(isBlacklisted -> {
+//                        if (Boolean.TRUE.equals(isBlacklisted)) {
+//                            return Mono.error(new RuntimeException("Token is blacklisted"));
+//                        }
+//                        return Mono.just(jwt);
+//                    });
+//
+//        } catch (Exception e) {
+//            log.error("Error decoding JWT token: {}", e.getMessage());
+//            return Mono.error(new RuntimeException("Invalid JWT token", e));
+//        }
+//    }
+
     public Mono<Jwt> checkToken(String token) {
+        if (token == null || token.trim().isEmpty()) {
+            throw new RuntimeException("Access token is null or empty");
+        }
         JwtDecoder jwtDecoder = NimbusJwtDecoder.withSecretKey(
                 getSecretKey()).macAlgorithm(JWT_ALGORITHM).build();
         try {
@@ -84,17 +133,10 @@ public class SecurityUtil {
         }
     }
 
-    private String buildScope(String roleName, @Nullable Set<String> permissions) {
-        List<String> scopes = new ArrayList<>();
-        if (roleName != null) {
-            scopes.add(roleName.toUpperCase());
-        }
-        if (permissions != null && !permissions.isEmpty()) {
-            scopes.addAll(permissions.stream()
-                    .map(String::toUpperCase)
-                    .toList());
-        }
-        return String.join(" ", scopes);
-    }
 
+    private String buildScope(List<String> permissions) {
+        return permissions == null ? "" : String.join(" ", permissions.stream()
+                .map(String::toUpperCase)
+                .toList());
+    }
 }

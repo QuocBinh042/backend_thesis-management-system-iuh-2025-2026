@@ -7,27 +7,24 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
 import org.springframework.core.Ordered;
-import org.springframework.http.HttpHeaders;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.http.server.reactive.ServerHttpResponse;
 import org.springframework.stereotype.Component;
-import org.springframework.util.CollectionUtils;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 import vn.iuh.fit.api_gateway.dtos.ApiResponse;
 
-
 import java.util.Arrays;
-import java.util.List;
+import java.util.Map;
 
 /**
  * @author IUH Software Development Team
  * @version 1.0
  * @file CustomGlobalFilter.java
- * @date 6/4/2025 3:57 PM
+ * @date 6/7/2025
  * @project Thesis Management System
  * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
  * @since 1.0
@@ -39,7 +36,10 @@ public class CustomGlobalFilter implements GlobalFilter, Ordered {
     private final ObjectMapper objectMapper;
     private final WebClient.Builder webClientBuilder;
     private final String[] publicEndpoints = {
-            "/api/v1/auth/.*",
+            "/api/v1/auth/signIn",
+            "/api/v1/auth/refresh",
+            "/api/v1/auth/introspect",
+            "/api/v1/auth/roles-to-permissions",
     };
 
     /**
@@ -52,86 +52,112 @@ public class CustomGlobalFilter implements GlobalFilter, Ordered {
      */
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
-        String token1 = exchange.getRequest().getHeaders().getFirst(HttpHeaders.AUTHORIZATION);
         String path = exchange.getRequest().getURI().getPath();
         log.info("Request path: {}", path);
-        log.info("Request token: {}", token1);
-        if (isPublicEndpoint(exchange.getRequest()))
+
+        if (isPublicEndpoint(path)) {
+            log.info("Public endpoint, bypassing token check");
             return chain.filter(exchange);
+        }
 
+        String token = exchange.getRequest().getCookies().getFirst("access_token") != null
+                ? exchange.getRequest().getCookies().getFirst("access_token").getValue()
+                : null;
+        log.info("Token from cookie: {}", token);
 
-        List<String> authHeader = exchange.getRequest().getHeaders().get(HttpHeaders.AUTHORIZATION);
-        if (CollectionUtils.isEmpty(authHeader)) {
+        if (token == null || token.isEmpty()) {
+            log.warn("No access_token found in cookies");
             return unauthorized(exchange.getResponse());
         }
 
-        String token = authHeader.get(0).substring(7);
-        log.info("Token: {}", token);
         return checkToken(token)
                 .flatMap(isValid -> {
                     if (!isValid) {
+                        log.warn("Invalid token");
                         return unauthorized(exchange.getResponse());
                     }
-                    return chain.filter(exchange);
+                    ServerWebExchange modifiedExchange = exchange.mutate()
+                            .request(exchange.getRequest().mutate()
+                                    .header("Authorization", "Bearer " + token)
+                                    .build())
+                            .build();
+                    log.info("Token validated, proceeding with request");
+                    return chain.filter(modifiedExchange);
                 });
     }
 
+    /**
+     * Gửi token đến Identity Service để kiểm tra tính hợp lệ.
+     *
+     * @param token JWT từ cookie
+     * @return Mono<Boolean> trả về true nếu token hợp lệ, false nếu không
+     */
     private Mono<Boolean> checkToken(String token) {
         log.info("Sending token to introspect: {}", token);
         return webClientBuilder.build()
                 .post()
                 .uri("http://localhost:8081/api/v1/auth/introspect")
-                .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .cookie("access_token", token)
                 .retrieve()
-                .bodyToMono(Boolean.class)
+                .bodyToMono(new ParameterizedTypeReference<Map<String, Object>>() {
+                })
+                .map(responseMap -> {
+                    log.info("Introspect response map: {}", responseMap);
+                    return Boolean.TRUE.equals(responseMap.get("valid"));
+                })
                 .onErrorResume(e -> {
                     log.error("Error during token validation: {}", e.getMessage());
                     return Mono.just(false);
-                })
-                .doOnNext(isValid -> log.info("Token is valid: {}", isValid));
+                });
     }
 
 
-    private boolean isPublicEndpoint(ServerHttpRequest request) {
+    /**
+     * Kiểm tra xem request path có thuộc public endpoints hay không.
+     *
+     * @param path Đường dẫn của request
+     * @return true nếu là public endpoint, false nếu không
+     */
+    private boolean isPublicEndpoint(String path) {
         return Arrays.stream(publicEndpoints)
-                .anyMatch(s -> request.getURI().getPath().matches(s));
+                .anyMatch(s -> path.matches(s));
     }
 
     /**
-     * Get the order value of this object.
-     * <p>Higher values are interpreted as lower priority. As a consequence,
-     * the object with the lowest value has the highest priority (somewhat
-     * analogous to Servlet {@code load-on-startup} values).
-     * <p>Same order values will result in arbitrary sort positions for the
-     * affected objects.
+     * Trả về thứ tự ưu tiên của filter.
      *
-     * @return the order value
-     * @see #HIGHEST_PRECEDENCE
-     * @see #LOWEST_PRECEDENCE
+     * @return -1 để đảm bảo filter này chạy sớm
      */
     @Override
     public int getOrder() {
         return -1;
     }
 
-    Mono<Void> unauthorized(ServerHttpResponse response) {
+    /**
+     * Trả về phản hồi 401 Unauthorized khi xác thực thất bại.
+     *
+     * @param response ServerHttpResponse
+     * @return Mono<Void> với phản hồi JSON
+     */
+    private Mono<Void> unauthorized(ServerHttpResponse response) {
         ApiResponse<?> apiResponse = ApiResponse.builder()
-                .code(HttpStatus.UNAUTHORIZED.value())
+                .status(HttpStatus.UNAUTHORIZED.value())
                 .message("Unauthenticated")
                 .build();
 
-        String body = null;
+        String body;
         try {
             body = objectMapper.writeValueAsString(apiResponse);
         } catch (JsonProcessingException e) {
-            throw new RuntimeException(e);
+            log.error("Error serializing unauthorized response: {}", e.getMessage());
+            throw new RuntimeException("Error serializing unauthorized response", e);
         }
 
         response.setStatusCode(HttpStatus.UNAUTHORIZED);
-        response.getHeaders().add(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE);
+        response.getHeaders().add("Content-Type", MediaType.APPLICATION_JSON_VALUE);
 
         return response.writeWith(
                 Mono.just(response.bufferFactory().wrap(body.getBytes())));
-
     }
 }

@@ -35,6 +35,10 @@ public class RouteConfiguration {
                         .route(GET(""), authHandler::homeController)
                         .andRoute(POST("/signIn"), authHandler::signIn)
                         .andRoute(POST("/introspect"), authHandler::introspect)
+                        .andRoute(GET("/account"), authHandler::getAccount)
+                        .andRoute(POST("/signOut"), authHandler::signOut)
+                        .andRoute(POST("/refresh"), authHandler::refreshToken)
+                        .andRoute(GET("/roles-to-permissions"), authHandler::getRolesToPermissions)
         );
     }
 
@@ -47,6 +51,4 @@ public class RouteConfiguration {
                         .route(GET("/sendTextToFileService"), authHandler::sendTextToFileService)
         );
     }
-
-
 }

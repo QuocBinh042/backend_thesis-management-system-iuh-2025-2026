@@ -1,7 +1,6 @@
 package vn.fit.iuh.thesis_service.mappers;
 
-import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
+import org.mapstruct.*;
 import vn.fit.iuh.thesis_service.domain.Department;
 import vn.fit.iuh.thesis_service.dtos.request.DepartmentRequest;
 import vn.fit.iuh.thesis_service.dtos.response.DepartmentResponse;
@@ -15,16 +14,16 @@ import vn.fit.iuh.thesis_service.dtos.response.DepartmentResponse;
  * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
  * @since 1.0
  */
-@Mapper(componentModel = "spring", uses = DateTimeMapper.class)
+@Mapper(componentModel = "spring", uses = {DateTimeMapper.class})
 public interface DepartmentMapper {
-    @Mapping(target = "departmentId", ignore = true)
-    @Mapping(target = "createdAt", ignore = true)
-    @Mapping(target = "updatedAt", ignore = true)
-    @Mapping(target = "createdBy", ignore = true)
-    @Mapping(target = "updatedBy", ignore = true)
+    @Mapping(target = "id", ignore = true)
     Department toEntity(DepartmentRequest request);
 
     @Mapping(target = "createdAt", source = "createdAt", qualifiedByName = "instantToLocalDateTime")
     @Mapping(target = "updatedAt", source = "updatedAt", qualifiedByName = "instantToLocalDateTime")
-    DepartmentResponse toResponse(Department department);
+    DepartmentResponse toResponse(Department entity);
+
+    @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+    @Mapping(target = "id", ignore = true)
+    void updateEntity(@MappingTarget Department entity, DepartmentRequest request);
 }

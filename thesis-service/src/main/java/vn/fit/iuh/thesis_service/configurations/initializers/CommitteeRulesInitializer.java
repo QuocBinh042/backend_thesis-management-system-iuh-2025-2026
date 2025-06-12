@@ -23,7 +23,7 @@ public class CommitteeRulesInitializer {
         CommitteeRulesByStage committeeRulesByStage = new CommitteeRulesByStage();
 
         // Quy tắc cho giai đoạn đề cương (Proposal Defense)
-        committeeRulesByStage.getRulesByStage().put(StageKey.PROPOSAL_DEFENSE, createCommitteeRule(
+        committeeRulesByStage.getRulesByStage().put(StageKey.PROPOSAL_APPROVAL, createCommitteeRule(
                 5, 7, true,
                 createRolesPatternMap(
                         new CommitteeRoleRuleData(CommitteeRole.CHAIR, 1, 1, true,

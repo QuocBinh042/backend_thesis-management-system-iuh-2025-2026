@@ -3,6 +3,7 @@ package vn.fit.iuh.thesis_service.repositories;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.mongodb.repository.MongoRepository;
+import org.springframework.data.mongodb.repository.Query;
 import org.springframework.stereotype.Repository;
 import vn.fit.iuh.thesis_service.domain.Department;
 
@@ -19,8 +20,10 @@ import java.util.List;
  */
 @Repository
 public interface DepartmentRepository extends MongoRepository<Department, String> {
-    List<Department> findByProgramIdsContaining(String programId);
-    List<Department> findByTopicIdsContaining(String topicId);
-    List<Department> findByStudentIdsContaining(String studentId);
     boolean existsByName(String name);
+    
+    Page<Department> findByIsActive(Boolean isActive, Pageable pageable);
+    
+    @Query("{'$or': [{'code': {$regex: ?0, $options: 'i'}}, {'name': {$regex: ?0, $options: 'i'}}]}")
+    Page<Department> search(String keyword, Pageable pageable);
 }

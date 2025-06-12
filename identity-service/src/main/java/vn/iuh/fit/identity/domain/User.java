@@ -25,7 +25,7 @@ import java.util.Set;
 @AllArgsConstructor
 @Builder
 @Document(collection = "users")
-public class User {
+public class User extends Auditable {
     @Id
     private String id;
     @Field(name = "personCode")
@@ -58,5 +58,5 @@ public class User {
     private Integer supervisorQuota;
     private String password;
     private boolean enabled = false;
-    private String role;
+    private Set<String> role;
 }
