@@ -6,6 +6,7 @@ import vn.fit.iuh.thesis_service.domain.value.SupervisorConstraint;
 
 import java.util.EnumMap;
 import java.util.Map;
+
 /**
  * @author IUH Software Development Team
  * @version 1.0
@@ -18,52 +19,50 @@ import java.util.Map;
 @Component
 public class SupervisorConstraintInitializer {
 
+    /**
+     * Thạc sĩ:
+     * - Tối đa 2 người hướng dẫn
+     * - Bắt buộc có 1 người hướng dẫn trong trường
+     * - giới hạn số học viên trên mỗi học hàm:
+     * * ASSOCIATE_PROFESSOR: 5
+     * * PROFESSOR:           7
+     * * DOCTOR:              5
+     */
     public SupervisorConstraint initMasterSupervisorConstraint() {
-        return createSupervisorConstraint(
-                2,
-                true,
-                new StudentLimitConfig(AcademicDegree.ASSOCIATE_PROFESSOR, 15, 0),
-                new StudentLimitConfig(AcademicDegree.PROFESSOR, 20, 0),
-                new StudentLimitConfig(AcademicDegree.DOCTOR, 10, 0)
-        );
-    }
-
-    public SupervisorConstraint initDoctoralSupervisorConstraint() {
-        return createSupervisorConstraint(
-                2,
-                true,
-                new StudentLimitConfig(AcademicDegree.ASSOCIATE_PROFESSOR, 0, 3),
-                new StudentLimitConfig(AcademicDegree.PROFESSOR, 0, 5),
-                new StudentLimitConfig(AcademicDegree.DOCTOR_OF_SCIENCE, 0, 4)
-        );
-    }
-
-    private SupervisorConstraint createSupervisorConstraint(
-            int maxSupervisorsPerStudent,
-            boolean externalSupervisorRequired,
-            StudentLimitConfig... studentLimits) {
-
         SupervisorConstraint constraint = new SupervisorConstraint();
-        constraint.setMaxSupervisorsPerStudent(maxSupervisorsPerStudent);
-        constraint.setExternalSupervisorRequired(externalSupervisorRequired);
+        constraint.setMaxSupervisorsPerStudent(2);
+        constraint.setInternalSupervisorRequired(true);
 
-        Map<AcademicDegree, SupervisorConstraint.StudentLimit> limitsMap = new EnumMap<>(AcademicDegree.class);
+        Map<AcademicDegree, Integer> masterLimits = new EnumMap<>(AcademicDegree.class);
+        masterLimits.put(AcademicDegree.ASSOCIATE_PROFESSOR, 5);
+        masterLimits.put(AcademicDegree.PROFESSOR, 7);
+        masterLimits.put(AcademicDegree.DOCTOR, 5);
 
-        for (StudentLimitConfig config : studentLimits) {
-            SupervisorConstraint.StudentLimit limit = new SupervisorConstraint.StudentLimit();
-            limit.setMasterMax(config.masterMax());
-            limit.setDoctoralMax(config.doctoralMax());
-            limitsMap.put(config.degree(), limit);
-        }
-
-        constraint.setMaxStudentsPerDegree(limitsMap);
+        constraint.setMaxStudentsPerDegree(masterLimits);
         return constraint;
     }
 
-    // Configuration record for student limits
-    private record StudentLimitConfig(
-            AcademicDegree degree,
-            int masterMax,
-            int doctoralMax
-    ) {}
+    /**
+     * Tạo constraint cho Tiến sĩ:
+     * - tối đa 2 người hướng dẫn
+     * - Bắt buộc có 1 người hướng dẫn trong trường
+     * - giới hạn số nghiên cứu sinh trên mỗi học hàm:
+     * * ASSOCIATE_PROFESSOR: 3
+     * * PROFESSOR:           5
+     * * DOCTOR_OF_SCIENCE:   4
+     */
+    public SupervisorConstraint initDoctoralSupervisorConstraint() {
+        SupervisorConstraint constraint = new SupervisorConstraint();
+        constraint.setMaxSupervisorsPerStudent(2);
+        constraint.setInternalSupervisorRequired(true);
+
+        Map<AcademicDegree, Integer> doctoralLimits = new EnumMap<>(AcademicDegree.class);
+        doctoralLimits.put(AcademicDegree.ASSOCIATE_PROFESSOR, 5);
+        doctoralLimits.put(AcademicDegree.PROFESSOR, 7);
+        doctoralLimits.put(AcademicDegree.DOCTOR_OF_SCIENCE, 3);
+
+        constraint.setMaxStudentsPerDegree(doctoralLimits);
+        return constraint;
+    }
 }
+

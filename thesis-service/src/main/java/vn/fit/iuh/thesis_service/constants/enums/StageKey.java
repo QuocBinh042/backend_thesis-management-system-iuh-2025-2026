@@ -31,8 +31,7 @@ public enum StageKey {
     // Riêng cho Doctoral
     RESEARCH_PLAN_SUBMISSION("Nộp kế hoạch NC"),
     RESEARCH_PLAN_APPROVAL("Phê duyệt kế hoạch"),
-    PROGRESS_REPORT1("Báo cáo tiến độ 1"),
-    PROGRESS_REPORT2("Báo cáo tiến độ 2"),
+    DISSERTATION_COMPONENT_REVIEW("Đánh giá tiểu luận tổng quan và 2 chuyên đề tiến sĩ"),
     EXTERNAL_REVIEW("Phản biện ngoài trường"),
     SCHOOL_LEVEL_DEFENSE("Bảo vệ cấp trường");
 

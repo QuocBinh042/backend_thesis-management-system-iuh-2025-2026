@@ -110,10 +110,10 @@ public class MajorServiceImpl implements MajorService {
     }
 
     @Override
-    public PaginationResponse<MajorResponse> findByDepartmentId(String departmentId, int page, int pageSize) {
-        log.info("Finding majors for department: {} with page: {}, size: {}", departmentId, page, pageSize);
+    public PaginationResponse<MajorResponse> findByFacultyId(String facultyId, int page, int pageSize) {
+        log.info("Finding majors for faculty: {} with page: {}, size: {}", facultyId, page, pageSize);
         Pageable pageable = paginationService.createPageable(page, pageSize);
-        Page<Major> majors = majorRepository.findByDepartmentId(departmentId, pageable);
+        Page<Major> majors = majorRepository.findByFacultyId(facultyId, pageable);
         return paginationService.paginate(majors.map(majorMapper::toResponse));
     }
 

@@ -7,7 +7,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
-
+import org.springframework.data.mongodb.core.mapping.Field;
 import java.util.List;
 
 /**
@@ -31,6 +31,7 @@ public class Faculty extends Auditable {
     private String code;
     private String name;
     private String description;
+    @Field(name = "is_active")
     private Boolean isActive;
     private List<String> majors;
 } 

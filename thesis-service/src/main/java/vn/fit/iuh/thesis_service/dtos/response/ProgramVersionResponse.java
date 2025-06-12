@@ -25,11 +25,12 @@ public class ProgramVersionResponse {
     private String programId;
     private String name;
     private String intakePeriod;
-    private boolean active;
+    private boolean isActive;
     private String regulationDocument;
     private CommitteeRulesByStage committeeRulesByStage;
     private SupervisorConstraint supervisorConstraint;
     private ReviewPolicy reviewPolicy;
+    
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     private String createdBy;

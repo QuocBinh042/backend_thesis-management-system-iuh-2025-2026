@@ -20,7 +20,7 @@ import java.util.List;
 @Repository
 public interface ProgramVersionRepository extends MongoRepository<ProgramVersion, String> {
     Page<ProgramVersion> findByProgramId(String programId, Pageable pageable);
-    Page<ProgramVersion> findByActive(boolean active, Pageable pageable);
-    List<ProgramVersion> findByProgramIdAndActive(String programId, boolean active);
+    Page<ProgramVersion> findByIsActive(boolean isActive, Pageable pageable);
+    List<ProgramVersion> findByProgramIdAndIsActive(String programId, boolean isActive);
     boolean existsByNameAndProgramId(String name, String programId);
 }
