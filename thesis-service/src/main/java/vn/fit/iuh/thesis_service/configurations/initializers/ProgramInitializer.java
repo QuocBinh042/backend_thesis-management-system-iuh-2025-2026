@@ -135,4 +135,8 @@ public class ProgramInitializer {
         program.setDescription(description);
         return program;
     }
+
+    public void initProgramVersions(CommitteeRulesByStage committeeRulesByStage, ReviewPolicy reviewPolicyMasterResearch, ReviewPolicy reviewPolicyMasterApplication, ReviewPolicy reviewPolicyDoctoral) {
+
+    }
 }
