@@ -20,7 +20,7 @@ import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
 import vn.fit.iuh.thesis_service.services.CohortService;
 
 @RestController
-@RequestMapping("/api/v1/cohorts")
+@RequestMapping("/cohorts")
 @RequiredArgsConstructor
 public class CohortController {
     private final CohortService cohortService;

@@ -19,12 +19,12 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class DepartmentResponse {
-    private String departmentId;
+    private String id;
     private String name;
-    private List<String> topicIds;
-    private List<String> studentIds;
-    private List<String> committeeIds;
-    private List<String> programIds;
+    private String code;
+    private boolean isActive;
+
+    private List<String> majors;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     private String createdBy;

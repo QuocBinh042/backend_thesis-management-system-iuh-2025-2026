@@ -22,7 +22,7 @@ import vn.fit.iuh.thesis_service.dtos.response.StudentResponse;
 import vn.fit.iuh.thesis_service.services.StudentService;
 
 @RestController
-@RequestMapping("/api/v1/students")
+@RequestMapping("/students")
 @RequiredArgsConstructor
 public class StudentController {
     private final StudentService studentService;

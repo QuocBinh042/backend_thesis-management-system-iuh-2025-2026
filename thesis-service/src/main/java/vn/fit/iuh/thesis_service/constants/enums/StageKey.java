@@ -19,13 +19,13 @@ public enum StageKey {
     SUPERVISOR_REGISTRATION("Đăng ký GV hướng dẫn"),
     TOPIC_REGISTRATION("Đăng ký đề tài"),
     PROPOSAL_SUBMISSION("Nộp đề cương"),
-    PROPOSAL_DEFENSE("Bảo vệ đề cương"),
+    PROPOSAL_APPROVAL("Xét duyệt đề cương"),
     OFFICIAL_ASSIGNMENT("Phân công chính thức"),
     THESIS_EXECUTION("Thực hiện luận văn"),
     EXTENSION("Gia hạn tiến độ"),
     THESIS_SUBMISSION("Nộp luận văn"),
     DEFENSE("Bảo vệ chính thức"),
-    RESULT_APPROVAL("Phê duyệt kết quả"),
+    FINAL_APPROVAL("Phê duyệt kết quả"),
     TOPIC_ADJUSTMENT("Điều chỉnh đề tài"),
 
     // Riêng cho Doctoral
@@ -42,9 +42,5 @@ public enum StageKey {
         return StageKey.valueOf(name.toUpperCase());
     }
 
-    @Override
-    public String toString() {
-        return label;
-    }
 }
 

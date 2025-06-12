@@ -1,13 +1,11 @@
 package vn.fit.iuh.thesis_service.domain;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import vn.fit.iuh.thesis_service.constants.enums.TopicStatus;
 
+import java.time.LocalDate;
 import java.util.List;
 /**
  * @author IUH Software Development Team
@@ -23,16 +21,27 @@ import java.util.List;
 @AllArgsConstructor
 @Getter
 @Setter
+@Builder
 public class Topic extends Auditable{
     @Id
-    private String topicId;
+    private String id;
+
+    private String code;
+
+    private String studentId;
 
     private String title;
-    private String description;
 
-    private String supervisorId;
+    private String titleEn;
+
+    private String description;
 
     private TopicStatus status;
 
-    private String departmentId;
+    private LocalDate submittedAt;
+
+    private LocalDate approvedAt;
+
+    private String rejectionReason;
+
 }

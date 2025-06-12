@@ -25,6 +25,7 @@ public class CohortResponse {
     private Integer intakeYear;
     private Integer graduationYear;
     private MilestoneConfig milestoneConfig;
+
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     private String createdBy;

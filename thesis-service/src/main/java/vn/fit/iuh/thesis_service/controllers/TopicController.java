@@ -22,7 +22,7 @@ import vn.fit.iuh.thesis_service.dtos.response.TopicResponse;
 import vn.fit.iuh.thesis_service.services.TopicService;
 
 @RestController
-@RequestMapping("/api/v1/topics")
+@RequestMapping("/topics")
 @RequiredArgsConstructor
 public class TopicController {
     private final TopicService topicService;
@@ -55,19 +55,4 @@ public class TopicController {
         return ResponseEntity.ok(topicService.findAll(page, pageSize));
     }
 
-    @GetMapping("/department/{departmentId}")
-    public ResponseEntity<PaginationResponse<TopicResponse>> findByDepartmentId(
-            @PathVariable String departmentId,
-            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
-            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
-        return ResponseEntity.ok(topicService.findByDepartmentId(departmentId, page, pageSize));
-    }
-
-    @GetMapping("/supervisor/{supervisorId}")
-    public ResponseEntity<PaginationResponse<TopicResponse>> findBySupervisorId(
-            @PathVariable String supervisorId,
-            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
-            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
-        return ResponseEntity.ok(topicService.findBySupervisorId(supervisorId, page, pageSize));
-    }
 }

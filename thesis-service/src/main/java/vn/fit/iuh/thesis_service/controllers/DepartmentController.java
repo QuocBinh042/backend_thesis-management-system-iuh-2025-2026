@@ -22,7 +22,7 @@ import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
 import vn.fit.iuh.thesis_service.services.DepartmentService;
 
 @RestController
-@RequestMapping("/api/v1/departments")
+@RequestMapping("/departments")
 @RequiredArgsConstructor
 public class DepartmentController {
     private final DepartmentService departmentService;

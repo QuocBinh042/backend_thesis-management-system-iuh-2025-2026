@@ -4,7 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import vn.fit.iuh.thesis_service.constants.enums.TopicStatus;
-
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 /**
  * @author IUH Software Development Team
@@ -19,12 +19,16 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 public class TopicResponse {
-    private String topicId;
+    private String id;
+    private String code;
+    private String studentId;
     private String title;
+    private String titleEn;
     private String description;
-    private String supervisorId;
     private TopicStatus status;
-    private String departmentId;
+    private LocalDate submittedAt;
+    private LocalDate approvedAt;
+    private String rejectionReason;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     private String createdBy;

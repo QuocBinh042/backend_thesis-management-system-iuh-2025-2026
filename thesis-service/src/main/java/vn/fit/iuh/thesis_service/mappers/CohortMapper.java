@@ -18,10 +18,6 @@ import vn.fit.iuh.thesis_service.dtos.response.CohortResponse;
 @Mapper(componentModel = "spring", uses = DateTimeMapper.class)
 public interface CohortMapper {
     @Mapping(target = "id", ignore = true)
-    @Mapping(target = "createdAt", ignore = true)
-    @Mapping(target = "updatedAt", ignore = true)
-    @Mapping(target = "createdBy", ignore = true)
-    @Mapping(target = "updatedBy", ignore = true)
     Cohort toEntity(CohortRequest request);
 
     @Mapping(target = "createdAt", source = "createdAt", qualifiedByName = "instantToLocalDateTime")

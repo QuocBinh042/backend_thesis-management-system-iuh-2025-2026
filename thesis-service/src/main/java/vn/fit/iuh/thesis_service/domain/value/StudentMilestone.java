@@ -43,18 +43,4 @@ public class StudentMilestone extends Auditable {
     private String submissionId;
     private String note;
 
-    @AllArgsConstructor
-    @NoArgsConstructor
-    @Getter
-    @Setter
-    public static class ExtensionRequest {
-        private Instant requestDate;
-        private ExtensionStatus status;
-        private Instant approvedUntil; // Deadline mới nếu được duyệt
-        private String approverId;
-        private String reason;
-        private String rejectionNote; // Ghi chú từ chối (nếu có)
-        private String requestFormId;
-        private String additionalProofId;
-    }
 }
