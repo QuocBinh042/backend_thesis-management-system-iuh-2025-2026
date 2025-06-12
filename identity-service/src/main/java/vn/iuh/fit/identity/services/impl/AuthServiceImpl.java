@@ -63,7 +63,7 @@ public class AuthServiceImpl implements AuthService {
         return reactiveAuthenticationManager.authenticate(authenticationToken)
                 .flatMap(authentication -> userRepository.findByUsername(authentication.getName()))
                 .switchIfEmpty(Mono.error(new RuntimeException("User not found")))
-                .flatMap(user -> roleRepository.findAllByNameIn(user.getRole())
+                .flatMap(user -> roleRepository.findAllByNameIn(user.getRoles())
                         .collectList()
                         .flatMap(roles -> {
                             if (roles.isEmpty()) {
@@ -118,7 +118,7 @@ public class AuthServiceImpl implements AuthService {
                         return Mono.error(new RuntimeException("User not found"));
                     }
 
-                    return roleRepository.findAllByNameIn(user.getRole())
+                    return roleRepository.findAllByNameIn(user.getRoles())
                             .collectList()
                             .map(roles -> {
                                 if (roles.isEmpty()) {
@@ -183,7 +183,7 @@ public class AuthServiceImpl implements AuthService {
                         return Mono.error(new RuntimeException("User not found"));
                     }
 
-                    return roleRepository.findAllByNameIn(user.getRole())
+                    return roleRepository.findAllByNameIn(user.getRoles())
                             .collectList()
                             .flatMap(roles -> {
                                 if (roles.isEmpty()) {
