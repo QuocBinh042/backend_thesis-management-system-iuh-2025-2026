@@ -570,7 +570,7 @@ public class DatabaseInitializer implements CommandLineRunner {
                                         .fullName("Administrator")
                                         .password(passwordEncoder.encode("123456"))
                                         .enabled(true)
-                                        .role(Set.of("SUPER_ADMIN", "POSTGRADUATE_STAFF"))
+                                        .roles(Set.of("SUPER_ADMIN", "POSTGRADUATE_STAFF"))
                                         .build();
 
                                 User student = User.builder()
@@ -580,10 +580,9 @@ public class DatabaseInitializer implements CommandLineRunner {
                                         .dateOfBirth(LocalDate.of(1983, 11, 28))
                                         .program(ProgramEnum.MASTER)
                                         .gender(false)
-                                        .startDate(LocalDate.of(2023, 9, 1))
                                         .enabled(true)
                                         .password(passwordEncoder.encode("123456"))
-                                        .role(Set.of("STUDENT"))
+                                        .roles(Set.of("STUDENT"))
                                         .build();
 
 

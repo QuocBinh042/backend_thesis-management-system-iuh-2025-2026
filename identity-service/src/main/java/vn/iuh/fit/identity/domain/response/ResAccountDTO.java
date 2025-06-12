@@ -4,9 +4,12 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.data.mongodb.core.mapping.Field;
+
+import vn.iuh.fit.identity.constants.AcademicDegree;
 import vn.iuh.fit.identity.constants.ProgramEnum;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -29,18 +32,35 @@ public class ResAccountDTO {
     private String email;
     private LocalDate dateOfBirth;
     private Boolean gender;
-    private LocalDate startDate;
-    private LocalDate endDate;
-    private ProgramEnum program;
-    private String major;
-    private String organization;
-    private String position;
-    private String faculty;
-    private String academicTitle;
-    private Integer supervisorQuota;
+    private String facultyId;
+    private String facultyName;
     private boolean enabled = false;
     private Set<String> roles;
     private Set<String> permissions;
     private Long expiresAt;
+
+    //student
+    private ProgramEnum program;
+    private String cohortId;
+    private String cohortName;
+    private String majorId;
+    private String majorName;
+    private String classGroupId;
+    private String className;
+    private List<String> milestones;
+    private String registeredTopicId;
+    private String topicTitle;
+    private String proposalId;
+    private String thesisId;
+    
+    //supervisor
+    private String organization;
+    private String position;
+    private List<AcademicDegree> degrees;
+    private boolean isInternal;
+    private boolean isApproved;
+    private int currentStudentCount;
+    private List<String> currentStudentIds;
+   
 
 }
