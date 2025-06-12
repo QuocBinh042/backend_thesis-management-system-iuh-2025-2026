@@ -29,9 +29,4 @@ public class Role extends Auditable {
     private String description;
 
     private Set<String> permissions;
-
-    public String getName() {
-        return name;
-    }
-
 }

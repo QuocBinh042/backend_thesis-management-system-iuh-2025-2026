@@ -18,6 +18,7 @@ import vn.iuh.fit.identity.configurations.RequestValidator;
 import vn.iuh.fit.identity.domain.Permission;
 import vn.iuh.fit.identity.domain.request.ReqSignInDTO;
 import vn.iuh.fit.identity.domain.response.ResRolesToPermissionsDTO;
+import vn.iuh.fit.identity.repositories.PermissionRepository;
 import vn.iuh.fit.identity.repositories.RoleRepository;
 import vn.iuh.fit.identity.services.AuthService;
 import vn.iuh.fit.identity.services.grpc.FileGrpcClientService;
@@ -43,12 +44,12 @@ public class AuthHandler {
     private final FileGrpcClientService grpcClientService;
     private final RequestValidator validator;
     private final AuthService authService;
+    private final PermissionRepository permissionRepository;
     @Value("${spring.security.authentication.jwt.access-token-validity-in-seconds}")
     private Long accessTokenValidityInSeconds;
     @Value("${spring.security.authentication.jwt.refresh-token-validity-in-seconds}")
     private Long refreshTokenValidityInSeconds;
     private final SecurityUtil securityUtil;
-    private final RoleRepository roleRepository;
 
 
     public Mono<ServerResponse> homeController(ServerRequest request) {

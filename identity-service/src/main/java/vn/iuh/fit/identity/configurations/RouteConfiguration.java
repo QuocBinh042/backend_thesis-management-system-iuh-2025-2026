@@ -8,6 +8,8 @@ import org.springframework.web.reactive.function.server.RouterFunction;
 import org.springframework.web.reactive.function.server.RouterFunctions;
 import org.springframework.web.reactive.function.server.ServerResponse;
 import vn.iuh.fit.identity.handlers.AuthHandler;
+import vn.iuh.fit.identity.handlers.PermissionHanler;
+import vn.iuh.fit.identity.handlers.RoleHandle;
 
 import static org.springframework.web.reactive.function.server.RequestPredicates.*;
 
@@ -25,6 +27,8 @@ import static org.springframework.web.reactive.function.server.RequestPredicates
 @RequiredArgsConstructor
 public class RouteConfiguration {
     private final AuthHandler authHandler;
+    private final PermissionHanler permissionHanler;
+    private final RoleHandle roleHandle;
 
     @SneakyThrows
     @Bean
@@ -41,6 +45,28 @@ public class RouteConfiguration {
                         .andRoute(GET("/roles-to-permissions"), authHandler::getRolesToPermissions)
         );
     }
+
+    @SneakyThrows
+    @Bean
+    public RouterFunction<ServerResponse> permissionRoutes() {
+        return RouterFunctions.nest(
+                path("/api/v1/permissions"),
+                RouterFunctions
+                        .route(GET(""), permissionHanler::getPermissions)
+                        .andRoute(GET("/all-permissions-roles"), permissionHanler::getAllPermissionsAndRoles)
+        );
+    }
+
+    @SneakyThrows
+    @Bean
+    public RouterFunction<ServerResponse> rolesRoutes() {
+        return RouterFunctions.nest(
+                path("/api/v1/roles"),
+                RouterFunctions
+                        .route(POST("/assignable"), roleHandle::assignPermissions)
+        );
+    }
+
 
     @SneakyThrows
     @Bean
