@@ -155,44 +155,71 @@ public class CohortInitializer {
         return config;
     }
 
-
     private MilestoneConfig createMilestoneConfigForDoctoral() {
         MilestoneConfig config = new MilestoneConfig();
 
         config.getStageConfigs().put(StageKey.SUPERVISOR_REGISTRATION, createStageConfig(
-                "Đăng ký người hướng dẫn", "2025-06-01", "2025-06-30", true, List.of(DegreeLevel.DOCTORAL)));
+                "Đăng ký Giảng viên hướng dẫn",
+                "2025-06-01", "2025-06-30",
+                true, List.of(DegreeLevel.DOCTORAL)));
 
         config.getStageConfigs().put(StageKey.TOPIC_REGISTRATION, createStageConfig(
-                "Đăng ký đề tài", "2025-07-01", "2025-07-31", true, List.of(DegreeLevel.DOCTORAL)));
+                "Đăng ký đề tài nghiên cứu",
+                "2025-07-01", "2025-07-31",
+                true, List.of(DegreeLevel.DOCTORAL)));
+
+        config.getStageConfigs().put(StageKey.PROPOSAL_SUBMISSION, createStageConfig(
+                "Nộp đề cương luận án",
+                "2025-08-01", "2025-08-31",
+                true, List.of(DegreeLevel.DOCTORAL)));
+
+        config.getStageConfigs().put(StageKey.PROPOSAL_APPROVAL, createStageConfig(
+                "Xét duyệt đề cương luận án",
+                "2025-09-01", "2025-09-30",
+                true, List.of(DegreeLevel.DOCTORAL)));
 
         config.getStageConfigs().put(StageKey.RESEARCH_PLAN_SUBMISSION, createStageConfig(
-                "Nộp kế hoạch nghiên cứu toàn khóa", "2025-08-01", "2025-09-15", true, List.of(DegreeLevel.DOCTORAL)));
+                "Nộp kế hoạch nghiên cứu toàn khóa",
+                "2025-10-01", "2025-10-31",
+                true, List.of(DegreeLevel.DOCTORAL)));
 
         config.getStageConfigs().put(StageKey.RESEARCH_PLAN_APPROVAL, createStageConfig(
-                "Phê duyệt kế hoạch nghiên cứu", "2025-09-16", "2025-10-15", true, List.of(DegreeLevel.DOCTORAL)));
+                "Phê duyệt kế hoạch nghiên cứu",
+                "2025-11-01", "2025-11-30",
+                true, List.of(DegreeLevel.DOCTORAL)));
 
-        // Đánh giá tiểu luận tổng quan và 2 chuyên đề tiến sĩ
         config.getStageConfigs().put(StageKey.DISSERTATION_COMPONENT_REVIEW, createStageConfig(
-                "Báo cáo tiến độ lần 1", "2026-06-01", "2026-06-30", true, List.of(DegreeLevel.DOCTORAL)));
+                "Đánh giá tiểu luận tổng quan và chuyên đề tiến sĩ",
+                "2026-12-01", "2026-12-31",
+                true, List.of(DegreeLevel.DOCTORAL)));
 
-        // Phản biện độc lập ~4 tháng sau bảo vệ cấp cơ sở
+        config.getStageConfigs().put(StageKey.EVALUATION_AT_DEPARTMENT_LEVEL, createStageConfig(
+                "Đánh giá luận án cấp đơn vị chuyên môn",
+                "2028-03-01", "2028-03-31",
+                true, List.of(DegreeLevel.DOCTORAL)));
+
         config.getStageConfigs().put(StageKey.EXTERNAL_REVIEW, createStageConfig(
-                "Phản biện độc lập", "2028-01-01", "2028-04-30", true, List.of(DegreeLevel.DOCTORAL)));
+                "Phản biện độc lập ngoài trường",
+                "2028-04-01", "2028-05-15",
+                true, List.of(DegreeLevel.DOCTORAL)));
 
-        // Nộp luận án sau phản biện
         config.getStageConfigs().put(StageKey.THESIS_SUBMISSION, createStageConfig(
-                "Nộp luận án", "2028-05-01", "2028-06-15", true, List.of(DegreeLevel.DOCTORAL)));
-
-        config.getStageConfigs().put(StageKey.DEFENSE, createStageConfig(
-                "Bảo vệ luận án", "2028-06-16", "2028-06-30", true, List.of(DegreeLevel.DOCTORAL)));
+                "Nộp luận án hoàn chỉnh",
+                "2028-05-16", "2028-05-31",
+                true, List.of(DegreeLevel.DOCTORAL)));
 
         config.getStageConfigs().put(StageKey.SCHOOL_LEVEL_DEFENSE, createStageConfig(
-                "Bảo vệ luận án cấp Trường", "2028-07-01", "2028-07-15", true, List.of(DegreeLevel.DOCTORAL)));
+                "Bảo vệ luận án cấp Trường",
+                "2028-06-01", "2028-06-15",
+                true, List.of(DegreeLevel.DOCTORAL)));
 
         config.getStageConfigs().put(StageKey.FINAL_APPROVAL, createStageConfig(
-                "Phê duyệt công nhận tiến sĩ", "2028-07-16", "2028-07-31", true, List.of(DegreeLevel.DOCTORAL)));
+                "Phê duyệt công nhận học vị Tiến sĩ",
+                "2028-06-16", "2028-06-30",
+                true, List.of(DegreeLevel.DOCTORAL)));
 
         return config;
     }
+
 
 }
