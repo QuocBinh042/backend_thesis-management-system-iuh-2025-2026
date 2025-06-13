@@ -34,7 +34,7 @@ public class SupervisorAssignmentResponse {
     private AssignmentStatus status;
     private LocalDate assignedDate;
     private LocalDate endedDate;
-    
+
     // Audit fields
     private LocalDateTime createdAt;
     private String createdBy;

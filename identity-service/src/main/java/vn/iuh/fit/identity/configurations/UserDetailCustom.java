@@ -26,7 +26,7 @@ public class UserDetailCustom implements ReactiveUserDetailsService {
         return userService.getUserByUsernameReactive(username)
                 .switchIfEmpty(Mono.error(new UsernameNotFoundException("User not found")))
                 .flatMap(user -> {
-                    Set<String> roleNames = user.getRole();
+                    Set<String> roleNames = user.getRoles();
                     return roleRepository.findAllByNameIn(roleNames)
                             .collectList()
                             .switchIfEmpty(Mono.error(new RuntimeException("Roles not found")))

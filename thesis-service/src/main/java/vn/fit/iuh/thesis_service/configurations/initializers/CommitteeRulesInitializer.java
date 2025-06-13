@@ -19,97 +19,192 @@ import java.util.*;
 @Component
 public class CommitteeRulesInitializer {
 
-    public CommitteeRulesByStage initCommitteeRules() {
-        CommitteeRulesByStage committeeRulesByStage = new CommitteeRulesByStage();
-
-        // Quy tắc cho giai đoạn đề cương (Proposal Defense)
-        committeeRulesByStage.getRulesByStage().put(StageKey.PROPOSAL_APPROVAL, createCommitteeRule(
-                5, 7, true,
-                createRolesPatternMap(
-                        new CommitteeRoleRuleData(CommitteeRole.CHAIR, 1, 1, true,
-                                List.of(AcademicDegree.ASSOCIATE_PROFESSOR, AcademicDegree.PROFESSOR)),
-                        new CommitteeRoleRuleData(CommitteeRole.SECRETARY, 1, 1, false,
-                                List.of(AcademicDegree.DOCTOR, AcademicDegree.DOCTOR_OF_SCIENCE)),
-                        new CommitteeRoleRuleData(CommitteeRole.REVIEWER, 2, 3, true,
-                                List.of(AcademicDegree.DOCTOR)),
-                        new CommitteeRoleRuleData(CommitteeRole.MEMBER, 1, 2, true, null),
-                        new CommitteeRoleRuleData(CommitteeRole.OTHER, 0, 1, false, null)
-                ),
-                "Đề cương luận văn: 5-7 thành viên, CHAIR phải là PGS/GS, ít nhất 1 reviewer ngoài trường"
-        ));
-
-        // Quy tắc cho giai đoạn bảo vệ luận văn (Final Defense)
-        committeeRulesByStage.getRulesByStage().put(StageKey.DEFENSE, createCommitteeRule(
-                7, 7, true,
-                createRolesPatternMap(
-                        new CommitteeRoleRuleData(CommitteeRole.CHAIR, 1, 1, true,
-                                List.of(AcademicDegree.ASSOCIATE_PROFESSOR, AcademicDegree.PROFESSOR)),
-                        new CommitteeRoleRuleData(CommitteeRole.SECRETARY, 1, 1, false,
-                                List.of(AcademicDegree.DOCTOR)),
-                        new CommitteeRoleRuleData(CommitteeRole.REVIEWER, 2, 3, true, null),
-                        new CommitteeRoleRuleData(CommitteeRole.MEMBER, 1, 3, true, null),
-                        new CommitteeRoleRuleData(CommitteeRole.OTHER, 0, 2, false, null)
-                ),
-                "Bảo vệ luận văn: 7 thành viên, CHAIR phải là PGS/GS, 2 reviewer ngoài trường"
-        ));
-
-        // Quy tắc cho giai đoạn phê duyệt kế hoạch nghiên cứu (Tiến sĩ)
-        committeeRulesByStage.getRulesByStage().put(StageKey.RESEARCH_PLAN_APPROVAL, createCommitteeRule(
-                5, 7, true,
-                createRolesPatternMap(
-                        new CommitteeRoleRuleData(CommitteeRole.CHAIR, 1, 1, true,
-                                List.of(AcademicDegree.PROFESSOR)),
-                        new CommitteeRoleRuleData(CommitteeRole.SECRETARY, 1, 1, false,
-                                List.of(AcademicDegree.DOCTOR_OF_SCIENCE)),
-                        new CommitteeRoleRuleData(CommitteeRole.REVIEWER, 2, 3, true,
-                                List.of(AcademicDegree.DOCTOR_OF_SCIENCE)),
-                        new CommitteeRoleRuleData(CommitteeRole.MEMBER, 1, 2, true,
-                                List.of(AcademicDegree.DOCTOR)),
-                        new CommitteeRoleRuleData(CommitteeRole.OTHER, 0, 1, false, null)
-                ),
-                "Phê duyệt kế hoạch nghiên cứu Tiến sĩ: 5-7 thành viên, CHAIR phải là GS, ít nhất 2 TSKH"
-        ));
-
-        return committeeRulesByStage;
+    public Map<MasterTrack, CommitteeRulesByStage> initAllCommitteeRules() {
+        Map<MasterTrack, CommitteeRulesByStage> rulesMap = new HashMap<>();
+        rulesMap.put(MasterTrack.RESEARCH,    initMasterResearchRules());
+        rulesMap.put(MasterTrack.APPLICATION, initMasterApplicationRules());
+        rulesMap.put(null,           initDoctoralRules());
+        return rulesMap;
     }
 
-    private CommitteeRules createCommitteeRule(int minMembers, int maxMembers, boolean externalAllowed,
-                                               Map<CommitteeRole, CommitteeRoleRule> rolesPatternMap, String note) {
-        CommitteeRules committeeRule = new CommitteeRules();
-        committeeRule.setMinMembers(minMembers);
-        committeeRule.setMaxMembers(maxMembers);
-        committeeRule.setExternalRequiredOverall(externalAllowed);
-        committeeRule.setRolesPattern(rolesPatternMap);
-        committeeRule.setNote(note);
-        return committeeRule;
+    private CommitteeRulesByStage initMasterResearchRules() {
+        Map<StageKey, CommitteeRules> rules = new HashMap<>();
+
+        // Thạc sĩ - Hướng nghiên cứu
+        rules.put(StageKey.PROPOSAL_APPROVAL, CommitteeRules.builder()
+                .minMembers(3)
+                .maxMembers(5)
+                .externalRequiredOverall(false)  // Không bắt buộc có người ngoài trường
+                .rolesPattern(createRolesPatternMap(
+                        new CommitteeRoleRuleData(CommitteeRole.CHAIR,    1, 1, false, false, List.of(AcademicDegree.DOCTOR)),
+                        new CommitteeRoleRuleData(CommitteeRole.SECRETARY,1, 1, false, false, List.of(AcademicDegree.DOCTOR)),
+                        new CommitteeRoleRuleData(CommitteeRole.REVIEWER,1, 2, false, false, List.of(AcademicDegree.DOCTOR)),
+                        new CommitteeRoleRuleData(CommitteeRole.MEMBER,  0, 1, false, false, null)
+                ))
+                .note("ThS - Nghiên cứu: hội đồng xét duyệt đề cương cần 3–5 thành viên, không bắt buộc có người phản biện ngoài trường")
+                .build());
+
+        rules.put(StageKey.DEFENSE, CommitteeRules.builder()
+                .minMembers(5)
+                .maxMembers(5)
+                .externalRequiredOverall(true)
+                .rolesPattern(createRolesPatternMap(
+                        new CommitteeRoleRuleData(CommitteeRole.CHAIR,    1, 1, true, false, List.of(AcademicDegree.ASSOCIATE_PROFESSOR)),
+                        new CommitteeRoleRuleData(CommitteeRole.SECRETARY,1, 1, false, false, List.of(AcademicDegree.DOCTOR)),
+                        new CommitteeRoleRuleData(CommitteeRole.REVIEWER,2, 2, true, true, null),
+                        new CommitteeRoleRuleData(CommitteeRole.MEMBER,  1, 1, true, false, null)
+                ))
+                .note("ThS - Nghiên cứu:  hội đồng bảo vệ luận văn gồm 5 thành viên, phải có ít nhất 1 người phản biện ngoài trường")
+                .build());
+
+        return CommitteeRulesByStage.builder()
+                .rulesByStage(rules)
+                .build();
+    }
+
+    private CommitteeRulesByStage initMasterApplicationRules() {
+        Map<StageKey, CommitteeRules> rules = new HashMap<>();
+
+        // Thạc sĩ - Hướng ứng dụng
+        rules.put(StageKey.PROPOSAL_APPROVAL, CommitteeRules.builder()
+                .minMembers(3)
+                .maxMembers(3)
+                .externalRequiredOverall(false)
+                .rolesPattern(createRolesPatternMap(
+                        new CommitteeRoleRuleData(CommitteeRole.CHAIR,    1, 1, false, false, List.of(AcademicDegree.DOCTOR)),
+                        new CommitteeRoleRuleData(CommitteeRole.SECRETARY,1, 1, false, false, List.of(AcademicDegree.DOCTOR)),
+                        new CommitteeRoleRuleData(CommitteeRole.REVIEWER,1, 1, false, false, null)
+                ))
+                .note("ThS - Ứng dụng: hội đồng xét duyệt đề cương gồm 3 thành viên, không bắt buộc có người ngoài trường")
+                .build());
+
+        rules.put(StageKey.DEFENSE, CommitteeRules.builder()
+                .minMembers(3)
+                .maxMembers(3)
+                .externalRequiredOverall(true)
+                .rolesPattern(createRolesPatternMap(
+                        new CommitteeRoleRuleData(CommitteeRole.CHAIR,    1, 1, false, false,
+                                List.of(AcademicDegree.ASSOCIATE_PROFESSOR, AcademicDegree.DOCTOR)),
+                        new CommitteeRoleRuleData(CommitteeRole.SECRETARY,1, 1, false, false, List.of(AcademicDegree.DOCTOR)),
+                        new CommitteeRoleRuleData(CommitteeRole.REVIEWER,1, 1, true, true, null)
+                ))
+                .note("ThS - Ứng dụng: hội đồng bảo vệ đồ án/ đề án gồm 3 thành viên, người phải biện phải ngoài trường")
+                .build());
+
+        return CommitteeRulesByStage.builder()
+                .rulesByStage(rules)
+                .build();
+    }
+
+
+    private CommitteeRulesByStage initDoctoralRules() {
+        Map<StageKey, CommitteeRules> rules = new HashMap<>();
+
+        // 2. Hội đồng đánh giá đề cương chính thức
+        rules.put(StageKey.PROPOSAL_APPROVAL, CommitteeRules.builder()
+                .minMembers(5)
+                .maxMembers(5)
+                .externalRequiredOverall(false) // Không bắt buộc người ngoài trường
+                .rolesPattern(createRolesPatternMap(
+                        new CommitteeRoleRuleData(CommitteeRole.CHAIR,    1, 1, false, false, null),  // Chủ tịch
+                        new CommitteeRoleRuleData(CommitteeRole.SECRETARY,1, 1, false, false, null),  // Thư ký
+                        new CommitteeRoleRuleData(CommitteeRole.MEMBER,  3, 3, false, false, null)   // Ủy viên (không phân biệt ngoài/trong)
+                ))
+                .note("Hội đồng xét duyệt đề cương, 5-7 thành viên. linh hoạt thành phần")
+                .build());
+
+        // 3. Hội đồng đánh giá tiểu luận tổng quan, chuyên đề
+        rules.put(StageKey.DISSERTATION_COMPONENT_REVIEW, CommitteeRules.builder()
+                .minMembers(5)
+                .maxMembers(5)
+                .externalRequiredOverall(false) // Không bắt buộc người ngoài trường
+                .rolesPattern(createRolesPatternMap(
+                        new CommitteeRoleRuleData(CommitteeRole.CHAIR,    1, 1, false, false, null),
+                        new CommitteeRoleRuleData(CommitteeRole.SECRETARY,1, 1, false, false, null),
+                        new CommitteeRoleRuleData(CommitteeRole.MEMBER,  3, 3, false, false, null)
+                ))
+                .note("Hội đồng đánh giá tiểu luận tổng quan & chuyên đề. 5-7 thành viên, linh hoạt")
+                .build());
+
+        // 4. Hội đồng đánh giá luận án (LATS) cấp đơn vị chuyên môn
+        rules.put(StageKey.DEFENSE, CommitteeRules.builder()
+                .minMembers(7)
+                .maxMembers(7)
+                .externalRequiredOverall(true)  // Bắt buộc có người ngoài trường
+                .rolesPattern(createRolesPatternMap(
+                        new CommitteeRoleRuleData(CommitteeRole.CHAIR,    1, 1, false, false, List.of(AcademicDegree.PROFESSOR, AcademicDegree.ASSOCIATE_PROFESSOR)),
+                        new CommitteeRoleRuleData(CommitteeRole.SECRETARY,1, 1, false, false, List.of(AcademicDegree.DOCTOR)),
+                        new CommitteeRoleRuleData(CommitteeRole.REVIEWER, 2, 2, true, true, null), // 1 reviewer trong trường, 1 reviewer không đồng tác giả
+                        new CommitteeRoleRuleData(CommitteeRole.MEMBER,  3, 3, false, true, null),  // Ủy viên, có thể là người ngoài
+                        new CommitteeRoleRuleData(CommitteeRole.OTHER,   0, 1, false, false, null)   // Vai trò khác nếu có
+                ))
+                .note("Hội đồng LATS cấp đơn vị chuyên môn. Chủ tịch là GS/PGS trong trường, phản biện gồm 1 trong trường và không đồng tác giả")
+                .build());
+
+        // 5. Phản biện độc lập
+        rules.put(StageKey.EXTERNAL_REVIEW, CommitteeRules.builder()
+                .minMembers(2)
+                .maxMembers(2)
+                .externalRequiredOverall(true) // Phải là người ngoài trường
+                .rolesPattern(createRolesPatternMap(
+                        new CommitteeRoleRuleData(CommitteeRole.REVIEWER, 2, 2, true, true, null)
+                ))
+                .note("Phản biện độc lập. Thành viên PBĐL không được ngồi bất kỳ hội đồng LATS nào của NCS, không phải là người của cơ sở đào tạo. NHD và PBĐL không cùng cơ quan công tác")
+                .build());
+
+        // 6. Hội đồng đánh giá LATS cấp trường
+        rules.put(StageKey.SCHOOL_LEVEL_DEFENSE, CommitteeRules.builder()
+                .minMembers(7)
+                .maxMembers(7)
+                .externalRequiredOverall(true) // Ít nhất 2 thành viên ngoài trường
+                .rolesPattern(createRolesPatternMap(
+                        new CommitteeRoleRuleData(CommitteeRole.CHAIR,    1, 1, false, false, List.of(AcademicDegree.PROFESSOR, AcademicDegree.ASSOCIATE_PROFESSOR)),
+                        new CommitteeRoleRuleData(CommitteeRole.SECRETARY,1, 1, false, false, List.of(AcademicDegree.DOCTOR)),
+                        new CommitteeRoleRuleData(CommitteeRole.REVIEWER, 2, 2, true, true, null), // Phản biện đến từ trường khác
+                        new CommitteeRoleRuleData(CommitteeRole.MEMBER,  3, 3, false, true, null),
+                        new CommitteeRoleRuleData(CommitteeRole.OTHER,   0, 2, false, true, null)
+                ))
+                .note("Hội đồng LATS cấp trường. Chủ tịch GS/PGS, ít nhất 2 thành viên ngoài trường, không quá 2 người chưa có học hàm GS/PGS, không trùng quá 3 người với cấp dưới")
+                .build());
+
+        return CommitteeRulesByStage.builder()
+                .rulesByStage(rules)
+                .build();
     }
 
     private Map<CommitteeRole, CommitteeRoleRule> createRolesPatternMap(CommitteeRoleRuleData... datas) {
         Map<CommitteeRole, CommitteeRoleRule> map = new HashMap<>();
         for (CommitteeRoleRuleData data : datas) {
-            CommitteeRoleRule rule = new CommitteeRoleRule();
-            rule.setMinMembers(data.minMembers);
-            rule.setMaxMembers(data.maxMembers);
-            rule.setExternalAllowed(data.externalAllowed);
-            rule.setRequiredDegrees(data.requiredDegrees);
-            map.put(data.role, rule);
+            map.put(data.role, CommitteeRoleRule.builder()
+                    .minMembers(data.minMembers)
+                    .maxMembers(data.maxMembers)
+                    .externalAllowed(data.externalAllowed)
+                    .requiredDegrees(data.requiredDegrees)
+                    .build());
         }
         return map;
     }
 
     private static class CommitteeRoleRuleData {
-        public CommitteeRole role;
-        public int minMembers;
-        public int maxMembers;
-        public boolean externalAllowed;
-        public List<AcademicDegree> requiredDegrees;
+        public final CommitteeRole role;
+        public final int minMembers;
+        public final int maxMembers;
+        public final boolean externalRequired;
+        public final boolean externalAllowed;
+        public final List<AcademicDegree> requiredDegrees;
 
-        CommitteeRoleRuleData(CommitteeRole role, int minMembers, int maxMembers, boolean externalAllowed, List<AcademicDegree> requiredDegrees) {
+        public CommitteeRoleRuleData(CommitteeRole role,
+                                     int minMembers,
+                                     int maxMembers,
+                                     boolean externalRequired,
+                                     boolean externalAllowed,
+                                     List<AcademicDegree> requiredDegrees) {
             this.role = role;
             this.minMembers = minMembers;
             this.maxMembers = maxMembers;
+            this.externalRequired = externalRequired;
             this.externalAllowed = externalAllowed;
-            this.requiredDegrees = requiredDegrees;
+            this.requiredDegrees = requiredDegrees;     
         }
     }
 }

@@ -4,7 +4,8 @@ import lombok.*;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
-import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
+import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;   
+import org.springframework.data.mongodb.core.mapping.Field;
 import vn.fit.iuh.thesis_service.domain.value.CommitteeRulesByStage;
 import vn.fit.iuh.thesis_service.domain.value.ReviewPolicy;
 import vn.fit.iuh.thesis_service.domain.value.SupervisorConstraint;
@@ -29,20 +30,27 @@ public class ProgramVersion extends Auditable {
     private String id;
 
     @Indexed
+    @Field(name = "program_id")
     private String programId;
 
     private String name;
 
+    @Field(name = "intake_period")
     private String intakePeriod;
 
-    private boolean active;
+    @Field(name = "is_active")
+    private boolean isActive;
 
+    @Field(name = "regulation_document")
     private String regulationDocument;
 
+    @Field(name = "committee_rules_by_stage")
     private CommitteeRulesByStage committeeRulesByStage;
 
+    @Field(name = "supervisor_constraint")
     private SupervisorConstraint supervisorConstraint;
 
+    @Field(name = "review_policy")
     private ReviewPolicy reviewPolicy;
 
 }

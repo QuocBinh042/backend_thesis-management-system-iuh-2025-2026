@@ -15,26 +15,26 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum StageKey {
-    // Chung cho Master & Doctoral
-    SUPERVISOR_REGISTRATION("Đăng ký GV hướng dẫn"),
-    TOPIC_REGISTRATION("Đăng ký đề tài"),
-    PROPOSAL_SUBMISSION("Nộp đề cương"),
+    //Chung cho thạc sĩ và tiến sĩ
+    SUPERVISOR_REGISTRATION("Đăng ký Giảng viên hướng dẫn"),
+    TOPIC_REGISTRATION("Đăng ký đề tài nghiên cứu"),
+    PROPOSAL_SUBMISSION("Nộp đề cương luận văn/luận án"),
     PROPOSAL_APPROVAL("Xét duyệt đề cương"),
     OFFICIAL_ASSIGNMENT("Phân công chính thức"),
-    THESIS_EXECUTION("Thực hiện luận văn"),
-    EXTENSION("Gia hạn tiến độ"),
-    THESIS_SUBMISSION("Nộp luận văn"),
-    DEFENSE("Bảo vệ chính thức"),
-    FINAL_APPROVAL("Phê duyệt kết quả"),
-    TOPIC_ADJUSTMENT("Điều chỉnh đề tài"),
+    THESIS_EXECUTION("Thực hiện nghiên cứu luận văn/luận án"),
+    EXTENSION("Gia hạn tiến độ nghiên cứu"),
+    THESIS_SUBMISSION("Nộp luận văn/luận án hoàn chỉnh"),
+    DEFENSE("Bảo vệ luận văn/luận án trước hội đồng"),
+    FINAL_APPROVAL("Phê duyệt kết quả bảo vệ"),
+    TOPIC_ADJUSTMENT("Điều chỉnh, thay đổi đề tài nghiên cứu"),
 
-    // Riêng cho Doctoral
-    RESEARCH_PLAN_SUBMISSION("Nộp kế hoạch NC"),
-    RESEARCH_PLAN_APPROVAL("Phê duyệt kế hoạch"),
-    PROGRESS_REPORT1("Báo cáo tiến độ 1"),
-    PROGRESS_REPORT2("Báo cáo tiến độ 2"),
-    EXTERNAL_REVIEW("Phản biện ngoài trường"),
-    SCHOOL_LEVEL_DEFENSE("Bảo vệ cấp trường");
+    //Riêng tiến sĩ
+    RESEARCH_PLAN_SUBMISSION("Nộp kế hoạch nghiên cứu toàn khóa"),
+    RESEARCH_PLAN_APPROVAL("Phê duyệt kế hoạch nghiên cứu"),
+    DISSERTATION_COMPONENT_REVIEW("Đánh giá tiểu luận tổng quan và chuyên đề tiến sĩ"),
+    EVALUATION_AT_DEPARTMENT_LEVEL("Đánh giá luận án cấp đơn vị chuyên môn"),
+    EXTERNAL_REVIEW("Phản biện độc lập"),
+    SCHOOL_LEVEL_DEFENSE("Bảo vệ luận án cấp Trường");
 
     private final String label;
 
@@ -43,4 +43,3 @@ public enum StageKey {
     }
 
 }
-

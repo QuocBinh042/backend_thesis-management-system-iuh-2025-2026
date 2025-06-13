@@ -5,7 +5,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import vn.fit.iuh.thesis_service.constants.enums.AcademicDegree;
 import vn.fit.iuh.thesis_service.domain.Auditable;
-
+import org.springframework.data.mongodb.core.mapping.Field;
 import java.util.EnumMap;
 import java.util.Map;
 /**
@@ -24,19 +24,20 @@ import java.util.Map;
 public class SupervisorConstraint extends Auditable {
 
     /** Tối đa tổng số GV hướng dẫn cho 1 học viên (chính + phụ) */
+    @Field(name = "max_supervisors_per_student")
     private Integer maxSupervisorsPerStudent;
 
-    /** Bắt buộc có 1 GV ngoài trường? */
-    private Boolean externalSupervisorRequired;
+    /** Bắt buộc phải có ít nhất 1 giảng viên cơ hữu (trong trường) */
+    @Field(name = "internal_supervisor_required")
+    private Boolean internalSupervisorRequired;
 
-    private Map<AcademicDegree, StudentLimit> maxStudentsPerDegree = new EnumMap<>(AcademicDegree.class);
+    /**
+     * Giới hạn số học viên theo học hàm.
+     * Với Master constraint, đây là giới hạn của Master;
+     * Với Doctoral constraint, đây là giới hạn của Doctoral.
+     */
+    @Field(name = "max_students_per_degree")
+    private Map<AcademicDegree, Integer> maxStudentsPerDegree = new EnumMap<>(AcademicDegree.class);
 
-    @AllArgsConstructor
-    @NoArgsConstructor
-    @Getter
-    @Setter
-    public static class StudentLimit {
-        private Integer masterMax;
-        private Integer doctoralMax;
-    }
 }
+

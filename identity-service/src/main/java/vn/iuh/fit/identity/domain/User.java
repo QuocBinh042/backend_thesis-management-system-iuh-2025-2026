@@ -4,9 +4,11 @@ import lombok.*;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
+import vn.iuh.fit.identity.constants.AcademicDegree;
 import vn.iuh.fit.identity.constants.ProgramEnum;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -28,7 +30,7 @@ import java.util.Set;
 public class User extends Auditable {
     @Id
     private String id;
-    @Field(name = "personCode")
+    @Field(name = "person_code")
     private String username;
     @Field(name = "full_name")
     private String fullName;
@@ -38,25 +40,58 @@ public class User extends Auditable {
     private LocalDate dateOfBirth;
     @Field(name = "gender")
     private Boolean gender;
-    @Field(name = "start_date")
-    private LocalDate startDate;
-    @Field(name = "end_date")
-    private LocalDate endDate;
+    @Field(name = "password")
+    private String password;
+     @Field(name = "faculty_id")
+    private String facultyId;
+    @Field(name = "faculty_name")
+    private String facultyName;
+    @Field(name = "enabled")
+    private boolean enabled = false;
+    @Field(name = "roles")
+    private Set<String> roles;
+   
+
+    //student
     @Field(name = "program")
     private ProgramEnum program;
-    @Field(name = "major")
-    private String major;
+    @Field(name = "cohort_id")
+    private String cohortId;
+    @Field(name = "cohort_name")
+    private String cohortName;
+    @Field(name = "major_id")
+    private String majorId;
+    @Field(name = "major_name")
+    private String majorName;
+    @Field(name = "class_group_id")
+    private String classGroupId;
+    @Field(name = "class_name")
+    private String className;
+    @Field(name = "milestones")
+    private List<String> milestones;
+    @Field(name = "registered_topic_id")
+    private String registeredTopicId;
+    @Field(name = "topic_title")
+    private String topicTitle;
+    @Field(name = "proposal_id")
+    private String proposalId;
+    @Field(name = "thesis_id")
+    private String thesisId;
+
+    //supervisor
     @Field(name = "organization")
     private String organization;
     @Field(name = "position")
-    private String position;
-    @Field(name = "faculty")
-    private String faculty;
-    @Field(name = "academic_title")
-    private String academicTitle;
-    @Field(name = "supervisor_quota")
-    private Integer supervisorQuota;
-    private String password;
-    private boolean enabled = false;
-    private Set<String> role;
+    private String position;    
+    @Field(name = "degrees")
+    private List<AcademicDegree> degrees;
+    @Field(name = "is_internal")
+    private boolean isInternal;
+    @Field(name = "is_approved")
+    private boolean isApproved;
+    @Field(name = "current_student_count")
+    private int currentStudentCount;
+    @Field(name = "current_student_ids")
+    private List<String> currentStudentIds;
+
 }

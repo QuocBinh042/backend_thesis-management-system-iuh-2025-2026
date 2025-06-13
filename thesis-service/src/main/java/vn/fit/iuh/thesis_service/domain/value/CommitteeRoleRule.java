@@ -1,8 +1,9 @@
 package vn.fit.iuh.thesis_service.domain.value;
 
+import lombok.Builder;
 import lombok.Data;
 import vn.fit.iuh.thesis_service.constants.enums.AcademicDegree;
-
+import org.springframework.data.mongodb.core.mapping.Field;
 import java.util.List;
 
 /**
@@ -15,9 +16,16 @@ import java.util.List;
  * @since 1.0
  */
 @Data
+@Builder
 public class CommitteeRoleRule {
+    @Field(name = "min_members")
     private int minMembers;
+    @Field(name = "max_members")
     private int maxMembers;
+    @Field(name = "external_allowed")
     private boolean externalAllowed;
+    @Field(name = "external_required")
+    private boolean externalRequired;
+    @Field(name = "required_degrees")
     private List<AcademicDegree> requiredDegrees;
 }

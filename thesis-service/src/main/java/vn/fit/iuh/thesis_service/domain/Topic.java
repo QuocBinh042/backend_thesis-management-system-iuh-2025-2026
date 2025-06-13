@@ -3,6 +3,7 @@ package vn.fit.iuh.thesis_service.domain;
 import lombok.*;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.Field;
 import vn.fit.iuh.thesis_service.constants.enums.TopicStatus;
 
 import java.time.LocalDate;
@@ -28,20 +29,25 @@ public class Topic extends Auditable{
 
     private String code;
 
+    @Field(name = "student_id")
     private String studentId;
 
     private String title;
 
+    @Field(name = "title_en")
     private String titleEn;
 
     private String description;
 
     private TopicStatus status;
 
+    @Field(name = "submitted_at")
     private LocalDate submittedAt;
 
+    @Field(name = "approved_at")
     private LocalDate approvedAt;
-
+    
+    @Field(name = "rejection_reason")
     private String rejectionReason;
 
 }

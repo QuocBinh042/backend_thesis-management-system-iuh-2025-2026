@@ -35,63 +35,50 @@ public class TopicInitializer {
         List<Topic> topics = List.of(
                 Topic.builder()
                         .code("TOPIC001")
-                        .titleEn("Machine Learning Applications in Healthcare")
+                        .title("Mô hình tính toán thông minh chẩn đoán tổn thương phổi")
+                        .titleEn("Intelligent computational model for lung lesion diagnosis")
                         .description("Research and development of ML applications for healthcare diagnosis")
                         .status(TopicStatus.APPROVED)
                         .build(),
+
                 Topic.builder()
                         .code("TOPIC002")
-                        .titleEn("Blockchain-based Supply Chain Management")
+                        .title("Tối ưu hóa đầu tư trong danh mục cổ phiếu chia cổ tức")
+                        .titleEn("Optimization of dividend‐yielding stock portfolios")
                         .description("Development of a blockchain solution for supply chain tracking")
                         .status(TopicStatus.APPROVED)
                         .build(),
+
                 Topic.builder()
                         .code("TOPIC003")
-                        .titleEn("Quantum Computing Algorithms")
+                        .title("Hỗ trợ chẩn đoán bệnh qua ảnh tế bào máu sử dụng mô hình học sâu")
+                        .titleEn("Assist disease diagnosis from blood cell images using deep‐learning models")
                         .description("Research on quantum algorithms for optimization problems")
                         .status(TopicStatus.APPROVED)
                         .build(),
+
                 Topic.builder()
                         .code("TOPIC004")
-                        .title("Software Architecture for Microservices")
-                        .description("Design and implementation of microservices architecture patterns")
+                        .title("Tổng hợp nanocomposite Ag/UiO-66/Fe3O4 ứng dụng làm xúc tác chuyển hóa nitrophenol")
+                        .titleEn("Synthesis of Ag/UiO-66/Fe3O4 nanocomposite catalyst for nitrophenol transformation")
                         .status(TopicStatus.APPROVED)
-                        .build(),
-                Topic.builder()
-                        .code("TOPIC004")
-                        .studentId("2200900996")
-                        .title("Tổng hợp nanocomposite Au/GO-PEG-OX-TSC ứng dụng làm chất ức chế ăn mòn kim loại")
-                        .titleEn("Synthesis of Au/GO-PEG-OX-TSC nanocomposite for metal corrosion inhibition")
-                        .status(TopicStatus.APPROVED)
-                        .submittedAt(null)
-                        .approvedAt(null)
-                        .rejectionReason(null)
                         .build(),
 
                 Topic.builder()
                         .code("TOPIC005")
-                        .studentId("2200900997")
-                        .title("Ảnh hưởng của một số thông số công nghệ đến tính chất của vecni Alkyd được tổng hợp từ dầu thực vật")
-                        .titleEn("Effect of processing parameters on properties of alkyd varnish synthesized from vegetable oils")
+                        .title("Tổng hợp vật liệu lai giữa nano bạc và nano oxit vỏ cối trên nền than hoạt tính ứng dụng xử lý chất hữu cơ")
+                        .titleEn("Synthesis of core–shell silver–oxide hybrid supported on granular activated carbon for organic pollutant removal")
                         .status(TopicStatus.APPROVED)
-                        .submittedAt(null)
-                        .approvedAt(null)
-                        .rejectionReason(null)
                         .build(),
 
                 Topic.builder()
                         .code("TOPIC006")
-                        .studentId("2200900999")
-                        .title("Tổng hợp vật liệu ZnO-TiO2 pha tạp Fe làm xúc tác quang hóa xử lý nước thải dệt nhuộm")
-                        .titleEn("Synthesis of Fe-doped ZnO-TiO2 photocatalyst for textile wastewater treatment")
+                        .title("Tổng hợp vật liệu ZIF-8 phát triển tại chỗ trên than hoạt tính, ứng dụng hấp phụ màu anion và mẫu phân tán")
+                        .titleEn("In situ growth of ZIF-8 on activated carbon for anion dye adsorption and dispersive sampling")
                         .status(TopicStatus.APPROVED)
-                        .submittedAt(null)
-                        .approvedAt(null)
-                        .rejectionReason(null)
                         .build()
-
-
         );
+
 
         topicRepository.saveAll(topics);
         log.info("Initialized {} topics", topics.size());

@@ -18,12 +18,12 @@ import vn.fit.iuh.thesis_service.domain.Major;
 public interface MajorRepository extends MongoRepository<Major, String> {
     Major findByCode(String code);
     
-    Page<Major> findByDepartmentId(String departmentId, Pageable pageable);
+    Page<Major> findByFacultyId(String facultyId, Pageable pageable);
     
     Page<Major> findByIsActive(Boolean isActive, Pageable pageable);
     
-    @Query("{'departmentId': ?0, 'isActive': ?1}")
-    Page<Major> findByDepartmentIdAndIsActive(String departmentId, Boolean isActive, Pageable pageable);
+    @Query("{'facultyId': ?0, 'isActive': ?1}")
+    Page<Major> findByFacultyIdAndIsActive(String facultyId, Boolean isActive, Pageable pageable);
     
     @Query("{'$or': [{'code': {$regex: ?0, $options: 'i'}}, {'name': {$regex: ?0, $options: 'i'}}]}")
     Page<Major> search(String keyword, Pageable pageable);
