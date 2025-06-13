@@ -1,4 +1,4 @@
-package vn.iuh.fit.file.services;
+package vn.iuh.fit.file.services.grpc;
 
 import io.grpc.stub.StreamObserver;
 import org.springframework.grpc.server.service.GrpcService;

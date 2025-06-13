@@ -1,10 +1,13 @@
 package vn.iuh.fit.file.domain;
 
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
+
+import java.time.Instant;
 
 /**
  * @author IUH Software Development Team
@@ -16,12 +19,21 @@ import org.springframework.data.mongodb.core.mapping.Document;
  * @since 1.0
  */
 
-@Document(collection = "files")
+@Document(collection = "file_mgmt")
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class File {
+@Builder
+public class FileMgmt {
     @Id
     private String id;
-    private String name;
+    private String originalFileName;
+    private String storedFileName;
+    private long size;
+    private String contentType;
+    private String url;
+    private Instant uploadedAt;
+    private String bucket;
+    private String folder;
+    private String type;
 }

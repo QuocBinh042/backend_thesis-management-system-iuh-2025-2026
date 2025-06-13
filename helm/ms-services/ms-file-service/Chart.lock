@@ -1,6 +1,6 @@
 dependencies:
 - name: common-config
-  repository: file://../../common-config
+  repository: fileMgmt://../../common-config
   version: 0.1.0
 digest: sha256:3a641f19ad06f3743f344355bd71c49df7ecdd553a4103b079b03ac2ce82d3b8
 generated: "2025-05-29T01:58:17.3436682+07:00"

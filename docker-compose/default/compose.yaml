@@ -67,6 +67,19 @@ services:
     restart: "no"
     entrypoint: [ "bash", "/scripts/mongo_setup.sh" ]
 
+  minio:
+    image: bitnami/minio:2025
+    ports:
+      - 9000:9000
+      - 9001:9001
+    volumes:
+      - /d/minio/minio_data/minio-persistence:/bitnami/minio/data
+    environment:
+      - MINIO_ROOT_USER=admin
+      - MINIO_ROOT_PASSWORD=sapassword
+      - MINIO_DEFAULT_BUCKETS=theses-files
+    command: server /bitnami/minio/data --console-address ":9001" --address ":9000"
+
 volumes:
   cache:
   redis-insight:

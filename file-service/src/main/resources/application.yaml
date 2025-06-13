@@ -37,5 +37,15 @@ eureka:
     registry-fetch-interval-seconds: 5
     service-url:
       defaultZone: http://localhost:8761/eureka
+minio:
+  access:
+    name: admin
+    secret: sapassword
+    endpoint: http://localhost:9000
+  bucket: file-storage
+
+
+
+
 server:
   port: 8082

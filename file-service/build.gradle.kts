@@ -42,6 +42,9 @@ dependencies {
     implementation("io.grpc:grpc-services:1.70.0")
     implementation("org.springframework.grpc:spring-grpc-spring-boot-starter")
     testImplementation("org.springframework.grpc:spring-grpc-test")
+    implementation("io.minio:minio:8.5.17")
+    implementation("org.apache.poi:poi-ooxml:5.2.3")
+    implementation("org.apache.poi:poi:5.2.3")
     implementation(project(":common-library"))
 }
 dependencyManagement {
