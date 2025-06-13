@@ -3,6 +3,7 @@ package vn.fit.iuh.thesis_service.domain;
 import lombok.*;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.Field;
 
 /**
  * @author IUH Software Development Team
@@ -23,11 +24,13 @@ public class Major extends Auditable{
     @Id
     private String id;
 
-    private String departmentId;
+    @Field(name = "faculty_id")
+    private String facultyId;
 
     private String code;
 
     private String name;
 
+    @Field(name = "is_active")
     private boolean isActive;
 }

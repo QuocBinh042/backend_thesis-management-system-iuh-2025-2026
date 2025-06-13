@@ -7,7 +7,7 @@ import vn.fit.iuh.thesis_service.constants.enums.AcademicDegree;
 import vn.fit.iuh.thesis_service.constants.enums.AssignmentStatus;
 import vn.fit.iuh.thesis_service.constants.enums.GuidanceMode;
 import vn.fit.iuh.thesis_service.constants.enums.StageKey;
-
+import org.springframework.data.mongodb.core.mapping.Field;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -30,18 +30,23 @@ public class SupervisorAssignment extends Auditable{
     @Id
     private String id;
 
+    @Field(name = "milestone_stage_key")
     private StageKey milestoneStageKey;
 
+    @Field(name = "student_id")
     private String studentId;
 
+    @Field(name = "supervisor_id")
     private String supervisorId;
 
     private GuidanceMode mode;
 
     private AssignmentStatus status;
 
+    @Field(name = "assigned_date")
     private LocalDate assignedDate;
 
+    @Field(name = "ended_date")
     private LocalDate endedDate;
 
 }

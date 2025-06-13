@@ -3,6 +3,7 @@ package vn.fit.iuh.thesis_service.domain;
 import lombok.*;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.Field;
 import org.springframework.data.mongodb.core.mapping.Document;
 import vn.fit.iuh.thesis_service.domain.value.MilestoneConfig;
 
@@ -26,14 +27,18 @@ public class Cohort extends Auditable {
     private String id;
 
     @Indexed
+    @Field(name = "program_version_id")
     private String programVersionId;
 
     private String name;
 
+    @Field(name = "intake_year")
     private Integer intakeYear;
 
+    @Field(name = "graduation_year")
     private Integer graduationYear;
 
+    @Field(name = "milestone_config")
     private MilestoneConfig milestoneConfig;
 
 }

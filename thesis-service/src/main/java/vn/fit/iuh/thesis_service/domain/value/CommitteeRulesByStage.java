@@ -1,8 +1,9 @@
 package vn.fit.iuh.thesis_service.domain.value;
 
+import lombok.Builder;
 import lombok.Data;
 import vn.fit.iuh.thesis_service.constants.enums.StageKey;
-
+import org.springframework.data.mongodb.core.mapping.Field;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -16,6 +17,9 @@ import java.util.Map;
  * @since 1.0
  */
 @Data
+@Builder
 public class CommitteeRulesByStage {
+    @Field(name = "rules_by_stage")
+    @Builder.Default
     private Map<StageKey, CommitteeRules> rulesByStage = new HashMap<>();
 }

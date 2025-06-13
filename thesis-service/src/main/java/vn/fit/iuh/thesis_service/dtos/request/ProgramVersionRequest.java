@@ -22,7 +22,7 @@ public class ProgramVersionRequest {
     private String programId;
     private String name;
     private String intakePeriod;
-    private boolean active;
+    private boolean isActive;
     private String regulationDocument;
     private CommitteeRulesByStage committeeRulesByStage;
     private SupervisorConstraint supervisorConstraint;

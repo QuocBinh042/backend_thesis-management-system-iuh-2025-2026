@@ -2,7 +2,7 @@ package vn.fit.iuh.thesis_service.domain.value;
 
 import lombok.Data;
 import vn.fit.iuh.thesis_service.constants.enums.StageKey;
-
+import org.springframework.data.mongodb.core.mapping.Field;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -17,5 +17,6 @@ import java.util.Map;
  */
 @Data
 public class MilestoneConfig {
+    @Field(name = "stage_configs")
     private Map<StageKey, StageConfig> stageConfigs = new HashMap<>();
 }

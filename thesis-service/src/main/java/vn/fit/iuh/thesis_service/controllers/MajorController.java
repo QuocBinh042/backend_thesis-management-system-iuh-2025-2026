@@ -68,13 +68,13 @@ public class MajorController {
         return ResponseEntity.ok(majorService.findAll(page, pageSize));
     }
 
-    @GetMapping("/department/{departmentId}")
-    public ResponseEntity<PaginationResponse<MajorResponse>> findByDepartmentId(
-            @PathVariable String departmentId,
+    @GetMapping("/faculty/{facultyId}")
+    public ResponseEntity<PaginationResponse<MajorResponse>> findByFacultyId(
+            @PathVariable String facultyId,
             @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
             @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
-        log.info("Finding majors for department: {}", departmentId);
-        return ResponseEntity.ok(majorService.findByDepartmentId(departmentId, page, pageSize));
+        log.info("Finding majors for faculty: {}", facultyId);
+        return ResponseEntity.ok(majorService.findByFacultyId(facultyId, page, pageSize));
     }
 
     @GetMapping("/active/{isActive}")

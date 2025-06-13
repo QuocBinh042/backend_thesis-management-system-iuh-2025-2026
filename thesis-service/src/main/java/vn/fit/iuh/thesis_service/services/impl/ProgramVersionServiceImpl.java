@@ -81,7 +81,7 @@ public class ProgramVersionServiceImpl implements ProgramVersionService {
     @Override
     public PaginationResponse<ProgramVersionResponse> findActiveVersions(int page, int pageSize) {
         Pageable pageable = paginationService.createPageable(page, pageSize);
-        Page<ProgramVersionResponse> programVersionPage = programVersionRepository.findByActive(true, pageable)
+        Page<ProgramVersionResponse> programVersionPage = programVersionRepository.findByIsActive(true, pageable)
                 .map(programVersionMapper::toResponse);
         return paginationService.paginate(programVersionPage);
     }

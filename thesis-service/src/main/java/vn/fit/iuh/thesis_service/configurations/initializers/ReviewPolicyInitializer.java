@@ -22,16 +22,12 @@ public class ReviewPolicyInitializer {
         return createReviewPolicy(
                 "Master Research",
                 new GradeConditionConfig("min-gpa", "Điều kiện đạt GPA tích lũy tối thiểu",
-                        GradeType.CUMULATIVE_GPA, 5.0f),
-                new GradeConditionConfig("proposal-defense", "Điều kiện đạt điểm đề cương",
-                        GradeType.PROPOSAL_DEFENSE, 7.0f),
+                        GradeType.CUMULATIVE_GPA, 5.5f),
                 new GradeConditionConfig("final-defense", "Điều kiện đạt điểm bảo vệ",
-                        GradeType.FINAL_DEFENSE, 7.0f),
-                new GradeConditionConfig("research-methodology", "Điều kiện đạt điểm phương pháp nghiên cứu",
-                        GradeType.RESEARCH_METHODOLOGY, 7.0f),
+                        GradeType.FINAL_DEFENSE, 6.0f),
                 new DefenseConfig[] {
-                        new DefenseConfig("Proposal Defense", 1),
-                        new DefenseConfig("Final Defense", 1)
+                        new DefenseConfig("Proposal Defense", 2),
+                        new DefenseConfig("Final Defense", 2)
                 },
                 new ExtensionConfig[] {
                         new ExtensionConfig(StageKey.PROPOSAL_APPROVAL, 1, 3, true),
@@ -44,15 +40,12 @@ public class ReviewPolicyInitializer {
         return createReviewPolicy(
                 "Master Ứng dụng",
                 new GradeConditionConfig("min-gpa", "Điều kiện đạt GPA tích lũy tối thiểu (Master Ứng dụng)",
-                        GradeType.CUMULATIVE_GPA, 5.0f),
-                new GradeConditionConfig("proposal-defense", "Điều kiện đạt điểm đề cương (Master Ứng dụng)",
-                        GradeType.PROPOSAL_DEFENSE, 6.5f),
+                        GradeType.CUMULATIVE_GPA, 5.5f),
                 new GradeConditionConfig("final-defense", "Điều kiện đạt điểm bảo vệ (Master Ứng dụng)",
-                        GradeType.FINAL_DEFENSE, 6.5f),
-                null, // No research methodology condition
+                        GradeType.FINAL_DEFENSE, 6.0f),
                 new DefenseConfig[] {
-                        new DefenseConfig("Proposal Defense", 1),
-                        new DefenseConfig("Final Defense", 1)
+                        new DefenseConfig("Proposal Defense", 2),
+                        new DefenseConfig("Final Defense", 2)
                 },
                 new ExtensionConfig[] {
                         new ExtensionConfig(StageKey.PROPOSAL_APPROVAL, 1, 2, false),
@@ -66,15 +59,11 @@ public class ReviewPolicyInitializer {
                 "Tiến sĩ",
                 new GradeConditionConfig("min-gpa", "Điều kiện đạt GPA tích lũy tối thiểu (Tiến sĩ)",
                         GradeType.CUMULATIVE_GPA, 7.0f),
-                new GradeConditionConfig("research-plan", "Điều kiện đạt điểm kế hoạch nghiên cứu",
-                        GradeType.PROPOSAL_DEFENSE, 8.0f),
                 new GradeConditionConfig("thesis-defense", "Điều kiện đạt điểm bảo vệ luận án",
                         GradeType.FINAL_DEFENSE, 8.0f),
-                null, // No research methodology condition
                 new DefenseConfig[] {
-                        new DefenseConfig("Research Plan Defense", 1),
-                        new DefenseConfig("Thesis Defense", 1),
-                        new DefenseConfig("School Level Defense", 1)
+                        new DefenseConfig("Thesis Defense", 2),
+                        new DefenseConfig("School Level Defense", 2)
                 },
                 new ExtensionConfig[] {
                         new ExtensionConfig(StageKey.RESEARCH_PLAN_APPROVAL, 2, 6, true),
@@ -86,9 +75,7 @@ public class ReviewPolicyInitializer {
     private ReviewPolicy createReviewPolicy(
             String policyType,
             GradeConditionConfig gpaConfig,
-            GradeConditionConfig proposalConfig,
             GradeConditionConfig defenseConfig,
-            GradeConditionConfig methodologyConfig,
             DefenseConfig[] defenseRules,
             ExtensionConfig[] extensionRules) {
 
@@ -97,13 +84,8 @@ public class ReviewPolicyInitializer {
 
         // Add grade conditions
         addGradeCondition(gradingRule, gpaConfig);
-        addGradeCondition(gradingRule, proposalConfig);
         addGradeCondition(gradingRule, defenseConfig);
-        if (methodologyConfig != null) {
-            addGradeCondition(gradingRule, methodologyConfig);
-        }
-
-        // Add defense rules
+               // Add defense rules
         DefenseRule defenseRule = new DefenseRule();
         for (DefenseConfig config : defenseRules) {
             defenseRule.addDefenseType(config.name(), config.count());

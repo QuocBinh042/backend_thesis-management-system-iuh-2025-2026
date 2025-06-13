@@ -1,9 +1,6 @@
 package vn.fit.iuh.thesis_service.domain.value;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 import vn.fit.iuh.thesis_service.domain.Auditable;
 
 /**
@@ -20,6 +17,7 @@ import vn.fit.iuh.thesis_service.domain.Auditable;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
+@Builder
 public class ReviewPolicy extends Auditable {
     private GradingRule grading;
     private DefenseRule defense;

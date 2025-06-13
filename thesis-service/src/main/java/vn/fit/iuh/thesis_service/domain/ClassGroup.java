@@ -4,6 +4,7 @@ import lombok.*;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.Field;
 
 /**
  * @author IUH Software Development Team
@@ -29,8 +30,10 @@ public class ClassGroup extends Auditable{
 
     private String name;
 
+    @Field(name = "cohort_id")
     private String cohortId;
 
+    @Field(name = "major_id")
     private String majorId;
 
     private boolean isActive;
