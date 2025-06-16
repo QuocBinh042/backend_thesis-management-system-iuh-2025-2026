@@ -5,8 +5,6 @@ import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.poi.ss.usermodel.*;
-import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.http.codec.multipart.FilePart;
@@ -14,7 +12,6 @@ import org.springframework.security.core.context.ReactiveSecurityContextHolder;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.stereotype.Service;
-import reactor.core.Disposable;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 import vn.iuh.fit.file.configurations.InputStreamCollector;
@@ -25,7 +22,7 @@ import vn.iuh.fit.file.repositories.FileRepository;
 import vn.iuh.fit.file.services.FileMgmtService;
 import vn.iuh.fit.file.utils.SafeParse;
 
-import java.io.*;
+import java.io.InputStream;
 import java.time.Instant;
 import java.util.Map;
 import java.util.Optional;
@@ -67,9 +64,10 @@ public class FileMgmtServiceImpl implements FileMgmtService {
                                 ReactiveSecurityContextHolder.getContext()
                                         .map(SecurityContext::getAuthentication)
                                         .cast(JwtAuthenticationToken.class)
+                                        .publishOn(Schedulers.boundedElastic())
                                         .map(jwtAuth -> {
                                             Map<String, Object> claims = jwtAuth.getToken().getClaims();
-                                            String uploadedBy = (String) claims.get("sub"); // hoặc "preferred_username", "email", "user_id" tùy claim
+                                            String uploadedBy = (String) claims.get("sub");
                                             log.info("Uploaded by: {}", uploadedBy);
                                             long startMillis = System.currentTimeMillis();
 
@@ -77,7 +75,7 @@ public class FileMgmtServiceImpl implements FileMgmtService {
                                                 InputStream inputStream = inputStreamCollector.getStream();
 
                                                 String originalFileName = file.filename();
-                                                String fileExtension = Optional.ofNullable(originalFileName)
+                                                String fileExtension = Optional.of(originalFileName)
                                                         .filter(f -> f.contains("."))
                                                         .map(f -> f.substring(originalFileName.lastIndexOf(".")))
                                                         .orElse("");
@@ -102,7 +100,7 @@ public class FileMgmtServiceImpl implements FileMgmtService {
                                                     inputStream.mark(10 * 1024 * 1024);
                                                     safeParse.validateExcelContainsOnlyText(inputStream);
                                                     inputStream.reset();
-                                                    importUsersFromExcel(inputStream);
+                                                    safeParse.importUsersFromExcel(inputStream);
                                                 }
 
                                                 log.info("File uploaded by object: {}", objectPath);
@@ -118,7 +116,6 @@ public class FileMgmtServiceImpl implements FileMgmtService {
                                                         .folder(folder)
                                                         .id(uuid)
                                                         .type(type)
-//                                                .uploadedBy(uploadedBy) // 👈 THÊM DÒNG NÀY
                                                         .build();
 
                                                 repo.save(fileEntity).subscribe();
@@ -138,31 +135,6 @@ public class FileMgmtServiceImpl implements FileMgmtService {
             InputStream response = minioClient.getObject(GetObjectArgs.builder().bucket(bucketName).object(name).build());
             return new InputStreamResource(response);
         }).subscribeOn(Schedulers.boundedElastic());
-    }
-
-    public void importUsersFromExcel(InputStream inputStream) {
-        try (Workbook workbook = new XSSFWorkbook(inputStream)) {
-            Sheet sheet = workbook.getSheetAt(0);
-            DataFormatter formatter = new DataFormatter();
-
-            for (Row row : sheet) {
-                if (row.getRowNum() == 0) continue;
-
-                String maHocVien = formatter.formatCellValue(row.getCell(0));
-                String hoTen = formatter.formatCellValue(row.getCell(1));
-                String ngaySinhStr = formatter.formatCellValue(row.getCell(2));
-                String gioiTinhStr = formatter.formatCellValue(row.getCell(3));
-                String email = formatter.formatCellValue(row.getCell(4));
-                log.info("maHocVien: {}", maHocVien);
-                log.info("hoTen: {}", hoTen);
-                log.info("ngaySinhStr: {}", ngaySinhStr);
-                log.info("gioiTinhStr: {}", gioiTinhStr);
-                log.info("email: {}", email);
-            }
-
-        } catch (IOException e) {
-            log.error("Error processing Excel file", e);
-        }
     }
 
 

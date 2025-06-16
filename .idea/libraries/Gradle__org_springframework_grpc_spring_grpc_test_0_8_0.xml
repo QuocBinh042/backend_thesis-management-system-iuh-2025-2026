@@ -1,0 +1,10 @@
+<component name="libraryTable">
+  <library name="Gradle: org.springframework.grpc:spring-grpc-test:0.8.0" type="java-imported" external-system-id="GRADLE">
+    <properties groupId="org.springframework.grpc" artifactId="spring-grpc-test" version="0.8.0" baseVersion="0.8.0" />
+    <CLASSES>
+      <root url="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/org.springframework.grpc/spring-grpc-test/0.8.0/4878c890c2da4520268a85e48e3c121e26db74ad/spring-grpc-test-0.8.0.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>

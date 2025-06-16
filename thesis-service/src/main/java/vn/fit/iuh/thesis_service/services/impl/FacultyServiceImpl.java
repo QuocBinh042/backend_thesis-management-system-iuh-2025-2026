@@ -6,7 +6,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import vn.fit.iuh.thesis_service.domain.Faculty;
+import vn.fit.iuh.thesis_service.dtos.request.FacultyFindByNameRequest;
 import vn.fit.iuh.thesis_service.dtos.request.FacultyRequest;
+import vn.fit.iuh.thesis_service.dtos.response.FacultyFindByNameResponse;
 import vn.fit.iuh.thesis_service.dtos.response.FacultyResponse;
 import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
 import vn.fit.iuh.thesis_service.mappers.FacultyMapper;
@@ -62,5 +64,13 @@ public class FacultyServiceImpl implements FacultyService {
     public PaginationResponse<FacultyResponse> findAll(int page, int pageSize) {
         Page<Faculty> facultyPage = facultyRepository.findAll(PageRequest.of(page, pageSize));
         return paginationService.paginate(facultyPage.map(facultyMapper::toResponse));
+    }
+
+    @Override
+    public FacultyFindByNameResponse findByName(FacultyFindByNameRequest facultyFindByNameRequest) {
+        log.info("Faculty found: {}", facultyFindByNameRequest.getName());
+        return facultyRepository.findByName(facultyFindByNameRequest.getName())
+                .map(facultyMapper::toResponseFindByName)
+                .orElseThrow(() -> new RuntimeException("Faculty not found"));
     }
 } 

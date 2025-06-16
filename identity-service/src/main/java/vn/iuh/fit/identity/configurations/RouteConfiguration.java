@@ -10,6 +10,7 @@ import org.springframework.web.reactive.function.server.ServerResponse;
 import vn.iuh.fit.identity.handlers.AuthHandler;
 import vn.iuh.fit.identity.handlers.PermissionHanler;
 import vn.iuh.fit.identity.handlers.RoleHandle;
+import vn.iuh.fit.identity.handlers.UserHandler;
 
 import static org.springframework.web.reactive.function.server.RequestPredicates.*;
 
@@ -29,6 +30,7 @@ public class RouteConfiguration {
     private final AuthHandler authHandler;
     private final PermissionHanler permissionHanler;
     private final RoleHandle roleHandle;
+    private final UserHandler userHandler;
 
     @SneakyThrows
     @Bean
@@ -74,7 +76,7 @@ public class RouteConfiguration {
         return RouterFunctions.nest(
                 path("/api/v1/user"),
                 RouterFunctions
-                        .route(GET("/sendTextToFileService"), authHandler::sendTextToFileService)
+                        .route(POST(""),userHandler::saveStudent)
         );
     }
 }

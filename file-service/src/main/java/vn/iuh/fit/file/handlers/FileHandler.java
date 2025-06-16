@@ -2,26 +2,24 @@ package vn.iuh.fit.file.handlers;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.core.io.InputStreamResource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.codec.multipart.FilePart;
 import org.springframework.http.codec.multipart.FormFieldPart;
 import org.springframework.http.codec.multipart.Part;
+import org.springframework.security.core.context.ReactiveSecurityContextHolder;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.stereotype.Component;
-import org.springframework.web.reactive.function.BodyInserters;
 import org.springframework.web.reactive.function.server.ServerRequest;
 import org.springframework.web.reactive.function.server.ServerResponse;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
-import vn.iuh.fit.file.domain.FileMgmt;
-import vn.iuh.fit.file.domain.request.UploadRequestDto;
 import vn.iuh.fit.file.domain.response.FileResponseDto;
-import vn.iuh.fit.file.repositories.FileRepository;
 import vn.iuh.fit.file.services.FileMgmtService;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -42,52 +40,71 @@ public class FileHandler {
     private final FileMgmtService fileMgmtService;
 
     public Mono<ServerResponse> sayHello(ServerRequest request) {
-        return ServerResponse.ok().bodyValue("Hello File Service Reactive World from IUH Software Development Team!");
+            return ServerResponse.ok().bodyValue("Hello File Service Reactive World IUH Software Development Team!");
     }
 
     public Mono<ServerResponse> putObject(ServerRequest req) {
-        return req.multipartData().flatMap(parts -> {
-            List<Part> fileParts = parts.get("file");
-            String folder;
+        Mono<Jwt> tokenMono = ReactiveSecurityContextHolder.getContext()
+                .map(SecurityContext::getAuthentication)
+                .cast(JwtAuthenticationToken.class)
+                .map(JwtAuthenticationToken::getToken);
 
-            if (parts.containsKey("folder")) {
-                Part folderPart = parts.getFirst("folder");
-                if (folderPart instanceof FormFieldPart) {
-                    folder = ((FormFieldPart) folderPart).value();
+        return tokenMono.flatMap(jwt -> {
+            log.info(">>>>>> Current JWT token = {}", jwt.getTokenValue());
+
+            return req.multipartData().flatMap(parts -> {
+                List<Part> fileParts = parts.get("file");
+                String folder;
+                if (parts.containsKey("folder")) {
+                    Part folderPart = parts.getFirst("folder");
+                    if (folderPart instanceof FormFieldPart) {
+                        folder = ((FormFieldPart) folderPart).value();
+                    } else {
+                        folder = "default-folder";
+                    }
                 } else {
                     folder = "default-folder";
                 }
-            } else {
-                folder = "default-folder";
-            }
 
-
-            if (fileParts == null || fileParts.isEmpty()) {
-                return ServerResponse.badRequest().bodyValue("File part is missing");
-            }
-            String type;
-            if (parts.containsKey("type")) {
-                Part typePart = parts.getFirst("type");
-                if (typePart instanceof FormFieldPart) {
-                    type = ((FormFieldPart) typePart).value();
+                if (fileParts == null || fileParts.isEmpty()) {
+                    return ServerResponse.badRequest().bodyValue("File part is missing");
+                }
+                String type;
+                if (parts.containsKey("type")) {
+                    Part typePart = parts.getFirst("type");
+                    if (typePart instanceof FormFieldPart) {
+                        type = ((FormFieldPart) typePart).value();
+                    } else {
+                        type = "default-type";
+                    }
                 } else {
                     type = "default-type";
                 }
-            } else {
-                type = "default-type";
-            }
 
-            List<Mono<FileResponseDto>> uploads = fileParts.stream()
-                    .filter(part -> part instanceof FilePart)
-                    .map(part -> (FilePart) part)
-                    .map(file -> fileMgmtService.putObject(file, folder, type))
-                    .toList();
+                if (fileParts.stream().noneMatch(part -> part instanceof FilePart)) {
+                    return ServerResponse.badRequest().bodyValue("Không có file nào được gửi");
+                }
+                if (fileParts.stream().anyMatch(part ->
+                        part instanceof FilePart &&
+                                ((FilePart) part).headers().getContentLength() > 5 * 1024 * 1024
+                )) {
+                    return ServerResponse.status(HttpStatus.PAYLOAD_TOO_LARGE)
+                            .bodyValue("File size exceeds the limit of 5MB");
+                }
 
-            return Flux.merge(uploads)
-                    .collectList()
-                    .flatMap(results -> ServerResponse.ok().bodyValue(results));
+                List<Mono<FileResponseDto>> uploads = fileParts.stream()
+                        .filter(part -> part instanceof FilePart)
+                        .map(part -> (FilePart) part)
+                        .map(file -> fileMgmtService.putObject(file, folder, type))
+                        .toList();
+
+                return Flux.merge(uploads)
+                        .collectList()
+                        .flatMap(results -> ServerResponse.ok().bodyValue(results));
+            });
         });
     }
+
 
     public Mono<ServerResponse> download(ServerRequest request) {
         Optional<String> optionalPath = request.queryParam("path");

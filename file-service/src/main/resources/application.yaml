@@ -11,9 +11,6 @@ spring:
     mongodb:
       database: "file_storage_db"
       uri: mongodb://127.0.0.1:27017/file_storage_db?directConnection=true&serverSelectionTimeoutMS=2000&appName=mongosh+2.5.0
-  grpc:
-    server:
-      port: 6566
 #  cloud:
 #    kubernetes:
 #      discovery:
@@ -43,9 +40,6 @@ minio:
     secret: sapassword
     endpoint: http://localhost:9000
   bucket: file-storage
-
-
-
 
 server:
   port: 8082

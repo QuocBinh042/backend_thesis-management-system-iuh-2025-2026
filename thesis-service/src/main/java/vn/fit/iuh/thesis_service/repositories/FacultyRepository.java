@@ -7,6 +7,8 @@ import org.springframework.data.mongodb.repository.Query;
 import org.springframework.stereotype.Repository;
 import vn.fit.iuh.thesis_service.domain.Faculty;
 
+import java.util.Optional;
+
 /**
  * @author IUH Software Development Team
  * @version 1.0
@@ -22,4 +24,6 @@ public interface FacultyRepository extends MongoRepository<Faculty, String> {
     Page<Faculty> findByIsActive(Boolean isActive, Pageable pageable);
     @Query("{'$or': [{'code': {$regex: ?0, $options: 'i'}}, {'name': {$regex: ?0, $options: 'i'}}]}")
     Page<Faculty> search(String keyword, Pageable pageable);
+
+    Optional<Faculty> findByName(String name);
 } 

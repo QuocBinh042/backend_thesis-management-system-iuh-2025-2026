@@ -12,5 +12,6 @@ package vn.iuh.fit.identity.constants;
  */
 
 public enum ProgramEnum {
-    PHD, MASTER
+    DOCTORAL, MASTER
+    
 }

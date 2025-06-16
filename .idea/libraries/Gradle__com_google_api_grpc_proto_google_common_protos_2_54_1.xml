@@ -1,0 +1,12 @@
+<component name="libraryTable">
+  <library name="Gradle: com.google.api.grpc:proto-google-common-protos:2.54.1" type="java-imported" external-system-id="GRADLE">
+    <properties groupId="com.google.api.grpc" artifactId="proto-google-common-protos" version="2.54.1" baseVersion="2.54.1" />
+    <CLASSES>
+      <root url="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/com.google.api.grpc/proto-google-common-protos/2.54.1/aa342c093e2b75ecc341f28d2ee6c2b4480169c2/proto-google-common-protos-2.54.1.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES>
+      <root url="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/com.google.api.grpc/proto-google-common-protos/2.54.1/47d0e7705c297d37f9e03187bc1d19fc2fcd2992/proto-google-common-protos-2.54.1-sources.jar!/" />
+    </SOURCES>
+  </library>
+</component>

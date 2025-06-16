@@ -1,6 +1,8 @@
 package vn.fit.iuh.thesis_service.services;
 
+import vn.fit.iuh.thesis_service.dtos.request.FacultyFindByNameRequest;
 import vn.fit.iuh.thesis_service.dtos.request.FacultyRequest;
+import vn.fit.iuh.thesis_service.dtos.response.FacultyFindByNameResponse;
 import vn.fit.iuh.thesis_service.dtos.response.FacultyResponse;
 import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
 /**
@@ -18,4 +20,5 @@ public interface FacultyService {
     void delete(String id);
     FacultyResponse findById(String id);
     PaginationResponse<FacultyResponse> findAll(int page, int pageSize);
+    FacultyFindByNameResponse findByName(FacultyFindByNameRequest facultyFindByNameRequest);
 } 

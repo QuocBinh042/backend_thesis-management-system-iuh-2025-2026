@@ -2,6 +2,8 @@ package vn.iuh.fit.identity.services;
 
 import reactor.core.publisher.Mono;
 import vn.iuh.fit.identity.domain.User;
+import vn.iuh.fit.identity.domain.request.ReqCreateUserDto;
+import vn.iuh.fit.identity.domain.response.ResCreateUserDto;
 
 /**
  * @author IUH Software Development Team
@@ -15,4 +17,5 @@ import vn.iuh.fit.identity.domain.User;
 
 public interface UserService {
     Mono<User> getUserByUsernameReactive(String username);
+    Mono<ResCreateUserDto> saveStudent(ReqCreateUserDto reqCreateUserDto);
 }

@@ -5,7 +5,9 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Mappings;
 import vn.iuh.fit.identity.domain.User;
+import vn.iuh.fit.identity.domain.request.ReqCreateUserDto;
 import vn.iuh.fit.identity.domain.response.ResAccountDTO;
+import vn.iuh.fit.identity.domain.response.ResCreateUserDto;
 import vn.iuh.fit.identity.domain.response.ResRolesToPermissionsDTO;
 import vn.iuh.fit.identity.domain.response.ResSignInDTO;
 
@@ -39,5 +41,9 @@ public interface UserMapper {
     ResAccountDTO toResAccountDTO(User user, Set<String> roleNames, Set<String> permissions);
 
 
+
+    User toUser(ReqCreateUserDto dto);
+
+    ResCreateUserDto toResCreateUserDto(User user);
 }
 

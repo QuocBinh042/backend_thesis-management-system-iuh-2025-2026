@@ -7,6 +7,7 @@ import org.mapstruct.MappingTarget;
 import org.mapstruct.NullValuePropertyMappingStrategy;
 import vn.fit.iuh.thesis_service.domain.Faculty;
 import vn.fit.iuh.thesis_service.dtos.request.FacultyRequest;
+import vn.fit.iuh.thesis_service.dtos.response.FacultyFindByNameResponse;
 import vn.fit.iuh.thesis_service.dtos.response.FacultyResponse;
 
 /**
@@ -30,4 +31,6 @@ public interface FacultyMapper {
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     @Mapping(target = "id", ignore = true)
     void updateEntity(@MappingTarget Faculty entity, FacultyRequest request);
+
+    FacultyFindByNameResponse toResponseFindByName(Faculty faculty);
 } 

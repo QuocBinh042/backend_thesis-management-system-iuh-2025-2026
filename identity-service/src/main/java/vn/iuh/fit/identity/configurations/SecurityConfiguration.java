@@ -6,17 +6,20 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Primary;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.security.authentication.AbstractAuthenticationToken;
 import org.springframework.security.authentication.ReactiveAuthenticationManager;
+import org.springframework.security.authentication.UserDetailsRepositoryReactiveAuthenticationManager;
 import org.springframework.security.config.annotation.web.reactive.EnableWebFluxSecurity;
 import org.springframework.security.config.web.server.SecurityWebFiltersOrder;
 import org.springframework.security.config.web.server.ServerHttpSecurity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.ReactiveUserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jwt.*;
@@ -57,13 +60,22 @@ public class SecurityConfiguration {
             "/api/v1/auth/introspect",
             "/api/v1/auth/roles-to-permissions",
     };
+    @Bean
+    public ReactiveAuthenticationManager jwtReactiveAuthenticationManager() {
+        return authentication -> {
+            if (authentication instanceof JwtAuthenticationToken jwtAuth) {
+                return Mono.just(jwtAuth);
+            }
+            return Mono.error(new IllegalArgumentException("Unsupported authentication token"));
+        };
+    }
 
     @Bean
     @Order(Ordered.HIGHEST_PRECEDENCE)
     public SecurityWebFilterChain springSecurityFilterChain(ServerHttpSecurity http,
                                                             CustomAuthenticationEntryPoint customAuthenticationEntryPoint,
                                                             CustomAccessDeniedHandler customAccessDeniedHandler) {
-        AuthenticationWebFilter jwtFilter = new AuthenticationWebFilter(reactiveAuthenticationManager());
+        AuthenticationWebFilter jwtFilter = new AuthenticationWebFilter(jwtReactiveAuthenticationManager());
         jwtFilter.setServerAuthenticationConverter(
                 new CookieServerAuthenticationConverter(jwtDecoder(), jwtAuthenticationConverter())
         );
@@ -156,7 +168,13 @@ public class SecurityConfiguration {
     }
 
     @Bean
-    public ReactiveAuthenticationManager reactiveAuthenticationManager() {
-        return Mono::just;
+    @Primary
+    public ReactiveAuthenticationManager authenticationManager(ReactiveUserDetailsService userDetailsService) {
+        UserDetailsRepositoryReactiveAuthenticationManager manager =
+                new UserDetailsRepositoryReactiveAuthenticationManager(userDetailsService);
+        manager.setPasswordEncoder(passwordEncoder());
+        return manager;
     }
+
+
 }

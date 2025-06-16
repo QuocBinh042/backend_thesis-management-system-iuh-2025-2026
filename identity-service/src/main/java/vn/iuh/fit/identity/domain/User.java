@@ -42,7 +42,7 @@ public class User extends Auditable {
     private Boolean gender;
     @Field(name = "password")
     private String password;
-     @Field(name = "faculty_id")
+    @Field(name = "faculty_id")
     private String facultyId;
     @Field(name = "faculty_name")
     private String facultyName;
@@ -86,11 +86,11 @@ public class User extends Auditable {
     @Field(name = "degrees")
     private List<AcademicDegree> degrees;
     @Field(name = "is_internal")
-    private boolean isInternal;
+    private Boolean isInternal;
     @Field(name = "is_approved")
-    private boolean isApproved;
+    private Boolean isApproved;
     @Field(name = "current_student_count")
-    private int currentStudentCount;
+    private Integer currentStudentCount;
     @Field(name = "current_student_ids")
     private List<String> currentStudentIds;
 

@@ -12,21 +12,16 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.server.ServerRequest;
 import org.springframework.web.reactive.function.server.ServerResponse;
-import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import vn.iuh.fit.identity.configurations.RequestValidator;
-import vn.iuh.fit.identity.domain.Permission;
 import vn.iuh.fit.identity.domain.request.ReqSignInDTO;
 import vn.iuh.fit.identity.domain.response.ResRolesToPermissionsDTO;
 import vn.iuh.fit.identity.repositories.PermissionRepository;
-import vn.iuh.fit.identity.repositories.RoleRepository;
 import vn.iuh.fit.identity.services.AuthService;
-import vn.iuh.fit.identity.services.grpc.FileGrpcClientService;
 import vn.iuh.fit.identity.utils.SecurityUtil;
 
 import java.time.Instant;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 /**
  * @author IUH Software Development Team
@@ -41,7 +36,6 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 @Slf4j
 public class AuthHandler {
-    private final FileGrpcClientService grpcClientService;
     private final RequestValidator validator;
     private final AuthService authService;
     private final PermissionRepository permissionRepository;
@@ -53,17 +47,10 @@ public class AuthHandler {
 
 
     public Mono<ServerResponse> homeController(ServerRequest request) {
-        return ServerResponse.ok().bodyValue("Hello Identity Service Reactive World from IUH Software Development Team!");
+        return ServerResponse.ok().bodyValue("Hello Identity Service Reactive World from Software Development Team!");
     }
 
-    public Mono<ServerResponse> sendTextToFileService(ServerRequest request) {
-        String message = request.queryParam("message").orElse("No message");
-        log.info("Received message: {}", message);
 
-        String result = grpcClientService.sendTextToFileService(message);
-        log.info("Response from file service: {}", result);
-        return ServerResponse.ok().bodyValue(result);
-    }
 
     public Mono<ServerResponse> signIn(ServerRequest request) {
         return request.bodyToMono(ReqSignInDTO.class)
