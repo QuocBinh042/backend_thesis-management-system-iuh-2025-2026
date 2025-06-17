@@ -21,9 +21,6 @@ public interface ClassGroupMapper {
 
     @Mapping(target = "createdAt", source = "createdAt", qualifiedByName = "instantToLocalDateTime")
     @Mapping(target = "updatedAt", source = "updatedAt", qualifiedByName = "instantToLocalDateTime")
-    @Mapping(target = "cohortName", ignore = true)
-    @Mapping(target = "majorName", ignore = true)
-    @Mapping(target = "majorId", source = "majorId")
     ClassGroupResponse toResponse(ClassGroup entity);
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)

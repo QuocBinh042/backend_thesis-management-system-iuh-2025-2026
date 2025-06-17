@@ -6,8 +6,11 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
+
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -28,10 +31,19 @@ import java.util.List;
 public class Faculty extends Auditable {
     @Id
     private String id;
+
+    @Indexed(unique = true)
     private String code;
+
+    @Indexed(unique = true)
     private String name;
+
     private String description;
+
     @Field(name = "is_active")
-    private Boolean isActive;
-    private List<String> majors;
+    @Builder.Default
+    private Boolean isActive = true;
+
+    @Builder.Default
+    private List<String> majors = new ArrayList<>();
 } 
