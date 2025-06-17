@@ -18,4 +18,5 @@ public interface FacultyService {
     void delete(String id);
     FacultyResponse findById(String id);
     PaginationResponse<FacultyResponse> findAll(int page, int pageSize);
+    PaginationResponse<FacultyResponse> search(Boolean isActive, String keyword, int page, int pageSize);
 } 

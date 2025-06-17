@@ -21,8 +21,8 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 public class MajorResponse {
     private String id;
-    private String departmentId;
-    private String departmentName;
+    private String facultyId;
+    private String facultyName;
     private String code;
     private String name;
     private Boolean isActive;

@@ -24,9 +24,7 @@ public class ClassGroupResponse {
     private String code;
     private String name;
     private String cohortId;
-    private String cohortName;
     private String majorId;
-    private String majorName;
     private Boolean isActive;
     
     // Audit fields
