@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
+import vn.iuh.fit.file.services.grpc.HelloGrpcClient;
 
 /**
  * @author IUH Software Development Team
@@ -22,10 +23,17 @@ import reactor.core.publisher.Mono;
 public class FileController {
     private final static String THESIS_SERVICE_URL = "http://localhost:8083/api/v1/thesis/";
     private final WebClient webClient;
+    private final HelloGrpcClient helloGrpcClient;
+
+    @GetMapping("/api/v1/file/test")
+    public String test() {
+        return helloGrpcClient.sayHello("Le Van A");
+    }
+
 
     @GetMapping("/api/v1/file/home")
     public Mono<String> home() {
-        return Mono.just("Welcome to the File Management System API!");
+        return Mono.just("Welcome to the File Management Service");
     }
 
     @GetMapping("/api/v1/file/call-thesis")

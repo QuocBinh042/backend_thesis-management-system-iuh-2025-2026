@@ -45,3 +45,7 @@ logging:
     root: info
 server:
   port: 8081
+
+grpc:
+  server:
+    port: 9998

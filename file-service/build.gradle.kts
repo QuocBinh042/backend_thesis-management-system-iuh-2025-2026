@@ -1,8 +1,8 @@
-
 plugins {
     java
     id("org.springframework.boot") version "3.4.5"
     id("io.spring.dependency-management") version "1.1.7"
+    id("com.google.protobuf") version "0.9.4"
 
 }
 
@@ -19,7 +19,6 @@ repositories {
     mavenCentral()
 }
 extra["springCloudVersion"] = "2024.0.0"
-
 
 dependencies {
     implementation("org.springframework.boot:spring-boot-starter-actuator")
@@ -38,7 +37,9 @@ dependencies {
     implementation("io.minio:minio:8.5.17")
     implementation("org.apache.poi:poi-ooxml:5.2.3")
     implementation("org.apache.poi:poi:5.2.3")
+    implementation("net.devh:grpc-spring-boot-starter:3.1.0.RELEASE")
     implementation(project(":common-library"))
+    implementation("io.grpc:grpc-netty:1.63.0")
 }
 dependencyManagement {
     imports {
@@ -50,6 +51,9 @@ dependencyManagement {
 tasks.register("prepareKotlinBuildScriptModel") {
 
 }
+
+
+
 
 
 tasks.withType<Test> {

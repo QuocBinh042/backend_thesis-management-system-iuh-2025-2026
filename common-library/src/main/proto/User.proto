@@ -1,0 +1,32 @@
+syntax = "proto3";
+
+option java_package = "vn.iuh.grpc";
+option java_multiple_files = true;
+
+service StudentService {
+  rpc SaveStudent (StudentRequest) returns (StudentResponse);
+}
+
+message StudentRequest {
+  string username = 1;
+  string fullName = 2;
+  string email = 3;
+  string dateOfBirth = 4;
+  bool gender = 5;
+  string program = 6;
+  string facultyName = 7;
+  string cohort = 8;
+  string className = 9;
+}
+message StudentResponse {
+  string id = 1;
+  string username = 2;
+  string fullName = 3;
+  string email = 4;
+  string dateOfBirth = 5;
+  bool gender = 6;
+  string program = 7;
+  string facultyName = 8;
+  string cohort = 9;
+  string className = 10;
+}

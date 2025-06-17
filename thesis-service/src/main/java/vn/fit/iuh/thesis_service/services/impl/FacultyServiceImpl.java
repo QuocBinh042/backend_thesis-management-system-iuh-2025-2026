@@ -69,8 +69,8 @@ public class FacultyServiceImpl implements FacultyService {
     @Override
     public FacultyFindByNameResponse findByName(FacultyFindByNameRequest facultyFindByNameRequest) {
         log.info("Faculty found: {}", facultyFindByNameRequest.getName());
-        return facultyRepository.findByName(facultyFindByNameRequest.getName())
+        return facultyRepository.findByNameIgnoreCase(facultyFindByNameRequest.getName())
                 .map(facultyMapper::toResponseFindByName)
                 .orElseThrow(() -> new RuntimeException("Faculty not found"));
     }
-} 
+}

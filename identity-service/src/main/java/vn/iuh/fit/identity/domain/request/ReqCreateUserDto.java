@@ -45,4 +45,11 @@ public class ReqCreateUserDto {
 
     @NotNull(message = "Tên khoa không được để trống")
     private String facultyName;
+
+    @NotNull(message = "Năm khóa học không được để trống")
+    private String cohortName;
+
+    @NotBlank(message = "Tên lớp không được để trống")
+    @Size(min = 1, max = 50, message = "Tên lớp phải từ 1 đến 50 ký tự")
+    private String className;
 }

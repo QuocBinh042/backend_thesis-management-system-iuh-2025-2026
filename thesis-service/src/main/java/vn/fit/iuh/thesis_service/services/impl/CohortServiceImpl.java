@@ -5,13 +5,17 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import vn.fit.iuh.thesis_service.domain.Cohort;
+import vn.fit.iuh.thesis_service.dtos.request.CohortFindByNameRequest;
 import vn.fit.iuh.thesis_service.dtos.request.CohortRequest;
+import vn.fit.iuh.thesis_service.dtos.response.CohortFindByNameResponse;
 import vn.fit.iuh.thesis_service.dtos.response.CohortResponse;
 import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
 import vn.fit.iuh.thesis_service.mappers.CohortMapper;
 import vn.fit.iuh.thesis_service.repositories.CohortRepository;
 import vn.fit.iuh.thesis_service.services.CohortService;
 import vn.fit.iuh.thesis_service.services.PaginationService;
+
+import java.util.Optional;
 
 /**
  * @author IUH Software Development Team
@@ -79,5 +83,16 @@ public class CohortServiceImpl implements CohortService {
         Page<CohortResponse> cohortPage = cohortRepository.findByIntakeYear(intakeYear, pageable)
                 .map(cohortMapper::toResponse);
         return paginationService.paginate(cohortPage);
+    }
+
+    @Override
+    public CohortFindByNameResponse findByName(CohortFindByNameRequest request) {
+        Optional<Cohort> cohortOptional = cohortRepository.findByName(request.getName());
+        if (cohortOptional.isPresent()) {
+            Cohort cohort = cohortOptional.get();
+            return cohortMapper.toResponseFindByName(cohort);
+        } else {
+            throw new RuntimeException("Cohort not found with name: " + request.getName());
+        }
     }
 } 

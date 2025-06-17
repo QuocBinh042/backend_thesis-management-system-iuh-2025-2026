@@ -6,7 +6,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import vn.fit.iuh.thesis_service.domain.ClassGroup;
+import vn.fit.iuh.thesis_service.dtos.request.ClassGroupFindByCodeRequest;
 import vn.fit.iuh.thesis_service.dtos.request.ClassGroupRequest;
+import vn.fit.iuh.thesis_service.dtos.response.ClassGroupFindByCodeResponse;
 import vn.fit.iuh.thesis_service.dtos.response.ClassGroupResponse;
 import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
 import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;
@@ -35,7 +37,7 @@ public class ClassGroupServiceImpl implements ClassGroupService {
     @Override
     public ClassGroupResponse create(ClassGroupRequest request) {
         log.info("Creating new class group with code: {}", request.getCode());
-        
+
         // Check if class group with code already exists
         if (classGroupRepository.findByCode(request.getCode()) != null) {
             throw new IllegalArgumentException("Class group with code " + request.getCode() + " already exists");
@@ -43,14 +45,14 @@ public class ClassGroupServiceImpl implements ClassGroupService {
 
         ClassGroup classGroup = classGroupMapper.toEntity(request);
         classGroup = classGroupRepository.save(classGroup);
-        
+
         return classGroupMapper.toResponse(classGroup);
     }
 
     @Override
     public ClassGroupResponse update(String id, ClassGroupRequest request) {
         log.info("Updating class group with id: {}", id);
-        
+
         ClassGroup classGroup = classGroupRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Class group not found with id: " + id));
 
@@ -62,40 +64,40 @@ public class ClassGroupServiceImpl implements ClassGroupService {
 
         classGroupMapper.updateEntity(classGroup, request);
         classGroup = classGroupRepository.save(classGroup);
-        
+
         return classGroupMapper.toResponse(classGroup);
     }
 
     @Override
     public void delete(String id) {
         log.info("Deleting class group with id: {}", id);
-        
+
         if (!classGroupRepository.existsById(id)) {
             throw new ResourceNotFoundException("Class group not found with id: " + id);
         }
-        
+
         classGroupRepository.deleteById(id);
     }
 
     @Override
     public ClassGroupResponse findById(String id) {
         log.info("Finding class group with id: {}", id);
-        
+
         ClassGroup classGroup = classGroupRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Class group not found with id: " + id));
-        
+
         return classGroupMapper.toResponse(classGroup);
     }
 
     @Override
     public ClassGroupResponse findByCode(String code) {
         log.info("Finding class group with code: {}", code);
-        
+
         ClassGroup classGroup = classGroupRepository.findByCode(code);
         if (classGroup == null) {
             throw new ResourceNotFoundException("Class group not found with code: " + code);
         }
-        
+
         return classGroupMapper.toResponse(classGroup);
     }
 
@@ -137,5 +139,16 @@ public class ClassGroupServiceImpl implements ClassGroupService {
         Pageable pageable = paginationService.createPageable(page, pageSize);
         Page<ClassGroup> classGroups = classGroupRepository.search(keyword, pageable);
         return paginationService.paginate(classGroups.map(classGroupMapper::toResponse));
+    }
+
+    @Override
+    public ClassGroupFindByCodeResponse findByCode(ClassGroupFindByCodeRequest classGroupFindByCodeRequest) {
+        String code = classGroupFindByCodeRequest.getCode().trim();
+        ClassGroup classGroup = classGroupRepository.findByCode(code);
+        if (classGroup == null) {
+            throw new ResourceNotFoundException("Class group not found with code: " + code);
+        }
+
+        return classGroupMapper.toFindByCodeResponse(classGroup);
     }
 }

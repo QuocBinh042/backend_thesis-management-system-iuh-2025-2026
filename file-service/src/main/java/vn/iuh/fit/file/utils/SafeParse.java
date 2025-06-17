@@ -1,11 +1,15 @@
 package vn.iuh.fit.file.utils;
 
+import io.grpc.Status;
+import io.grpc.StatusRuntimeException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import net.devh.boot.grpc.client.inject.GrpcClient;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.stereotype.Component;
 import vn.iuh.fit.file.constants.ProgramEnum;
+import vn.iuh.grpc.*;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -27,6 +31,14 @@ import java.time.format.DateTimeParseException;
 @Slf4j
 @RequiredArgsConstructor
 public class SafeParse {
+    @GrpcClient("identity-service")
+    private StudentServiceGrpc.StudentServiceBlockingStub studentServiceStub;
+    @GrpcClient("thesis-service")
+    private FacultyServiceGrpc.FacultyServiceBlockingStub facultyServiceStub;
+    @GrpcClient("thesis-service")
+    private CohortServiceGrpc.CohortServiceBlockingStub cohortServiceStub;
+    @GrpcClient("thesis-service")
+    private ClassGroupServiceGrpc.ClassGroupServiceBlockingStub classGroupServiceStub;
 
     public static Long toLong(String s) {
         try {
@@ -54,13 +66,13 @@ public class SafeParse {
 
     public static ProgramEnum toProgramEnum(String s) {
         if (s == null || s.isBlank()) return null;
-        s = s.trim().toLowerCase();
+        s = s.trim().toLowerCase().trim();
         if (s.contains("thạc")) return ProgramEnum.MASTER;
         if (s.contains("tiến")) return ProgramEnum.DOCTORAL;
         return null;
     }
 
-    private static String toFaculty(String s){
+    private static String toFaculty(String s) {
         if (s == null || s.isBlank()) return null;
         s = s.trim().toLowerCase();
 
@@ -108,17 +120,85 @@ public class SafeParse {
                 String gioiTinhStr = formatter.formatCellValue(row.getCell(3));
                 Boolean gioiTinh = toBoolean(gioiTinhStr);
                 String email = formatter.formatCellValue(row.getCell(4));
-                String programStr = formatter.formatCellValue(row.getCell(5));
-                String facultyStr = formatter.formatCellValue(row.getCell(6));
+                String cohortStr = formatter.formatCellValue(row.getCell(5));
+                String programStr = formatter.formatCellValue(row.getCell(6));
+                String facultyStr = formatter.formatCellValue(row.getCell(7));
+                String classGroup = formatter.formatCellValue(row.getCell(8));
+
 
                 ProgramEnum program = toProgramEnum(programStr);
-
-
-
                 String normalizedDate = normalizeDate(ngaySinhStr);
 
+                CohortRequest cohortRequest = CohortRequest.newBuilder()
+                        .setName(cohortStr)
+                        .build();
+                log.info("Request cohort: {}", cohortStr);
+                CohortResponse cohortResponse;
+                try {
+                    log.info("Request cohort: {}", cohortRequest);
+                    cohortResponse = cohortServiceStub.findByName(cohortRequest);
+                    log.info("Response cohort: {}", cohortResponse);
+                } catch (StatusRuntimeException e) {
+                    if (e.getStatus().getCode() == Status.Code.NOT_FOUND) {
+                        log.warn("Không tìm thấy cohort '{}', bỏ qua dòng {}", cohortStr, row.getRowNum() + 1);
+                        continue;
+                    } else {
+                        log.error("Lỗi khác khi gọi gRPC cohort: {}", e.getStatus(), e);
+                        continue;
+                    }
+                }
 
+                FacultyRequest facultyRequest = FacultyRequest.newBuilder()
+                        .setName(facultyStr.trim().toLowerCase())
+                        .build();
+                FacultyResponse facultyResponse;
+                try {
+                    log.info("Request faculty: {}", facultyRequest);
+                    facultyResponse = facultyServiceStub.findByName(facultyRequest);
+                    log.info("Response faculty: {}", facultyResponse);
+                } catch (StatusRuntimeException e) {
+                    if (e.getStatus().getCode() == Status.Code.NOT_FOUND) {
+                        log.warn("Không tìm thấy faculty '{}', bỏ qua dòng {}", facultyStr, row.getRowNum() + 1);
+                        continue;
+                    } else {
+                        log.error("Lỗi khác khi gọi gRPC faculty: {}", e.getStatus(), e);
+                        continue;
+                    }
+                }
 
+                ClassGroupRequest classGroupRequest = ClassGroupRequest.newBuilder()
+                        .setCode(classGroup)
+                        .build();
+
+                ClassGroupResponse classGroupResponse;
+                try {
+                    log.info("Request class group: {}", classGroupRequest);
+                    classGroupResponse = classGroupServiceStub.findByCode(classGroupRequest);
+                    log.info("Response class group: {}", classGroupResponse);
+                } catch (StatusRuntimeException e) {
+                    if (e.getStatus().getCode() == Status.Code.NOT_FOUND) {
+                        log.warn("Không tìm thấy class group '{}', bỏ qua dòng {}", classGroup, row.getRowNum() + 1);
+                        continue;
+                    } else {
+                        log.error("Lỗi khác khi gọi gRPC class group: {}", e.getStatus(), e);
+                        continue;
+                    }
+                }
+
+                StudentRequest studentRequest = StudentRequest.newBuilder()
+                        .setUsername(maHocVien)
+                        .setFullName(hoTen)
+                        .setEmail(email)
+                        .setDateOfBirth(normalizedDate)
+                        .setGender(gioiTinh)
+                        .setProgram(program.toString())
+                        .setFacultyName(facultyStr)
+                        .setCohort(cohortStr)
+                        .setClassName(classGroup)
+                        .build();
+                log.info("Request student: {}", studentRequest);
+                StudentResponse res = studentServiceStub.saveStudent(studentRequest);
+                log.info("Response student: {}", res);
             }
         } catch (IOException e) {
             log.error("Error processing Excel file", e);

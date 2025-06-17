@@ -10,6 +10,7 @@
   <component name="NewModuleRootManager">
     <output-test url="file://$MODULE_DIR$/../../../thesis-service/build/classes/java/test" />
     <exclude-output />
+    <content url="file://$MODULE_DIR$/../../../thesis-service/build/generated/source/proto/test/java" />
     <content url="file://$MODULE_DIR$/../../../thesis-service/src/test">
       <sourceFolder url="file://$MODULE_DIR$/../../../thesis-service/src/test/java" isTestSource="true" />
     </content>
@@ -25,6 +26,8 @@
     <orderEntry type="library" name="Gradle: org.springframework.cloud:spring-cloud-starter-netflix-eureka-client:4.2.0" level="project" />
     <orderEntry type="module" module-name="01-backend-eureka.common-library.main" />
     <orderEntry type="library" name="Gradle: org.springframework.boot:spring-boot-starter-validation:3.4.5" level="project" />
+    <orderEntry type="library" name="Gradle: net.devh:grpc-spring-boot-starter:3.1.0.RELEASE" level="project" />
+    <orderEntry type="library" name="Gradle: io.grpc:grpc-netty:1.63.0" level="project" />
     <orderEntry type="library" name="Gradle: org.springframework.boot:spring-boot-starter-test:3.4.5" level="project" />
     <orderEntry type="library" name="Gradle: io.projectreactor:reactor-test:3.7.5" level="project" />
     <orderEntry type="library" name="Gradle: org.springframework.boot:spring-boot-starter-json:3.4.5" level="project" />
@@ -49,6 +52,10 @@
     <orderEntry type="library" name="Gradle: com.netflix.eureka:eureka-client:2.0.4" level="project" />
     <orderEntry type="library" name="Gradle: org.apache.tomcat.embed:tomcat-embed-el:10.1.40" level="project" />
     <orderEntry type="library" name="Gradle: org.hibernate.validator:hibernate-validator:8.0.2.Final" level="project" />
+    <orderEntry type="library" name="Gradle: net.devh:grpc-server-spring-boot-starter:3.1.0.RELEASE" level="project" />
+    <orderEntry type="library" name="Gradle: net.devh:grpc-client-spring-boot-starter:3.1.0.RELEASE" level="project" />
+    <orderEntry type="library" name="Gradle: io.grpc:grpc-api:1.63.0" level="project" />
+    <orderEntry type="library" name="Gradle: io.netty:netty-codec-http2:4.1.119.Final" level="project" />
     <orderEntry type="library" name="Gradle: org.springframework.boot:spring-boot-test-autoconfigure:3.4.5" level="project" />
     <orderEntry type="library" name="Gradle: org.springframework.boot:spring-boot-test:3.4.5" level="project" />
     <orderEntry type="library" name="Gradle: com.jayway.jsonpath:json-path:2.9.0" level="project" />
@@ -107,10 +114,24 @@
     <orderEntry type="library" name="Gradle: jakarta.inject:jakarta.inject-api:2.0.1" level="project" />
     <orderEntry type="library" name="Gradle: com.netflix.spectator:spectator-api:1.7.3" level="project" />
     <orderEntry type="library" name="Gradle: org.apache.httpcomponents:httpclient:4.5.3" level="project" />
+    <orderEntry type="library" name="Gradle: com.google.code.findbugs:jsr305:3.0.2" level="project" />
     <orderEntry type="library" name="Gradle: commons-configuration:commons-configuration:1.10" level="project" />
     <orderEntry type="library" name="Gradle: jakarta.validation:jakarta.validation-api:3.0.2" level="project" />
     <orderEntry type="library" name="Gradle: org.jboss.logging:jboss-logging:3.6.1.Final" level="project" />
     <orderEntry type="library" name="Gradle: com.fasterxml:classmate:1.7.0" level="project" />
+    <orderEntry type="library" name="Gradle: net.devh:grpc-common-spring-boot:3.1.0.RELEASE" level="project" />
+    <orderEntry type="library" name="Gradle: io.grpc:grpc-inprocess:1.63.0" level="project" />
+    <orderEntry type="library" name="Gradle: io.grpc:grpc-protobuf:1.63.0" level="project" />
+    <orderEntry type="library" name="Gradle: io.grpc:grpc-services:1.63.0" level="project" />
+    <orderEntry type="library" name="Gradle: io.grpc:grpc-stub:1.63.0" level="project" />
+    <orderEntry type="library" name="Gradle: io.grpc:grpc-netty-shaded:1.63.0" level="project" />
+    <orderEntry type="library" scope="PROVIDED" name="Gradle: com.google.errorprone:error_prone_annotations:2.23.0" level="project" />
+    <orderEntry type="library" name="Gradle: io.netty:netty-codec-http:4.1.119.Final" level="project" />
+    <orderEntry type="library" name="Gradle: io.netty:netty-handler:4.1.119.Final" level="project" />
+    <orderEntry type="library" name="Gradle: io.netty:netty-codec:4.1.119.Final" level="project" />
+    <orderEntry type="library" name="Gradle: io.netty:netty-transport:4.1.119.Final" level="project" />
+    <orderEntry type="library" name="Gradle: io.netty:netty-buffer:4.1.119.Final" level="project" />
+    <orderEntry type="library" name="Gradle: io.netty:netty-common:4.1.119.Final" level="project" />
     <orderEntry type="library" name="Gradle: jakarta.activation:jakarta.activation-api:2.1.3" level="project" />
     <orderEntry type="library" name="Gradle: net.minidev:accessors-smart:2.5.2" level="project" />
     <orderEntry type="library" name="Gradle: net.bytebuddy:byte-buddy:1.15.11" level="project" />
@@ -125,8 +146,6 @@
     <orderEntry type="library" name="Gradle: org.slf4j:jul-to-slf4j:2.0.17" level="project" />
     <orderEntry type="library" name="Gradle: com.github.stephenc.jcip:jcip-annotations:1.0-1" level="project" />
     <orderEntry type="library" name="Gradle: io.projectreactor.netty:reactor-netty-core:1.2.5" level="project" />
-    <orderEntry type="library" name="Gradle: io.netty:netty-codec-http2:4.1.119.Final" level="project" />
-    <orderEntry type="library" name="Gradle: io.netty:netty-codec-http:4.1.119.Final" level="project" />
     <orderEntry type="library" name="Gradle: io.netty:netty-resolver-dns-native-macos:osx-x86_64:4.1.119.Final" level="project" />
     <orderEntry type="library" name="Gradle: io.netty:netty-resolver-dns:4.1.119.Final" level="project" />
     <orderEntry type="library" name="Gradle: io.netty:netty-transport-native-epoll:linux-x86_64:4.1.119.Final" level="project" />
@@ -138,6 +157,12 @@
     <orderEntry type="library" name="Gradle: org.apache.httpcomponents:httpcore:4.4.16" level="project" />
     <orderEntry type="library" name="Gradle: commons-codec:commons-codec:1.17.2" level="project" />
     <orderEntry type="library" name="Gradle: commons-lang:commons-lang:2.6" level="project" />
+    <orderEntry type="library" name="Gradle: io.grpc:grpc-core:1.63.0" level="project" />
+    <orderEntry type="library" name="Gradle: com.google.api.grpc:proto-google-common-protos:2.29.0" level="project" />
+    <orderEntry type="library" name="Gradle: com.google.protobuf:protobuf-java:3.25.1" level="project" />
+    <orderEntry type="library" name="Gradle: com.google.guava:guava:32.1.3-android" level="project" />
+    <orderEntry type="library" name="Gradle: io.netty:netty-transport-native-unix-common:4.1.119.Final" level="project" />
+    <orderEntry type="library" name="Gradle: io.netty:netty-resolver:4.1.119.Final" level="project" />
     <orderEntry type="library" name="Gradle: org.ow2.asm:asm:9.7.1" level="project" />
     <orderEntry type="library" scope="PROVIDED" name="Gradle: org.apiguardian:apiguardian-api:1.1.2" level="project" />
     <orderEntry type="library" name="Gradle: org.junit.platform:junit-platform-commons:1.11.4" level="project" />
@@ -145,23 +170,27 @@
     <orderEntry type="library" name="Gradle: ch.qos.logback:logback-core:1.5.18" level="project" />
     <orderEntry type="library" name="Gradle: org.apache.logging.log4j:log4j-api:2.24.3" level="project" />
     <orderEntry type="library" name="Gradle: io.netty:netty-handler-proxy:4.1.119.Final" level="project" />
-    <orderEntry type="library" name="Gradle: io.netty:netty-handler:4.1.119.Final" level="project" />
-    <orderEntry type="library" name="Gradle: io.netty:netty-codec:4.1.119.Final" level="project" />
-    <orderEntry type="library" name="Gradle: io.netty:netty-transport:4.1.119.Final" level="project" />
-    <orderEntry type="library" name="Gradle: io.netty:netty-buffer:4.1.119.Final" level="project" />
-    <orderEntry type="library" name="Gradle: io.netty:netty-common:4.1.119.Final" level="project" />
     <orderEntry type="library" name="Gradle: io.netty:netty-resolver-dns-classes-macos:4.1.119.Final" level="project" />
     <orderEntry type="library" name="Gradle: io.netty:netty-codec-dns:4.1.119.Final" level="project" />
-    <orderEntry type="library" name="Gradle: io.netty:netty-resolver:4.1.119.Final" level="project" />
     <orderEntry type="library" name="Gradle: io.netty:netty-transport-classes-epoll:4.1.119.Final" level="project" />
-    <orderEntry type="library" name="Gradle: io.netty:netty-transport-native-unix-common:4.1.119.Final" level="project" />
     <orderEntry type="library" name="Gradle: xmlpull:xmlpull:1.1.3.1" level="project" />
+    <orderEntry type="library" name="Gradle: com.google.guava:failureaccess:1.0.1" level="project" />
+    <orderEntry type="library" name="Gradle: com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava" level="project" />
+    <orderEntry type="library" name="Gradle: org.checkerframework:checker-qual:3.37.0" level="project" />
+    <orderEntry type="library" name="Gradle: com.google.j2objc:j2objc-annotations:2.8" level="project" />
     <orderEntry type="library" name="Gradle: io.netty:netty-codec-socks:4.1.119.Final" level="project" />
     <orderEntry type="library" scope="RUNTIME" name="Gradle: org.junit.platform:junit-platform-launcher:1.11.4" level="project" />
+    <orderEntry type="library" scope="RUNTIME" name="Gradle: javax.annotation:javax.annotation-api:1.3.2" level="project" />
+    <orderEntry type="library" scope="RUNTIME" name="Gradle: io.grpc:grpc-util:1.63.0" level="project" />
+    <orderEntry type="library" scope="RUNTIME" name="Gradle: com.google.errorprone:error_prone_annotations:2.27.0" level="project" />
+    <orderEntry type="library" scope="RUNTIME" name="Gradle: io.perfmark:perfmark-api:0.26.0" level="project" />
     <orderEntry type="library" scope="RUNTIME" name="Gradle: org.junit.platform:junit-platform-engine:1.11.4" level="project" />
     <orderEntry type="library" scope="RUNTIME" name="Gradle: com.netflix.netflix-commons:netflix-eventbus:0.3.0" level="project" />
-    <orderEntry type="library" scope="RUNTIME" name="Gradle: javax.annotation:javax.annotation-api:1.2" level="project" />
     <orderEntry type="library" scope="RUNTIME" name="Gradle: org.codehaus.jettison:jettison:1.5.4" level="project" />
+    <orderEntry type="library" scope="RUNTIME" name="Gradle: org.codehaus.mojo:animal-sniffer-annotations:1.23" level="project" />
+    <orderEntry type="library" scope="RUNTIME" name="Gradle: io.grpc:grpc-context:1.63.0" level="project" />
+    <orderEntry type="library" scope="RUNTIME" name="Gradle: com.google.code.gson:gson:2.11.0" level="project" />
+    <orderEntry type="library" scope="RUNTIME" name="Gradle: com.google.android:annotations:4.1.1.4" level="project" />
     <orderEntry type="library" scope="RUNTIME" name="Gradle: org.junit.jupiter:junit-jupiter-engine:5.11.4" level="project" />
     <orderEntry type="library" scope="RUNTIME" name="Gradle: org.objenesis:objenesis:3.3" level="project" />
     <orderEntry type="library" scope="RUNTIME" name="Gradle: org.mongodb:bson-record-codec:5.2.1" level="project" />
@@ -170,14 +199,13 @@
     <orderEntry type="library" scope="RUNTIME" name="Gradle: com.netflix.netflix-commons:netflix-infix:0.3.0" level="project" />
     <orderEntry type="library" scope="RUNTIME" name="Gradle: com.netflix.servo:servo-core:0.5.3" level="project" />
     <orderEntry type="library" scope="RUNTIME" name="Gradle: org.apache.commons:commons-math:2.2" level="project" />
+    <orderEntry type="library" scope="RUNTIME" name="Gradle: com.google.protobuf:protobuf-java-util:3.25.1" level="project" />
+    <orderEntry type="library" scope="RUNTIME" name="Gradle: io.grpc:grpc-protobuf-lite:1.63.0" level="project" />
     <orderEntry type="library" scope="RUNTIME" name="Gradle: commons-jxpath:commons-jxpath:1.3" level="project" />
     <orderEntry type="library" scope="RUNTIME" name="Gradle: joda-time:joda-time:2.3" level="project" />
     <orderEntry type="library" scope="RUNTIME" name="Gradle: org.antlr:antlr-runtime:3.4" level="project" />
-    <orderEntry type="library" scope="RUNTIME" name="Gradle: com.google.guava:guava:14.0.1" level="project" />
-    <orderEntry type="library" scope="RUNTIME" name="Gradle: com.google.code.gson:gson:2.11.0" level="project" />
     <orderEntry type="library" scope="RUNTIME" name="Gradle: org.antlr:stringtemplate:3.2.1" level="project" />
     <orderEntry type="library" scope="RUNTIME" name="Gradle: antlr:antlr:2.7.7" level="project" />
-    <orderEntry type="library" scope="RUNTIME" name="Gradle: com.google.errorprone:error_prone_annotations:2.27.0" level="project" />
   </component>
   <component name="TestModuleProperties" production-module="01-backend-eureka.thesis-service.main" />
 </module>

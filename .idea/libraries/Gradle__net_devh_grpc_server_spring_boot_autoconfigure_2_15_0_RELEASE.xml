@@ -1,0 +1,10 @@
+<component name="libraryTable">
+  <library name="Gradle: net.devh:grpc-server-spring-boot-autoconfigure:2.15.0.RELEASE" type="java-imported" external-system-id="GRADLE">
+    <properties groupId="net.devh" artifactId="grpc-server-spring-boot-autoconfigure" version="2.15.0.RELEASE" baseVersion="2.15.0.RELEASE" />
+    <CLASSES>
+      <root url="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/net.devh/grpc-server-spring-boot-autoconfigure/2.15.0.RELEASE/847f91e0242cecf3f18a9b1bc95a1d48ee798a24/grpc-server-spring-boot-autoconfigure-2.15.0.RELEASE.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>

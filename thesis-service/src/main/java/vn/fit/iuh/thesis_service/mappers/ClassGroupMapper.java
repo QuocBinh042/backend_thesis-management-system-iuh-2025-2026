@@ -3,6 +3,7 @@ package vn.fit.iuh.thesis_service.mappers;
 import org.mapstruct.*;
 import vn.fit.iuh.thesis_service.domain.ClassGroup;
 import vn.fit.iuh.thesis_service.dtos.request.ClassGroupRequest;
+import vn.fit.iuh.thesis_service.dtos.response.ClassGroupFindByCodeResponse;
 import vn.fit.iuh.thesis_service.dtos.response.ClassGroupResponse;
 
 /**
@@ -29,4 +30,6 @@ public interface ClassGroupMapper {
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     @Mapping(target = "id", ignore = true)
     void updateEntity(@MappingTarget ClassGroup entity, ClassGroupRequest request);
+
+    ClassGroupFindByCodeResponse toFindByCodeResponse(ClassGroup entity);
 }

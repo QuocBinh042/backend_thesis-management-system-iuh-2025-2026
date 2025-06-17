@@ -1,10 +1,7 @@
-import com.google.protobuf.gradle.id
-
 plugins {
     java
     id("org.springframework.boot") version "3.4.5"
     id("io.spring.dependency-management") version "1.1.7"
-    id("com.google.cloud.tools.jib") version "3.4.5"
     id("com.google.protobuf") version "0.9.4"
 }
 
@@ -28,7 +25,6 @@ repositories {
 }
 
 extra["springCloudVersion"] = "2024.0.0"
-extra["springGrpcVersion"] = "0.8.0"
 
 dependencies {
     implementation("org.springframework.boot:spring-boot-starter-actuator")
@@ -45,19 +41,17 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-oauth2-resource-server")
 //	implementation("org.springframework.cloud:spring-cloud-starter-kubernetes-discoveryclient")
     implementation("org.springframework.cloud:spring-cloud-starter-netflix-eureka-client")
-    implementation("io.grpc:grpc-services:1.70.0")
-    implementation("org.springframework.grpc:spring-grpc-spring-boot-starter")
-    testImplementation("org.springframework.grpc:spring-grpc-test")
     implementation("org.springframework.boot:spring-boot-starter-validation")
     implementation("org.springframework.boot:spring-boot-starter-data-mongodb-reactive")
     implementation("org.springframework.boot:spring-boot-starter-data-redis-reactive")
     implementation(project(":common-library"))
+    implementation("net.devh:grpc-spring-boot-starter:2.15.0.RELEASE")
+    implementation("javax.annotation:javax.annotation-api:1.3.2")
 
 }
 dependencyManagement {
     imports {
         mavenBom("org.springframework.cloud:spring-cloud-dependencies:${property("springCloudVersion")}")
-        mavenBom("org.springframework.grpc:spring-grpc-dependencies:${property("springGrpcVersion")}")
     }
 }
 
@@ -65,14 +59,7 @@ tasks.register("prepareKotlinBuildScriptModel") {
 
 }
 
-jib {
-    from {
-        image = "openjdk:17-jdk-slim"
-    }
-    to {
-        image = "ms-identity-service:latest"
-    }
-}
+
 tasks.withType<Test> {
     useJUnitPlatform()
 }

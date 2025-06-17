@@ -6,6 +6,8 @@ import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.data.mongodb.repository.Query;
 import vn.fit.iuh.thesis_service.domain.ClassGroup;
 
+import java.util.Optional;
+
 /**
  * @author IUH Software Development Team
  * @version 1.0
@@ -17,16 +19,18 @@ import vn.fit.iuh.thesis_service.domain.ClassGroup;
  */
 public interface ClassGroupRepository extends MongoRepository<ClassGroup, String> {
     ClassGroup findByCode(String code);
-    
+
     Page<ClassGroup> findByCohortId(String cohortId, Pageable pageable);
-    
+
     Page<ClassGroup> findByMajorId(String majorId, Pageable pageable);
-    
+
     Page<ClassGroup> findByIsActive(Boolean isActive, Pageable pageable);
-    
+
     @Query("{'cohortId': ?0, 'majorId': ?1, 'isActive': ?2}")
     Page<ClassGroup> findByCohortIdAndMajorIdAndIsActive(String cohortId, String majorId, Boolean isActive, Pageable pageable);
-    
+
     @Query("{'$or': [{'code': {$regex: ?0, $options: 'i'}}, {'name': {$regex: ?0, $options: 'i'}}]}")
     Page<ClassGroup> search(String keyword, Pageable pageable);
+
+
 }

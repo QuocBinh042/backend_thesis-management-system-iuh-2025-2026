@@ -3,7 +3,11 @@ package vn.fit.iuh.thesis_service.repositories;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.mongodb.repository.MongoRepository;
+import org.springframework.data.mongodb.repository.Query;
+import org.springframework.data.repository.query.Param;
 import vn.fit.iuh.thesis_service.domain.Cohort;
+
+import java.util.Optional;
 
 /**
  * @author IUH Software Development Team
@@ -16,6 +20,10 @@ import vn.fit.iuh.thesis_service.domain.Cohort;
  */
 public interface CohortRepository extends MongoRepository<Cohort, String> {
     Page<Cohort> findByProgramVersionId(String programVersionId, Pageable pageable);
+
     Page<Cohort> findByIntakeYear(Integer intakeYear, Pageable pageable);
+
+    Optional<Cohort> findByName(String name);
+
 
 }

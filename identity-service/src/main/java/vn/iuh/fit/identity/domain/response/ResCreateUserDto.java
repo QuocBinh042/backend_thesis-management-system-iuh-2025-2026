@@ -28,5 +28,8 @@ public class ResCreateUserDto {
     private String email;
     private LocalDate dateOfBirth;
     private Boolean gender;
+    private String facultyName;
     private ProgramEnum program;
+    private String cohortName;
+    private String className;
 }

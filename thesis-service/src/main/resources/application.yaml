@@ -1,10 +1,10 @@
 spring:
   application:
     name: thesis-service
-#  data:
-#    mongodb:
-#      uri: ${SPRING_DATA_MONGODB_URI}
-#      database: thesis_db
+  #  data:
+  #    mongodb:
+  #      uri: ${SPRING_DATA_MONGODB_URI}
+  #      database: thesis_db
   data:
     mongodb:
       database: "thesis_db"
@@ -31,3 +31,6 @@ server:
   servlet:
     context-path: /api/v1/thesis
 
+grpc:
+  server:
+    port: 9999

@@ -21,9 +21,11 @@ import java.util.Optional;
 @Repository
 public interface FacultyRepository extends MongoRepository<Faculty, String> {
     boolean existsByName(String name);
+
     Page<Faculty> findByIsActive(Boolean isActive, Pageable pageable);
+
     @Query("{'$or': [{'code': {$regex: ?0, $options: 'i'}}, {'name': {$regex: ?0, $options: 'i'}}]}")
     Page<Faculty> search(String keyword, Pageable pageable);
 
-    Optional<Faculty> findByName(String name);
+    Optional<Faculty> findByNameIgnoreCase(String name);
 } 

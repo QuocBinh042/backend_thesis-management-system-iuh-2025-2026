@@ -40,7 +40,7 @@ public class FileHandler {
     private final FileMgmtService fileMgmtService;
 
     public Mono<ServerResponse> sayHello(ServerRequest request) {
-            return ServerResponse.ok().bodyValue("Hello File Service Reactive World IUH Software Development Team!");
+        return ServerResponse.ok().bodyValue("Hello File Service Reactive World IUH Software Development Team!");
     }
 
     public Mono<ServerResponse> putObject(ServerRequest req) {
@@ -110,7 +110,7 @@ public class FileHandler {
         Optional<String> optionalPath = request.queryParam("path");
 
         if (optionalPath.isEmpty()) {
-            return ServerResponse.badRequest().bodyValue("Missing 'path' parameter");
+            return ServerResponse.badRequest().bodyValue("Missing 'path' parameter in the request");
         }
 
         String path = optionalPath.get();

@@ -2,6 +2,8 @@ plugins {
     java
     id("org.springframework.boot") version "3.4.5"
     id("io.spring.dependency-management") version "1.1.7"
+    id("com.google.protobuf") version "0.9.4"
+
 }
 
 group = "vn.fit.iuh"
@@ -18,7 +20,6 @@ repositories {
 }
 
 extra["springCloudVersion"] = "2024.0.0"
-
 dependencies {
     implementation("org.springframework.boot:spring-boot-starter-web")
     testImplementation("org.springframework.boot:spring-boot-starter-test")
@@ -38,6 +39,9 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-validation")
     implementation("org.mapstruct:mapstruct:1.5.5.Final")
     annotationProcessor("org.mapstruct:mapstruct-processor:1.5.5.Final")
+    implementation("net.devh:grpc-spring-boot-starter:3.1.0.RELEASE")
+    implementation("io.grpc:grpc-netty:1.63.0")
+
 }
 
 dependencyManagement {
@@ -49,7 +53,6 @@ dependencyManagement {
 tasks.register("prepareKotlinBuildScriptModel") {
 
 }
-
 
 tasks.withType<Test> {
     useJUnitPlatform()

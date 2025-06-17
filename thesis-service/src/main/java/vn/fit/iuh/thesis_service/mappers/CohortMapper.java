@@ -4,6 +4,7 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import vn.fit.iuh.thesis_service.domain.Cohort;
 import vn.fit.iuh.thesis_service.dtos.request.CohortRequest;
+import vn.fit.iuh.thesis_service.dtos.response.CohortFindByNameResponse;
 import vn.fit.iuh.thesis_service.dtos.response.CohortResponse;
 
 /**
@@ -23,4 +24,6 @@ public interface CohortMapper {
     @Mapping(target = "createdAt", source = "createdAt", qualifiedByName = "instantToLocalDateTime")
     @Mapping(target = "updatedAt", source = "updatedAt", qualifiedByName = "instantToLocalDateTime")
     CohortResponse toResponse(Cohort cohort);
+
+    CohortFindByNameResponse toResponseFindByName(Cohort cohort);
 }

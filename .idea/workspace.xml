@@ -5,19 +5,83 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="1d4103c2-4035-44e2-a187-acd017900ab7" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/file-service/src/main/java/vn/iuh/fit/file/configurations/WebClientConfig.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/file-service/src/main/java/vn/iuh/fit/file/constants/ProgramEnum.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/file-service/src/main/java/vn/iuh/fit/file/controllers/FileController.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/file-service/src/main/java/vn/iuh/fit/file/services/httpClient/ThesisClientService.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/configurations/WebClientConfig.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/request/FacultyFindByNameRequest.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/response/FacultyFindByNameResponse.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Gradle__com_google_api_grpc_proto_google_common_protos_2_22_0.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Gradle__com_google_api_grpc_proto_google_common_protos_2_29_0.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Gradle__com_google_errorprone_error_prone_annotations_2_20_0.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Gradle__com_google_errorprone_error_prone_annotations_2_23_0.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Gradle__com_google_guava_failureaccess_1_0_1.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Gradle__com_google_guava_guava_32_0_1_android.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Gradle__com_google_guava_guava_32_0_1_jre.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Gradle__com_google_guava_guava_32_1_3_android.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Gradle__com_google_j2objc_j2objc_annotations_2_8.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Gradle__com_google_protobuf_protobuf_java_3_24_0.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Gradle__com_google_protobuf_protobuf_java_3_25_1.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Gradle__com_google_protobuf_protobuf_java_util_3_24_0.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Gradle__com_google_protobuf_protobuf_java_util_3_25_1.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Gradle__io_grpc_grpc_api_1_58_0.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Gradle__io_grpc_grpc_api_1_63_0.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Gradle__io_grpc_grpc_context_1_58_0.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Gradle__io_grpc_grpc_context_1_63_0.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Gradle__io_grpc_grpc_core_1_58_0.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Gradle__io_grpc_grpc_core_1_63_0.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Gradle__io_grpc_grpc_inprocess_1_58_0.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Gradle__io_grpc_grpc_inprocess_1_63_0.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Gradle__io_grpc_grpc_netty_1_63_0.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Gradle__io_grpc_grpc_netty_shaded_1_58_0.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Gradle__io_grpc_grpc_netty_shaded_1_63_0.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Gradle__io_grpc_grpc_netty_shaded_1_72_0.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Gradle__io_grpc_grpc_protobuf_1_58_0.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Gradle__io_grpc_grpc_protobuf_1_63_0.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Gradle__io_grpc_grpc_protobuf_lite_1_58_0.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Gradle__io_grpc_grpc_protobuf_lite_1_63_0.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Gradle__io_grpc_grpc_services_1_58_0.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Gradle__io_grpc_grpc_services_1_63_0.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Gradle__io_grpc_grpc_stub_1_58_0.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Gradle__io_grpc_grpc_stub_1_63_0.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Gradle__io_grpc_grpc_util_1_58_0.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Gradle__io_grpc_grpc_util_1_63_0.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Gradle__io_perfmark_perfmark_api_0_26_0.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Gradle__javax_annotation_javax_annotation_api_1_3_2.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Gradle__net_devh_grpc_client_spring_boot_autoconfigure_2_15_0_RELEASE.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Gradle__net_devh_grpc_client_spring_boot_starter_2_15_0_RELEASE.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Gradle__net_devh_grpc_client_spring_boot_starter_3_1_0_RELEASE.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Gradle__net_devh_grpc_common_spring_boot_2_15_0_RELEASE.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Gradle__net_devh_grpc_common_spring_boot_3_1_0_RELEASE.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Gradle__net_devh_grpc_server_spring_boot_autoconfigure_2_15_0_RELEASE.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Gradle__net_devh_grpc_server_spring_boot_starter_2_15_0_RELEASE.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Gradle__net_devh_grpc_server_spring_boot_starter_3_1_0_RELEASE.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Gradle__net_devh_grpc_spring_boot_starter_2_15_0_RELEASE.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Gradle__net_devh_grpc_spring_boot_starter_3_1_0_RELEASE.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Gradle__org_checkerframework_checker_qual_3_33_0.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Gradle__org_checkerframework_checker_qual_3_37_0.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Gradle__org_codehaus_mojo_animal_sniffer_annotations_1_23.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/common-library/src/main/proto/ClassGroup.proto" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/common-library/src/main/proto/Cohort.proto" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/common-library/src/main/proto/Facultie.proto" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/common-library/src/main/proto/Hello.proto" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/common-library/src/main/proto/User.proto" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/file-service/src/main/java/vn/iuh/fit/file/services/grpc/HelloGrpcClient.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/file-service/src/main/java/vn/iuh/fit/file/services/grpc/server/txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/services/grpc/HelloGrpc.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/services/grpc/client/txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/services/grpc/server/StudentGrpcServer.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/request/ClassGroupFindByCodeRequest.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/request/CohortFindByNameRequest.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/response/ClassGroupFindByCodeResponse.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/response/CohortFindByNameResponse.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/services/grpc/ClassGroupGrpcServer.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/services/grpc/CohortGrpcServer.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/services/grpc/FacultiesGrpcServer.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/services/grpc/HelloGrpc.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/8.10/checksums/checksums.lock" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/8.10/checksums/checksums.lock" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/8.10/checksums/md5-checksums.bin" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/8.10/checksums/md5-checksums.bin" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/8.10/checksums/sha1-checksums.bin" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/8.10/checksums/sha1-checksums.bin" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.gradle/8.10/executionHistory/executionHistory.bin" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/8.10/executionHistory/executionHistory.bin" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.gradle/8.10/executionHistory/executionHistory.lock" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/8.10/executionHistory/executionHistory.lock" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.gradle/8.10/fileHashes/fileHashes.bin" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/8.10/fileHashes/fileHashes.bin" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.gradle/8.10/fileHashes/fileHashes.lock" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/8.10/fileHashes/fileHashes.lock" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.gradle/8.10/fileHashes/resourceHashesCache.bin" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/8.10/fileHashes/resourceHashesCache.bin" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/8.13/checksums/checksums.lock" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/8.13/checksums/checksums.lock" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.gradle/8.13/executionHistory/executionHistory.bin" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/8.13/executionHistory/executionHistory.bin" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.gradle/8.13/executionHistory/executionHistory.lock" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/8.13/executionHistory/executionHistory.lock" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.gradle/8.13/fileHashes/fileHashes.bin" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/8.13/fileHashes/fileHashes.bin" afterDir="false" />
@@ -27,34 +91,47 @@
       <change beforePath="$PROJECT_DIR$/.gradle/buildOutputCleanup/cache.properties" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/buildOutputCleanup/cache.properties" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.gradle/buildOutputCleanup/outputFiles.bin" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/buildOutputCleanup/outputFiles.bin" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.gradle/file-system.probe" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/file-system.probe" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/libraries/Gradle__com_google_guava_guava_14_0_1.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/modules/01-backend-eureka.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules/01-backend-eureka.iml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/modules/api-gateway/01-backend-eureka.api-gateway.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules/api-gateway/01-backend-eureka.api-gateway.iml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/modules/common-library/01-backend-eureka.common-library.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules/common-library/01-backend-eureka.common-library.iml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/modules/common-library/01-backend-eureka.common-library.main.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules/common-library/01-backend-eureka.common-library.main.iml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/modules/common-library/01-backend-eureka.common-library.test.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules/common-library/01-backend-eureka.common-library.test.iml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/modules/file-service/01-backend-eureka.file-service.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules/file-service/01-backend-eureka.file-service.iml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/modules/file-service/01-backend-eureka.file-service.main.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules/file-service/01-backend-eureka.file-service.main.iml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/modules/file-service/01-backend-eureka.file-service.test.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules/file-service/01-backend-eureka.file-service.test.iml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/modules/identity-service/01-backend-eureka.identity-service.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules/identity-service/01-backend-eureka.identity-service.iml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/modules/identity-service/01-backend-eureka.identity-service.main.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules/identity-service/01-backend-eureka.identity-service.main.iml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/modules/identity-service/01-backend-eureka.identity-service.test.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules/identity-service/01-backend-eureka.identity-service.test.iml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/modules/notification-service/01-backend-eureka.notification-service.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules/notification-service/01-backend-eureka.notification-service.iml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/modules/notification-service/01-backend-eureka.notification-service.main.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules/notification-service/01-backend-eureka.notification-service.main.iml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/modules/notification-service/01-backend-eureka.notification-service.test.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules/notification-service/01-backend-eureka.notification-service.test.iml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/modules/service-registry/01-backend-eureka.service-registry.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules/service-registry/01-backend-eureka.service-registry.iml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/modules/thesis-service/01-backend-eureka.thesis-service.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules/thesis-service/01-backend-eureka.thesis-service.iml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/modules/thesis-service/01-backend-eureka.thesis-service.main.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules/thesis-service/01-backend-eureka.thesis-service.main.iml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/modules/thesis-service/01-backend-eureka.thesis-service.test.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules/thesis-service/01-backend-eureka.thesis-service.test.iml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/common-library/build.gradle.kts" beforeDir="false" afterPath="$PROJECT_DIR$/common-library/build.gradle.kts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common-library/src/main/proto/file.proto" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/file-service/build.gradle.kts" beforeDir="false" afterPath="$PROJECT_DIR$/file-service/build.gradle.kts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/file-service/src/main/java/vn/iuh/fit/file/configurations/SecurityConfiguration.java" beforeDir="false" afterPath="$PROJECT_DIR$/file-service/src/main/java/vn/iuh/fit/file/configurations/SecurityConfiguration.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/file-service/src/main/java/vn/iuh/fit/file/controllers/FileController.java" beforeDir="false" afterPath="$PROJECT_DIR$/file-service/src/main/java/vn/iuh/fit/file/controllers/FileController.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/file-service/src/main/java/vn/iuh/fit/file/handlers/FileHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/file-service/src/main/java/vn/iuh/fit/file/handlers/FileHandler.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/file-service/src/main/java/vn/iuh/fit/file/services/grpc/FileServiceGrpcImpl.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/file-service/src/main/java/vn/iuh/fit/file/services/impl/FileMgmtServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/file-service/src/main/java/vn/iuh/fit/file/services/impl/FileMgmtServiceImpl.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/file-service/src/main/java/vn/iuh/fit/file/services/httpClient/ThesisClientService.java" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/file-service/src/main/java/vn/iuh/fit/file/utils/SafeParse.java" beforeDir="false" afterPath="$PROJECT_DIR$/file-service/src/main/java/vn/iuh/fit/file/utils/SafeParse.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/file-service/src/main/resources/application.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/file-service/src/main/resources/application.yaml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/identity-service/build.gradle.kts" beforeDir="false" afterPath="$PROJECT_DIR$/identity-service/build.gradle.kts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/configurations/GrpcClientConfig.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/configurations/RouteConfiguration.java" beforeDir="false" afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/configurations/RouteConfiguration.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/configurations/SecurityConfiguration.java" beforeDir="false" afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/configurations/SecurityConfiguration.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/constants/ProgramEnum.java" beforeDir="false" afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/constants/ProgramEnum.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/domain/User.java" beforeDir="false" afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/domain/User.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/handlers/AuthHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/handlers/AuthHandler.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/handlers/UserHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/handlers/UserHandler.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/mappers/UserMapper.java" beforeDir="false" afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/mappers/UserMapper.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/services/UserService.java" beforeDir="false" afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/services/UserService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/services/grpc/FileGrpcClientService.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/services/impl/UserServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/services/impl/UserServiceImpl.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/domain/request/ReqCreateUserDto.java" beforeDir="false" afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/domain/request/ReqCreateUserDto.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/domain/response/ResCreateUserDto.java" beforeDir="false" afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/domain/response/ResCreateUserDto.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/identity-service/src/main/resources/application.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/identity-service/src/main/resources/application.yaml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/thesis-service/build.gradle.kts" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/build.gradle.kts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/configurations/SecurityConfiguration.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/configurations/SecurityConfiguration.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/controllers/HomeController.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/controllers/HomeController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/mappers/FacultyMapper.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/mappers/FacultyMapper.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/mappers/ClassGroupMapper.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/mappers/ClassGroupMapper.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/mappers/CohortMapper.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/mappers/CohortMapper.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/repositories/ClassGroupRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/repositories/ClassGroupRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/repositories/CohortRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/repositories/CohortRepository.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/repositories/FacultyRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/repositories/FacultyRepository.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/services/FacultyService.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/services/FacultyService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/services/ClassGroupService.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/services/ClassGroupService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/services/CohortService.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/services/CohortService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/services/impl/ClassGroupServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/services/impl/ClassGroupServiceImpl.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/services/impl/CohortServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/services/impl/CohortServiceImpl.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/services/impl/FacultyServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/services/impl/FacultyServiceImpl.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/thesis-service/src/main/resources/application.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/resources/application.yaml" afterDir="false" />
     </list>
@@ -62,9 +139,6 @@
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
     <option name="LAST_RESOLUTION" value="IGNORE" />
-  </component>
-  <component name="CompilerWorkspaceConfiguration">
-    <option name="MAKE_PROJECT_ON_SAVE" value="true" />
   </component>
   <component name="ExternalProjectsData">
     <projectState path="$PROJECT_DIR$">
@@ -74,12 +148,36 @@
   <component name="ExternalProjectsManager">
     <system id="GRADLE">
       <state>
+        <task path="$PROJECT_DIR$/thesis-service">
+          <activation />
+        </task>
+        <task path="$PROJECT_DIR$/file-service">
+          <activation />
+        </task>
         <projects_view>
           <tree_state>
             <expand>
               <path>
                 <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
                 <item name="01-backend-eureka" type="f1a62948:ProjectNode" />
+              </path>
+              <path>
+                <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
+                <item name="01-backend-eureka" type="f1a62948:ProjectNode" />
+                <item name="thesis-service" type="2d1252cf:ModuleNode" />
+              </path>
+              <path>
+                <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
+                <item name="01-backend-eureka" type="f1a62948:ProjectNode" />
+                <item name="thesis-service" type="2d1252cf:ModuleNode" />
+                <item name="Tasks" type="e4a08cd1:TasksNode" />
+              </path>
+              <path>
+                <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
+                <item name="01-backend-eureka" type="f1a62948:ProjectNode" />
+                <item name="thesis-service" type="2d1252cf:ModuleNode" />
+                <item name="Tasks" type="e4a08cd1:TasksNode" />
+                <item name="build" type="c8890929:TasksNode$1" />
               </path>
             </expand>
             <select />
@@ -111,6 +209,9 @@
   <component name="KubernetesApiProvider">{
   &quot;isMigrated&quot;: true
 }</component>
+  <component name="ProblemsViewState">
+    <option name="selectedTabId" value="DEPENDENCY_CHECKER_PROBLEMS_TAB" />
+  </component>
   <component name="ProjectColorInfo">{
   &quot;customColor&quot;: &quot;&quot;,
   &quot;associatedIndex&quot;: 1
@@ -124,6 +225,11 @@
   </component>
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
+    "Gradle.01-backend-eureka:file-service [build].executor": "Run",
+    "Gradle.01-backend-eureka:file-service [classes].executor": "Run",
+    "Gradle.01-backend-eureka:thesis-service [build].executor": "Run",
+    "Gradle.01-backend-eureka:thesis-service [classes].executor": "Run",
+    "Gradle.01-backend-eureka:thesis-service [clean].executor": "Run",
     "Gradle.Build 01-backend-eureka.executor": "Run",
     "RequestMappingsPanelOrder0": "0",
     "RequestMappingsPanelOrder1": "1",
@@ -131,6 +237,7 @@
     "RequestMappingsPanelWidth1": "75",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",
+    "SHARE_PROJECT_CONFIGURATION_FILES": "true",
     "Spring Boot.ApiGatewayApplication.executor": "JRebel Executor",
     "Spring Boot.FileServiceApplication.executor": "JRebel Executor",
     "Spring Boot.IdentityServiceApplication.executor": "JRebel Executor",
@@ -140,7 +247,7 @@
     "git-widget-placeholder": "dev",
     "ignore.virus.scanning.warn.message": "true",
     "kotlin-language-version-configured": "true",
-    "last_opened_file_path": "C:/Users/hoang/Downloads/jrebellicenseserverforjava/jrebellicenseserverforjava",
+    "last_opened_file_path": "E:/thesis-management-system-iuh-2025-2026/01-backend-eureka/common-library/src/main/proto",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
     "node.js.selected.package.eslint": "(autodetect)",
@@ -150,7 +257,7 @@
     "project.structure.proportion": "0.17",
     "project.structure.side.proportion": "0.2",
     "run.configurations.included.in.services": "true",
-    "settings.editor.selected.configurable": "preferences.general",
+    "settings.editor.selected.configurable": "actions.on.save",
     "vue.rearranger.settings.migration": "true"
   }
 }]]></component>
@@ -164,6 +271,10 @@
     <key name="CreateClassDialog.RecentsKey">
       <recent name="vn.iuh.fit.identity.services.grpc" />
     </key>
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="E:\thesis-management-system-iuh-2025-2026\01-backend-eureka\common-library\src\main\proto" />
+      <recent name="E:\thesis-management-system-iuh-2025-2026\01-backend-eureka\file-service\src\main" />
+    </key>
   </component>
   <component name="RunDashboard">
     <option name="configurationTypes">
@@ -172,7 +283,73 @@
       </set>
     </option>
   </component>
-  <component name="RunManager" selected="Spring Boot.IdentityServiceApplication">
+  <component name="RunManager" selected="Gradle.01-backend-eureka:thesis-service [classes]">
+    <configuration name="01-backend-eureka:file-service [build]" type="GradleRunConfiguration" factoryName="Gradle" temporary="true">
+      <ExternalSystemSettings>
+        <option name="executionName" />
+        <option name="externalProjectPath" value="$PROJECT_DIR$/file-service" />
+        <option name="externalSystemIdString" value="GRADLE" />
+        <option name="scriptParameters" />
+        <option name="taskDescriptions">
+          <list />
+        </option>
+        <option name="taskNames">
+          <list>
+            <option value="build" />
+          </list>
+        </option>
+        <option name="vmOptions" />
+      </ExternalSystemSettings>
+      <ExternalSystemDebugServerProcess>true</ExternalSystemDebugServerProcess>
+      <ExternalSystemReattachDebugProcess>true</ExternalSystemReattachDebugProcess>
+      <DebugAllEnabled>false</DebugAllEnabled>
+      <RunAsTest>false</RunAsTest>
+      <method v="2" />
+    </configuration>
+    <configuration name="01-backend-eureka:file-service [classes]" type="GradleRunConfiguration" factoryName="Gradle" temporary="true">
+      <ExternalSystemSettings>
+        <option name="executionName" />
+        <option name="externalProjectPath" value="$PROJECT_DIR$/file-service" />
+        <option name="externalSystemIdString" value="GRADLE" />
+        <option name="scriptParameters" />
+        <option name="taskDescriptions">
+          <list />
+        </option>
+        <option name="taskNames">
+          <list>
+            <option value="classes" />
+          </list>
+        </option>
+        <option name="vmOptions" />
+      </ExternalSystemSettings>
+      <ExternalSystemDebugServerProcess>true</ExternalSystemDebugServerProcess>
+      <ExternalSystemReattachDebugProcess>true</ExternalSystemReattachDebugProcess>
+      <DebugAllEnabled>false</DebugAllEnabled>
+      <RunAsTest>false</RunAsTest>
+      <method v="2" />
+    </configuration>
+    <configuration name="01-backend-eureka:thesis-service [classes]" type="GradleRunConfiguration" factoryName="Gradle" temporary="true">
+      <ExternalSystemSettings>
+        <option name="executionName" />
+        <option name="externalProjectPath" value="$PROJECT_DIR$/thesis-service" />
+        <option name="externalSystemIdString" value="GRADLE" />
+        <option name="scriptParameters" />
+        <option name="taskDescriptions">
+          <list />
+        </option>
+        <option name="taskNames">
+          <list>
+            <option value="classes" />
+          </list>
+        </option>
+        <option name="vmOptions" />
+      </ExternalSystemSettings>
+      <ExternalSystemDebugServerProcess>true</ExternalSystemDebugServerProcess>
+      <ExternalSystemReattachDebugProcess>true</ExternalSystemReattachDebugProcess>
+      <DebugAllEnabled>false</DebugAllEnabled>
+      <RunAsTest>false</RunAsTest>
+      <method v="2" />
+    </configuration>
     <configuration name="ApiGatewayApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
       <module name="01-backend-eureka.api-gateway.main" />
       <option name="SPRING_BOOT_MAIN_CLASS" value="vn.iuh.fit.api_gateway.ApiGatewayApplication" />
@@ -180,10 +357,16 @@
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="FileServiceApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
+    <configuration name="FileServiceApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" temporary="true" nameIsGenerated="true">
       <option name="FRAME_DEACTIVATION_UPDATE_POLICY" value="UpdateClassesAndResources" />
       <module name="01-backend-eureka.file-service.main" />
       <option name="SPRING_BOOT_MAIN_CLASS" value="vn.iuh.fit.file.FileServiceApplication" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="vn.iuh.fit.file.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
@@ -210,14 +393,40 @@
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="ThesisApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
+    <configuration name="ThesisApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" temporary="true" nameIsGenerated="true">
       <option name="FRAME_DEACTIVATION_UPDATE_POLICY" value="UpdateClassesAndResources" />
       <module name="01-backend-eureka.thesis-service.main" />
       <option name="SPRING_BOOT_MAIN_CLASS" value="vn.fit.iuh.thesis_service.ThesisApplication" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="vn.fit.iuh.thesis_service.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
     </configuration>
+    <list>
+      <item itemvalue="Gradle.01-backend-eureka:thesis-service [classes]" />
+      <item itemvalue="Gradle.01-backend-eureka:file-service [build]" />
+      <item itemvalue="Gradle.01-backend-eureka:file-service [classes]" />
+      <item itemvalue="Spring Boot.ApiGatewayApplication" />
+      <item itemvalue="Spring Boot.IdentityServiceApplication" />
+      <item itemvalue="Spring Boot.NotificationApplication" />
+      <item itemvalue="Spring Boot.ServiceRegistryApplication" />
+      <item itemvalue="Spring Boot.FileServiceApplication" />
+      <item itemvalue="Spring Boot.ThesisApplication" />
+    </list>
+    <recent_temporary>
+      <list>
+        <item itemvalue="Spring Boot.ThesisApplication" />
+        <item itemvalue="Spring Boot.FileServiceApplication" />
+        <item itemvalue="Gradle.01-backend-eureka:thesis-service [classes]" />
+        <item itemvalue="Gradle.01-backend-eureka:file-service [build]" />
+        <item itemvalue="Gradle.01-backend-eureka:file-service [classes]" />
+      </list>
+    </recent_temporary>
   </component>
   <component name="SharedIndexes">
     <attachedChunks>
@@ -239,7 +448,10 @@
       <workItem from="1749888143256" duration="35389000" />
       <workItem from="1749969760101" duration="24027000" />
       <workItem from="1750008965105" duration="519000" />
-      <workItem from="1750059087687" duration="7548000" />
+      <workItem from="1750059087687" duration="9640000" />
+      <workItem from="1750079271034" duration="2854000" />
+      <workItem from="1750082173854" duration="17557000" />
+      <workItem from="1750143796549" duration="1183000" />
     </task>
     <servers />
   </component>

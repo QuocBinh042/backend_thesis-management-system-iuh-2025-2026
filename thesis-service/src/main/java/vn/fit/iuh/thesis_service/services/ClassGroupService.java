@@ -1,6 +1,8 @@
 package vn.fit.iuh.thesis_service.services;
 
+import vn.fit.iuh.thesis_service.dtos.request.ClassGroupFindByCodeRequest;
 import vn.fit.iuh.thesis_service.dtos.request.ClassGroupRequest;
+import vn.fit.iuh.thesis_service.dtos.response.ClassGroupFindByCodeResponse;
 import vn.fit.iuh.thesis_service.dtos.response.ClassGroupResponse;
 import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
 
@@ -15,22 +17,24 @@ import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
  */
 public interface ClassGroupService {
     ClassGroupResponse create(ClassGroupRequest request);
-    
+
     ClassGroupResponse update(String id, ClassGroupRequest request);
-    
+
     void delete(String id);
-    
+
     ClassGroupResponse findById(String id);
-    
+
     ClassGroupResponse findByCode(String code);
-    
+
     PaginationResponse<ClassGroupResponse> findAll(int page, int pageSize);
-    
+
     PaginationResponse<ClassGroupResponse> findByCohortId(String cohortId, int page, int pageSize);
-    
+
     PaginationResponse<ClassGroupResponse> findByMajorId(String majorId, int page, int pageSize);
-    
+
     PaginationResponse<ClassGroupResponse> findByIsActive(Boolean isActive, int page, int pageSize);
-    
+
     PaginationResponse<ClassGroupResponse> search(String keyword, int page, int pageSize);
+
+    ClassGroupFindByCodeResponse findByCode(ClassGroupFindByCodeRequest classGroupFindByCodeRequest);
 }
