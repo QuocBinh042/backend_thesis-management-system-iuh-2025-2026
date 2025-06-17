@@ -20,8 +20,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class MajorRequest {
-    @NotBlank(message = "Department ID is required")
-    private String departmentId;
+    @NotBlank(message = "Faculty ID is required")
+    private String facultyId;
 
     @NotBlank(message = "Major code is required")
     private String code;

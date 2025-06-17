@@ -11,6 +11,7 @@ import vn.fit.iuh.thesis_service.dtos.request.ClassGroupRequest;
 import vn.fit.iuh.thesis_service.dtos.response.ClassGroupFindByCodeResponse;
 import vn.fit.iuh.thesis_service.dtos.response.ClassGroupResponse;
 import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
+import vn.fit.iuh.thesis_service.exceptions.DuplicateResourceException;
 import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;
 import vn.fit.iuh.thesis_service.mappers.ClassGroupMapper;
 import vn.fit.iuh.thesis_service.repositories.ClassGroupRepository;
@@ -40,7 +41,7 @@ public class ClassGroupServiceImpl implements ClassGroupService {
 
         // Check if class group with code already exists
         if (classGroupRepository.findByCode(request.getCode()) != null) {
-            throw new IllegalArgumentException("Class group with code " + request.getCode() + " already exists");
+            throw new DuplicateResourceException("ClassGroup", "code", request.getCode());
         }
 
         ClassGroup classGroup = classGroupMapper.toEntity(request);
@@ -54,12 +55,12 @@ public class ClassGroupServiceImpl implements ClassGroupService {
         log.info("Updating class group with id: {}", id);
 
         ClassGroup classGroup = classGroupRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Class group not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("ClassGroup", "id", id));
 
         // Check if new code is already taken by another class group
         ClassGroup existingWithCode = classGroupRepository.findByCode(request.getCode());
         if (existingWithCode != null && !existingWithCode.getId().equals(id)) {
-            throw new IllegalArgumentException("Class group with code " + request.getCode() + " already exists");
+            throw new DuplicateResourceException("ClassGroup", "code", request.getCode());
         }
 
         classGroupMapper.updateEntity(classGroup, request);
@@ -73,7 +74,7 @@ public class ClassGroupServiceImpl implements ClassGroupService {
         log.info("Deleting class group with id: {}", id);
 
         if (!classGroupRepository.existsById(id)) {
-            throw new ResourceNotFoundException("Class group not found with id: " + id);
+            throw new ResourceNotFoundException("ClassGroup", "id", id);
         }
 
         classGroupRepository.deleteById(id);
@@ -84,7 +85,7 @@ public class ClassGroupServiceImpl implements ClassGroupService {
         log.info("Finding class group with id: {}", id);
 
         ClassGroup classGroup = classGroupRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Class group not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("ClassGroup", "id", id));
 
         return classGroupMapper.toResponse(classGroup);
     }
@@ -95,7 +96,7 @@ public class ClassGroupServiceImpl implements ClassGroupService {
 
         ClassGroup classGroup = classGroupRepository.findByCode(code);
         if (classGroup == null) {
-            throw new ResourceNotFoundException("Class group not found with code: " + code);
+            throw new ResourceNotFoundException("ClassGroup", "code", code);
         }
 
         return classGroupMapper.toResponse(classGroup);
@@ -145,9 +146,7 @@ public class ClassGroupServiceImpl implements ClassGroupService {
     public ClassGroupFindByCodeResponse findByCode(ClassGroupFindByCodeRequest classGroupFindByCodeRequest) {
         String code = classGroupFindByCodeRequest.getCode().trim();
         ClassGroup classGroup = classGroupRepository.findByCode(code);
-        if (classGroup == null) {
-            throw new ResourceNotFoundException("Class group not found with code: " + code);
-        }
+
 
         return classGroupMapper.toFindByCodeResponse(classGroup);
     }

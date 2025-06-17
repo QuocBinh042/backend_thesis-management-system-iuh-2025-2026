@@ -14,7 +14,7 @@
       <sourceFolder url="file://$MODULE_DIR$/../../../service-registry/src/main/java" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/../../../service-registry/src/main/resources" type="java-resource" />
     </content>
-    <orderEntry type="inheritedJdk" />
+    <orderEntry type="jdk" jdkName="17" jdkType="JavaSDK" />
     <orderEntry type="sourceFolder" forTests="false" />
     <orderEntry type="library" name="Gradle: org.springframework.cloud:spring-cloud-starter-netflix-eureka-server:4.2.0" level="project" />
     <orderEntry type="library" name="Gradle: org.springframework.boot:spring-boot-starter-actuator:3.4.1" level="project" />

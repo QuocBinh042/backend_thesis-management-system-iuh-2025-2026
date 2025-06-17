@@ -21,4 +21,5 @@ public interface FacultyService {
     FacultyResponse findById(String id);
     PaginationResponse<FacultyResponse> findAll(int page, int pageSize);
     FacultyFindByNameResponse findByName(FacultyFindByNameRequest facultyFindByNameRequest);
-} 
+    PaginationResponse<FacultyResponse> search(Boolean isActive, String keyword, int page, int pageSize);
+}

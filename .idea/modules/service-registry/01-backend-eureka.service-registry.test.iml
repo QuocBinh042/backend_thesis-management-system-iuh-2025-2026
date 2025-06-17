@@ -13,7 +13,7 @@
     <content url="file://$MODULE_DIR$/../../../service-registry/src/test">
       <sourceFolder url="file://$MODULE_DIR$/../../../service-registry/src/test/java" isTestSource="true" />
     </content>
-    <orderEntry type="inheritedJdk" />
+    <orderEntry type="jdk" jdkName="17" jdkType="JavaSDK" />
     <orderEntry type="sourceFolder" forTests="false" />
     <orderEntry type="module" module-name="01-backend-eureka.service-registry.main" />
     <orderEntry type="library" name="Gradle: org.springframework.cloud:spring-cloud-starter-netflix-eureka-server:4.2.0" level="project" />

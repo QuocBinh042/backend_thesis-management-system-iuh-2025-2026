@@ -3,7 +3,7 @@ package vn.fit.iuh.thesis_service.services.impl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import vn.fit.iuh.thesis_service.domain.Faculty;
 import vn.fit.iuh.thesis_service.dtos.request.FacultyFindByNameRequest;
@@ -11,10 +11,18 @@ import vn.fit.iuh.thesis_service.dtos.request.FacultyRequest;
 import vn.fit.iuh.thesis_service.dtos.response.FacultyFindByNameResponse;
 import vn.fit.iuh.thesis_service.dtos.response.FacultyResponse;
 import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
+import vn.fit.iuh.thesis_service.exceptions.DuplicateResourceException;
+import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;
+import vn.fit.iuh.thesis_service.exceptions.ValidationException;
 import vn.fit.iuh.thesis_service.mappers.FacultyMapper;
 import vn.fit.iuh.thesis_service.repositories.FacultyRepository;
 import vn.fit.iuh.thesis_service.services.FacultyService;
 import vn.fit.iuh.thesis_service.services.PaginationService;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * @author IUH Software Development Team
@@ -36,20 +44,56 @@ public class FacultyServiceImpl implements FacultyService {
 
     @Override
     public FacultyResponse create(FacultyRequest request) {
+        if (facultyRepository.existsByCode(request.getCode())) {
+            throw new DuplicateResourceException("Faculty", "code", request.getCode());
+        }
+
+        if (facultyRepository.existsByName(request.getName())) {
+            throw new DuplicateResourceException("Faculty", "name", request.getName());
+        }
+
         Faculty entity = facultyMapper.toEntity(request);
-        return facultyMapper.toResponse(facultyRepository.save(entity));
+        entity = facultyRepository.save(entity);
+        
+        return facultyMapper.toResponse(entity);
     }
 
     @Override
     public FacultyResponse update(String id, FacultyRequest request) {
         Faculty entity = facultyRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Faculty not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Faculty", "id", id));
+
+        if (!entity.getCode().equals(request.getCode()) &&
+            facultyRepository.existsByCode(request.getCode())) {
+            throw new DuplicateResourceException("Faculty", "code", request.getCode());
+        }
+
+        if (!entity.getName().equals(request.getName()) &&
+            facultyRepository.existsByName(request.getName())) {
+            throw new DuplicateResourceException("Faculty", "name", request.getName());
+        }
+
         facultyMapper.updateEntity(entity, request);
-        return facultyMapper.toResponse(facultyRepository.save(entity));
+        entity = facultyRepository.save(entity);
+        
+        return facultyMapper.toResponse(entity);
     }
 
     @Override
     public void delete(String id) {
+        Faculty faculty = facultyRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Faculty", "id", id));
+
+        // Check if faculty has any majors
+        if (faculty.getMajors() != null && !faculty.getMajors().isEmpty()) {
+            List<Map<String, String>> errors = new ArrayList<>();
+            Map<String, String> error = new HashMap<>();
+            error.put("field", "majors");
+            error.put("error", "Không thể xóa khoa vì đang có ngành học");
+            errors.add(error);
+            throw new ValidationException("Không thể xóa khoa", errors);
+        }
+
         facultyRepository.deleteById(id);
     }
 
@@ -57,12 +101,33 @@ public class FacultyServiceImpl implements FacultyService {
     public FacultyResponse findById(String id) {
         return facultyRepository.findById(id)
                 .map(facultyMapper::toResponse)
-                .orElseThrow(() -> new RuntimeException("Faculty not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Faculty", "id", id));
     }
 
     @Override
     public PaginationResponse<FacultyResponse> findAll(int page, int pageSize) {
-        Page<Faculty> facultyPage = facultyRepository.findAll(PageRequest.of(page, pageSize));
+        Pageable pageable = paginationService.createPageable(page, pageSize);
+        Page<Faculty> facultyPage = facultyRepository.findAll(pageable);
+        return paginationService.paginate(facultyPage.map(facultyMapper::toResponse));
+    }
+
+    @Override
+    public PaginationResponse<FacultyResponse> search(Boolean isActive, String keyword, int page, int pageSize) {
+        log.info("Searching faculties with isActive: {}, keyword: {}, page: {}, size: {}", isActive, keyword, page, pageSize);
+        Pageable pageable = paginationService.createPageable(page, pageSize);
+        
+        Page<Faculty> facultyPage;
+        if (isActive != null && keyword != null && !keyword.trim().isEmpty()) {
+            facultyPage = facultyRepository.findByIsActiveAndCodeContainingIgnoreCaseOrNameContainingIgnoreCase(
+                isActive, keyword, keyword, pageable);
+        } else if (isActive != null) {
+            facultyPage = facultyRepository.findByIsActive(isActive, pageable);
+        } else if (keyword != null && !keyword.trim().isEmpty()) {
+            facultyPage = facultyRepository.search(keyword, pageable);
+        } else {
+            facultyPage = facultyRepository.findAll(pageable);
+        }
+        
         return paginationService.paginate(facultyPage.map(facultyMapper::toResponse));
     }
 

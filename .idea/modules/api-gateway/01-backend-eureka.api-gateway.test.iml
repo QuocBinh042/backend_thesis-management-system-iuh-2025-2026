@@ -6,7 +6,7 @@
     <content url="file://$MODULE_DIR$/../../../api-gateway/src/test">
       <sourceFolder url="file://$MODULE_DIR$/../../../api-gateway/src/test/java" isTestSource="true" />
     </content>
-    <orderEntry type="inheritedJdk" />
+    <orderEntry type="jdk" jdkName="17" jdkType="JavaSDK" />
     <orderEntry type="sourceFolder" forTests="false" />
     <orderEntry type="module" module-name="01-backend-eureka.api-gateway.main" />
     <orderEntry type="library" name="Gradle: org.springframework.boot:spring-boot-starter-actuator:3.4.1" level="project" />
