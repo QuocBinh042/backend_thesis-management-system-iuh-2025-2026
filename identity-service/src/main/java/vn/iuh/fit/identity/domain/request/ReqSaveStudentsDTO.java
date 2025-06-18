@@ -1,14 +1,38 @@
-package vn.iuh.fit.identity.domain.request; 
+package vn.iuh.fit.identity.domain.request;
+
+import lombok.*;
+import vn.iuh.fit.identity.constants.ProgramEnum;
+
+import java.time.LocalDate;
 
 /**
- * @file ReqSaveStudentsDTO.java
  * @author IUH Software Development Team
- * @date 6/18/2025 4:46 PM
  * @version 1.0
+ * @file ReqSaveStudentsDTO.java
+ * @date 6/18/2025 4:46 PM
  * @project Thesis Management System
- * @since 1.0
  * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
+ * @since 1.0
  */
- 
+
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
 public class ReqSaveStudentsDTO {
+    private String username;
+    private String fullName;
+    private String email;
+    private LocalDate dateOfBirth;
+    private String classGroupId;
+    private String className;
+    private String cohortId;
+    private String gender;
+    private Long cohortGraduationYear;
+    private Long cohortIntakeYear;
+    private String facultyId;
+    private String facultyName;
+    private String majorId;
+    private ProgramEnum program;
 }

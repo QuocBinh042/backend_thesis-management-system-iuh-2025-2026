@@ -1,14 +1,27 @@
-package vn.fit.iuh.thesis_service.dtos.response; 
+package vn.fit.iuh.thesis_service.dtos.response;
+
+import lombok.*;
+import org.springframework.data.mongodb.core.mapping.Field;
 
 /**
- * @file MajorFindByFacultyIdResponse.java
  * @author IUH Software Development Team
- * @date 6/18/2025 1:14 AM
  * @version 1.0
+ * @file MajorFindByFacultyIdResponse.java
+ * @date 6/18/2025 1:14 AM
  * @project Thesis Management System
- * @since 1.0
  * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
+ * @since 1.0
  */
- 
+
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
 public class MajorFindByFacultyIdResponse {
+    private String id;
+    private String facultyId;
+    private String code;
+    private String name;
+    private boolean isActive;
 }

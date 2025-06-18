@@ -1,9 +1,13 @@
 package vn.iuh.fit.identity.services;
 
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import vn.iuh.fit.identity.domain.User;
 import vn.iuh.fit.identity.domain.request.ReqCreateUserDto;
+import vn.iuh.fit.identity.domain.request.ReqSaveStudentsDTO;
 import vn.iuh.fit.identity.domain.response.ResCreateUserDto;
+
+import java.util.List;
 
 /**
  * @author IUH Software Development Team
@@ -18,4 +22,5 @@ import vn.iuh.fit.identity.domain.response.ResCreateUserDto;
 public interface UserService {
     Mono<User> getUserByUsernameReactive(String username);
     Mono<ResCreateUserDto> saveStudent(ReqCreateUserDto reqCreateUserDto);
+    Mono<Boolean> saveStudents(List<ReqSaveStudentsDTO> reqSaveStudentsDTOList);
 }

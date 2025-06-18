@@ -9,6 +9,9 @@ import vn.fit.iuh.thesis_service.domain.Faculty;
 import vn.fit.iuh.thesis_service.dtos.request.FacultyRequest;
 import vn.fit.iuh.thesis_service.dtos.response.FacultyFindByNameResponse;
 import vn.fit.iuh.thesis_service.dtos.response.FacultyResponse;
+import vn.fit.iuh.thesis_service.dtos.response.FacultySelectOptionsResponse;
+
+import java.util.List;
 
 /**
  * @author IUH Software Development Team
@@ -33,4 +36,6 @@ public interface FacultyMapper {
     void updateEntity(@MappingTarget Faculty entity, FacultyRequest request);
 
     FacultyFindByNameResponse toResponseFindByName(Faculty faculty);
+
+    List<FacultySelectOptionsResponse> toSelectOptionsResponse(List<Faculty> faculty);
 } 

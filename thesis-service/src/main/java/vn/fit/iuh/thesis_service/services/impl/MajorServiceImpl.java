@@ -6,7 +6,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import vn.fit.iuh.thesis_service.domain.Major;
+import vn.fit.iuh.thesis_service.dtos.request.MajorFindByFacultyIdRequest;
 import vn.fit.iuh.thesis_service.dtos.request.MajorRequest;
+import vn.fit.iuh.thesis_service.dtos.response.MajorFindByFacultyIdResponse;
 import vn.fit.iuh.thesis_service.dtos.response.MajorResponse;
 import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
 import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;
@@ -131,5 +133,17 @@ public class MajorServiceImpl implements MajorService {
         Pageable pageable = paginationService.createPageable(page, pageSize);
         Page<Major> majors = majorRepository.search(keyword, pageable);
         return paginationService.paginate(majors.map(majorMapper::toResponse));
+    }
+
+    @Override
+    public List<MajorFindByFacultyIdResponse> findByFacultyId(String majorFindByFacultyIdRequest) {
+    List<Major> majors = majorRepository.findByFacultyIdAndActive(majorFindByFacultyIdRequest, true);
+    if (majors.isEmpty()) {
+        throw new ResourceNotFoundException("Major", "facultyId", majorFindByFacultyIdRequest);
+    }
+   majors.forEach(major -> System.out.println(major.getName()));
+    return majors.stream()
+            .map(majorMapper::toFindByFacultyIdResponse)
+            .collect(Collectors.toList());
     }
 }

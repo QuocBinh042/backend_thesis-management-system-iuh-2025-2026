@@ -1,14 +1,34 @@
-package vn.fit.iuh.thesis_service.dtos.response; 
+package vn.fit.iuh.thesis_service.dtos.response;
+
+import lombok.*;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.Field;
 
 /**
- * @file ClassGroupFindByMajorIdResponse.java
  * @author IUH Software Development Team
- * @date 6/18/2025 2:34 AM
  * @version 1.0
+ * @file ClassGroupFindByMajorIdResponse.java
+ * @date 6/18/2025 2:34 AM
  * @project Thesis Management System
- * @since 1.0
  * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
+ * @since 1.0
  */
- 
+
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
 public class ClassGroupFindByMajorIdResponse {
+    private String id;
+
+    private String code;
+
+    private String name;
+
+    private String cohortId;
+
+    private String majorId;
+
+    private boolean isActive;
 }

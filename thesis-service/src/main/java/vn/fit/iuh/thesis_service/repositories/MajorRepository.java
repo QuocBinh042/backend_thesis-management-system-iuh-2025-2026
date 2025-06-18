@@ -6,6 +6,8 @@ import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.data.mongodb.repository.Query;
 import vn.fit.iuh.thesis_service.domain.Major;
 
+import java.util.List;
+
 /**
  * @author IUH Software Development Team
  * @version 1.0
@@ -27,4 +29,8 @@ public interface MajorRepository extends MongoRepository<Major, String> {
     
     @Query("{'$or': [{'code': {$regex: ?0, $options: 'i'}}, {'name': {$regex: ?0, $options: 'i'}}]}")
     Page<Major> search(String keyword, Pageable pageable);
+
+    @Query("{'facultyId': ?0, 'isActive': ?1}")
+    List<Major> findByFacultyIdAndActive(String facultyId, Boolean isActive);
+
 }

@@ -1,8 +1,12 @@
 package vn.fit.iuh.thesis_service.services;
 
+import vn.fit.iuh.thesis_service.dtos.request.MajorFindByFacultyIdRequest;
 import vn.fit.iuh.thesis_service.dtos.request.MajorRequest;
+import vn.fit.iuh.thesis_service.dtos.response.MajorFindByFacultyIdResponse;
 import vn.fit.iuh.thesis_service.dtos.response.MajorResponse;
 import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
+
+import java.util.List;
 
 /**
  * @author IUH Software Development Team
@@ -31,4 +35,6 @@ public interface MajorService {
     PaginationResponse<MajorResponse> findByIsActive(Boolean isActive, int page, int pageSize);
     
     PaginationResponse<MajorResponse> search(String keyword, int page, int pageSize);
+
+    List<MajorFindByFacultyIdResponse> findByFacultyId(String majorFindByFacultyIdRequest);
 }

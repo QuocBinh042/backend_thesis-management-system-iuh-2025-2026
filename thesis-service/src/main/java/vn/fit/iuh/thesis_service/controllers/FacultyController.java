@@ -8,10 +8,12 @@ import org.springframework.web.bind.annotation.*;
 import vn.fit.iuh.thesis_service.constants.AppConstants;
 import vn.fit.iuh.thesis_service.dtos.request.FacultyRequest;
 import vn.fit.iuh.thesis_service.dtos.response.FacultyResponse;
+import vn.fit.iuh.thesis_service.dtos.response.FacultySelectOptionsResponse;
 import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
 import vn.fit.iuh.thesis_service.services.FacultyService;
 
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -77,6 +79,11 @@ public class FacultyController {
         log.info("Searching faculties with isActive: {}, keyword: {}, page: {}, size: {}",
                 isActive, keyword, page, pageSize);
         return ResponseEntity.ok(facultyService.search(isActive, keyword, page, pageSize));
+    }
+
+    @GetMapping("/select-options")
+    public ResponseEntity<List<FacultySelectOptionsResponse>> findSelectOptions() {
+        return ResponseEntity.ok(facultyService.findSelectOptions());
     }
 
 } 

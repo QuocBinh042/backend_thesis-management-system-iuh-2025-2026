@@ -3,8 +3,11 @@ package vn.fit.iuh.thesis_service.services;
 import vn.fit.iuh.thesis_service.dtos.request.ClassGroupFindByCodeRequest;
 import vn.fit.iuh.thesis_service.dtos.request.ClassGroupRequest;
 import vn.fit.iuh.thesis_service.dtos.response.ClassGroupFindByCodeResponse;
+import vn.fit.iuh.thesis_service.dtos.response.ClassGroupFindByMajorIdResponse;
 import vn.fit.iuh.thesis_service.dtos.response.ClassGroupResponse;
 import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
+
+import java.util.List;
 
 /**
  * @author IUH Software Development Team
@@ -37,4 +40,6 @@ public interface ClassGroupService {
     PaginationResponse<ClassGroupResponse> search(String keyword, int page, int pageSize);
 
     ClassGroupFindByCodeResponse findByCode(ClassGroupFindByCodeRequest classGroupFindByCodeRequest);
+
+    List<ClassGroupFindByMajorIdResponse> findAllByMajorId (String majorId);
 }

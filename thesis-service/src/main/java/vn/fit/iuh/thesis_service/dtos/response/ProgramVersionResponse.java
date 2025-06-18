@@ -1,6 +1,7 @@
 package vn.fit.iuh.thesis_service.dtos.response;
 
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import vn.fit.iuh.thesis_service.domain.value.CommitteeRulesByStage;
@@ -20,6 +21,7 @@ import java.time.LocalDateTime;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@Builder
 public class ProgramVersionResponse {
     private String id;
     private String programId;

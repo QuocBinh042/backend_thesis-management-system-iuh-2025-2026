@@ -7,9 +7,12 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vn.fit.iuh.thesis_service.constants.AppConstants;
 import vn.fit.iuh.thesis_service.dtos.request.ClassGroupRequest;
+import vn.fit.iuh.thesis_service.dtos.response.ClassGroupFindByMajorIdResponse;
 import vn.fit.iuh.thesis_service.dtos.response.ClassGroupResponse;
 import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
 import vn.fit.iuh.thesis_service.services.ClassGroupService;
+
+import java.util.List;
 
 /**
  * @author IUH Software Development Team
@@ -102,5 +105,12 @@ public class ClassGroupController {
             @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
         log.info("Searching class groups with keyword: {}", keyword);
         return ResponseEntity.ok(classGroupService.search(keyword, page, pageSize));
+    }
+
+    @GetMapping("/select-options/majors/{marjorCode}")
+    public ResponseEntity<List<ClassGroupFindByMajorIdResponse>> selectOptionsByMajorId(
+            @PathVariable String marjorCode) {
+        log.info("Finding class groups for major: {}", marjorCode);
+        return ResponseEntity.ok(classGroupService.findAllByMajorId(marjorCode));
     }
 }

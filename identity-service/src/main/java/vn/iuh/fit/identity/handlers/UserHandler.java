@@ -9,6 +9,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import vn.iuh.fit.identity.configurations.RequestValidator;
 import vn.iuh.fit.identity.domain.request.ReqCreateUserDto;
+import vn.iuh.fit.identity.domain.request.ReqSaveStudentsDTO;
 import vn.iuh.fit.identity.services.UserService;
 
 /**
@@ -35,5 +36,12 @@ public class UserHandler {
                         .flatMap(userService::saveStudent)
                         .collectList()
                         .flatMap(savedUsers -> ServerResponse.ok().bodyValue(savedUsers)));
+    }
+
+    public Mono<ServerResponse> saveStudents(ServerRequest request) {
+        return request.bodyToFlux(ReqSaveStudentsDTO.class)
+                .collectList()
+                .flatMap(userService::saveStudents)
+                .flatMap(savedUsers -> ServerResponse.ok().bodyValue(savedUsers));
     }
 }

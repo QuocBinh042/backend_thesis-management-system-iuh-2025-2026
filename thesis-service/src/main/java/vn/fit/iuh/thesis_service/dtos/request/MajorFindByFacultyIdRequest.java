@@ -1,14 +1,22 @@
-package vn.fit.iuh.thesis_service.dtos.request; 
+package vn.fit.iuh.thesis_service.dtos.request;
+
+import lombok.*;
 
 /**
- * @file MajorFindByFacultyIdRequest.java
  * @author IUH Software Development Team
- * @date 6/18/2025 12:54 AM
  * @version 1.0
+ * @file MajorFindByFacultyIdRequest.java
+ * @date 6/18/2025 12:54 AM
  * @project Thesis Management System
- * @since 1.0
  * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
+ * @since 1.0
  */
- 
+
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
 public class MajorFindByFacultyIdRequest {
+    private String facultyId;
 }

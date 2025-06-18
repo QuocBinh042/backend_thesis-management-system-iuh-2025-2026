@@ -77,6 +77,7 @@ public class RouteConfiguration {
                 path("/api/v1/user"),
                 RouterFunctions
                         .route(POST(""),userHandler::saveStudent)
+                        .andRoute(POST("/saveStudents"), userHandler::saveStudents)
         );
     }
 }
