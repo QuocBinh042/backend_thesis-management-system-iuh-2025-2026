@@ -19,13 +19,12 @@ import vn.fit.iuh.thesis_service.dtos.response.FacultyResponse;
  * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
  * @since 1.0
  */
-@Mapper(componentModel = "spring", uses = {DateTimeMapper.class})
+@Mapper(componentModel = "spring")
 public interface FacultyMapper {
     @Mapping(target = "id", ignore = true)
+    @Mapping(target = "majors", ignore = true)
     Faculty toEntity(FacultyRequest request);
 
-    @Mapping(target = "createdAt", source = "createdAt", qualifiedByName = "instantToLocalDateTime")
-    @Mapping(target = "updatedAt", source = "updatedAt", qualifiedByName = "instantToLocalDateTime")
     FacultyResponse toResponse(Faculty entity);
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)

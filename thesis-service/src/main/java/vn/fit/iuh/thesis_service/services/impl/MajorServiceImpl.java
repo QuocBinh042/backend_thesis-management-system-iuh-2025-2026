@@ -126,10 +126,27 @@ public class MajorServiceImpl implements MajorService {
     }
 
     @Override
-    public PaginationResponse<MajorResponse> search(String keyword, int page, int pageSize) {
-        log.info("Searching majors with keyword: {} with page: {}, size: {}", keyword, page, pageSize);
+    public PaginationResponse<MajorResponse> search(Boolean isActive, String keyword, String facultyId, String facultyCode, int page, int pageSize) {
         Pageable pageable = paginationService.createPageable(page, pageSize);
-        Page<Major> majors = majorRepository.search(keyword, pageable);
-        return paginationService.paginate(majors.map(majorMapper::toResponse));
+
+        Page<Major> majorPage;
+
+        // Logic tùy biến truy vấn
+        if ((facultyId != null && !facultyId.isEmpty()) || (facultyCode != null && !facultyCode.isEmpty())) {
+            majorPage = majorRepository.findByIsActiveAndKeywordAndFaculty(
+                    isActive, keyword, facultyId, facultyCode, pageable);
+        } else if (isActive != null && keyword != null && !keyword.trim().isEmpty()) {
+            majorPage = majorRepository.findByIsActiveAndCodeContainingIgnoreCaseOrNameContainingIgnoreCase(
+                    isActive, keyword, keyword, pageable);
+        } else if (isActive != null) {
+            majorPage = majorRepository.findByIsActive(isActive, pageable);
+        } else if (keyword != null && !keyword.trim().isEmpty()) {
+            majorPage = majorRepository.search(keyword, pageable);
+        } else {
+            majorPage = majorRepository.findAll(pageable);
+        }
+
+        return paginationService.paginate(majorPage.map(majorMapper::toResponse));
     }
+
 }

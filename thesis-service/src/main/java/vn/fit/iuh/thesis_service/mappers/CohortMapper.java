@@ -16,13 +16,11 @@ import vn.fit.iuh.thesis_service.dtos.response.CohortResponse;
  * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
  * @since 1.0
  */
-@Mapper(componentModel = "spring", uses = DateTimeMapper.class)
+@Mapper(componentModel = "spring")
 public interface CohortMapper {
     @Mapping(target = "id", ignore = true)
     Cohort toEntity(CohortRequest request);
 
-    @Mapping(target = "createdAt", source = "createdAt", qualifiedByName = "instantToLocalDateTime")
-    @Mapping(target = "updatedAt", source = "updatedAt", qualifiedByName = "instantToLocalDateTime")
     CohortResponse toResponse(Cohort cohort);
 
     CohortFindByNameResponse toResponseFindByName(Cohort cohort);

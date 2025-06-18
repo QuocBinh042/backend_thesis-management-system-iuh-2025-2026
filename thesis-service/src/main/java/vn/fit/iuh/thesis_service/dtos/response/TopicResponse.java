@@ -4,6 +4,8 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import vn.fit.iuh.thesis_service.constants.enums.TopicStatus;
+
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 /**
@@ -29,8 +31,8 @@ public class TopicResponse {
     private LocalDate submittedAt;
     private LocalDate approvedAt;
     private String rejectionReason;
-    private LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
+    private Instant createdAt;
+    private Instant updatedAt;
     private String createdBy;
     private String updatedBy;
 } 

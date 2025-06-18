@@ -4,6 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 
 /**
@@ -28,8 +29,8 @@ public class ClassGroupResponse {
     private Boolean isActive;
     
     // Audit fields
-    private LocalDateTime createdAt;
+    private Instant createdAt;
     private String createdBy;
-    private LocalDateTime updatedAt;
+    private Instant updatedAt;
     private String updatedBy;
 } 

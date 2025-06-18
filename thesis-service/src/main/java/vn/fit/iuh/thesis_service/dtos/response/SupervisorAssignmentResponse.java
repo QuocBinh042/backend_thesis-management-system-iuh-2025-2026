@@ -7,6 +7,7 @@ import vn.fit.iuh.thesis_service.constants.enums.AssignmentStatus;
 import vn.fit.iuh.thesis_service.constants.enums.GuidanceMode;
 import vn.fit.iuh.thesis_service.constants.enums.StageKey;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -36,8 +37,8 @@ public class SupervisorAssignmentResponse {
     private LocalDate endedDate;
 
     // Audit fields
-    private LocalDateTime createdAt;
+    private Instant createdAt;
     private String createdBy;
-    private LocalDateTime updatedAt;
+    private Instant updatedAt;
     private String updatedBy;
 } 

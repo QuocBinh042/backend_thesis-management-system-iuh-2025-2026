@@ -19,8 +19,6 @@ public interface ProgramMapper {
     @Mapping(target = "id", ignore = true)
     Program toEntity(ProgramRequest request);
 
-    @Mapping(target = "createdAt", source = "createdAt", qualifiedByName = "instantToLocalDateTime")
-    @Mapping(target = "updatedAt", source = "updatedAt", qualifiedByName = "instantToLocalDateTime")
     ProgramResponse toResponse(Program entity);
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
