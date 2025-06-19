@@ -33,10 +33,13 @@ public interface MajorService {
     PaginationResponse<MajorResponse> findByFacultyId(String facultyId, int page, int pageSize);
     
     PaginationResponse<MajorResponse> findByIsActive(Boolean isActive, int page, int pageSize);
-    
+
     PaginationResponse<MajorResponse> search(String keyword, int page, int pageSize);
 
     List<MajorFindByFacultyIdResponse> findByFacultyId(String majorFindByFacultyIdRequest);
 
     List<MajorFindByFacultyIdResponse> findAllByFacultyId(String majorFindByFacultyIdRequest);
+
+    PaginationResponse<MajorResponse> search(Boolean isActive, String keyword, String facultyId, String facultyCode, int page, int pageSize);
+
 }

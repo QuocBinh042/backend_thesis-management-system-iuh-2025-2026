@@ -8,6 +8,7 @@ import vn.fit.iuh.thesis_service.domain.value.CommitteeRulesByStage;
 import vn.fit.iuh.thesis_service.domain.value.ReviewPolicy;
 import vn.fit.iuh.thesis_service.domain.value.SupervisorConstraint;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 /**
  * @author IUH Software Development Team
@@ -33,8 +34,8 @@ public class ProgramVersionResponse {
     private SupervisorConstraint supervisorConstraint;
     private ReviewPolicy reviewPolicy;
     
-    private LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
+    private Instant createdAt;
+    private Instant updatedAt;
     private String createdBy;
     private String updatedBy;
 } 

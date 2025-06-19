@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="8177103f-ab48-4f40-ba00-3e96e5a3de56" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/configurations/initializers/DataInitializer.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/configurations/initializers/DataInitializer.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/configurations/initializers/MajorInitializer.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/configurations/initializers/MajorInitializer.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/controllers/MajorController.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/controllers/MajorController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/domain/Major.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/domain/Major.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/request/MajorRequest.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/request/MajorRequest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/request/ProgramRequest.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/request/ProgramRequest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/request/SupervisorAssignmentRequest.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/request/SupervisorAssignmentRequest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/response/ClassGroupResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/response/ClassGroupResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/response/CohortResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/response/CohortResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/response/FacultyResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/response/FacultyResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/response/MajorResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/response/MajorResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/response/ProgramResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/response/ProgramResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/response/ProgramVersionResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/response/ProgramVersionResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/response/SupervisorAssignmentResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/response/SupervisorAssignmentResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/response/TopicResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/response/TopicResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/mappers/ClassGroupMapper.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/mappers/ClassGroupMapper.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/mappers/CohortMapper.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/mappers/CohortMapper.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/mappers/FacultyMapper.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/mappers/FacultyMapper.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/mappers/MajorMapper.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/mappers/MajorMapper.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/mappers/ProgramMapper.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/mappers/ProgramMapper.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/mappers/ProgramVersionMapper.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/mappers/ProgramVersionMapper.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/mappers/SupervisorAssignmentMapper.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/mappers/SupervisorAssignmentMapper.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/mappers/TopicMapper.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/mappers/TopicMapper.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/repositories/MajorRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/repositories/MajorRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/services/MajorService.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/services/MajorService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/services/impl/MajorServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/services/impl/MajorServiceImpl.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/resources/rebel.xml" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/resources/rebel.xml" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="ExternalProjectsData">
+    <projectState path="$PROJECT_DIR$">
+      <ProjectState />
+    </projectState>
+  </component>
+  <component name="ExternalProjectsManager">
+    <system id="GRADLE">
+      <state>
+        <projects_view>
+          <tree_state>
+            <expand>
+              <path>
+                <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
+                <item name="01-backend-eureka" type="f1a62948:ProjectNode" />
+              </path>
+            </expand>
+            <select />
+          </tree_state>
+        </projects_view>
+      </state>
+    </system>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="KubernetesApiPersistence">{}</component>
+  <component name="KubernetesApiProvider">{
+  &quot;isMigrated&quot;: true
+}</component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 3
+}</component>
+  <component name="ProjectId" id="2yiCg6q97boxnfKyivij9EZDuPH" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "git-widget-placeholder": "Merging dev",
+    "last_opened_file_path": "D:/thesis-management-system-iuh-2025-2026/01-backend-eureka",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "run.configurations.included.in.services": "true",
+    "settings.editor.selected.configurable": "com.zeroturnaround.javarebel.idea.plugin.settings.StatisticsConfigurable",
+    "vue.rearranger.settings.migration": "true"
+  }
+}]]></component>
+  <component name="RebelAgentSelection">
+    <selection>jr</selection>
+  </component>
+  <component name="RunManager" selected="Spring Boot.ApiGatewayApplication">
+    <configuration name="ApiGatewayApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
+      <module name="01-backend-eureka.api-gateway.main" />
+      <option name="SPRING_BOOT_MAIN_CLASS" value="vn.iuh.fit.api_gateway.ApiGatewayApplication" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="FileServiceApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
+      <module name="vn.iuh.fit.01-backend-eureka.file-service.main" />
+      <option name="SPRING_BOOT_MAIN_CLASS" value="vn.iuh.fit.file.FileServiceApplication" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="IdentityServiceApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
+      <module name="vn.iuh.fit.01-backend-eureka.identity-service.main" />
+      <option name="SPRING_BOOT_MAIN_CLASS" value="vn.iuh.fit.identity.IdentityServiceApplication" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="NotificationApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
+      <module name="vn.iuh.fit.01-backend-eureka.notification-service.main" />
+      <option name="SPRING_BOOT_MAIN_CLASS" value="vn.iuh.fit.notification_service.NotificationApplication" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="ServiceRegistryApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
+      <module name="01-backend-eureka.service-registry.main" />
+      <option name="SPRING_BOOT_MAIN_CLASS" value="vn.iuh.fit.service_registry.ServiceRegistryApplication" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="ThesisApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
+      <module name="vn.fit.iuh.01-backend-eureka.thesis-service.main" />
+      <option name="SPRING_BOOT_MAIN_CLASS" value="vn.fit.iuh.thesis_service.ThesisApplication" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+  </component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-jdk-9823dce3aa75-fbdcb00ec9e3-intellij.indexing.shared.core-IU-251.26094.121" />
+        <option value="bundled-js-predefined-d6986cc7102b-b26f3e71634d-JavaScript-IU-251.26094.121" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="8177103f-ab48-4f40-ba00-3e96e5a3de56" name="Changes" comment="" />
+      <created>1750308115598</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1750308115598</updated>
+      <workItem from="1750308117191" duration="312000" />
+    </task>
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+</project>

@@ -53,28 +53,28 @@ public class MajorController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<MajorResponse> findById(@PathVariable String id) {
+    public ResponseEntity<MajorResponse> findById(@PathVariable("id") String id) {
         log.info("Finding major with id: {}", id);
         return ResponseEntity.ok(majorService.findById(id));
     }
 
     @GetMapping("/code/{code}")
-    public ResponseEntity<MajorResponse> findByCode(@PathVariable String code) {
+    public ResponseEntity<MajorResponse> findByCode(@PathVariable("code") String code) {
         log.info("Finding major with code: {}", code);
         return ResponseEntity.ok(majorService.findByCode(code));
     }
 
     @GetMapping
     public ResponseEntity<PaginationResponse<MajorResponse>> findAll(
-            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
-            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
+            @RequestParam(name = "page", defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
         log.info("Finding all majors with page: {}, size: {}", page, pageSize);
         return ResponseEntity.ok(majorService.findAll(page, pageSize));
     }
 
     @GetMapping("/faculty/{facultyId}")
     public ResponseEntity<PaginationResponse<MajorResponse>> findByFacultyId(
-            @PathVariable String facultyId,
+            @PathVariable("facultyId") String facultyId,
             @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
             @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
         log.info("Finding majors for faculty: {}", facultyId);
@@ -83,20 +83,24 @@ public class MajorController {
 
     @GetMapping("/active/{isActive}")
     public ResponseEntity<PaginationResponse<MajorResponse>> findByIsActive(
-            @PathVariable Boolean isActive,
-            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
-            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
+            @PathVariable("isActive") Boolean isActive,
+            @RequestParam(name = "page", defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
         log.info("Finding majors with isActive: {}", isActive);
         return ResponseEntity.ok(majorService.findByIsActive(isActive, page, pageSize));
     }
 
     @GetMapping("/search")
     public ResponseEntity<PaginationResponse<MajorResponse>> search(
-            @RequestParam String keyword,
-            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
-            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
-        log.info("Searching majors with keyword: {}", keyword);
-        return ResponseEntity.ok(majorService.search(keyword, page, pageSize));
+            @RequestParam(name = "isActive", required = false) Boolean isActive,
+            @RequestParam(name = "keyword", required = false) String keyword,
+            @RequestParam(name = "facultyId", required = false) String facultyId,
+            @RequestParam(name = "facultyCode", required = false) String facultyCode,
+            @RequestParam(name = "page", defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
+        log.info("Searching majors with isActive: {}, keyword: {}, facultyId: {}, facultyCode: {}, page: {}, size: {}",
+                isActive, keyword, facultyId, facultyCode, page, pageSize);
+        return ResponseEntity.ok(majorService.search(isActive, keyword, facultyId, facultyCode, page, pageSize));
     }
 
     @GetMapping("/select-options/faculty/{facultyId}")
@@ -113,4 +117,5 @@ public class MajorController {
         log.info("Finding majors for faculty with id: {}", facultyId);
         return ResponseEntity.ok(majorService.findAllByFacultyId(facultyId));
     }
+
 }

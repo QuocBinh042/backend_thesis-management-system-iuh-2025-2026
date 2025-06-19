@@ -5,6 +5,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import vn.fit.iuh.thesis_service.domain.value.MilestoneConfig;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 /**
  * @author IUH Software Development Team
@@ -26,8 +27,8 @@ public class CohortResponse {
     private Integer graduationYear;
     private MilestoneConfig milestoneConfig;
 
-    private LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
+    private Instant createdAt;
+    private Instant updatedAt;
     private String createdBy;
     private String updatedBy;
 } 

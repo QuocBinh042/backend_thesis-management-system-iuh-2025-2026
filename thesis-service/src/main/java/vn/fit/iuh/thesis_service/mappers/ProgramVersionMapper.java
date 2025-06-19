@@ -21,7 +21,5 @@ public interface ProgramVersionMapper {
     @Mapping(target = "id", ignore = true)
     ProgramVersion toEntity(ProgramVersionRequest request);
 
-    @Mapping(target = "createdAt", source = "createdAt", qualifiedByName = "instantToLocalDateTime")
-    @Mapping(target = "updatedAt", source = "updatedAt", qualifiedByName = "instantToLocalDateTime")
     ProgramVersionResponse toResponse(ProgramVersion programVersion);
 }

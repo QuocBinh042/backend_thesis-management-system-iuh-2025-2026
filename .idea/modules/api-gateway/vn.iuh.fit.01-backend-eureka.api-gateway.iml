@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<module external.linked.project.id=":api-gateway" external.linked.project.path="$MODULE_DIR$/../../../api-gateway" external.root.project.path="$MODULE_DIR$/../../.." external.system.id="GRADLE" external.system.module.group="vn.iuh.fit" external.system.module.version="0.0.1-SNAPSHOT" type="JAVA_MODULE" version="4">
+  <component name="AdditionalModuleElements">
+    <content url="file://$MODULE_DIR$/../../../api-gateway" dumb="true">
+      <excludeFolder url="file://$MODULE_DIR$/../../../api-gateway/.gradle" />
+      <excludeFolder url="file://$MODULE_DIR$/../../../api-gateway/build" />
+    </content>
+  </component>
+  <component name="FacetManager">
+    <facet type="JRebel" name="JRebel">
+      <configuration>
+        <option name="ideModuleStorage">
+          <map>
+            <entry key="com.zeroturnaround.jrebel.FormatVersion" value="7.0.0" />
+            <entry key="jrebelEnabled" value="true" />
+            <entry key="lastExternalPluginCheckTime" value="1750148171362" />
+            <entry key="rebelXmlGenerationInvariantToken" value="PGFwcGxpY2F0aW9uIGdlbmVyYXRlZC1ieT0iaW50ZWxsaWoiPjxpZD4wMS1iYWNrZW5kLWV1cmVrYS5hcGktZ2F0ZXdheS5tYWluPC9pZD48Y2xhc3NwYXRoPjxkaXIgbmFtZT0iRTovdGhlc2lzLW1hbmFnZW1lbnQtc3lzdGVtLWl1aC0yMDI1LTIwMjYvMDEtYmFja2VuZC1ldXJla2EvYXBpLWdhdGV3YXkvYnVpbGQvcmVzb3VyY2VzL21haW4iPjwvZGlyPjxkaXIgbmFtZT0iRTovdGhlc2lzLW1hbmFnZW1lbnQtc3lzdGVtLWl1aC0yMDI1LTIwMjYvMDEtYmFja2VuZC1ldXJla2EvYXBpLWdhdGV3YXkvYnVpbGQvY2xhc3Nlcy9qYXZhL21haW4iPjwvZGlyPjwvY2xhc3NwYXRoPjwvYXBwbGljYXRpb24+" />
+          </map>
+        </option>
+        <option name="version" value="14" />
+      </configuration>
+    </facet>
+  </component>
+</module>

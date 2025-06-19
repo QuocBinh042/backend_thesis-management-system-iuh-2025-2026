@@ -19,8 +19,6 @@ public interface TopicMapper {
     @Mapping(target = "id", ignore = true)
     Topic toEntity(TopicRequest request);
 
-    @Mapping(target = "createdAt", source = "createdAt", qualifiedByName = "instantToLocalDateTime")
-    @Mapping(target = "updatedAt", source = "updatedAt", qualifiedByName = "instantToLocalDateTime")
     TopicResponse toResponse(Topic entity);
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)

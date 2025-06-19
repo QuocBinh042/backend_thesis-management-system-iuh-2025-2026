@@ -27,6 +27,9 @@ public class Major extends Auditable{
     @Field(name = "faculty_id")
     private String facultyId;
 
+    @Field(name = "faculty_name")
+    private String facultyName;
+
     private String code;
 
     private String name;

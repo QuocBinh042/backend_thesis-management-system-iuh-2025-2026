@@ -28,7 +28,6 @@ public class DataInitializer {
             log.info("Dữ liệu đã được khởi tạo");
             return;
         }
-
         log.info("Bắt đầu khởi tạo dữ liệu...");
 
         try {

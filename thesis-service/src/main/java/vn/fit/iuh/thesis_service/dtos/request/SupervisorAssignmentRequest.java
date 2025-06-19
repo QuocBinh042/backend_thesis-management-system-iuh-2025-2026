@@ -5,6 +5,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import vn.fit.iuh.thesis_service.constants.enums.AssignmentStatus;
 import vn.fit.iuh.thesis_service.constants.enums.GuidanceMode;
 import vn.fit.iuh.thesis_service.constants.enums.StageKey;
 
@@ -35,6 +36,8 @@ public class SupervisorAssignmentRequest {
 
     @NotNull(message = "Guidance mode is required")
     private GuidanceMode mode;
+
+    private AssignmentStatus status;
 
     private LocalDate assignedDate;
     private LocalDate endedDate;
