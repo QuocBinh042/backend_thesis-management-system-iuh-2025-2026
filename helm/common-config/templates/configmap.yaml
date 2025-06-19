@@ -1,0 +1,12 @@
+{{- define "common.configmap" -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.global.configMapName }}
+data:
+  SPRING_PROFILES_ACTIVE: "{{ .Values.global.activeProfile }}"
+  SPRING_CLOUD_KUBERNETES_DISCOVERY_DISCOVERY_SERVER_URL: "{{ .Values.global.discoveryServerURL }}"
+  SPRING_CLOUD_STREAM_KAFKA_BINDER_BROKERS: "{{ .Values.global.kafkaBrokerURL }}"
+  SPRING_DATA_MONGODB_URI: "{{ .Values.global.mongodbUri }}"
+  SPRING_DATASOURCE_URL: "{{ .Values.global.mysqlUrl }}"
+{{- end -}}

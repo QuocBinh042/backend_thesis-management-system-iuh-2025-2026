@@ -1,0 +1,11 @@
+architecture: "standalone"
+
+auth:
+  user: "root"
+  rootPassword: "sapassword"
+  password: "sapassword"
+  replicationPassword: "sapassword"
+  database: "iam_db"
+
+passwordUpdateJob:
+  enabled: true

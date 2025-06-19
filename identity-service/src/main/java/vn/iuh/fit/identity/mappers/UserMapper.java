@@ -1,0 +1,48 @@
+package vn.iuh.fit.identity.mappers;
+
+
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.Mappings;
+import vn.iuh.fit.identity.domain.User;
+import vn.iuh.fit.identity.domain.request.ReqCreateUserDto;
+import vn.iuh.fit.identity.domain.response.*;
+
+import java.util.Set;
+
+/**
+ * @author IUH Software Development Team
+ * @version 1.0
+ * @file UserMapper.java
+ * @date 6/4/2025 10:11 PM
+ * @project Thesis Management System
+ * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
+ * @since 1.0
+ */
+
+@Mapper(componentModel = "spring")
+public interface UserMapper {
+    @Mappings({
+            @Mapping(source = "user.id", target = "id"),
+            @Mapping(source = "roles", target = "roles"),
+            @Mapping(source = "accessToken", target = "accessToken"),
+            @Mapping(source = "refreshToken", target = "refreshToken")
+    })
+    ResSignInDTO toResSignInDTO(User user, Set<String> roles, String accessToken, String refreshToken);
+
+    @Mappings({
+            @Mapping(source = "user.id", target = "id"),
+            @Mapping(source = "roleNames", target = "roles"),
+            @Mapping(source = "permissions", target = "permissions")
+    })
+    ResAccountDTO toResAccountDTO(User user, Set<String> roleNames, Set<String> permissions);
+
+
+    User toUser(ReqCreateUserDto dto);
+
+    ResCreateUserDto toResCreateUserDto(User user);
+
+    ResGetAllStudentDTO toResGetAllStudentDTO(User user);
+
+}
+

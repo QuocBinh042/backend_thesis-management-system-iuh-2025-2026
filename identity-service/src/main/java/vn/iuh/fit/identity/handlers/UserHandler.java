@@ -1,0 +1,81 @@
+package vn.iuh.fit.identity.handlers;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Component;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.reactive.function.server.ServerRequest;
+import org.springframework.web.reactive.function.server.ServerResponse;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
+import vn.iuh.fit.identity.configurations.RequestValidator;
+import vn.iuh.fit.identity.domain.User;
+import vn.iuh.fit.identity.domain.request.ReqCreateUserDto;
+import vn.iuh.fit.identity.domain.request.ReqSaveStudentsDTO;
+import vn.iuh.fit.identity.domain.response.PaginationResponse;
+import vn.iuh.fit.identity.domain.response.ResGetAllStudentDTO;
+import vn.iuh.fit.identity.services.UserService;
+
+/**
+ * @author IUH Software Development Team
+ * @version 1.0
+ * @file UserHandler.java
+ * @date 6/4/2025 2:10 AM
+ * @project Thesis Management System
+ * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
+ * @since 1.0
+ */
+
+@Component
+@RequiredArgsConstructor
+public class UserHandler {
+    private final UserService userService;
+    private final RequestValidator validator;
+
+    public Mono<ServerResponse> saveStudent(ServerRequest request) {
+        return request.bodyToFlux(ReqCreateUserDto.class)
+                .collectList()
+                .flatMap(users -> Flux.fromIterable(users)
+                        .flatMap(validator::validate)
+                        .flatMap(userService::saveStudent)
+                        .collectList()
+                        .flatMap(savedUsers -> ServerResponse.ok().bodyValue(savedUsers)));
+    }
+
+    public Mono<ServerResponse> saveStudents(ServerRequest request) {
+        return request.bodyToFlux(ReqSaveStudentsDTO.class)
+                .collectList()
+                .flatMap(userService::saveStudents)
+                .flatMap(savedUsers -> ServerResponse.ok().bodyValue(savedUsers));
+    }
+
+    public Mono<ServerResponse> getAllStudents(ServerRequest request) {
+        int page = Integer.parseInt(request.queryParam("page").orElse("1"));
+        int size = Integer.parseInt(request.queryParam("size").orElse("10"));
+        String sortBy = request.queryParam("sortBy").orElse("createdAt");
+        String dir = request.queryParam("dir").orElse("desc");
+
+        long skip = (long) (page - 1) * size;
+        Sort.Direction direction = "asc".equalsIgnoreCase(dir) ? Sort.Direction.ASC : Sort.Direction.DESC;
+
+        Flux<ResGetAllStudentDTO> studentPage = userService
+                .getAllStudents(sortBy, direction)
+                .skip(skip)
+                .take(size);
+
+        Mono<Long> total = userService.getAllStudents(sortBy, direction).count();
+
+        return Mono.zip(total, studentPage.collectList())
+                .flatMap(tuple -> {
+                    PaginationResponse<ResGetAllStudentDTO> response = PaginationResponse.<ResGetAllStudentDTO>builder()
+                            .total(tuple.getT1())
+                            .page(page)
+                            .size(size)
+                            .content(tuple.getT2())
+                            .build();
+                    return ServerResponse.ok().bodyValue(response);
+                });
+    }
+
+
+}
