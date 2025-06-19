@@ -4,24 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="2c35d31b-979d-4c9e-baa7-4026808e0cb7" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/api-gateway/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/api-gateway/.gitignore" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/api-gateway/src/main/resources/rebel.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/common-library/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/common-library/.gitignore" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common-library/src/main/resources/rebel.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/file-service/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/file-service/.gitignore" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/file-service/src/main/resources/rebel.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/identity-service/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/identity-service/.gitignore" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/identity-service/src/main/resources/rebel.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/notification-service/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/notification-service/.gitignore" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/notification-service/src/main/resources/rebel.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/rebel.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/service-registry/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/service-registry/.gitignore" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/service-registry/src/main/resources/rebel.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/thesis-service/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/.gitignore" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/resources/rebel.xml" beforeDir="false" />
-    </list>
+    <list default="true" id="2c35d31b-979d-4c9e-baa7-4026808e0cb7" name="Changes" comment="" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -185,7 +168,7 @@
       <workItem from="1750148172405" duration="10684000" />
       <workItem from="1750189714727" duration="3993000" />
       <workItem from="1750237168917" duration="19996000" />
-      <workItem from="1750319045300" duration="1264000" />
+      <workItem from="1750319045300" duration="1570000" />
     </task>
     <servers />
   </component>
