@@ -1,11 +1,9 @@
 package vn.fit.iuh.thesis_service.services;
 
 import vn.fit.iuh.thesis_service.dtos.request.ClassGroupFindByCodeRequest;
+import vn.fit.iuh.thesis_service.dtos.request.ClassGroupFindByCohortIdRequest;
 import vn.fit.iuh.thesis_service.dtos.request.ClassGroupRequest;
-import vn.fit.iuh.thesis_service.dtos.response.ClassGroupFindByCodeResponse;
-import vn.fit.iuh.thesis_service.dtos.response.ClassGroupFindByMajorIdResponse;
-import vn.fit.iuh.thesis_service.dtos.response.ClassGroupResponse;
-import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.*;
 
 import java.util.List;
 
@@ -41,5 +39,7 @@ public interface ClassGroupService {
 
     ClassGroupFindByCodeResponse findByCode(ClassGroupFindByCodeRequest classGroupFindByCodeRequest);
 
-    List<ClassGroupFindByMajorIdResponse> findAllByMajorId (String majorId);
+    List<ClassGroupFindByMajorIdResponse> findAllByMajorId(String majorId);
+
+    List<ClassGroupFindByCohortIdResponse> findAllByCohortId(ClassGroupFindByCohortIdRequest classGroupFindByCohortIdRequest);
 }

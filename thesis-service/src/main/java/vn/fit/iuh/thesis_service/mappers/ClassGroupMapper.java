@@ -4,6 +4,7 @@ import org.mapstruct.*;
 import vn.fit.iuh.thesis_service.domain.ClassGroup;
 import vn.fit.iuh.thesis_service.dtos.request.ClassGroupRequest;
 import vn.fit.iuh.thesis_service.dtos.response.ClassGroupFindByCodeResponse;
+import vn.fit.iuh.thesis_service.dtos.response.ClassGroupFindByCohortIdResponse;
 import vn.fit.iuh.thesis_service.dtos.response.ClassGroupFindByMajorIdResponse;
 import vn.fit.iuh.thesis_service.dtos.response.ClassGroupResponse;
 
@@ -35,4 +36,5 @@ public interface ClassGroupMapper {
 
     @Mapping(target = "isActive", source = "active")
     ClassGroupFindByMajorIdResponse toFindByMajorId(ClassGroup classGroup);
+
 }

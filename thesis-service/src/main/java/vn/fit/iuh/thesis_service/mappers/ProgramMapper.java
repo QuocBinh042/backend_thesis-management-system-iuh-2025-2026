@@ -4,6 +4,9 @@ import org.mapstruct.*;
 import vn.fit.iuh.thesis_service.domain.Program;
 import vn.fit.iuh.thesis_service.dtos.request.ProgramRequest;
 import vn.fit.iuh.thesis_service.dtos.response.ProgramResponse;
+import vn.fit.iuh.thesis_service.dtos.response.ProgramSelectAllResponse;
+
+import java.util.List;
 
 /**
  * @author IUH Software Development Team
@@ -26,4 +29,9 @@ public interface ProgramMapper {
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     @Mapping(target = "id", ignore = true)
     void updateEntity(@MappingTarget Program entity, ProgramRequest request);
+
+
+    List<ProgramSelectAllResponse> toSelectAllResponse(List<Program> entity);
+
+    ProgramSelectAllResponse toSelectAllResponseByMajor(Program program, String cohortId);
 }

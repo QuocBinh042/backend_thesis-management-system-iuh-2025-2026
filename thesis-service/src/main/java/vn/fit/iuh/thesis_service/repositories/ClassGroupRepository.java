@@ -37,4 +37,8 @@ public interface ClassGroupRepository extends MongoRepository<ClassGroup, String
 
     @Query("{'majorId': ?0, 'isActive': ?1}")
     List<ClassGroup> findAllByMajorIdAndIsActive(String majorId, Boolean isActive);
+
+    List<ClassGroup> findAllByMajorId(String majorId);
+
+    List<ClassGroup> findAllByCohortId(String cohortId);
 }

@@ -76,8 +76,9 @@ public class RouteConfiguration {
         return RouterFunctions.nest(
                 path("/api/v1/user"),
                 RouterFunctions
-                        .route(POST(""),userHandler::saveStudent)
+                        .route(POST(""), userHandler::saveStudent)
                         .andRoute(POST("/saveStudents"), userHandler::saveStudents)
+                        .andRoute(GET("/getAllStudent"), userHandler::getAllStudents)
         );
     }
 }

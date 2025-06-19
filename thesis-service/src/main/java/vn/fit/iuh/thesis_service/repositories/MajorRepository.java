@@ -33,4 +33,6 @@ public interface MajorRepository extends MongoRepository<Major, String> {
     @Query("{'facultyId': ?0, 'isActive': ?1}")
     List<Major> findByFacultyIdAndActive(String facultyId, Boolean isActive);
 
+    List<Major> findAllByFacultyId(String facultyId);
+
 }

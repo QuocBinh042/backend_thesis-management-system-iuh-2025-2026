@@ -106,4 +106,11 @@ public class MajorController {
         return ResponseEntity.ok(majorService.findByFacultyId(facultyId));
     }
 
+
+    @GetMapping("/select-options/all/faculty/{facultyId}")
+    public ResponseEntity<List<MajorFindByFacultyIdResponse>> findAllByFacultyId(
+            @PathVariable String facultyId) {
+        log.info("Finding majors for faculty with id: {}", facultyId);
+        return ResponseEntity.ok(majorService.findAllByFacultyId(facultyId));
+    }
 }

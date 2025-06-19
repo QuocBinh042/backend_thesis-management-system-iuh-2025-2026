@@ -6,7 +6,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vn.fit.iuh.thesis_service.constants.AppConstants;
+import vn.fit.iuh.thesis_service.dtos.request.ClassGroupFindByCohortIdRequest;
 import vn.fit.iuh.thesis_service.dtos.request.ClassGroupRequest;
+import vn.fit.iuh.thesis_service.dtos.response.ClassGroupFindByCohortIdResponse;
 import vn.fit.iuh.thesis_service.dtos.response.ClassGroupFindByMajorIdResponse;
 import vn.fit.iuh.thesis_service.dtos.response.ClassGroupResponse;
 import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
@@ -112,5 +114,12 @@ public class ClassGroupController {
             @PathVariable String marjorCode) {
         log.info("Finding class groups for major: {}", marjorCode);
         return ResponseEntity.ok(classGroupService.findAllByMajorId(marjorCode));
+    }
+
+    @PostMapping("/select-options/cohorts")
+    public ResponseEntity<List<ClassGroupFindByCohortIdResponse>> selectOptionsByCohortId(
+            @RequestBody ClassGroupFindByCohortIdRequest classGroupFindByCohortIdRequest
+    ) {
+        return ResponseEntity.ok(classGroupService.findAllByCohortId(classGroupFindByCohortIdRequest));
     }
 }

@@ -1,10 +1,12 @@
 package vn.iuh.fit.identity.repositories;
 
+import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.repository.ReactiveMongoRepository;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import vn.iuh.fit.identity.domain.User;
 
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -19,4 +21,6 @@ import java.util.UUID;
 
 public interface UserRepository extends ReactiveMongoRepository<User, String> {
     Mono<User> findByUsername(String username);
+
+    Flux<User> findAllByRoles(String role, Sort sort);
 }

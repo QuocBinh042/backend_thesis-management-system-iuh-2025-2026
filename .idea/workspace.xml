@@ -5,69 +5,45 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="2c35d31b-979d-4c9e-baa7-4026808e0cb7" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/domain/request/ReqSaveStudentsDTO.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/request/MajorFindByFacultyIdRequest.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/response/ClassGroupFindByMajorIdResponse.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/response/FacultySelectOptionsResponse.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/response/MajorFindByFacultyIdResponse.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/response/ProgramFindByCohortResponse.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/modules.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/modules/api-gateway/01-backend-eureka.api-gateway.main.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules/api-gateway/01-backend-eureka.api-gateway.main.iml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/modules/api-gateway/01-backend-eureka.api-gateway.test.iml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/modules/api-gateway/vn.iuh.fit.01-backend-eureka.api-gateway.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules/api-gateway/vn.iuh.fit.01-backend-eureka.api-gateway.iml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/modules/common-library/vn.iuh.fit.01-backend-eureka.common-library.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules/common-library/vn.iuh.fit.01-backend-eureka.common-library.iml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/modules/common-library/vn.iuh.fit.01-backend-eureka.common-library.main.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules/common-library/vn.iuh.fit.01-backend-eureka.common-library.main.iml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/modules/common-library/vn.iuh.fit.01-backend-eureka.common-library.test.iml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/modules/file-service/vn.iuh.fit.01-backend-eureka.file-service.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules/file-service/vn.iuh.fit.01-backend-eureka.file-service.iml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/modules/file-service/vn.iuh.fit.01-backend-eureka.file-service.main.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules/file-service/vn.iuh.fit.01-backend-eureka.file-service.main.iml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/modules/file-service/vn.iuh.fit.01-backend-eureka.file-service.test.iml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/modules/identity-service/vn.iuh.fit.01-backend-eureka.identity-service.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules/identity-service/vn.iuh.fit.01-backend-eureka.identity-service.iml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/modules/identity-service/vn.iuh.fit.01-backend-eureka.identity-service.main.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules/identity-service/vn.iuh.fit.01-backend-eureka.identity-service.main.iml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/modules/identity-service/vn.iuh.fit.01-backend-eureka.identity-service.test.iml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/modules/notification-service/vn.iuh.fit.01-backend-eureka.notification-service.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules/notification-service/vn.iuh.fit.01-backend-eureka.notification-service.iml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/modules/notification-service/vn.iuh.fit.01-backend-eureka.notification-service.main.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules/notification-service/vn.iuh.fit.01-backend-eureka.notification-service.main.iml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/modules/notification-service/vn.iuh.fit.01-backend-eureka.notification-service.test.iml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/modules/service-registry/01-backend-eureka.service-registry.main.iml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/modules/service-registry/01-backend-eureka.service-registry.test.iml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/modules/service-registry/vn.iuh.fit.01-backend-eureka.service-registry.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules/service-registry/vn.iuh.fit.01-backend-eureka.service-registry.iml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/modules/thesis-management-system-iuh-2025-2026.01-backend-eureka.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules/thesis-management-system-iuh-2025-2026.01-backend-eureka.iml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/modules/thesis-service/vn.fit.iuh.01-backend-eureka.thesis-service.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules/thesis-service/vn.fit.iuh.01-backend-eureka.thesis-service.iml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/modules/thesis-service/vn.fit.iuh.01-backend-eureka.thesis-service.main.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules/thesis-service/vn.fit.iuh.01-backend-eureka.thesis-service.main.iml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/modules/thesis-service/vn.fit.iuh.01-backend-eureka.thesis-service.test.iml" beforeDir="false" />
+      <change afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/domain/response/PaginationResponse.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/domain/response/ResGetAllStudentDTO.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/request/ClassGroupFindByCohortIdRequest.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/response/ClassGroupFindByCohortIdResponse.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/response/ProgramSelectAllResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/8.10/executionHistory/executionHistory.bin" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/8.10/executionHistory/executionHistory.bin" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/8.10/executionHistory/executionHistory.lock" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/8.10/executionHistory/executionHistory.lock" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/8.10/fileHashes/fileHashes.bin" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/8.10/fileHashes/fileHashes.bin" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/8.10/fileHashes/fileHashes.lock" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/8.10/fileHashes/fileHashes.lock" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/8.10/fileHashes/resourceHashesCache.bin" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/8.10/fileHashes/resourceHashesCache.bin" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/buildOutputCleanup/buildOutputCleanup.lock" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/buildOutputCleanup/buildOutputCleanup.lock" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/file-system.probe" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/file-system.probe" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/configurations/RouteConfiguration.java" beforeDir="false" afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/configurations/RouteConfiguration.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/domain/User.java" beforeDir="false" afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/domain/User.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/domain/response/ResCreateUserDto.java" beforeDir="false" afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/domain/response/ResCreateUserDto.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/handlers/UserHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/handlers/UserHandler.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/mappers/UserMapper.java" beforeDir="false" afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/mappers/UserMapper.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/repositories/UserRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/repositories/UserRepository.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/services/UserService.java" beforeDir="false" afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/services/UserService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/services/grpc/server/StudentGrpcServer.java" beforeDir="false" afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/services/grpc/server/StudentGrpcServer.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/services/impl/UserServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/services/impl/UserServiceImpl.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/controllers/ClassGroupController.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/controllers/ClassGroupController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/controllers/CohortController.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/controllers/CohortController.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/controllers/FacultyController.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/controllers/FacultyController.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/controllers/MajorController.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/controllers/MajorController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/response/ProgramVersionResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/response/ProgramVersionResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/controllers/ProgramController.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/controllers/ProgramController.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/mappers/ClassGroupMapper.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/mappers/ClassGroupMapper.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/mappers/FacultyMapper.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/mappers/FacultyMapper.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/mappers/MajorMapper.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/mappers/MajorMapper.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/mappers/ProgramMapper.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/mappers/ProgramMapper.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/repositories/ClassGroupRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/repositories/ClassGroupRepository.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/repositories/MajorRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/repositories/MajorRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/repositories/ProgramRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/repositories/ProgramRepository.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/services/ClassGroupService.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/services/ClassGroupService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/services/CohortService.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/services/CohortService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/services/FacultyService.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/services/FacultyService.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/services/MajorService.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/services/MajorService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/services/ProgramService.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/services/ProgramService.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/services/impl/ClassGroupServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/services/impl/ClassGroupServiceImpl.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/services/impl/CohortServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/services/impl/CohortServiceImpl.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/services/impl/FacultyServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/services/impl/FacultyServiceImpl.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/services/impl/MajorServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/services/impl/MajorServiceImpl.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/services/impl/ProgramServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/services/impl/ProgramServiceImpl.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
     <option name="LAST_RESOLUTION" value="IGNORE" />
-  </component>
-  <component name="CompilerWorkspaceConfiguration">
-    <option name="MAKE_PROJECT_ON_SAVE" value="true" />
   </component>
   <component name="ExternalProjectsData">
     <projectState path="$PROJECT_DIR$">
@@ -97,6 +73,9 @@
         <option value="Class" />
       </list>
     </option>
+  </component>
+  <component name="FormatOnSaveOptions">
+    <option name="myRunOnSave" value="true" />
   </component>
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
@@ -141,7 +120,7 @@
     "node.js.selected.package.tslint": "(autodetect)",
     "nodejs_package_manager_path": "npm",
     "run.configurations.included.in.services": "true",
-    "settings.editor.selected.configurable": "com.github.copilot.settings.ApplicationConfigurable",
+    "settings.editor.selected.configurable": "advanced.settings",
     "vue.rearranger.settings.migration": "true"
   }
 }]]></component>
@@ -223,7 +202,8 @@
       <updated>1750148171266</updated>
       <workItem from="1750148172405" duration="10684000" />
       <workItem from="1750189714727" duration="3993000" />
-      <workItem from="1750237168917" duration="7018000" />
+      <workItem from="1750237168917" duration="19996000" />
+      <workItem from="1750319045300" duration="631000" />
     </task>
     <servers />
   </component>

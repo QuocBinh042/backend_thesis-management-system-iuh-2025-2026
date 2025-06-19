@@ -2,6 +2,7 @@ package vn.iuh.fit.identity.services.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
@@ -12,6 +13,7 @@ import vn.iuh.fit.identity.domain.User;
 import vn.iuh.fit.identity.domain.request.ReqCreateUserDto;
 import vn.iuh.fit.identity.domain.request.ReqSaveStudentsDTO;
 import vn.iuh.fit.identity.domain.response.ResCreateUserDto;
+import vn.iuh.fit.identity.domain.response.ResGetAllStudentDTO;
 import vn.iuh.fit.identity.exceptions.UserNotFoundException;
 import vn.iuh.fit.identity.mappers.UserMapper;
 import vn.iuh.fit.identity.repositories.UserRepository;
@@ -45,6 +47,7 @@ public class UserServiceImpl implements UserService {
         return userRepository.findByUsername(username)
                 .switchIfEmpty(Mono.error(new UserNotFoundException("User not found with username: " + username)));
     }
+
     @Override
     public Mono<ResCreateUserDto> saveStudent(ReqCreateUserDto reqCreateUserDto) {
         User user = userMapper.toUser(reqCreateUserDto);
@@ -113,6 +116,14 @@ public class UserServiceImpl implements UserService {
                     log.error("Error while saving students", ex);
                     return Mono.just(false);
                 });
+    }
+
+
+    @Override
+    public Flux<ResGetAllStudentDTO> getAllStudents(String sortBy, Sort.Direction direction) {
+        return userRepository
+                .findAllByRoles(Roles.STUDENT.toString(), Sort.by(direction, sortBy))
+                .map(userMapper::toResGetAllStudentDTO);
     }
 
 }

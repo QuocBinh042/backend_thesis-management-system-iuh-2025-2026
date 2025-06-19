@@ -85,5 +85,4 @@ public class FacultyController {
     public ResponseEntity<List<FacultySelectOptionsResponse>> findSelectOptions() {
         return ResponseEntity.ok(facultyService.findSelectOptions());
     }
-
 } 

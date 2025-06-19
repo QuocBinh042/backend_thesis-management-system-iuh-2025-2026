@@ -146,4 +146,16 @@ public class MajorServiceImpl implements MajorService {
             .map(majorMapper::toFindByFacultyIdResponse)
             .collect(Collectors.toList());
     }
+
+    @Override
+    public List<MajorFindByFacultyIdResponse> findAllByFacultyId(String majorFindByFacultyIdRequest) {
+        List<Major> majors = majorRepository.findAllByFacultyId(majorFindByFacultyIdRequest);
+        if (majors.isEmpty()) {
+            throw new ResourceNotFoundException("Major", "facultyId", majorFindByFacultyIdRequest);
+        }
+        majors.forEach(major -> System.out.println(major.getName()));
+        return majors.stream()
+                .map(majorMapper::toFindByFacultyIdResponse)
+                .collect(Collectors.toList());
+    }
 }

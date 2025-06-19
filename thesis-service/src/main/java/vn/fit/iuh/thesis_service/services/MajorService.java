@@ -37,4 +37,6 @@ public interface MajorService {
     PaginationResponse<MajorResponse> search(String keyword, int page, int pageSize);
 
     List<MajorFindByFacultyIdResponse> findByFacultyId(String majorFindByFacultyIdRequest);
+
+    List<MajorFindByFacultyIdResponse> findAllByFacultyId(String majorFindByFacultyIdRequest);
 }
