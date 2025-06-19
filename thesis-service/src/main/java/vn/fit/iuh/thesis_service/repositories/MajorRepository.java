@@ -22,30 +22,8 @@ public interface MajorRepository extends MongoRepository<Major, String> {
 
     Page<Major> findByIsActive(Boolean isActive, Pageable pageable);
 
-    @Query("{ 'facultyId': ?0, 'isActive': ?1 }")
-    Page<Major> findByFacultyIdAndIsActive(String facultyId, Boolean isActive, Pageable pageable);
-
     @Query("{ $or: [ {'code': { $regex: ?0, $options: 'i' }}, {'name': { $regex: ?0, $options: 'i' }} ] }")
     Page<Major> search(String keyword, Pageable pageable);
 
-    Page<Major> findByIsActiveAndCodeContainingIgnoreCaseOrNameContainingIgnoreCase(
-            Boolean isActive,
-            String codeKeyword,
-            String nameKeyword,
-            Pageable pageable
-    );
-
-    @Query("{ $and: ["
-            + "{ $or: [ {'code': { $regex: ?1, $options: 'i' }}, {'name': { $regex: ?1, $options: 'i' }} ] },"
-            + "{ $or: [ {'facultyId': ?2}, {'facultyCode': ?3} ] },"
-            + "{ $or: [ { 'isActive': ?0 }, { 'isActive': { $exists: true } } ] }"
-            + "] }")
-    Page<Major> findByIsActiveAndKeywordAndFaculty(
-            Boolean isActive,
-            String keyword,
-            String facultyId,
-            String facultyCode,
-            Pageable pageable
-    );
 }
 
