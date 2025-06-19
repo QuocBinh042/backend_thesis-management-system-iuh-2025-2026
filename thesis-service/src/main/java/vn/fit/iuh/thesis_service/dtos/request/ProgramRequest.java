@@ -25,5 +25,6 @@ public class ProgramRequest {
     private MasterTrack track;
     private String name;
     private String description;
+    private boolean isActive;
     private List<String> versionIds;
 }

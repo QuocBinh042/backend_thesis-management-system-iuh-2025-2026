@@ -9,9 +9,9 @@
 	<id>01-backend-eureka.service-registry.main</id>
 
 	<classpath>
-		<dir name="E:/thesis-management-system-iuh-2025-2026/01-backend-eureka/service-registry/build/resources/main">
+		<dir name="D/thesis-management-system-iuh-2025-2026/01-backend-eureka/service-registry/build/resources/main">
 		</dir>
-		<dir name="E:/thesis-management-system-iuh-2025-2026/01-backend-eureka/service-registry/build/classes/java/main">
+		<dir name="D:/thesis-management-system-iuh-2025-2026/01-backend-eureka/service-registry/build/classes/java/main">
 		</dir>
 	</classpath>
 

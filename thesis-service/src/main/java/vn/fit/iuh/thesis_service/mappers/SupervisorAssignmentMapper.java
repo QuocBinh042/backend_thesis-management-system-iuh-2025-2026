@@ -23,8 +23,6 @@ public interface SupervisorAssignmentMapper {
 
     @Mapping(target = "studentName", ignore = true)
     @Mapping(target = "supervisorName", ignore = true)
-    @Mapping(target = "createdAt", source = "createdAt", qualifiedByName = "instantToLocalDateTime")
-    @Mapping(target = "updatedAt", source = "updatedAt", qualifiedByName = "instantToLocalDateTime")
     SupervisorAssignmentResponse toResponse(SupervisorAssignment entity);
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)

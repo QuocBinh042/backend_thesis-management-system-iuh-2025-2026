@@ -1,21 +1,30 @@
 package vn.fit.iuh.thesis_service.services.impl;
 
+import com.mongodb.client.MongoClient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Service;
 import vn.fit.iuh.thesis_service.domain.Major;
 import vn.fit.iuh.thesis_service.dtos.request.MajorRequest;
+import vn.fit.iuh.thesis_service.dtos.response.FacultyResponse;
 import vn.fit.iuh.thesis_service.dtos.response.MajorResponse;
 import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
 import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;
 import vn.fit.iuh.thesis_service.mappers.MajorMapper;
 import vn.fit.iuh.thesis_service.repositories.MajorRepository;
+import vn.fit.iuh.thesis_service.services.FacultyService;
 import vn.fit.iuh.thesis_service.services.MajorService;
 import vn.fit.iuh.thesis_service.services.PaginationService;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
@@ -34,102 +43,149 @@ public class MajorServiceImpl implements MajorService {
     private final MajorRepository majorRepository;
     private final MajorMapper majorMapper;
     private final PaginationService paginationService;
+    private final FacultyService facultyService;
+    private final MongoTemplate mongo;
+
     @Override
     public MajorResponse create(MajorRequest request) {
-        log.info("Creating new major with code: {}", request.getCode());
-        
-        // Check if major with code already exists
         if (majorRepository.findByCode(request.getCode()) != null) {
             throw new IllegalArgumentException("Major with code " + request.getCode() + " already exists");
         }
 
+        FacultyResponse facultyResponse = facultyService.findById(request.getFacultyId());
+        if (facultyResponse == null) {
+            throw new ResourceNotFoundException("Faculty", "facultyId", request.getFacultyId());
+        }
+
         Major major = majorMapper.toEntity(request);
+        major.setFacultyName(facultyResponse.getName());
+
         major = majorRepository.save(major);
-        
-        return majorMapper.toResponse(major);
+        MajorResponse response = majorMapper.toResponse(major);
+        log.info("Created major: {}", response);
+        return response;
     }
 
     @Override
     public MajorResponse update(String id, MajorRequest request) {
-        log.info("Updating major with id: {}", id);
-        
         Major major = majorRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Major", "id", id));
 
-        // Check if new code is already taken by another major
+        FacultyResponse facultyResponse = facultyService.findById(request.getFacultyId());
+        if (facultyResponse == null) {
+            throw new ResourceNotFoundException("Faculty", "facultyId", request.getFacultyId());
+        }
+
         Major existingWithCode = majorRepository.findByCode(request.getCode());
         if (existingWithCode != null && !existingWithCode.getId().equals(id)) {
             throw new IllegalArgumentException("Major with code " + request.getCode() + " already exists");
         }
 
         majorMapper.updateEntity(major, request);
+        major.setFacultyName(facultyResponse.getName());
         major = majorRepository.save(major);
-        
-        return majorMapper.toResponse(major);
+        MajorResponse response = majorMapper.toResponse(major);
+        log.info("Updated major: {}", response);
+        return response;
     }
 
     @Override
     public void delete(String id) {
-        log.info("Deleting major with id: {}", id);
-        
         if (!majorRepository.existsById(id)) {
             throw new ResourceNotFoundException("Major", "id", id);
         }
-        
         majorRepository.deleteById(id);
+        log.info("Deleted major with id: {}", id);
     }
 
     @Override
     public MajorResponse findById(String id) {
-        log.info("Finding major with id: {}", id);
-        
         Major major = majorRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Major", "id", id));
-        
-        return majorMapper.toResponse(major);
+        MajorResponse response = majorMapper.toResponse(major);
+        log.info("Found major by id: {}", response);
+        return response;
     }
 
     @Override
     public MajorResponse findByCode(String code) {
-        log.info("Finding major with code: {}", code);
-        
         Major major = majorRepository.findByCode(code);
         if (major == null) {
             throw new ResourceNotFoundException("Major", "code", code);
         }
-        
-        return majorMapper.toResponse(major);
+        MajorResponse response = majorMapper.toResponse(major);
+        log.info("Found major by code: {}", response);
+        return response;
     }
 
     @Override
     public PaginationResponse<MajorResponse> findAll(int page, int pageSize) {
-        log.info("Finding all majors with page: {}, size: {}", page, pageSize);
         Pageable pageable = paginationService.createPageable(page, pageSize);
         Page<Major> majors = majorRepository.findAll(pageable);
-        return paginationService.paginate(majors.map(majorMapper::toResponse));
+        PaginationResponse<MajorResponse> response = paginationService.paginate(majors.map(majorMapper::toResponse));
+        log.info("Listed majors with pagination: page={}, size={}, total={}", page, pageSize, response.getTotalElements());
+        return response;
     }
 
     @Override
     public PaginationResponse<MajorResponse> findByFacultyId(String facultyId, int page, int pageSize) {
-        log.info("Finding majors for faculty: {} with page: {}, size: {}", facultyId, page, pageSize);
         Pageable pageable = paginationService.createPageable(page, pageSize);
         Page<Major> majors = majorRepository.findByFacultyId(facultyId, pageable);
-        return paginationService.paginate(majors.map(majorMapper::toResponse));
+        PaginationResponse<MajorResponse> response = paginationService.paginate(majors.map(majorMapper::toResponse));
+        log.info("Listed majors by facultyId={} with total={}", facultyId, response.getTotalElements());
+        return response;
     }
 
     @Override
     public PaginationResponse<MajorResponse> findByIsActive(Boolean isActive, int page, int pageSize) {
-        log.info("Finding majors with isActive: {} with page: {}, size: {}", isActive, page, pageSize);
         Pageable pageable = paginationService.createPageable(page, pageSize);
         Page<Major> majors = majorRepository.findByIsActive(isActive, pageable);
-        return paginationService.paginate(majors.map(majorMapper::toResponse));
+        PaginationResponse<MajorResponse> response = paginationService.paginate(majors.map(majorMapper::toResponse));
+        log.info("Listed majors by isActive={} with total={}", isActive, response.getTotalElements());
+        return response;
     }
 
     @Override
-    public PaginationResponse<MajorResponse> search(String keyword, int page, int pageSize) {
-        log.info("Searching majors with keyword: {} with page: {}, size: {}", keyword, page, pageSize);
+    public PaginationResponse<MajorResponse> search(Boolean isActive,
+                                                    String keyword,
+                                                    String facultyId,
+                                                    String facultyCode,
+                                                    int page,
+                                                    int pageSize) {
+        List<Criteria> crits = new ArrayList<>();
+        if (isActive != null) {
+            crits.add(Criteria.where("isActive").is(isActive));
+        }
+        if (keyword != null && !keyword.trim().isEmpty()) {
+            Pattern rx = Pattern.compile(Pattern.quote(keyword.trim()), Pattern.CASE_INSENSITIVE);
+            crits.add(new Criteria().orOperator(
+                    Criteria.where("code").regex(rx),
+                    Criteria.where("name").regex(rx)
+            ));
+        }
+        if (facultyId != null && !facultyId.isEmpty()) {
+            crits.add(Criteria.where("facultyId").is(facultyId));
+        }
+        if (facultyCode != null && !facultyCode.isEmpty()) {
+            crits.add(Criteria.where("facultyCode").is(facultyCode));
+        }
+
+        Query q = new Query();
+        if (!crits.isEmpty()) {
+            q.addCriteria(new Criteria().andOperator(crits.toArray(new Criteria[0])));
+        }
+
+        long total = mongo.count(q, Major.class);
         Pageable pageable = paginationService.createPageable(page, pageSize);
-        Page<Major> majors = majorRepository.search(keyword, pageable);
-        return paginationService.paginate(majors.map(majorMapper::toResponse));
+        q.with(pageable);
+
+        List<Major> majors = mongo.find(q, Major.class);
+        Page<Major> pageMajors = new PageImpl<>(majors, pageable, total);
+
+        PaginationResponse<MajorResponse> response = paginationService.paginate(
+                pageMajors.map(majorMapper::toResponse)
+        );
+        log.info("Search majors result: total={}, page={}, size={}", total, page, pageSize);
+        return response;
     }
 }

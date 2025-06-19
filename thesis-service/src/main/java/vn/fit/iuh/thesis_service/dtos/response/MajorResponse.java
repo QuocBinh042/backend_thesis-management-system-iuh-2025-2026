@@ -4,6 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 
 /**
@@ -25,11 +26,11 @@ public class MajorResponse {
     private String facultyName;
     private String code;
     private String name;
-    private Boolean isActive;
+    private boolean isActive;
     
     // Audit fields
-    private LocalDateTime createdAt;
+    private Instant createdAt;
     private String createdBy;
-    private LocalDateTime updatedAt;
+    private Instant updatedAt;
     private String updatedBy;
 } 
