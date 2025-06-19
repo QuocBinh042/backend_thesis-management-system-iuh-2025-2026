@@ -9,15 +9,9 @@
 	<id>01-backend-eureka.thesis-service.main</id>
 
 	<classpath>
-<<<<<<< HEAD
-		<dir name="E:/thesis-management-system-iuh-2025-2026/01-backend-eureka/thesis-service/build/resources/main">
+		<dir name="D:/thesis-management-system-iuh-2025-2026/01-backend-eureka/thesis-service/build/resources/main">
 		</dir>
-		<dir name="E:/thesis-management-system-iuh-2025-2026/01-backend-eureka/thesis-service/build/classes/java/main">
-=======
-		<dir name="D:/KhoaLuanTotNghiep/Code/01-backend-eureka/thesis-service/build/resources/main">
-		</dir>
-		<dir name="D:/KhoaLuanTotNghiep/Code/01-backend-eureka/thesis-service/build/classes/java/main">
->>>>>>> develop
+		<dir name="D:/thesis-management-system-iuh-2025-2026/01-backend-eureka/thesis-service/build/classes/java/main">
 		</dir>
 	</classpath>
 
