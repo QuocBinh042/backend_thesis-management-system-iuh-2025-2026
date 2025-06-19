@@ -52,10 +52,9 @@ public class StudentGrpcServer extends StudentServiceGrpc.StudentServiceImplBase
                         .setFullName(resCreateUserDto.getFullName())
                         .setEmail(resCreateUserDto.getEmail())
                         .setDateOfBirth(resCreateUserDto.getDateOfBirth().toString())
-                        .setGender(resCreateUserDto.getGender())
+//                        .setGender("Nam".equalsIgnoreCase(resCreateUserDto.getGender()))
                         .setProgram(resCreateUserDto.getProgram().name())
                         .setFacultyName(resCreateUserDto.getFacultyName())
-                        .setCohort(resCreateUserDto.getCohortName())
                         .setClassName(resCreateUserDto.getClassName())
                         .build())
                 .doOnNext(response -> {

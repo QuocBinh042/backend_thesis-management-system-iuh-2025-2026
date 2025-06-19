@@ -11,7 +11,9 @@ import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Service;
 import vn.fit.iuh.thesis_service.domain.Major;
+import vn.fit.iuh.thesis_service.dtos.request.MajorFindByFacultyIdRequest;
 import vn.fit.iuh.thesis_service.dtos.request.MajorRequest;
+import vn.fit.iuh.thesis_service.dtos.response.MajorFindByFacultyIdResponse;
 import vn.fit.iuh.thesis_service.dtos.response.FacultyResponse;
 import vn.fit.iuh.thesis_service.dtos.response.MajorResponse;
 import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
@@ -146,6 +148,11 @@ public class MajorServiceImpl implements MajorService {
     }
 
     @Override
+    public PaginationResponse<MajorResponse> search(String keyword, int page, int pageSize) {
+        return null;
+    }
+
+    @Override
     public PaginationResponse<MajorResponse> search(Boolean isActive,
                                                     String keyword,
                                                     String facultyId,
@@ -187,5 +194,29 @@ public class MajorServiceImpl implements MajorService {
         );
         log.info("Search majors result: total={}, page={}, size={}", total, page, pageSize);
         return response;
+    }
+
+    @Override
+    public List<MajorFindByFacultyIdResponse> findByFacultyId(String majorFindByFacultyIdRequest) {
+    List<Major> majors = majorRepository.findByFacultyIdAndActive(majorFindByFacultyIdRequest, true);
+    if (majors.isEmpty()) {
+        throw new ResourceNotFoundException("Major", "facultyId", majorFindByFacultyIdRequest);
+    }
+   majors.forEach(major -> System.out.println(major.getName()));
+    return majors.stream()
+            .map(majorMapper::toFindByFacultyIdResponse)
+            .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<MajorFindByFacultyIdResponse> findAllByFacultyId(String majorFindByFacultyIdRequest) {
+        List<Major> majors = majorRepository.findAllByFacultyId(majorFindByFacultyIdRequest);
+        if (majors.isEmpty()) {
+            throw new ResourceNotFoundException("Major", "facultyId", majorFindByFacultyIdRequest);
+        }
+        majors.forEach(major -> System.out.println(major.getName()));
+        return majors.stream()
+                .map(majorMapper::toFindByFacultyIdResponse)
+                .collect(Collectors.toList());
     }
 }

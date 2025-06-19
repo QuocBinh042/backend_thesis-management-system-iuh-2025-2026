@@ -6,10 +6,14 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vn.fit.iuh.thesis_service.constants.AppConstants;
+import vn.fit.iuh.thesis_service.dtos.request.MajorFindByFacultyIdRequest;
 import vn.fit.iuh.thesis_service.dtos.request.MajorRequest;
+import vn.fit.iuh.thesis_service.dtos.response.MajorFindByFacultyIdResponse;
 import vn.fit.iuh.thesis_service.dtos.response.MajorResponse;
 import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
 import vn.fit.iuh.thesis_service.services.MajorService;
+
+import java.util.List;
 
 /**
  * @author IUH Software Development Team
@@ -97,6 +101,21 @@ public class MajorController {
         log.info("Searching majors with isActive: {}, keyword: {}, facultyId: {}, facultyCode: {}, page: {}, size: {}",
                 isActive, keyword, facultyId, facultyCode, page, pageSize);
         return ResponseEntity.ok(majorService.search(isActive, keyword, facultyId, facultyCode, page, pageSize));
+    }
+
+    @GetMapping("/select-options/faculty/{facultyId}")
+    public ResponseEntity<List<MajorFindByFacultyIdResponse>> findByFacultyId(
+            @PathVariable String facultyId) {
+        log.info("Finding majors for faculty with id: {}", facultyId);
+        return ResponseEntity.ok(majorService.findByFacultyId(facultyId));
+    }
+
+
+    @GetMapping("/select-options/all/faculty/{facultyId}")
+    public ResponseEntity<List<MajorFindByFacultyIdResponse>> findAllByFacultyId(
+            @PathVariable String facultyId) {
+        log.info("Finding majors for faculty with id: {}", facultyId);
+        return ResponseEntity.ok(majorService.findAllByFacultyId(facultyId));
     }
 
 }

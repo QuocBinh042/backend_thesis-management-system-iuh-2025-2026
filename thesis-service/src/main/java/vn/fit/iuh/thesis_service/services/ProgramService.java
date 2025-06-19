@@ -4,6 +4,9 @@ import org.springframework.data.domain.Pageable;
 import vn.fit.iuh.thesis_service.dtos.request.ProgramRequest;
 import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.ProgramResponse;
+import vn.fit.iuh.thesis_service.dtos.response.ProgramSelectAllResponse;
+
+import java.util.List;
 
 /**
  * @author IUH Software Development Team
@@ -28,4 +31,8 @@ public interface ProgramService {
     PaginationResponse<ProgramResponse> findAll(int page, int pageSize);
 
     PaginationResponse<ProgramResponse> findByDegreeLevel(String degreeLevel, int page, int pageSize);
+
+    List<ProgramSelectAllResponse> findAllSelectAll();
+
+    List<ProgramSelectAllResponse> findAllBySelectAllAndMajorCode(String code);
 }

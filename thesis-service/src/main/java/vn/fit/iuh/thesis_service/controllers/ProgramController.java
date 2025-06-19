@@ -9,7 +9,10 @@ import vn.fit.iuh.thesis_service.constants.AppConstants;
 import vn.fit.iuh.thesis_service.dtos.request.ProgramRequest;
 import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.ProgramResponse;
+import vn.fit.iuh.thesis_service.dtos.response.ProgramSelectAllResponse;
 import vn.fit.iuh.thesis_service.services.ProgramService;
+
+import java.util.List;
 
 /**
  * @author IUH Software Development Team
@@ -61,4 +64,19 @@ public class ProgramController {
             @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
         return ResponseEntity.ok(programService.findByDegreeLevel(degreeLevel, page, pageSize));
     }
+
+
+    @GetMapping("/select-all")
+    public ResponseEntity<List<ProgramSelectAllResponse>> findAllSelectAll() {
+        return ResponseEntity.ok(programService.findAllSelectAll());
+    }
+
+    @GetMapping("/select-all/{majorCode}")
+    public ResponseEntity<List<ProgramSelectAllResponse>> findAllBySelectAllAndMajorCode(@PathVariable String majorCode) {
+        return ResponseEntity.ok(programService.findAllBySelectAllAndMajorCode(majorCode));
+    }
+
 }
+
+
+
