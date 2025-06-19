@@ -1,0 +1,33 @@
+package vn.fit.iuh.thesis_service.mappers;
+
+import org.mapstruct.*;
+import vn.fit.iuh.thesis_service.domain.Major;
+import vn.fit.iuh.thesis_service.dtos.request.MajorRequest;
+import vn.fit.iuh.thesis_service.dtos.response.MajorFindByFacultyIdResponse;
+import vn.fit.iuh.thesis_service.dtos.response.MajorResponse;
+
+/**
+ * @author IUH Software Development Team
+ * @version 1.0
+ * @file MajorMapper.java
+ * @date 6/11/2025 3:11 PM
+ * @project Thesis Management System
+ * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
+ * @since 1.0
+ */
+@Mapper(componentModel = "spring", uses = {DateTimeMapper.class})
+public interface MajorMapper {
+    @Mapping(target = "id", ignore = true)
+    Major toEntity(MajorRequest request);
+
+    @Mapping(target = "createdAt", source = "createdAt", qualifiedByName = "instantToLocalDateTime")
+    @Mapping(target = "updatedAt", source = "updatedAt", qualifiedByName = "instantToLocalDateTime")
+    MajorResponse toResponse(Major entity);
+
+    @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+    @Mapping(target = "id", ignore = true)
+    void updateEntity(@MappingTarget Major entity, MajorRequest request);
+
+    @Mapping(target = "isActive", source = "active")
+    MajorFindByFacultyIdResponse toFindByFacultyIdResponse(Major entity) ;
+}

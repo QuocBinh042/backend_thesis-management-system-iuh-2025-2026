@@ -1,0 +1,39 @@
+# https://artifacthub.io/packages/helm/bitnami/mysql
+
+1. helm install mysql oci://registry-1.docker.io/bitnamicharts/mysql
+2. helm install mysql oci://registry-1.docker.io/bitnamicharts/mysql -f values.yaml -n databases
+3. kubectl get pods -l app.kubernetes.io/instance=mysql -n databases
+4. kubectl exec -it mysql-primary-0 -n databases -- bash
+5. mysql -h localhost -uroot -p
+6. Password: sapassword
+7. Hoac: kubectl port-forward -n databases pod/mysql-0 3306:3306
+
+8. helm uninstall mysql -n databases
+
+Services:
+
+  echo Primary: mysql-primary.default.svc.cluster.local:3306
+  echo Secondary: mysql-secondary.default.svc.cluster.local:3306
+
+Execute the following to get the administrator credentials:
+
+  echo Username: root
+  MYSQL_ROOT_PASSWORD=$(kubectl get secret --namespace default mysql -o jsonpath="{.data.mysql-root-password}" | base64 -d)
+
+To connect to your database:
+
+  1. Run a pod that you can use as a client:
+
+      kubectl run mysql-client --rm --tty -i --restart='Never' --image  docker.io/bitnami/mysql:9.3.0-debian-12-r0 --namespace default --env MYSQL_ROOT_PASSWORD=$MYSQL_ROOT_PASSWORD --command -- bash
+
+  2. To connect to primary service (read/write):
+
+      mysql -h mysql-primary.default.svc.cluster.local -uroot -p"$MYSQL_ROOT_PASSWORD"
+
+  3. To connect to secondary service (read-only):
+
+      mysql -h mysql-secondary.default.svc.cluster.local -uroot -p"$MYSQL_ROOT_PASSWORD"
+
+WARNING: There are "resources" sections in the chart not set. Using "resourcesPreset" is not recommended for production. For production installations, please set the following values according to your workload needs:
+  - primary.resources
+  - secondary.resources

@@ -1,0 +1,206 @@
+package vn.iuh.fit.identity.handlers;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpCookie;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseCookie;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
+import org.springframework.stereotype.Component;
+import org.springframework.web.reactive.function.server.ServerRequest;
+import org.springframework.web.reactive.function.server.ServerResponse;
+import reactor.core.publisher.Mono;
+import vn.iuh.fit.identity.configurations.RequestValidator;
+import vn.iuh.fit.identity.domain.request.ReqSignInDTO;
+import vn.iuh.fit.identity.domain.response.ResRolesToPermissionsDTO;
+import vn.iuh.fit.identity.repositories.PermissionRepository;
+import vn.iuh.fit.identity.services.AuthService;
+import vn.iuh.fit.identity.utils.SecurityUtil;
+
+import java.time.Instant;
+import java.util.Map;
+
+/**
+ * @author IUH Software Development Team
+ * @version 1.0
+ * @file AuthHandler.java
+ * @date 5/7/2025 5:03 PM
+ * @project Thesis Management System
+ * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
+ * @since 1.0
+ */
+@Component
+@RequiredArgsConstructor
+@Slf4j
+public class AuthHandler {
+    private final RequestValidator validator;
+    private final AuthService authService;
+    private final PermissionRepository permissionRepository;
+    @Value("${spring.security.authentication.jwt.access-token-validity-in-seconds}")
+    private Long accessTokenValidityInSeconds;
+    @Value("${spring.security.authentication.jwt.refresh-token-validity-in-seconds}")
+    private Long refreshTokenValidityInSeconds;
+    private final SecurityUtil securityUtil;
+
+
+    public Mono<ServerResponse> homeController(ServerRequest request) {
+        return ServerResponse.ok().bodyValue("Hello Identity Service Reactive World from Software Development Team!");
+    }
+
+
+
+    public Mono<ServerResponse> signIn(ServerRequest request) {
+        return request.bodyToMono(ReqSignInDTO.class)
+                .flatMap(validator::validate)
+                .flatMap(authService::signIn)
+                .flatMap(resSignInDTO -> {
+                    ResponseCookie refreshToken = ResponseCookie.from("refresh_token", resSignInDTO.getRefreshToken())
+                            .httpOnly(true)
+                            .path("/")
+                            .secure(false)
+                            .maxAge(refreshTokenValidityInSeconds)
+                            .build();
+                    ResponseCookie accessCookie = ResponseCookie.from("access_token", resSignInDTO.getAccessToken())
+                            .httpOnly(true)
+                            .path("/")
+                            .secure(false)
+                            .maxAge(accessTokenValidityInSeconds)
+                            .build();
+
+
+                    return ServerResponse.ok()
+                            .cookie(refreshToken)
+                            .cookie(accessCookie)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .bodyValue(resSignInDTO);
+                })
+                .switchIfEmpty(ServerResponse.status(HttpStatus.BAD_REQUEST).build());
+    }
+
+    public Mono<ServerResponse> introspect(ServerRequest request) {
+        HttpCookie cookie = request.cookies().getFirst("access_token");
+        log.info("Introspecting token from cookie: {}", cookie);
+        String token = cookie != null ? cookie.getValue() : null;
+        log.info("Token extracted from cookie: {}", token);
+
+
+        return authService.introspect(token)
+                .flatMap(result -> ServerResponse.ok()
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .bodyValue(Map.of("valid", true)))
+                .onErrorResume(e -> {
+                    log.warn("Token introspection failed: {}", e.getMessage());
+                    return ServerResponse.status(HttpStatus.UNAUTHORIZED)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .bodyValue(Map.of(
+                                    "valid", false,
+                                    "code", 401,
+                                    "message", e.getMessage()
+                            ));
+                });
+    }
+
+
+    public Mono<ServerResponse> getAccount(ServerRequest request) {
+        return request.principal()
+                .cast(JwtAuthenticationToken.class)
+                .flatMap(token -> {
+                    Jwt jwt = token.getToken();
+                    String username = jwt.getSubject();
+                    Instant expiresAtInstant = jwt.getExpiresAt();
+                    Long expiresAtMillis = expiresAtInstant != null ? expiresAtInstant.toEpochMilli() : null;
+                    return authService.getAccount(username)
+                            .map(dto -> {
+                                dto.setExpiresAt(expiresAtMillis);
+                                return dto;
+                            })
+                            .flatMap(dto -> ServerResponse.ok().bodyValue(dto))
+                            .switchIfEmpty(ServerResponse.notFound().build());
+                });
+    }
+
+    public Mono<ServerResponse> signOut(ServerRequest request) {
+        return request.principal()
+                .cast(JwtAuthenticationToken.class)
+                .flatMap(token -> {
+                    Jwt jwt = token.getToken();
+                    String jti = jwt.getId();
+                    String sub = jwt.getSubject();
+                    Instant exp = jwt.getExpiresAt();
+
+                    if (jti == null || exp == null) {
+                        return ServerResponse.badRequest().bodyValue("Missing jti or exp in JWT");
+                    }
+
+                    return authService.signOut(jti, sub, exp)
+                            .then(ServerResponse.ok()
+                                    .cookie(ResponseCookie.from("session_token", "")
+                                            .httpOnly(true)
+                                            .secure(false)
+                                            .path("/")
+                                            .maxAge(0)
+                                            .build())
+                                    .contentType(MediaType.APPLICATION_JSON)
+                                    .bodyValue(Map.of("message", "Signed out successfully")));
+                });
+    }
+
+    public Mono<ServerResponse> refreshToken(ServerRequest request) {
+        return Mono.justOrEmpty(request.cookies().getFirst("refresh_token"))
+                .map(HttpCookie::getValue)
+                .switchIfEmpty(Mono.error(new RuntimeException("Refresh token not found in cookies")))
+                .flatMap(refreshToken -> {
+                    return securityUtil.checkToken(refreshToken)
+                            .flatMap(jwt -> {
+                                if (jwt == null || jwt.getId() == null || jwt.getSubject() == null || jwt.getExpiresAt() == null) {
+                                    return ServerResponse.badRequest().bodyValue("Invalid refresh token payload");
+                                }
+
+                                String jti = jwt.getId();
+                                String sub = jwt.getSubject();
+                                Instant exp = jwt.getExpiresAt();
+                                Instant now = Instant.now();
+//                                long secondsLeft = exp.getEpochSecond() - now.getEpochSecond();
+//
+//                                if (secondsLeft > 60) {
+//                                    return ServerResponse.badRequest()
+//                                            .bodyValue("Refresh token vẫn còn hiệu lực, chưa cần làm mới.");
+//                                }
+
+                                return authService.refreshToken(jti, sub, exp)
+                                        .flatMap(resSignInDTO -> {
+                                            ResponseCookie accessCookie = ResponseCookie.from("access_token", resSignInDTO.getAccessToken())
+                                                    .httpOnly(true)
+                                                    .path("/")
+                                                    .secure(false)
+                                                    .maxAge(accessTokenValidityInSeconds)
+                                                    .build();
+
+                                            ResponseCookie refreshCookie = ResponseCookie.from("refresh_token", resSignInDTO.getRefreshToken())
+                                                    .httpOnly(true)
+                                                    .path("/")
+                                                    .secure(false)
+                                                    .maxAge(refreshTokenValidityInSeconds)
+                                                    .build();
+
+                                            return ServerResponse.ok()
+                                                    .cookie(accessCookie)
+                                                    .cookie(refreshCookie)
+                                                    .contentType(MediaType.APPLICATION_JSON)
+                                                    .bodyValue(resSignInDTO);
+                                        });
+                            });
+                });
+    }
+
+    public Mono<ServerResponse> getRolesToPermissions(ServerRequest request) {
+        return ServerResponse.ok()
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(authService.getRolesToPermissions(), ResRolesToPermissionsDTO.class);
+    }
+
+
+}
