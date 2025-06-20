@@ -5,40 +5,41 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="8177103f-ab48-4f40-ba00-3e96e5a3de56" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/domain/ProgramEntry.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/ProgramEntryDto.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/8.10/checksums/checksums.lock" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/8.10/checksums/checksums.lock" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/8.10/executionHistory/executionHistory.lock" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/8.10/executionHistory/executionHistory.lock" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/8.10/fileHashes/fileHashes.lock" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/8.10/fileHashes/fileHashes.lock" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/buildOutputCleanup/buildOutputCleanup.lock" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/buildOutputCleanup/buildOutputCleanup.lock" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/gradle.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/gradle.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/modules.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/modules/api-gateway/01-backend-eureka.api-gateway.main.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules/api-gateway/01-backend-eureka.api-gateway.main.iml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/modules/api-gateway/01-backend-eureka.api-gateway.test.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules/api-gateway/01-backend-eureka.api-gateway.test.iml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/modules/api-gateway/vn.iuh.fit.01-backend-eureka.api-gateway.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules/api-gateway/vn.iuh.fit.01-backend-eureka.api-gateway.iml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/modules/common-library/vn.iuh.fit.01-backend-eureka.common-library.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules/common-library/vn.iuh.fit.01-backend-eureka.common-library.iml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/modules/common-library/vn.iuh.fit.01-backend-eureka.common-library.main.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules/common-library/vn.iuh.fit.01-backend-eureka.common-library.main.iml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/modules/common-library/vn.iuh.fit.01-backend-eureka.common-library.test.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules/common-library/vn.iuh.fit.01-backend-eureka.common-library.test.iml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/modules/file-service/vn.iuh.fit.01-backend-eureka.file-service.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules/file-service/vn.iuh.fit.01-backend-eureka.file-service.iml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/modules/file-service/vn.iuh.fit.01-backend-eureka.file-service.main.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules/file-service/vn.iuh.fit.01-backend-eureka.file-service.main.iml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/modules/file-service/vn.iuh.fit.01-backend-eureka.file-service.test.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules/file-service/vn.iuh.fit.01-backend-eureka.file-service.test.iml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/modules/identity-service/vn.iuh.fit.01-backend-eureka.identity-service.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules/identity-service/vn.iuh.fit.01-backend-eureka.identity-service.iml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/modules/identity-service/vn.iuh.fit.01-backend-eureka.identity-service.main.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules/identity-service/vn.iuh.fit.01-backend-eureka.identity-service.main.iml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/modules/identity-service/vn.iuh.fit.01-backend-eureka.identity-service.test.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules/identity-service/vn.iuh.fit.01-backend-eureka.identity-service.test.iml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/modules/notification-service/vn.iuh.fit.01-backend-eureka.notification-service.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules/notification-service/vn.iuh.fit.01-backend-eureka.notification-service.iml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/modules/notification-service/vn.iuh.fit.01-backend-eureka.notification-service.main.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules/notification-service/vn.iuh.fit.01-backend-eureka.notification-service.main.iml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/modules/notification-service/vn.iuh.fit.01-backend-eureka.notification-service.test.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules/notification-service/vn.iuh.fit.01-backend-eureka.notification-service.test.iml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/modules/service-registry/01-backend-eureka.service-registry.main.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules/service-registry/01-backend-eureka.service-registry.main.iml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/modules/service-registry/01-backend-eureka.service-registry.test.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules/service-registry/01-backend-eureka.service-registry.test.iml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/modules/service-registry/vn.iuh.fit.01-backend-eureka.service-registry.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules/service-registry/vn.iuh.fit.01-backend-eureka.service-registry.iml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/modules/thesis-management-system-iuh-2025-2026.01-backend-eureka.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules/thesis-management-system-iuh-2025-2026.01-backend-eureka.iml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/modules/thesis-service/vn.fit.iuh.01-backend-eureka.thesis-service.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules/thesis-service/vn.fit.iuh.01-backend-eureka.thesis-service.iml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/modules/thesis-service/vn.fit.iuh.01-backend-eureka.thesis-service.main.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules/thesis-service/vn.fit.iuh.01-backend-eureka.thesis-service.main.iml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/modules/thesis-service/vn.fit.iuh.01-backend-eureka.thesis-service.test.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules/thesis-service/vn.fit.iuh.01-backend-eureka.thesis-service.test.iml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/api-gateway/src/main/resources/rebel.xml" beforeDir="false" afterPath="$PROJECT_DIR$/api-gateway/src/main/resources/rebel.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common-library/src/main/resources/rebel.xml" beforeDir="false" afterPath="$PROJECT_DIR$/common-library/src/main/resources/rebel.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/file-service/src/main/resources/rebel.xml" beforeDir="false" afterPath="$PROJECT_DIR$/file-service/src/main/resources/rebel.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/identity-service/src/main/resources/rebel.xml" beforeDir="false" afterPath="$PROJECT_DIR$/identity-service/src/main/resources/rebel.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/notification-service/src/main/resources/rebel.xml" beforeDir="false" afterPath="$PROJECT_DIR$/notification-service/src/main/resources/rebel.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/service-registry/src/main/resources/rebel.xml" beforeDir="false" afterPath="$PROJECT_DIR$/service-registry/src/main/resources/rebel.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/resources/rebel.xml" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/resources/rebel.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/configurations/initializers/CohortInitializer.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/configurations/initializers/CohortInitializer.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/configurations/initializers/ProgramInitializer.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/configurations/initializers/ProgramInitializer.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/controllers/CohortController.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/controllers/CohortController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/domain/Cohort.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/domain/Cohort.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/domain/ProgramVersion.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/domain/ProgramVersion.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/request/CohortRequest.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/request/CohortRequest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/response/CohortResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/response/CohortResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/repositories/CohortRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/repositories/CohortRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/repositories/ProgramRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/repositories/ProgramRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/services/CohortService.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/services/CohortService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/services/impl/CohortServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/services/impl/CohortServiceImpl.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
     <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="CompilerWorkspaceConfiguration">
+    <option name="MAKE_PROJECT_ON_SAVE" value="true" />
   </component>
   <component name="ExternalProjectsData">
     <projectState path="$PROJECT_DIR$">
@@ -48,6 +49,12 @@
   <component name="ExternalProjectsManager">
     <system id="GRADLE">
       <state>
+        <task path="$PROJECT_DIR$">
+          <activation />
+        </task>
+        <task path="$PROJECT_DIR$/thesis-service">
+          <activation />
+        </task>
         <projects_view>
           <tree_state>
             <expand>
@@ -62,44 +69,139 @@
       </state>
     </system>
   </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="Class" />
+      </list>
+    </option>
+  </component>
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
-  <component name="KubernetesApiPersistence"><![CDATA[{}]]></component>
-  <component name="KubernetesApiProvider"><![CDATA[{
-  "isMigrated": true
-}]]></component>
-  <component name="ProjectColorInfo"><![CDATA[{
-  "associatedIndex": 3
-}]]></component>
+  <component name="JRebelWorkspace">
+    <option name="jrebelEnabledAutocompile" value="true" />
+  </component>
+  <component name="KubernetesApiPersistence">{}</component>
+  <component name="KubernetesApiProvider">{
+  &quot;isMigrated&quot;: true
+}</component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 3
+}</component>
   <component name="ProjectId" id="2yiCg6q97boxnfKyivij9EZDuPH" />
   <component name="ProjectViewState">
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "ModuleVcsDetector.initialDetectionPerformed": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "git-widget-placeholder": "develop",
-    "last_opened_file_path": "D:/thesis-management-system-iuh-2025-2026/01-backend-eureka",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "run.configurations.included.in.services": "true",
-    "settings.editor.selected.configurable": "com.zeroturnaround.javarebel.idea.plugin.settings.StatisticsConfigurable",
-    "vue.rearranger.settings.migration": "true"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;Gradle.01-backend-eureka:thesis-service [build].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.01-backend-eureka:thesis-service [clean].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.01-backend-eureka:thesis-service [jar].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.Build 01-backend-eureka.executor&quot;: &quot;Run&quot;,
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;RequestMappingsPanelOrder0&quot;: &quot;0&quot;,
+    &quot;RequestMappingsPanelOrder1&quot;: &quot;1&quot;,
+    &quot;RequestMappingsPanelWidth0&quot;: &quot;75&quot;,
+    &quot;RequestMappingsPanelWidth1&quot;: &quot;75&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;Spring Boot.ApiGatewayApplication.executor&quot;: &quot;JRebel Executor&quot;,
+    &quot;Spring Boot.FileServiceApplication.executor&quot;: &quot;Run&quot;,
+    &quot;Spring Boot.IdentityServiceApplication.executor&quot;: &quot;JRebel Executor&quot;,
+    &quot;Spring Boot.NotificationApplication.executor&quot;: &quot;Run&quot;,
+    &quot;Spring Boot.ServiceRegistryApplication.executor&quot;: &quot;JRebel Executor&quot;,
+    &quot;Spring Boot.ThesisApplication.executor&quot;: &quot;JRebel Executor&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;develop&quot;,
+    &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;D:/KhoaLuanTotNghiep/SourceCode/thesis-management-system-iuh-2025-2026/01-backend-eureka&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;project.structure.last.edited&quot;: &quot;Modules&quot;,
+    &quot;project.structure.proportion&quot;: &quot;0.15&quot;,
+    &quot;project.structure.side.proportion&quot;: &quot;0.4361335&quot;,
+    &quot;run.configurations.included.in.services&quot;: &quot;true&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;profiler.calltree.filter&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   }
-}]]></component>
+}</component>
   <component name="RebelAgentSelection">
     <selection>jr</selection>
   </component>
-  <component name="RunManager" selected="Spring Boot.ApiGatewayApplication">
+  <component name="RunManager" selected="Spring Boot.ThesisApplication">
+    <configuration name="01-backend-eureka:thesis-service [build]" type="GradleRunConfiguration" factoryName="Gradle" temporary="true">
+      <ExternalSystemSettings>
+        <option name="executionName" />
+        <option name="externalProjectPath" value="$PROJECT_DIR$/thesis-service" />
+        <option name="externalSystemIdString" value="GRADLE" />
+        <option name="scriptParameters" />
+        <option name="taskDescriptions">
+          <list />
+        </option>
+        <option name="taskNames">
+          <list>
+            <option value="build" />
+          </list>
+        </option>
+        <option name="vmOptions" />
+      </ExternalSystemSettings>
+      <ExternalSystemDebugServerProcess>true</ExternalSystemDebugServerProcess>
+      <ExternalSystemReattachDebugProcess>true</ExternalSystemReattachDebugProcess>
+      <DebugAllEnabled>false</DebugAllEnabled>
+      <RunAsTest>false</RunAsTest>
+      <method v="2" />
+    </configuration>
+    <configuration name="01-backend-eureka:thesis-service [clean]" type="GradleRunConfiguration" factoryName="Gradle" temporary="true">
+      <ExternalSystemSettings>
+        <option name="executionName" />
+        <option name="externalProjectPath" value="$PROJECT_DIR$/thesis-service" />
+        <option name="externalSystemIdString" value="GRADLE" />
+        <option name="scriptParameters" />
+        <option name="taskDescriptions">
+          <list />
+        </option>
+        <option name="taskNames">
+          <list>
+            <option value="clean" />
+          </list>
+        </option>
+        <option name="vmOptions" />
+      </ExternalSystemSettings>
+      <ExternalSystemDebugServerProcess>true</ExternalSystemDebugServerProcess>
+      <ExternalSystemReattachDebugProcess>true</ExternalSystemReattachDebugProcess>
+      <DebugAllEnabled>false</DebugAllEnabled>
+      <RunAsTest>false</RunAsTest>
+      <method v="2" />
+    </configuration>
+    <configuration name="01-backend-eureka:thesis-service [jar]" type="GradleRunConfiguration" factoryName="Gradle" temporary="true">
+      <ExternalSystemSettings>
+        <option name="executionName" />
+        <option name="externalProjectPath" value="$PROJECT_DIR$/thesis-service" />
+        <option name="externalSystemIdString" value="GRADLE" />
+        <option name="scriptParameters" />
+        <option name="taskDescriptions">
+          <list />
+        </option>
+        <option name="taskNames">
+          <list>
+            <option value="jar" />
+          </list>
+        </option>
+        <option name="vmOptions" />
+      </ExternalSystemSettings>
+      <ExternalSystemDebugServerProcess>true</ExternalSystemDebugServerProcess>
+      <ExternalSystemReattachDebugProcess>true</ExternalSystemReattachDebugProcess>
+      <DebugAllEnabled>false</DebugAllEnabled>
+      <RunAsTest>false</RunAsTest>
+      <method v="2" />
+    </configuration>
     <configuration name="ApiGatewayApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
+      <option name="FRAME_DEACTIVATION_UPDATE_POLICY" value="UpdateClassesAndResources" />
       <module name="01-backend-eureka.api-gateway.main" />
       <option name="SPRING_BOOT_MAIN_CLASS" value="vn.iuh.fit.api_gateway.ApiGatewayApplication" />
       <method v="2">
@@ -107,27 +209,31 @@
       </method>
     </configuration>
     <configuration name="FileServiceApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
-      <module name="vn.iuh.fit.01-backend-eureka.file-service.main" />
+      <option name="FRAME_DEACTIVATION_UPDATE_POLICY" value="UpdateClassesAndResources" />
+      <module name="01-backend-eureka.file-service.main" />
       <option name="SPRING_BOOT_MAIN_CLASS" value="vn.iuh.fit.file.FileServiceApplication" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
     </configuration>
     <configuration name="IdentityServiceApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
-      <module name="vn.iuh.fit.01-backend-eureka.identity-service.main" />
+      <option name="FRAME_DEACTIVATION_UPDATE_POLICY" value="UpdateClassesAndResources" />
+      <module name="01-backend-eureka.identity-service.main" />
       <option name="SPRING_BOOT_MAIN_CLASS" value="vn.iuh.fit.identity.IdentityServiceApplication" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
     </configuration>
     <configuration name="NotificationApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
-      <module name="vn.iuh.fit.01-backend-eureka.notification-service.main" />
+      <option name="FRAME_DEACTIVATION_UPDATE_POLICY" value="UpdateClassesAndResources" />
+      <module name="01-backend-eureka.notification-service.main" />
       <option name="SPRING_BOOT_MAIN_CLASS" value="vn.iuh.fit.notification_service.NotificationApplication" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
     </configuration>
     <configuration name="ServiceRegistryApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
+      <option name="FRAME_DEACTIVATION_UPDATE_POLICY" value="UpdateClassesAndResources" />
       <module name="01-backend-eureka.service-registry.main" />
       <option name="SPRING_BOOT_MAIN_CLASS" value="vn.iuh.fit.service_registry.ServiceRegistryApplication" />
       <method v="2">
@@ -135,12 +241,31 @@
       </method>
     </configuration>
     <configuration name="ThesisApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
-      <module name="vn.fit.iuh.01-backend-eureka.thesis-service.main" />
+      <option name="FRAME_DEACTIVATION_UPDATE_POLICY" value="UpdateClassesAndResources" />
+      <module name="01-backend-eureka.thesis-service.main" />
       <option name="SPRING_BOOT_MAIN_CLASS" value="vn.fit.iuh.thesis_service.ThesisApplication" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
     </configuration>
+    <list>
+      <item itemvalue="Gradle.01-backend-eureka:thesis-service [build]" />
+      <item itemvalue="Gradle.01-backend-eureka:thesis-service [clean]" />
+      <item itemvalue="Gradle.01-backend-eureka:thesis-service [jar]" />
+      <item itemvalue="Spring Boot.ApiGatewayApplication" />
+      <item itemvalue="Spring Boot.FileServiceApplication" />
+      <item itemvalue="Spring Boot.IdentityServiceApplication" />
+      <item itemvalue="Spring Boot.NotificationApplication" />
+      <item itemvalue="Spring Boot.ServiceRegistryApplication" />
+      <item itemvalue="Spring Boot.ThesisApplication" />
+    </list>
+    <recent_temporary>
+      <list>
+        <item itemvalue="Gradle.01-backend-eureka:thesis-service [build]" />
+        <item itemvalue="Gradle.01-backend-eureka:thesis-service [clean]" />
+        <item itemvalue="Gradle.01-backend-eureka:thesis-service [jar]" />
+      </list>
+    </recent_temporary>
   </component>
   <component name="SharedIndexes">
     <attachedChunks>
@@ -157,11 +282,19 @@
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
       <updated>1750308115598</updated>
-      <workItem from="1750308117191" duration="312000" />
+      <workItem from="1750308117191" duration="12177000" />
+      <workItem from="1750332383681" duration="1369000" />
+      <workItem from="1750333822453" duration="370000" />
+      <workItem from="1750334376818" duration="911000" />
+      <workItem from="1750395675039" duration="127000" />
     </task>
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
+  </component>
+  <component name="XSLT-Support.FileAssociations.UIState">
+    <expand />
+    <select />
   </component>
 </project>
