@@ -19,7 +19,6 @@ import java.util.Optional;
  * @since 1.0
  */
 public interface CohortRepository extends MongoRepository<Cohort, String> {
-    Page<Cohort> findByProgramVersionId(String programVersionId, Pageable pageable);
 
     Page<Cohort> findByIntakeYear(Integer intakeYear, Pageable pageable);
 

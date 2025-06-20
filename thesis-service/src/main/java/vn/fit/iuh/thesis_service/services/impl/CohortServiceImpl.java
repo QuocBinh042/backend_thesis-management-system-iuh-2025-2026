@@ -1,6 +1,7 @@
 package vn.fit.iuh.thesis_service.services.impl;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -27,9 +28,11 @@ import java.util.Optional;
  * @since 1.0
  */
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class CohortServiceImpl implements CohortService {
+
     private final CohortRepository cohortRepository;
     private final CohortMapper cohortMapper;
     private final PaginationService paginationService;
@@ -37,7 +40,10 @@ public class CohortServiceImpl implements CohortService {
     @Override
     public CohortResponse create(CohortRequest request) {
         Cohort entity = cohortMapper.toEntity(request);
-        return cohortMapper.toResponse(cohortRepository.save(entity));
+        Cohort saved = cohortRepository.save(entity);
+        CohortResponse response = cohortMapper.toResponse(saved);
+        log.info("Created cohort with id: {}, name: {}", response.getId(), response.getName());
+        return response;
     }
 
     @Override
@@ -46,19 +52,25 @@ public class CohortServiceImpl implements CohortService {
                 .orElseThrow(() -> new RuntimeException("Cohort not found"));
         Cohort updated = cohortMapper.toEntity(request);
         updated.setId(id);
-        return cohortMapper.toResponse(cohortRepository.save(updated));
+        Cohort saved = cohortRepository.save(updated);
+        CohortResponse response = cohortMapper.toResponse(saved);
+        log.info("Updated cohort with id: {}, name: {}", response.getId(), response.getName());
+        return response;
     }
 
     @Override
     public void delete(String id) {
         cohortRepository.deleteById(id);
+        log.info("Deleted cohort with id: {}", id);
     }
 
     @Override
     public CohortResponse findById(String id) {
-        return cohortRepository.findById(id)
-                .map(cohortMapper::toResponse)
+        Cohort cohort = cohortRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Cohort not found"));
+        CohortResponse response = cohortMapper.toResponse(cohort);
+        log.info("Found cohort with id: {}, name: {}", response.getId(), response.getName());
+        return response;
     }
 
     @Override
@@ -66,14 +78,7 @@ public class CohortServiceImpl implements CohortService {
         Pageable pageable = paginationService.createPageable(page, pageSize);
         Page<CohortResponse> cohortPage = cohortRepository.findAll(pageable)
                 .map(cohortMapper::toResponse);
-        return paginationService.paginate(cohortPage);
-    }
-
-    @Override
-    public PaginationResponse<CohortResponse> findByProgramVersionId(String programVersionId, int page, int pageSize) {
-        Pageable pageable = paginationService.createPageable(page, pageSize);
-        Page<CohortResponse> cohortPage = cohortRepository.findByProgramVersionId(programVersionId, pageable)
-                .map(cohortMapper::toResponse);
+        log.info("Fetched {} cohorts (page {}, size {})", cohortPage.getTotalElements(), page, pageSize);
         return paginationService.paginate(cohortPage);
     }
 
@@ -82,6 +87,7 @@ public class CohortServiceImpl implements CohortService {
         Pageable pageable = paginationService.createPageable(page, pageSize);
         Page<CohortResponse> cohortPage = cohortRepository.findByIntakeYear(intakeYear, pageable)
                 .map(cohortMapper::toResponse);
+        log.info("Found {} cohorts with intakeYear: {}", cohortPage.getTotalElements(), intakeYear);
         return paginationService.paginate(cohortPage);
     }
 
@@ -90,9 +96,11 @@ public class CohortServiceImpl implements CohortService {
         Optional<Cohort> cohortOptional = cohortRepository.findByName(request.getName());
         if (cohortOptional.isPresent()) {
             Cohort cohort = cohortOptional.get();
-            return cohortMapper.toResponseFindByName(cohort);
+            CohortFindByNameResponse response = cohortMapper.toResponseFindByName(cohort);
+            log.info("Found cohort with name: {}, id: {}", response.getName(), response.getId());
+            return response;
         } else {
             throw new RuntimeException("Cohort not found with name: " + request.getName());
         }
     }
-} 
+}

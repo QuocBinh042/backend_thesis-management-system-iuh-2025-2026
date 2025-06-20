@@ -32,28 +32,33 @@ public class CohortInitializer {
 
         List<Cohort> cohorts = List.of(
                 Cohort.builder()
-                        .id("cohort-master-research-2025")
-                        .programVersionId("ver-master-research-01")
+                        .id("cohort-master-2025")
                         .name("2022-2024")
                         .intakeYear(2022)
                         .graduationYear(2024)
-                        .milestoneConfig(milestoneMasterResearch)
+                        .programEntries(List.of(
+                                ProgramEntry.builder()
+                                        .programVersionId("ver-master-application-01")
+                                        .milestoneConfig(milestoneMasterApplication)
+                                        .build(),
+                                ProgramEntry.builder()
+                                        .programVersionId("ver-master-research-01")
+                                        .milestoneConfig(milestoneMasterResearch)
+                                        .build()
+                        ))
                         .build(),
-                Cohort.builder()
-                        .id("cohort-master-application-2025")
-                        .programVersionId("ver-master-application-01")
-                        .name("2022-2024")
-                        .intakeYear(2022)
-                        .graduationYear(2024)
-                        .milestoneConfig(milestoneMasterApplication)
-                        .build(),
+
                 Cohort.builder()
                         .id("cohort-doctoral-2025")
-                        .programVersionId("ver-doctoral-01")
-                        .name("2025ad-2029")
+                        .name("2025-2029")
                         .intakeYear(2025)
                         .graduationYear(2029)
-                        .milestoneConfig(milestoneDoctoral)
+                        .programEntries(List.of(
+                                ProgramEntry.builder()
+                                        .programVersionId("ver-doctoral-01")
+                                        .milestoneConfig(milestoneDoctoral)
+                                        .build()
+                        ))
                         .build()
         );
 
@@ -69,7 +74,6 @@ public class CohortInitializer {
                 .appliesTo(appliesTo)
                 .build();
     }
-
 
     private MilestoneConfig createMilestoneConfigForMasterResearch() {
         MilestoneConfig config = new MilestoneConfig();
@@ -220,6 +224,4 @@ public class CohortInitializer {
 
         return config;
     }
-
-
 }
