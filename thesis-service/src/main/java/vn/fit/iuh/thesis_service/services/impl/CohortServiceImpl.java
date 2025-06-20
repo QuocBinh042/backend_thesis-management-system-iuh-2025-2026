@@ -3,11 +3,17 @@ package vn.fit.iuh.thesis_service.services.impl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Service;
+import vn.fit.iuh.thesis_service.constants.enums.CohortStatus;
+import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
 import vn.fit.iuh.thesis_service.domain.Cohort;
 import vn.fit.iuh.thesis_service.domain.Program;
-import vn.fit.iuh.thesis_service.domain.ProgramEntry;
+import vn.fit.iuh.thesis_service.domain.value.ProgramEntry;
 import vn.fit.iuh.thesis_service.domain.ProgramVersion;
 import vn.fit.iuh.thesis_service.dtos.request.CohortFindByNameRequest;
 import vn.fit.iuh.thesis_service.dtos.request.CohortRequest;
@@ -19,6 +25,8 @@ import vn.fit.iuh.thesis_service.repositories.ProgramVersionRepository;
 import vn.fit.iuh.thesis_service.services.CohortService;
 import vn.fit.iuh.thesis_service.services.PaginationService;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -41,6 +49,7 @@ public class CohortServiceImpl implements CohortService {
     private final PaginationService paginationService;
     private final ProgramVersionRepository programVersionRepository;
     private final ProgramRepository programRepository;
+    private final MongoTemplate mongo;
 
     @Override
     public CohortResponse create(CohortRequest request) {
@@ -115,17 +124,14 @@ public class CohortServiceImpl implements CohortService {
     public ProgramFindByCohortResponse findByProgramByCohortId(String cohortId) {
         Cohort cohort = cohortRepository.findById(cohortId)
                 .orElseThrow(() -> new RuntimeException("Cohort not found with id: " + cohortId));
-        log.info("Cohort found with id: {}", cohortId);
 
         ProgramEntry entry = cohort.getProgramEntries().stream()
                 .findFirst()
                 .orElseThrow(() -> new RuntimeException("No program entry for cohort id: " + cohortId));
         String programVersionId = entry.getProgramVersionId();
-        log.info("ProgramVersion id from cohort: {}", programVersionId);
 
         ProgramVersion programVersion = programVersionRepository.findById(programVersionId)
                 .orElseThrow(() -> new RuntimeException("ProgramVersion not found with id: " + programVersionId));
-        log.info("ProgramVersion found with id: {}", programVersionId);
 
         if (!programVersion.isActive()) {
             throw new RuntimeException("Program version is not active: " + programVersionId);
@@ -146,6 +152,65 @@ public class CohortServiceImpl implements CohortService {
         log.info("ProgramFindByCohortResponse ready for cohortId: {}", cohortId);
 
         return response;
+    }
+    @Override
+    public PaginationResponse<CohortResponse> search(
+            Integer intakeFrom,
+            Integer intakeTo,
+            DegreeLevel degreeLevel,
+            CohortStatus status,
+            int page,
+            int pageSize
+    ) {
+        List<Criteria> crits = new ArrayList<>();
+
+        if (intakeFrom != null) {
+            crits.add(Criteria.where("intake_year").gte(intakeFrom));
+        }
+        if (intakeTo != null) {
+            crits.add(Criteria.where("intake_year").lte(intakeTo));
+        }
+
+        if (degreeLevel != null) {
+            List<ProgramVersion> programVersionByDegreeLevel =
+                    programVersionRepository.findProgramVersionByDegreeLevel(degreeLevel);
+            log.info("Found versions for {}: {}", degreeLevel, programVersionByDegreeLevel);
+
+            List<String> versionIds = programVersionByDegreeLevel.stream()
+                    .map(ProgramVersion::getId)
+                    .toList();
+
+            if (!versionIds.isEmpty()) {
+                crits.add(
+                        Criteria.where("program_entries.program_version_id")
+                                .in(versionIds)
+                );
+            }
+        }
+
+        if (status != null) {
+            crits.add(Criteria.where("status").is(status));
+        }
+
+        Query q = new Query();
+        if (!crits.isEmpty()) {
+            q.addCriteria(new Criteria().andOperator(crits.toArray(new Criteria[0])));
+        }
+
+        long total = mongo.count(q, Cohort.class);
+
+        Pageable pageable = paginationService.createPageable(page, pageSize);
+        q.with(pageable);
+
+        List<Cohort> list = mongo.find(q, Cohort.class);
+        Page<Cohort> pageCohorts = new PageImpl<>(list, pageable, total);
+
+        PaginationResponse<CohortResponse> resp = paginationService.paginate(
+                pageCohorts.map(cohortMapper::toResponse)
+        );
+
+        log.info("Search cohorts result: total={}, page={}, size={}", total, page, pageSize);
+        return resp;
     }
 
 } 

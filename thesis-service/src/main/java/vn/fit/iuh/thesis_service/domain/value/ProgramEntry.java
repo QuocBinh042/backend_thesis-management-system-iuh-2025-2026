@@ -1,9 +1,8 @@
-package vn.fit.iuh.thesis_service.domain;
+package vn.fit.iuh.thesis_service.domain.value;
 
 import lombok.*;
 import org.springframework.data.mongodb.core.index.CompoundIndex;
 import org.springframework.data.mongodb.core.mapping.Field;
-import vn.fit.iuh.thesis_service.domain.value.MilestoneConfig;
 
 /**
  * @author IUH Software Development Team

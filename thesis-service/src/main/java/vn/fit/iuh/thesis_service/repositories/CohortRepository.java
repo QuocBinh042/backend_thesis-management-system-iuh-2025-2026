@@ -24,5 +24,4 @@ public interface CohortRepository extends MongoRepository<Cohort, String> {
 
     Optional<Cohort> findByName(String name);
 
-
 }

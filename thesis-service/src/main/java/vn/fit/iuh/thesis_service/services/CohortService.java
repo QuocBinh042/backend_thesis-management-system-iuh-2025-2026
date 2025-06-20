@@ -1,5 +1,7 @@
 package vn.fit.iuh.thesis_service.services;
 
+import vn.fit.iuh.thesis_service.constants.enums.CohortStatus;
+import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
 import vn.fit.iuh.thesis_service.dtos.request.CohortFindByNameRequest;
 import vn.fit.iuh.thesis_service.dtos.request.CohortRequest;
 import vn.fit.iuh.thesis_service.dtos.response.CohortFindByNameResponse;
@@ -34,4 +36,13 @@ public interface CohortService {
     CohortFindByNameResponse findByName(CohortFindByNameRequest request);
 
     ProgramFindByCohortResponse findByProgramByCohortId(String cohortId);
+
+    PaginationResponse<CohortResponse> search(
+            Integer intakeFrom,
+            Integer intakeTo,
+            DegreeLevel degreeLevel,
+            CohortStatus status,
+            int page,
+            int pageSize
+    );
 }

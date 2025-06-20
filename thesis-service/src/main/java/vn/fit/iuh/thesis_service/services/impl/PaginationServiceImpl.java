@@ -22,29 +22,40 @@ import java.util.List;
 public class PaginationServiceImpl implements PaginationService {
 
     @Override
-    public  <T> PaginationResponse<T> paginate(List<T> items, int page, int pageSize) {
+    public <T> PaginationResponse<T> paginate(List<T> items, int page, int pageSize) {
         int totalItems = items.size();
-        int totalPages = (int) Math.ceil((double) totalItems / pageSize);
-
-        if (page > totalPages) {
-            page = totalPages;
+        if (pageSize <= 0) {
+            // Trường hợp không phân trang (pageSize <= 0), trả về toàn bộ
+            return new PaginationResponse<>(items, totalItems, 1, 1, totalItems);
         }
 
-        int fromIndex = Math.min((page - 1) * pageSize, totalItems);
-        int toIndex = Math.min(page * pageSize, totalItems);
+        int totalPages = (int) Math.ceil((double) totalItems / pageSize);
+        int pageNumber = Math.max(1, Math.min(page, totalPages));
+        int fromIndex  = (pageNumber - 1) * pageSize;
+        int toIndex    = Math.min(fromIndex + pageSize, totalItems);
+        List<T> slice  = items.subList(fromIndex, toIndex);
 
-        List<T> paginatedItems = items.subList(fromIndex, toIndex);
-
-        return new PaginationResponse<>(paginatedItems, totalItems, totalPages, page, pageSize);
+        return new PaginationResponse<>(slice, totalItems, totalPages, pageNumber, pageSize);
     }
 
     @Override
     public <T> PaginationResponse<T> paginate(Page<T> page) {
-        return new PaginationResponse<>(page.getContent(), page.getTotalElements(), page.getTotalPages(), page.getNumber() + 1, page.getSize());
+        List<T> content     = page.getContent();
+        long totalItems     = page.getTotalElements();
+        int totalPages      = page.getTotalPages();
+        int pageNumber      = page.getNumber() + 1; // Spring's page index bắt đầu từ 0
+        int effectiveSize   = page.getSize();
+
+        return new PaginationResponse<>(content, totalItems, totalPages, pageNumber, effectiveSize);
     }
 
     @Override
-    public  Pageable createPageable(int page, int pageSize) {
-        return PageRequest.of(page - 1, pageSize);
+    public Pageable createPageable(int page, int pageSize) {
+        if (pageSize <= 0) {
+            return Pageable.unpaged();
+        }
+        int pageIndex = Math.max(0, page - 1);
+        return PageRequest.of(pageIndex, pageSize);
     }
 }
+

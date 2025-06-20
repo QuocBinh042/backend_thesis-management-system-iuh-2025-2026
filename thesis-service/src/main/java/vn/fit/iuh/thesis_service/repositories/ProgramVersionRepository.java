@@ -4,6 +4,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.stereotype.Repository;
+import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
 import vn.fit.iuh.thesis_service.domain.ProgramVersion;
 
 import java.util.List;
@@ -23,4 +24,5 @@ public interface ProgramVersionRepository extends MongoRepository<ProgramVersion
     Page<ProgramVersion> findByIsActive(boolean isActive, Pageable pageable);
     List<ProgramVersion> findByProgramIdAndIsActive(String programId, boolean isActive);
     boolean existsByNameAndProgramId(String name, String programId);
+    List<ProgramVersion> findProgramVersionByDegreeLevel(DegreeLevel degreeLevel);
 }

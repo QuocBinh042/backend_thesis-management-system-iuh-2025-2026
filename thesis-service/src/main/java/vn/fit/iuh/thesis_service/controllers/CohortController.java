@@ -15,6 +15,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vn.fit.iuh.thesis_service.constants.AppConstants;
+import vn.fit.iuh.thesis_service.constants.enums.CohortStatus;
+import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
 import vn.fit.iuh.thesis_service.dtos.request.CohortRequest;
 import vn.fit.iuh.thesis_service.dtos.response.CohortResponse;
 import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
@@ -72,11 +74,26 @@ public class CohortController {
         return ResponseEntity.ok(cohortService.findByIntakeYear(intakeYear, page, pageSize));
     }
 
-
-    @GetMapping("/findByProgramByCohortId/{cohortId}")
-    public ResponseEntity<ProgramFindByCohortResponse> findByProgramByCohortId(@PathVariable String cohortId) {
+    @GetMapping("/{cohortId}/programs")
+    public ResponseEntity<ProgramFindByCohortResponse> getProgramsByCohortId(@PathVariable String cohortId) {
+        log.info("Fetching programs of cohortId: {}", cohortId);
         return ResponseEntity.ok(cohortService.findByProgramByCohortId(cohortId));
     }
 
-
+    @GetMapping("/search")
+    public ResponseEntity<PaginationResponse<CohortResponse>> search(
+            @RequestParam(required = false) Integer intakeFrom,
+            @RequestParam(required = false) Integer intakeTo,
+            @RequestParam(required = false) DegreeLevel degreeLevel,
+            @RequestParam(required = false) CohortStatus status,
+            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(defaultValue = AppConstants.PAGE_SIZE)   int pageSize
+    ) {
+        log.info("Searching cohorts: intakeFrom={}, intakeTo={}, degreeLevel={}, status={}, page={}, size={}",
+                intakeFrom, intakeTo, degreeLevel, status, page, pageSize);
+        var result = cohortService.search(
+                intakeFrom, intakeTo, degreeLevel, status, page, pageSize
+        );
+        return ResponseEntity.ok(result);
+    }
 }

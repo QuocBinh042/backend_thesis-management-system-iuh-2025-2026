@@ -2,11 +2,10 @@ package vn.fit.iuh.thesis_service.domain;
 
 import lombok.*;
 import org.springframework.data.annotation.Id;
-import org.springframework.data.mongodb.core.index.CompoundIndex;
-import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Field;
 import org.springframework.data.mongodb.core.mapping.Document;
-import vn.fit.iuh.thesis_service.domain.value.MilestoneConfig;
+import vn.fit.iuh.thesis_service.constants.enums.CohortStatus;
+import vn.fit.iuh.thesis_service.domain.value.ProgramEntry;
 
 import java.util.List;
 
@@ -30,6 +29,8 @@ public class Cohort extends Auditable {
     private String id;
 
     private String name;
+
+    private CohortStatus  status;
 
     @Field(name = "intake_year")
     private Integer intakeYear;
