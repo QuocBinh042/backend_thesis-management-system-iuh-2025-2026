@@ -7,16 +7,18 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import vn.fit.iuh.thesis_service.domain.ClassGroup;
 import vn.fit.iuh.thesis_service.dtos.request.ClassGroupFindByCodeRequest;
+import vn.fit.iuh.thesis_service.dtos.request.ClassGroupFindByCohortIdRequest;
 import vn.fit.iuh.thesis_service.dtos.request.ClassGroupRequest;
-import vn.fit.iuh.thesis_service.dtos.response.ClassGroupFindByCodeResponse;
-import vn.fit.iuh.thesis_service.dtos.response.ClassGroupResponse;
-import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.*;
 import vn.fit.iuh.thesis_service.exceptions.DuplicateResourceException;
 import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;
 import vn.fit.iuh.thesis_service.mappers.ClassGroupMapper;
 import vn.fit.iuh.thesis_service.repositories.ClassGroupRepository;
 import vn.fit.iuh.thesis_service.services.ClassGroupService;
 import vn.fit.iuh.thesis_service.services.PaginationService;
+
+import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * @author IUH Software Development Team
@@ -146,8 +148,39 @@ public class ClassGroupServiceImpl implements ClassGroupService {
     public ClassGroupFindByCodeResponse findByCode(ClassGroupFindByCodeRequest classGroupFindByCodeRequest) {
         String code = classGroupFindByCodeRequest.getCode().trim();
         ClassGroup classGroup = classGroupRepository.findByCode(code);
-
-
         return classGroupMapper.toFindByCodeResponse(classGroup);
     }
+
+    @Override
+    public List<ClassGroupFindByMajorIdResponse> findAllByMajorId(String majorId) {
+        List<ClassGroup> classGroupList = classGroupRepository.findAllByMajorIdAndIsActive(majorId, true);
+        if (classGroupList.isEmpty()) {
+            throw new ResourceNotFoundException("ClassGroup", "majorId", majorId);
+        }
+        return classGroupList.stream()
+                .map(classGroupMapper::toFindByMajorId)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<ClassGroupFindByCohortIdResponse> findAllByCohortId(ClassGroupFindByCohortIdRequest classGroupFindByCohortIdRequest) {
+        List<ClassGroup> classGroupList = classGroupRepository.findAllByCohortId(classGroupFindByCohortIdRequest.getCohortCode());
+
+        if (classGroupList.isEmpty()) {
+            throw new ResourceNotFoundException("ClassGroup", "cohortId", classGroupFindByCohortIdRequest.getCohortCode());
+        }
+
+        return classGroupList.stream()
+                .filter(classGroup -> classGroup.getMajorId().equals(classGroupFindByCohortIdRequest.getMajorCode()))
+                .map(classGroup -> ClassGroupFindByCohortIdResponse.builder()
+                        .id(classGroup.getId())
+                        .code(classGroup.getCode())
+                        .name(classGroup.getName())
+                        .cohortId(classGroup.getCohortId())
+                        .majorId(classGroup.getMajorId())
+                        .isActive(classGroup.isActive())
+                        .build())
+                .collect(Collectors.toList());
+    }
+
 }

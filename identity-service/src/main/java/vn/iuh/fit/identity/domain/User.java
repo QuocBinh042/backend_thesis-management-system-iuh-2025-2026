@@ -59,6 +59,10 @@ public class User extends Auditable {
     private String cohortId;
     @Field(name = "cohort_name")
     private String cohortName;
+    @Field(name = "cohort_graduation_year")
+    private Long cohortGraduationYear;
+    @Field(name = "cohort_intake_year")
+    private Long cohortIntakeYear;
     @Field(name = "major_id")
     private String majorId;
     @Field(name = "major_name")

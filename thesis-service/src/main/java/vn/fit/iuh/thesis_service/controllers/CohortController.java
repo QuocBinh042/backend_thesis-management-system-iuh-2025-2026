@@ -18,6 +18,7 @@ import vn.fit.iuh.thesis_service.constants.AppConstants;
 import vn.fit.iuh.thesis_service.dtos.request.CohortRequest;
 import vn.fit.iuh.thesis_service.dtos.response.CohortResponse;
 import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.ProgramFindByCohortResponse;
 import vn.fit.iuh.thesis_service.services.CohortService;
 
 @Slf4j
@@ -70,4 +71,12 @@ public class CohortController {
         log.info("Finding cohorts by intakeYear: {}", intakeYear);
         return ResponseEntity.ok(cohortService.findByIntakeYear(intakeYear, page, pageSize));
     }
+
+
+    @GetMapping("/findByProgramByCohortId/{cohortId}")
+    public ResponseEntity<ProgramFindByCohortResponse> findByProgramByCohortId(@PathVariable String cohortId) {
+        return ResponseEntity.ok(cohortService.findByProgramByCohortId(cohortId));
+    }
+
+
 }

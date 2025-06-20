@@ -1,0 +1,38 @@
+spring:
+  application:
+    name: api-gateway
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:default}
+  cloud:
+    gateway:
+      httpclient:
+        connect-timeout: 5000
+        response-timeout: 10s
+#    kubernetes:
+#      discovery:
+#        enabled: true
+#        all-namespaces: true
+#        discovery-server-url: ${SPRING_CLOUD_KUBERNETES_DISCOVERY_DISCOVERY_SERVER_URL}
+info:
+  app:
+    name: api-gateway
+    description: API Gateway for microservices
+    version: 1.0.0
+eureka:
+  client:
+    registry-fetch-interval-seconds: 5
+    service-url:
+      defaultZone: http://localhost:8761/eureka
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    gateway:
+      access: unrestricted
+logging:
+  level:
+    root: info
+server:
+  port: 8080

@@ -4,7 +4,11 @@ import org.mapstruct.*;
 import vn.fit.iuh.thesis_service.domain.ClassGroup;
 import vn.fit.iuh.thesis_service.dtos.request.ClassGroupRequest;
 import vn.fit.iuh.thesis_service.dtos.response.ClassGroupFindByCodeResponse;
+import vn.fit.iuh.thesis_service.dtos.response.ClassGroupFindByCohortIdResponse;
+import vn.fit.iuh.thesis_service.dtos.response.ClassGroupFindByMajorIdResponse;
 import vn.fit.iuh.thesis_service.dtos.response.ClassGroupResponse;
+
+import java.util.List;
 
 /**
  * @author IUH Software Development Team
@@ -27,4 +31,8 @@ public interface ClassGroupMapper {
     void updateEntity(@MappingTarget ClassGroup entity, ClassGroupRequest request);
 
     ClassGroupFindByCodeResponse toFindByCodeResponse(ClassGroup entity);
+
+    @Mapping(target = "isActive", source = "active")
+    ClassGroupFindByMajorIdResponse toFindByMajorId(ClassGroup classGroup);
+
 }

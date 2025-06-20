@@ -5,7 +5,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.data.mongodb.repository.Query;
 import vn.fit.iuh.thesis_service.domain.ClassGroup;
+import vn.fit.iuh.thesis_service.dtos.response.ClassGroupFindByMajorIdResponse;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -33,4 +35,10 @@ public interface ClassGroupRepository extends MongoRepository<ClassGroup, String
     Page<ClassGroup> search(String keyword, Pageable pageable);
 
 
+    @Query("{'majorId': ?0, 'isActive': ?1}")
+    List<ClassGroup> findAllByMajorIdAndIsActive(String majorId, Boolean isActive);
+
+    List<ClassGroup> findAllByMajorId(String majorId);
+
+    List<ClassGroup> findAllByCohortId(String cohortId);
 }

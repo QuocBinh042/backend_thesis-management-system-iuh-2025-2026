@@ -1,0 +1,10 @@
+<component name="libraryTable">
+  <library name="Gradle: net.devh:grpc-server-spring-boot-starter:2.15.0.RELEASE" type="java-imported" external-system-id="GRADLE">
+    <properties groupId="net.devh" artifactId="grpc-server-spring-boot-starter" version="2.15.0.RELEASE" baseVersion="2.15.0.RELEASE" />
+    <CLASSES>
+      <root url="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/net.devh/grpc-server-spring-boot-starter/2.15.0.RELEASE/95d497557f37af848f93391438e2a8823415658f/grpc-server-spring-boot-starter-2.15.0.RELEASE.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>

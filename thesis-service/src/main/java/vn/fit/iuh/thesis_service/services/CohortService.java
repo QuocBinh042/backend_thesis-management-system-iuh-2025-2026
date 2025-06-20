@@ -5,6 +5,7 @@ import vn.fit.iuh.thesis_service.dtos.request.CohortRequest;
 import vn.fit.iuh.thesis_service.dtos.response.CohortFindByNameResponse;
 import vn.fit.iuh.thesis_service.dtos.response.CohortResponse;
 import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.ProgramFindByCohortResponse;
 
 /**
  * @author IUH Software Development Team
@@ -31,4 +32,6 @@ public interface CohortService {
     PaginationResponse<CohortResponse> findByIntakeYear(Integer intakeYear, int page, int pageSize);
 
     CohortFindByNameResponse findByName(CohortFindByNameRequest request);
+
+    ProgramFindByCohortResponse findByProgramByCohortId(String cohortId);
 }

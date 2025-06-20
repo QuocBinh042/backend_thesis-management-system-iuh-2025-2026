@@ -10,6 +10,7 @@ import vn.fit.iuh.thesis_service.dtos.request.FacultyFindByNameRequest;
 import vn.fit.iuh.thesis_service.dtos.request.FacultyRequest;
 import vn.fit.iuh.thesis_service.dtos.response.FacultyFindByNameResponse;
 import vn.fit.iuh.thesis_service.dtos.response.FacultyResponse;
+import vn.fit.iuh.thesis_service.dtos.response.FacultySelectOptionsResponse;
 import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
 import vn.fit.iuh.thesis_service.exceptions.DuplicateResourceException;
 import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;
@@ -129,6 +130,16 @@ public class FacultyServiceImpl implements FacultyService {
         }
         
         return paginationService.paginate(facultyPage.map(facultyMapper::toResponse));
+    }
+
+    @Override
+    public List<FacultySelectOptionsResponse> findSelectOptions() {
+        log.info("Finding faculty select options");
+        List<Faculty> faculties = facultyRepository.findAll();
+        if (faculties.isEmpty()) {
+            throw new ResourceNotFoundException("Faculty", "select options", "No faculties found");
+        }
+        return facultyMapper.toSelectOptionsResponse(faculties);
     }
 
     @Override

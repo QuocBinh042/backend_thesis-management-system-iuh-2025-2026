@@ -3,6 +3,7 @@ package vn.fit.iuh.thesis_service.mappers;
 import org.mapstruct.*;
 import vn.fit.iuh.thesis_service.domain.Major;
 import vn.fit.iuh.thesis_service.dtos.request.MajorRequest;
+import vn.fit.iuh.thesis_service.dtos.response.MajorFindByFacultyIdResponse;
 import vn.fit.iuh.thesis_service.dtos.response.MajorResponse;
 
 /**
@@ -25,4 +26,7 @@ public interface MajorMapper {
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     @Mapping(target = "id", ignore = true)
     void updateEntity(@MappingTarget Major entity, MajorRequest request);
+
+    @Mapping(target = "isActive", source = "active")
+    MajorFindByFacultyIdResponse toFindByFacultyIdResponse(Major entity) ;
 }
