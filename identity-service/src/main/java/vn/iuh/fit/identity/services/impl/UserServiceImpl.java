@@ -97,11 +97,13 @@ public class UserServiceImpl implements UserService {
                             .build();
 
                     return userRepository.findByUsername(user.getUsername())
-                            .flatMap(existing -> {
-                                log.warn("User already exists: {}", user.getUsername());
-                                return Mono.empty();
-                            })
-                            .switchIfEmpty(Mono.defer(() -> {
+                            .hasElement()
+                            .flatMap(exists -> {
+                                if (exists) {
+                                    log.warn("User already exists: {}", user.getUsername());
+                                    return Mono.empty();
+                                }
+
                                 LocalDate dob = req.getDateOfBirth();
                                 String rawPassword = dob.format(DateTimeFormatter.ofPattern("ddMMyyyy"));
                                 log.info("rawPassword: " + rawPassword);
@@ -109,13 +111,10 @@ public class UserServiceImpl implements UserService {
                                 user.setRoles(Set.of(Roles.STUDENT.toString()));
                                 log.info("Saving user: {}", user.getUsername());
                                 return userRepository.save(user);
-                            }));
+                            });
+
                 })
-                .then(Mono.just(true))
-                .onErrorResume(ex -> {
-                    log.error("Error while saving students", ex);
-                    return Mono.just(false);
-                });
+                .then(Mono.just(true));
     }
 
 
