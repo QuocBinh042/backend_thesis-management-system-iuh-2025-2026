@@ -25,7 +25,6 @@ public interface ProgramRepository extends MongoRepository<Program, String> {
     Page<Program> findByDegreeLevel(DegreeLevel degreeLevel, Pageable pageable);
 
     Page<Program> findByTrack(MasterTrack track, Pageable pageable);
-
     List<Program> findByVersionIdsContaining(String versionId);
 
     boolean existsByName(String name);

@@ -3,10 +3,18 @@ package vn.fit.iuh.thesis_service.services.impl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Service;
+import vn.fit.iuh.thesis_service.constants.enums.CohortStatus;
+import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
 import vn.fit.iuh.thesis_service.domain.Cohort;
 import vn.fit.iuh.thesis_service.domain.Program;
+import vn.fit.iuh.thesis_service.domain.value.ProgramEntry;
+import vn.fit.iuh.thesis_service.domain.ProgramVersion;
 import vn.fit.iuh.thesis_service.dtos.request.CohortFindByNameRequest;
 import vn.fit.iuh.thesis_service.dtos.request.CohortRequest;
 import vn.fit.iuh.thesis_service.dtos.response.*;
@@ -17,6 +25,8 @@ import vn.fit.iuh.thesis_service.repositories.ProgramVersionRepository;
 import vn.fit.iuh.thesis_service.services.CohortService;
 import vn.fit.iuh.thesis_service.services.PaginationService;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -33,16 +43,21 @@ import java.util.Optional;
 @Service
 @RequiredArgsConstructor
 public class CohortServiceImpl implements CohortService {
+
     private final CohortRepository cohortRepository;
     private final CohortMapper cohortMapper;
     private final PaginationService paginationService;
     private final ProgramVersionRepository programVersionRepository;
     private final ProgramRepository programRepository;
+    private final MongoTemplate mongo;
 
     @Override
     public CohortResponse create(CohortRequest request) {
         Cohort entity = cohortMapper.toEntity(request);
-        return cohortMapper.toResponse(cohortRepository.save(entity));
+        Cohort saved = cohortRepository.save(entity);
+        CohortResponse response = cohortMapper.toResponse(saved);
+        log.info("Created cohort with id: {}, name: {}", response.getId(), response.getName());
+        return response;
     }
 
     @Override
@@ -51,19 +66,25 @@ public class CohortServiceImpl implements CohortService {
                 .orElseThrow(() -> new RuntimeException("Cohort not found"));
         Cohort updated = cohortMapper.toEntity(request);
         updated.setId(id);
-        return cohortMapper.toResponse(cohortRepository.save(updated));
+        Cohort saved = cohortRepository.save(updated);
+        CohortResponse response = cohortMapper.toResponse(saved);
+        log.info("Updated cohort with id: {}, name: {}", response.getId(), response.getName());
+        return response;
     }
 
     @Override
     public void delete(String id) {
         cohortRepository.deleteById(id);
+        log.info("Deleted cohort with id: {}", id);
     }
 
     @Override
     public CohortResponse findById(String id) {
-        return cohortRepository.findById(id)
-                .map(cohortMapper::toResponse)
+        Cohort cohort = cohortRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Cohort not found"));
+        CohortResponse response = cohortMapper.toResponse(cohort);
+        log.info("Found cohort with id: {}, name: {}", response.getId(), response.getName());
+        return response;
     }
 
     @Override
@@ -71,14 +92,7 @@ public class CohortServiceImpl implements CohortService {
         Pageable pageable = paginationService.createPageable(page, pageSize);
         Page<CohortResponse> cohortPage = cohortRepository.findAll(pageable)
                 .map(cohortMapper::toResponse);
-        return paginationService.paginate(cohortPage);
-    }
-
-    @Override
-    public PaginationResponse<CohortResponse> findByProgramVersionId(String programVersionId, int page, int pageSize) {
-        Pageable pageable = paginationService.createPageable(page, pageSize);
-        Page<CohortResponse> cohortPage = cohortRepository.findByProgramVersionId(programVersionId, pageable)
-                .map(cohortMapper::toResponse);
+        log.info("Fetched {} cohorts (page {}, size {})", cohortPage.getTotalElements(), page, pageSize);
         return paginationService.paginate(cohortPage);
     }
 
@@ -87,6 +101,7 @@ public class CohortServiceImpl implements CohortService {
         Pageable pageable = paginationService.createPageable(page, pageSize);
         Page<CohortResponse> cohortPage = cohortRepository.findByIntakeYear(intakeYear, pageable)
                 .map(cohortMapper::toResponse);
+        log.info("Found {} cohorts with intakeYear: {}", cohortPage.getTotalElements(), intakeYear);
         return paginationService.paginate(cohortPage);
     }
 
@@ -95,41 +110,107 @@ public class CohortServiceImpl implements CohortService {
         Optional<Cohort> cohortOptional = cohortRepository.findByName(request.getName());
         if (cohortOptional.isPresent()) {
             Cohort cohort = cohortOptional.get();
-            return cohortMapper.toResponseFindByName(cohort);
+            CohortFindByNameResponse response = cohortMapper.toResponseFindByName(cohort);
+            log.info("Found cohort with name: {}, id: {}", response.getName(), response.getId());
+            return response;
         } else {
             throw new RuntimeException("Cohort not found with name: " + request.getName());
         }
     }
 
+
+
     @Override
     public ProgramFindByCohortResponse findByProgramByCohortId(String cohortId) {
         Cohort cohort = cohortRepository.findById(cohortId)
                 .orElseThrow(() -> new RuntimeException("Cohort not found with id: " + cohortId));
-        log.info("Cohort found with id: " + cohort.getProgramVersionId());
 
-        ProgramVersionResponse programVersionResponse = programVersionRepository.findById(cohort.getProgramVersionId())
-                .map(programVersion -> ProgramVersionResponse.builder()
-                        .id(programVersion.getId())
-                        .name(programVersion.getName())
-                        .programId(programVersion.getProgramId())
-                        .isActive(programVersion.isActive())
-                        .build())
-                .orElseThrow(() -> new RuntimeException("Program version not found with id: " + cohort.getProgramVersionId()));
-        if (programVersionResponse != null && programVersionResponse.isActive()) {
-            log.info("Program version found with id: " + programVersionResponse.getId());
+        ProgramEntry entry = cohort.getProgramEntries().stream()
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("No program entry for cohort id: " + cohortId));
+        String programVersionId = entry.getProgramVersionId();
 
-            Program program =  programRepository.findById(programVersionResponse.getProgramId())
-                    .orElseThrow(() -> new RuntimeException("Program not found with id: " + programVersionResponse.getProgramId()));
-            log.info("Program found with id: " + program.getId());
-            return ProgramFindByCohortResponse.builder()
-                    .id(program.getId())
-                    .name(program.getName())
-                    .degreeLevel(program.getDegreeLevel())
-                    .track(program.getTrack())
-                    .intakeYear(cohort.getIntakeYear())
-                    .graduationYear(cohort.getGraduationYear())
-                    .build();
+        ProgramVersion programVersion = programVersionRepository.findById(programVersionId)
+                .orElseThrow(() -> new RuntimeException("ProgramVersion not found with id: " + programVersionId));
+
+        if (!programVersion.isActive()) {
+            throw new RuntimeException("Program version is not active: " + programVersionId);
         }
-        throw new RuntimeException("Program version is not active or not found for cohort id: " + cohortId);
+
+        Program program = programRepository.findById(programVersion.getProgramId())
+                .orElseThrow(() -> new RuntimeException("Program not found with id: " + programVersion.getProgramId()));
+        log.info("Program found with id: {}", program.getId());
+
+        ProgramFindByCohortResponse response = ProgramFindByCohortResponse.builder()
+                .id(program.getId())
+                .name(program.getName())
+                .degreeLevel(program.getDegreeLevel())
+                .track(program.getTrack())
+                .intakeYear(cohort.getIntakeYear())
+                .graduationYear(cohort.getGraduationYear())
+                .build();
+        log.info("ProgramFindByCohortResponse ready for cohortId: {}", cohortId);
+
+        return response;
     }
+    @Override
+    public PaginationResponse<CohortResponse> search(
+            Integer intakeFrom,
+            Integer intakeTo,
+            DegreeLevel degreeLevel,
+            CohortStatus status,
+            int page,
+            int pageSize
+    ) {
+        List<Criteria> crits = new ArrayList<>();
+
+        if (intakeFrom != null) {
+            crits.add(Criteria.where("intake_year").gte(intakeFrom));
+        }
+        if (intakeTo != null) {
+            crits.add(Criteria.where("intake_year").lte(intakeTo));
+        }
+
+        if (degreeLevel != null) {
+            List<ProgramVersion> programVersionByDegreeLevel =
+                    programVersionRepository.findProgramVersionByDegreeLevel(degreeLevel);
+            log.info("Found versions for {}: {}", degreeLevel, programVersionByDegreeLevel);
+
+            List<String> versionIds = programVersionByDegreeLevel.stream()
+                    .map(ProgramVersion::getId)
+                    .toList();
+
+            if (!versionIds.isEmpty()) {
+                crits.add(
+                        Criteria.where("program_entries.program_version_id")
+                                .in(versionIds)
+                );
+            }
+        }
+
+        if (status != null) {
+            crits.add(Criteria.where("status").is(status));
+        }
+
+        Query q = new Query();
+        if (!crits.isEmpty()) {
+            q.addCriteria(new Criteria().andOperator(crits.toArray(new Criteria[0])));
+        }
+
+        long total = mongo.count(q, Cohort.class);
+
+        Pageable pageable = paginationService.createPageable(page, pageSize);
+        q.with(pageable);
+
+        List<Cohort> list = mongo.find(q, Cohort.class);
+        Page<Cohort> pageCohorts = new PageImpl<>(list, pageable, total);
+
+        PaginationResponse<CohortResponse> resp = paginationService.paginate(
+                pageCohorts.map(cohortMapper::toResponse)
+        );
+
+        log.info("Search cohorts result: total={}, page={}, size={}", total, page, pageSize);
+        return resp;
+    }
+
 } 
