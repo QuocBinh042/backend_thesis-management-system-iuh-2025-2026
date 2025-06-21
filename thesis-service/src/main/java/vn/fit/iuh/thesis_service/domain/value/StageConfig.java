@@ -4,6 +4,8 @@ import lombok.Builder;
 import lombok.Data;
 import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
 import org.springframework.data.mongodb.core.mapping.Field;
+
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -20,11 +22,11 @@ import java.util.List;
 public class StageConfig {
     private String label;
     @Field(name = "start_date")
-    private String startDate;
+    private LocalDate startDate;
     @Field(name = "end_date")
-    private String endDate;
-    @Field(name = "is_required")
-    private boolean isRequired;
+    private LocalDate endDate;
+    @Field(name = "required")
+    private boolean required;
     @Field(name = "applies_to")
     private List<DegreeLevel> appliesTo;
 }
