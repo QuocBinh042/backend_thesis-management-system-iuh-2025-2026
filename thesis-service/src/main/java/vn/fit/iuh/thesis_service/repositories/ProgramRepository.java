@@ -9,6 +9,7 @@ import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
 import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * @author IUH Software Development Team
@@ -23,10 +24,8 @@ import java.util.List;
 @Repository
 public interface ProgramRepository extends MongoRepository<Program, String> {
     Page<Program> findByDegreeLevel(DegreeLevel degreeLevel, Pageable pageable);
-
-    Page<Program> findByTrack(MasterTrack track, Pageable pageable);
     List<Program> findByVersionIdsContaining(String versionId);
 
-    boolean existsByName(String name);
+    Optional<Program> findByDegreeLevelAndTrack(DegreeLevel degreeLevel, MasterTrack track);
 
 }

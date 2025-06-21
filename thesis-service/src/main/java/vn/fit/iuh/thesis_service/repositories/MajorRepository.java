@@ -32,5 +32,9 @@ public interface MajorRepository extends MongoRepository<Major, String> {
 
     List<Major> findAllByFacultyId(String facultyId);
 
+    boolean existsByCodeAndFacultyId(String code, String facultyId);
+
+    List<Major> findAllByCode(String code);
+
 }
 
