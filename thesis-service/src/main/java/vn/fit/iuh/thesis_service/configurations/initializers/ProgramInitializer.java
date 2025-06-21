@@ -59,32 +59,44 @@ public class ProgramInitializer {
             SupervisorConstraint supConDoctoral,
             ReviewPolicy reviewPolicyMasterResearch,
             ReviewPolicy reviewPolicyMasterApplication,
-            ReviewPolicy reviewPolicyDoctoral) {
+            ReviewPolicy reviewPolicyDoctoral
+    ) {
         List<ProgramVersion> programVersions = List.of(
                 ProgramVersion.builder()
                         .id("ver-master-research-01")
                         .programId("prog-master-research")
+                        .degreeLevel(DegreeLevel.MASTER)
+                        .track(MasterTrack.RESEARCH)
                         .name("ThS Nghiên cứu – Ver 2025 (TT23/QĐ1052)")
+                        .intakePeriod("2022-2024")
                         .regulationDocument("Thông tư 23/2021/TT‑BGDĐT và Quyết định 1052/QĐ‑ĐHCN ngày 19/6/2023")
                         .isActive(true)
                         .committeeRulesByStage(committeeRulesMap.get(MasterTrack.RESEARCH))
                         .supervisorConstraint(supConMaster)
                         .reviewPolicy(reviewPolicyMasterResearch)
                         .build(),
+
                 ProgramVersion.builder()
                         .id("ver-master-application-01")
                         .programId("prog-master-application")
+                        .degreeLevel(DegreeLevel.MASTER)
+                        .track(MasterTrack.APPLICATION)
                         .name("ThS Ứng dụng – Ver 2025 (TT23/QĐ1052)")
+                        .intakePeriod("2022-2024")
                         .regulationDocument("Thông tư 23/2021/TT‑BGDĐT và Quyết định 1052/QĐ‑ĐHCN ngày 19/6/2023")
                         .isActive(true)
                         .committeeRulesByStage(committeeRulesMap.get(MasterTrack.APPLICATION))
                         .supervisorConstraint(supConMaster)
                         .reviewPolicy(reviewPolicyMasterApplication)
                         .build(),
+
                 ProgramVersion.builder()
                         .id("ver-doctoral-01")
                         .programId("prog-doctoral")
+                        .degreeLevel(DegreeLevel.DOCTORAL)
+                        .track(null)
                         .name("Tiến sĩ – Ver 2025 (TT18/QĐ1053)")
+                        .intakePeriod("2025-2029")
                         .regulationDocument("Thông tư 18/2021/TT-BGDĐT và Quyết định 1053/QĐ-ĐHCN ngày 19/6/2023")
                         .isActive(true)
                         .committeeRulesByStage(committeeRulesMap.get(null))

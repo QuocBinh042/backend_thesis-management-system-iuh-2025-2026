@@ -2,14 +2,18 @@ package vn.fit.iuh.thesis_service.configurations.initializers;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
+import vn.fit.iuh.thesis_service.constants.enums.CohortStatus;
 import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
 import vn.fit.iuh.thesis_service.constants.enums.StageKey;
-import vn.fit.iuh.thesis_service.domain.*;
+import vn.fit.iuh.thesis_service.domain.Cohort;
+import vn.fit.iuh.thesis_service.domain.value.ProgramEntry;
 import vn.fit.iuh.thesis_service.domain.value.MilestoneConfig;
 import vn.fit.iuh.thesis_service.domain.value.StageConfig;
 import vn.fit.iuh.thesis_service.repositories.CohortRepository;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+
 /**
  * @author IUH Software Development Team
  * @version 1.0
@@ -32,28 +36,35 @@ public class CohortInitializer {
 
         List<Cohort> cohorts = List.of(
                 Cohort.builder()
-                        .id("cohort-master-research-2025")
-                        .programVersionId("ver-master-research-01")
+                        .id("cohort-master-2025")
                         .name("2022-2024")
                         .intakeYear(2022)
                         .graduationYear(2024)
-                        .milestoneConfig(milestoneMasterResearch)
+                        .status(CohortStatus.IN_PROGRESS)
+                        .programEntries(List.of(
+                                ProgramEntry.builder()
+                                        .programVersionId("ver-master-application-01")
+                                        .milestoneConfig(milestoneMasterApplication)
+                                        .build(),
+                                ProgramEntry.builder()
+                                        .programVersionId("ver-master-research-01")
+                                        .milestoneConfig(milestoneMasterResearch)
+                                        .build()
+                        ))
                         .build(),
-                Cohort.builder()
-                        .id("cohort-master-application-2025")
-                        .programVersionId("ver-master-application-01")
-                        .name("2022-2024")
-                        .intakeYear(2022)
-                        .graduationYear(2024)
-                        .milestoneConfig(milestoneMasterApplication)
-                        .build(),
+
                 Cohort.builder()
                         .id("cohort-doctoral-2025")
-                        .programVersionId("ver-doctoral-01")
-                        .name("2025ad-2029")
+                        .name("2025-2029")
                         .intakeYear(2025)
                         .graduationYear(2029)
-                        .milestoneConfig(milestoneDoctoral)
+                        .status(CohortStatus.IN_PROGRESS)
+                        .programEntries(List.of(
+                                ProgramEntry.builder()
+                                        .programVersionId("ver-doctoral-01")
+                                        .milestoneConfig(milestoneDoctoral)
+                                        .build()
+                        ))
                         .build()
         );
 
@@ -70,9 +81,10 @@ public class CohortInitializer {
                 .build();
     }
 
-
     private MilestoneConfig createMilestoneConfigForMasterResearch() {
         MilestoneConfig config = new MilestoneConfig();
+        // Sử dụng LinkedHashMap để bảo toàn thứ tự chèn
+        config.setStageConfigs(new LinkedHashMap<StageKey, StageConfig>());
 
         config.getStageConfigs().put(StageKey.SUPERVISOR_REGISTRATION, createStageConfig(
                 "Đăng ký người hướng dẫn", "2024-03-01", "2024-03-15", true,
@@ -115,6 +127,7 @@ public class CohortInitializer {
 
     private MilestoneConfig createMilestoneConfigForMasterApplication() {
         MilestoneConfig config = new MilestoneConfig();
+        config.setStageConfigs(new LinkedHashMap<StageKey, StageConfig>());
 
         config.getStageConfigs().put(StageKey.SUPERVISOR_REGISTRATION, createStageConfig(
                 "Đăng ký người hướng dẫn", "2024-03-01", "2024-03-15", true,
@@ -157,69 +170,56 @@ public class CohortInitializer {
 
     private MilestoneConfig createMilestoneConfigForDoctoral() {
         MilestoneConfig config = new MilestoneConfig();
+        config.setStageConfigs(new LinkedHashMap<StageKey, StageConfig>());
 
         config.getStageConfigs().put(StageKey.SUPERVISOR_REGISTRATION, createStageConfig(
-                "Đăng ký Giảng viên hướng dẫn",
-                "2025-06-01", "2025-06-30",
-                true, List.of(DegreeLevel.DOCTORAL)));
+                "Đăng ký Giảng viên hướng dẫn", "2025-06-01", "2025-06-30", true,
+                List.of(DegreeLevel.DOCTORAL)));
 
         config.getStageConfigs().put(StageKey.TOPIC_REGISTRATION, createStageConfig(
-                "Đăng ký đề tài nghiên cứu",
-                "2025-07-01", "2025-07-31",
-                true, List.of(DegreeLevel.DOCTORAL)));
+                "Đăng ký đề tài nghiên cứu", "2025-07-01", "2025-07-31", true,
+                List.of(DegreeLevel.DOCTORAL)));
 
         config.getStageConfigs().put(StageKey.PROPOSAL_SUBMISSION, createStageConfig(
-                "Nộp đề cương luận án",
-                "2025-08-01", "2025-08-31",
-                true, List.of(DegreeLevel.DOCTORAL)));
+                "Nộp đề cương luận án", "2025-08-01", "2025-08-31", true,
+                List.of(DegreeLevel.DOCTORAL)));
 
         config.getStageConfigs().put(StageKey.PROPOSAL_APPROVAL, createStageConfig(
-                "Xét duyệt đề cương luận án",
-                "2025-09-01", "2025-09-30",
-                true, List.of(DegreeLevel.DOCTORAL)));
+                "Xét duyệt đề cương luận án", "2025-09-01", "2025-09-30", true,
+                List.of(DegreeLevel.DOCTORAL)));
 
         config.getStageConfigs().put(StageKey.RESEARCH_PLAN_SUBMISSION, createStageConfig(
-                "Nộp kế hoạch nghiên cứu toàn khóa",
-                "2025-10-01", "2025-10-31",
-                true, List.of(DegreeLevel.DOCTORAL)));
+                "Nộp kế hoạch nghiên cứu toàn khóa", "2025-10-01", "2025-10-31", true,
+                List.of(DegreeLevel.DOCTORAL)));
 
         config.getStageConfigs().put(StageKey.RESEARCH_PLAN_APPROVAL, createStageConfig(
-                "Phê duyệt kế hoạch nghiên cứu",
-                "2025-11-01", "2025-11-30",
-                true, List.of(DegreeLevel.DOCTORAL)));
+                "Phê duyệt kế hoạch nghiên cứu", "2025-11-01", "2025-11-30", true,
+                List.of(DegreeLevel.DOCTORAL)));
 
         config.getStageConfigs().put(StageKey.DISSERTATION_COMPONENT_REVIEW, createStageConfig(
-                "Đánh giá tiểu luận tổng quan và chuyên đề tiến sĩ",
-                "2026-12-01", "2026-12-31",
-                true, List.of(DegreeLevel.DOCTORAL)));
+                "Đánh giá tiểu luận tổng quan và chuyên đề tiến sĩ", "2026-12-01", "2026-12-31", true,
+                List.of(DegreeLevel.DOCTORAL)));
 
         config.getStageConfigs().put(StageKey.EVALUATION_AT_DEPARTMENT_LEVEL, createStageConfig(
-                "Đánh giá luận án cấp đơn vị chuyên môn",
-                "2028-03-01", "2028-03-31",
-                true, List.of(DegreeLevel.DOCTORAL)));
+                "Đánh giá luận án cấp đơn vị chuyên môn", "2028-03-01", "2028-03-31", true,
+                List.of(DegreeLevel.DOCTORAL)));
 
         config.getStageConfigs().put(StageKey.EXTERNAL_REVIEW, createStageConfig(
-                "Phản biện độc lập ngoài trường",
-                "2028-04-01", "2028-05-15",
-                true, List.of(DegreeLevel.DOCTORAL)));
+                "Phản biện độc lập ngoài trường", "2028-04-01", "2028-05-15", true,
+                List.of(DegreeLevel.DOCTORAL)));
 
         config.getStageConfigs().put(StageKey.THESIS_SUBMISSION, createStageConfig(
-                "Nộp luận án hoàn chỉnh",
-                "2028-05-16", "2028-05-31",
-                true, List.of(DegreeLevel.DOCTORAL)));
+                "Nộp luận án hoàn chỉnh", "2028-05-16", "2028-05-31", true,
+                List.of(DegreeLevel.DOCTORAL)));
 
         config.getStageConfigs().put(StageKey.SCHOOL_LEVEL_DEFENSE, createStageConfig(
-                "Bảo vệ luận án cấp Trường",
-                "2028-06-01", "2028-06-15",
-                true, List.of(DegreeLevel.DOCTORAL)));
+                "Bảo vệ luận án cấp Trường", "2028-06-01", "2028-06-15", true,
+                List.of(DegreeLevel.DOCTORAL)));
 
         config.getStageConfigs().put(StageKey.FINAL_APPROVAL, createStageConfig(
-                "Phê duyệt công nhận học vị Tiến sĩ",
-                "2028-06-16", "2028-06-30",
-                true, List.of(DegreeLevel.DOCTORAL)));
+                "Phê duyệt công nhận học vị Tiến sĩ", "2028-06-16", "2028-06-30", true,
+                List.of(DegreeLevel.DOCTORAL)));
 
         return config;
     }
-
-
 }

@@ -4,7 +4,8 @@ import lombok.*;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
-import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;   
+import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
+import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
 import org.springframework.data.mongodb.core.mapping.Field;
 import vn.fit.iuh.thesis_service.domain.value.CommitteeRulesByStage;
 import vn.fit.iuh.thesis_service.domain.value.ReviewPolicy;
@@ -32,6 +33,12 @@ public class ProgramVersion extends Auditable {
     @Indexed
     @Field(name = "program_id")
     private String programId;
+
+    @Field("degree_level")
+    private DegreeLevel degreeLevel;
+
+    @Field("track")
+    private MasterTrack track;
 
     private String name;
 

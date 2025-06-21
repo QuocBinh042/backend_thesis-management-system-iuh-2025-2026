@@ -3,6 +3,8 @@ package vn.fit.iuh.thesis_service.dtos.request;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
+import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
 import vn.fit.iuh.thesis_service.domain.value.CommitteeRulesByStage;
 import vn.fit.iuh.thesis_service.domain.value.ReviewPolicy;
 import vn.fit.iuh.thesis_service.domain.value.SupervisorConstraint;
@@ -22,6 +24,8 @@ public class ProgramVersionRequest {
     private String programId;
     private String name;
     private String intakePeriod;
+    private MasterTrack track;
+    private DegreeLevel degreeLevel;
     private boolean isActive;
     private String regulationDocument;
     private CommitteeRulesByStage committeeRulesByStage;

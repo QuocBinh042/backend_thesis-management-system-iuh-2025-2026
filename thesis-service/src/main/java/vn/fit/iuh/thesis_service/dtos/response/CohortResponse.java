@@ -3,10 +3,14 @@ package vn.fit.iuh.thesis_service.dtos.response;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import vn.fit.iuh.thesis_service.constants.enums.CohortStatus;
 import vn.fit.iuh.thesis_service.domain.value.MilestoneConfig;
+import vn.fit.iuh.thesis_service.dtos.ProgramEntryDto;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
+import java.util.List;
+
 /**
  * @author IUH Software Development Team
  * @version 1.0
@@ -21,11 +25,12 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 public class CohortResponse {
     private String id;
-    private String programVersionId;
     private String name;
     private Integer intakeYear;
     private Integer graduationYear;
-    private MilestoneConfig milestoneConfig;
+    private CohortStatus status;
+
+    private List<ProgramEntryDto> programEntries;
 
     private Instant createdAt;
     private Instant updatedAt;

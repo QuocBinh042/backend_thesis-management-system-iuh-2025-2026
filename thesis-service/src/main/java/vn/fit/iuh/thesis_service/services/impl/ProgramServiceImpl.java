@@ -1,16 +1,13 @@
 package vn.fit.iuh.thesis_service.services.impl;
 
-import lombok.Builder;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
-import vn.fit.iuh.thesis_service.domain.ClassGroup;
-import vn.fit.iuh.thesis_service.domain.Cohort;
-import vn.fit.iuh.thesis_service.domain.Program;
-import vn.fit.iuh.thesis_service.domain.ProgramVersion;
+import vn.fit.iuh.thesis_service.domain.*;
+import vn.fit.iuh.thesis_service.domain.value.ProgramEntry;
 import vn.fit.iuh.thesis_service.dtos.request.ProgramRequest;
 import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.ProgramResponse;
@@ -99,28 +96,46 @@ public class ProgramServiceImpl implements ProgramService {
 
     @Override
     public List<ProgramSelectAllResponse> findAllBySelectAllAndMajorCode(String code) {
+        log.info("Finding programs for major code: {}", code);
         List<ProgramSelectAllResponse> result = new ArrayList<>();
 
-        if (code != null && !code.isEmpty()) {
-            List<ClassGroup> classGroupList = classGroupRepository.findAllByMajorId(code);
-            if (classGroupList != null && !classGroupList.isEmpty()) {
-                for (ClassGroup classGroup : classGroupList) {
-                    Cohort cohort = cohortRepository.findById(classGroup.getCohortId())
-                            .orElseThrow(() -> new RuntimeException("Cohort not found for class group: " + classGroup.getId()));
+        if (code == null || code.isEmpty()) {
+            log.warn("Major code is null or empty");
+            return result;
+        }
 
-                    ProgramVersion programVersion = programVersionRepository.findById(cohort.getProgramVersionId())
-                            .orElseThrow(() -> new RuntimeException("Program version not found for cohort: " + cohort.getId()));
+        List<ClassGroup> classGroups = classGroupRepository.findAllByMajorId(code);
+        log.info("Found {} class groups for major code {}", classGroups.size(), code);
 
-                    Program program = programRepository.findById(programVersion.getProgramId())
-                            .orElseThrow(() -> new RuntimeException("Program not found for program version: " + programVersion.getId()));
+        for (ClassGroup classGroup : classGroups) {
+            String cohortId = classGroup.getCohortId();
+            Cohort cohort = cohortRepository.findById(cohortId)
+                    .orElseThrow(() -> new RuntimeException("Cohort not found for class group: " + classGroup.getId()));
+            log.info("Cohort found for class group {}: {}", classGroup.getId(), cohortId);
 
-                    ProgramSelectAllResponse dto = programMapper.toSelectAllResponseByMajor(program, cohort.getId());
-                    if (dto != null) {
-                        result.add(dto);
-                    }
+            for (ProgramEntry entry : cohort.getProgramEntries()) {
+                String programVersionId = entry.getProgramVersionId();
+                log.info("ProgramVersion id from cohort entry: {}", programVersionId);
+
+                ProgramVersion programVersion = programVersionRepository.findById(programVersionId)
+                        .orElseThrow(() -> new RuntimeException("Program version not found for cohort entry: " + programVersionId));
+                log.info("ProgramVersion found with id: {}", programVersionId);
+
+                Program program = programRepository.findById(programVersion.getProgramId())
+                        .orElseThrow(() -> new RuntimeException("Program not found for program version: " + programVersion.getId()));
+                log.info("Program found with id: {}", program.getId());
+
+                ProgramSelectAllResponse dto = programMapper.toSelectAllResponseByMajor(program, cohort.getId());
+                log.info("Mapped ProgramSelectAllResponse for program {} and cohort {}", program.getId(), cohort.getId());
+
+                if (dto != null) {
+                    result.add(dto);
                 }
             }
         }
+
+        log.info("Total programs found for major code {}: {}", code, result.size());
         return result;
     }
+
 } 
