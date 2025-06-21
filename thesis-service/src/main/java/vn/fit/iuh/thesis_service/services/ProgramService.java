@@ -34,5 +34,5 @@ public interface ProgramService {
 
     List<ProgramSelectAllResponse> findAllSelectAll();
 
-    List<ProgramSelectAllResponse> findAllBySelectAllAndMajorCode(String code);
+    List<ProgramSelectAllResponse> findAllBySelectAllAndMajorId(String majorId);
 }
