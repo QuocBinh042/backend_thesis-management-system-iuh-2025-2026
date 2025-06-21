@@ -21,7 +21,9 @@ import vn.fit.iuh.thesis_service.services.PaginationService;
 import vn.fit.iuh.thesis_service.services.ProgramService;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * @author IUH Software Development Team
@@ -95,17 +97,18 @@ public class ProgramServiceImpl implements ProgramService {
     }
 
     @Override
-    public List<ProgramSelectAllResponse> findAllBySelectAllAndMajorCode(String code) {
-        log.info("Finding programs for major code: {}", code);
+    public List<ProgramSelectAllResponse> findAllBySelectAllAndMajorId(String majorId) {
+        log.info("Finding programs for major majorId: {}", majorId);
+        Set<String> uniqueKeySet = new HashSet<>(); // để tránh duplicate
         List<ProgramSelectAllResponse> result = new ArrayList<>();
 
-        if (code == null || code.isEmpty()) {
-            log.warn("Major code is null or empty");
+        if (majorId == null || majorId.isEmpty()) {
+            log.warn("Major majorId is null or empty");
             return result;
         }
 
-        List<ClassGroup> classGroups = classGroupRepository.findAllByMajorId(code);
-        log.info("Found {} class groups for major code {}", classGroups.size(), code);
+        List<ClassGroup> classGroups = classGroupRepository.findAllByMajorId(majorId);
+        log.info("Found {} class groups for major id {}", classGroups.size(), majorId);
 
         for (ClassGroup classGroup : classGroups) {
             String cohortId = classGroup.getCohortId();
@@ -125,17 +128,21 @@ public class ProgramServiceImpl implements ProgramService {
                         .orElseThrow(() -> new RuntimeException("Program not found for program version: " + programVersion.getId()));
                 log.info("Program found with id: {}", program.getId());
 
-                ProgramSelectAllResponse dto = programMapper.toSelectAllResponseByMajor(program, cohort.getId());
-                log.info("Mapped ProgramSelectAllResponse for program {} and cohort {}", program.getId(), cohort.getId());
+                String key = program.getId() + "-" + cohort.getId();
+                if (uniqueKeySet.add(key)) {
+                    ProgramSelectAllResponse dto = programMapper.toSelectAllResponseByMajor(program, cohort.getId());
+                    log.info("Mapped ProgramSelectAllResponse for program {} and cohort {}", program.getId(), cohort.getId());
 
-                if (dto != null) {
-                    result.add(dto);
+                    if (dto != null) {
+                        result.add(dto);
+                    }
                 }
             }
         }
 
-        log.info("Total programs found for major code {}: {}", code, result.size());
+        log.info("Total programs found for major majorId {}: {}", majorId, result.size());
         return result;
     }
+
 
 } 

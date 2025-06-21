@@ -71,9 +71,9 @@ public class ProgramController {
         return ResponseEntity.ok(programService.findAllSelectAll());
     }
 
-    @GetMapping("/select-all/{majorCode}")
-    public ResponseEntity<List<ProgramSelectAllResponse>> findAllBySelectAllAndMajorCode(@PathVariable String majorCode) {
-        return ResponseEntity.ok(programService.findAllBySelectAllAndMajorCode(majorCode));
+    @GetMapping("/select-all/{majorId}")
+    public ResponseEntity<List<ProgramSelectAllResponse>> findAllBySelectAllAndMajorId(@PathVariable String majorId) {
+        return ResponseEntity.ok(programService.findAllBySelectAllAndMajorId(majorId));
     }
 
 }

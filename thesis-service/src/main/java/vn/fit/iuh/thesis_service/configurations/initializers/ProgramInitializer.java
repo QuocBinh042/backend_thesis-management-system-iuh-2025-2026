@@ -30,21 +30,18 @@ public class ProgramInitializer {
     public void initPrograms() {
         List<Program> programs = List.of(
                 Program.builder()
-                        .id("prog-master-research")
                         .degreeLevel(DegreeLevel.MASTER)
                         .track(MasterTrack.RESEARCH)
                         .name("Thạc sĩ - Nghiên cứu")
                         .description("Chương trình Thạc sĩ hướng Nghiên cứu")
                         .build(),
                 Program.builder()
-                        .id("prog-master-application")
                         .degreeLevel(DegreeLevel.MASTER)
                         .track(MasterTrack.APPLICATION)
                         .name("Thạc sĩ - Ứng dụng")
                         .description("Chương trình Thạc sĩ hướng Ứng dụng")
                         .build(),
                 Program.builder()
-                        .id("prog-doctoral")
                         .degreeLevel(DegreeLevel.DOCTORAL)
                         .name("Tiến sĩ")
                         .description("Chương trình Tiến sĩ")
@@ -61,15 +58,28 @@ public class ProgramInitializer {
             ReviewPolicy reviewPolicyMasterApplication,
             ReviewPolicy reviewPolicyDoctoral
     ) {
+        String progMasterResearchId = programRepository
+                .findByDegreeLevelAndTrack(DegreeLevel.MASTER, MasterTrack.RESEARCH)
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy chương trình Master Research"))
+                .getId();
+
+        String progMasterApplicationId = programRepository
+                .findByDegreeLevelAndTrack(DegreeLevel.MASTER, MasterTrack.APPLICATION)
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy chương trình Master Application"))
+                .getId();
+
+        String progDoctoralId = programRepository
+                .findByDegreeLevelAndTrack(DegreeLevel.DOCTORAL, null)
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy chương trình Doctoral"))
+                .getId();
         List<ProgramVersion> programVersions = List.of(
                 ProgramVersion.builder()
-                        .id("ver-master-research-01")
-                        .programId("prog-master-research")
+                        .programId(progMasterResearchId)
                         .degreeLevel(DegreeLevel.MASTER)
                         .track(MasterTrack.RESEARCH)
                         .name("ThS Nghiên cứu – Ver 2025 (TT23/QĐ1052)")
                         .intakePeriod("2022-2024")
-                        .regulationDocument("Thông tư 23/2021/TT‑BGDĐT và Quyết định 1052/QĐ‑ĐHCN ngày 19/6/2023")
+                        .regulationDocument("Thông tư 23/2021/TT-BGDĐT và Quyết định 1052/QĐ-ĐHCN ngày 19/6/2023")
                         .isActive(true)
                         .committeeRulesByStage(committeeRulesMap.get(MasterTrack.RESEARCH))
                         .supervisorConstraint(supConMaster)
@@ -77,13 +87,12 @@ public class ProgramInitializer {
                         .build(),
 
                 ProgramVersion.builder()
-                        .id("ver-master-application-01")
-                        .programId("prog-master-application")
+                        .programId(progMasterApplicationId)
                         .degreeLevel(DegreeLevel.MASTER)
                         .track(MasterTrack.APPLICATION)
                         .name("ThS Ứng dụng – Ver 2025 (TT23/QĐ1052)")
                         .intakePeriod("2022-2024")
-                        .regulationDocument("Thông tư 23/2021/TT‑BGDĐT và Quyết định 1052/QĐ‑ĐHCN ngày 19/6/2023")
+                        .regulationDocument("Thông tư 23/2021/TT-BGDĐT và Quyết định 1052/QĐ-ĐHCN ngày 19/6/2023")
                         .isActive(true)
                         .committeeRulesByStage(committeeRulesMap.get(MasterTrack.APPLICATION))
                         .supervisorConstraint(supConMaster)
@@ -91,8 +100,7 @@ public class ProgramInitializer {
                         .build(),
 
                 ProgramVersion.builder()
-                        .id("ver-doctoral-01")
-                        .programId("prog-doctoral")
+                        .programId(progDoctoralId)
                         .degreeLevel(DegreeLevel.DOCTORAL)
                         .track(null)
                         .name("Tiến sĩ – Ver 2025 (TT18/QĐ1053)")

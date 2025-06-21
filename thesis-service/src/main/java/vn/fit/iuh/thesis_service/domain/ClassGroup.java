@@ -36,6 +36,7 @@ public class ClassGroup extends Auditable{
     @Field(name = "major_id")
     private String majorId;
 
+    @Field(name = "is_active")
     private boolean isActive;
 
 }
