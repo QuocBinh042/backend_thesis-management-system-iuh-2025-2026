@@ -8,6 +8,7 @@ import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
 import vn.fit.iuh.thesis_service.domain.ProgramVersion;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * @author IUH Software Development Team
@@ -25,4 +26,6 @@ public interface ProgramVersionRepository extends MongoRepository<ProgramVersion
     List<ProgramVersion> findByProgramIdAndIsActive(String programId, boolean isActive);
     boolean existsByNameAndProgramId(String name, String programId);
     List<ProgramVersion> findProgramVersionByDegreeLevel(DegreeLevel degreeLevel);
+
+    Optional<ProgramVersion> findByProgramIdAndIntakePeriod(String programId, String intakePeriod);
 }

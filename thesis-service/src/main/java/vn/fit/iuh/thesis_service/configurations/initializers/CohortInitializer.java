@@ -4,15 +4,19 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import vn.fit.iuh.thesis_service.constants.enums.CohortStatus;
 import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
+import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
 import vn.fit.iuh.thesis_service.constants.enums.StageKey;
 import vn.fit.iuh.thesis_service.domain.Cohort;
+import vn.fit.iuh.thesis_service.domain.ProgramVersion;
 import vn.fit.iuh.thesis_service.domain.value.ProgramEntry;
 import vn.fit.iuh.thesis_service.domain.value.MilestoneConfig;
 import vn.fit.iuh.thesis_service.domain.value.StageConfig;
 import vn.fit.iuh.thesis_service.repositories.CohortRepository;
+import vn.fit.iuh.thesis_service.repositories.ProgramVersionRepository;
 
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * @author IUH Software Development Team
@@ -28,40 +32,44 @@ import java.util.List;
 public class CohortInitializer {
 
     private final CohortRepository cohortRepository;
+    private final ProgramVersionRepository programVersionRepository;
 
     public void initCohorts() {
         MilestoneConfig milestoneMasterResearch = createMilestoneConfigForMasterResearch();
         MilestoneConfig milestoneMasterApplication = createMilestoneConfigForMasterApplication();
         MilestoneConfig milestoneDoctoral = createMilestoneConfigForDoctoral();
 
+        // Fetch ProgramVersion IDs from MongoDB
+        String masterApplicationId = getProgramVersionId(DegreeLevel.MASTER, MasterTrack.APPLICATION, "2022-2024");
+        String masterResearchId = getProgramVersionId(DegreeLevel.MASTER, MasterTrack.RESEARCH, "2022-2024");
+        String doctoralId = getProgramVersionId(DegreeLevel.DOCTORAL, null, "2025-2029");
+
         List<Cohort> cohorts = List.of(
                 Cohort.builder()
-                        .id("cohort-master-2025")
                         .name("2022-2024")
                         .intakeYear(2022)
                         .graduationYear(2024)
                         .status(CohortStatus.IN_PROGRESS)
                         .programEntries(List.of(
                                 ProgramEntry.builder()
-                                        .programVersionId("ver-master-application-01")
+                                        .programVersionId(masterApplicationId)
                                         .milestoneConfig(milestoneMasterApplication)
                                         .build(),
                                 ProgramEntry.builder()
-                                        .programVersionId("ver-master-research-01")
+                                        .programVersionId(masterResearchId)
                                         .milestoneConfig(milestoneMasterResearch)
                                         .build()
                         ))
                         .build(),
 
                 Cohort.builder()
-                        .id("cohort-doctoral-2025")
                         .name("2025-2029")
                         .intakeYear(2025)
                         .graduationYear(2029)
                         .status(CohortStatus.IN_PROGRESS)
                         .programEntries(List.of(
                                 ProgramEntry.builder()
-                                        .programVersionId("ver-doctoral-01")
+                                        .programVersionId(doctoralId)
                                         .milestoneConfig(milestoneDoctoral)
                                         .build()
                         ))
@@ -69,6 +77,16 @@ public class CohortInitializer {
         );
 
         cohortRepository.saveAll(cohorts);
+    }
+
+    private String getProgramVersionId(DegreeLevel degreeLevel, MasterTrack track, String intakePeriod) {
+        Optional<ProgramVersion> versionOpt = programVersionRepository.findAll().stream()
+                .filter(v -> v.getDegreeLevel() == degreeLevel)
+                .filter(v -> (track == null && v.getTrack() == null) || (track != null && track.equals(v.getTrack())))
+                .filter(v -> intakePeriod.equals(v.getIntakePeriod()))
+                .findFirst();
+        return versionOpt.map(ProgramVersion::getId)
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy ProgramVersion phù hợp cho " + degreeLevel + ", " + track + ", " + intakePeriod));
     }
 
     private StageConfig createStageConfig(String label, String startDate, String endDate, boolean isRequired, List<DegreeLevel> appliesTo) {
