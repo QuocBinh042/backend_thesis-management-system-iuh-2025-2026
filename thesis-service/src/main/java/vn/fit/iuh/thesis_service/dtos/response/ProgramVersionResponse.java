@@ -8,10 +8,13 @@ import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
 import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
 import vn.fit.iuh.thesis_service.domain.value.CommitteeRulesByStage;
 import vn.fit.iuh.thesis_service.domain.value.ReviewPolicy;
+import vn.fit.iuh.thesis_service.domain.value.StageMeta;
 import vn.fit.iuh.thesis_service.domain.value.SupervisorConstraint;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
+import java.util.Map;
+
 /**
  * @author IUH Software Development Team
  * @version 1.0
@@ -38,7 +41,8 @@ public class ProgramVersionResponse {
     private CommitteeRulesByStage committeeRulesByStage;
     private SupervisorConstraint supervisorConstraint;
     private ReviewPolicy reviewPolicy;
-    
+    private Map<String, StageMeta> stageMeta;
+
     private Instant createdAt;
     private Instant updatedAt;
     private String createdBy;

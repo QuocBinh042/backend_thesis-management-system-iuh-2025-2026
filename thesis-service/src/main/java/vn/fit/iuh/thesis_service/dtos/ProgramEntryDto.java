@@ -4,7 +4,9 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import vn.fit.iuh.thesis_service.domain.value.MilestoneConfig;
+import vn.fit.iuh.thesis_service.domain.value.StageTiming;
+
+import java.util.Map;
 
 @Data
 @NoArgsConstructor
@@ -12,5 +14,5 @@ import vn.fit.iuh.thesis_service.domain.value.MilestoneConfig;
 @Builder
 public class ProgramEntryDto {
     private String programVersionId;
-    private MilestoneConfig milestoneConfig;
+    private Map<String, StageTiming> stageTimings;
 }

@@ -1,5 +1,7 @@
 package vn.fit.iuh.thesis_service.domain;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.*;
 import lombok.*;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Field;
@@ -28,17 +30,31 @@ public class Cohort extends Auditable {
     @Id
     private String id;
 
+    @NotBlank(message = "Tên niên khóa không được để trống")
     private String name;
 
-    private CohortStatus  status;
+    @NotNull(message = "Trạng thái niên khóa không được để trống")
+    private CohortStatus status;
 
+    @NotNull(message = "Năm tuyển sinh không được để trống")
+    @Min(value = 1900, message = "Năm tuyển sinh không hợp lệ")
     @Field(name = "intake_year")
     private Integer intakeYear;
 
+    @NotNull(message = "Năm tốt nghiệp không được để trống")
     @Field(name = "graduation_year")
     private Integer graduationYear;
 
+    @NotEmpty(message = "Phải có ít nhất một chương trình cho niên khóa")
+    @Valid
     @Field("program_entries")
     private List<ProgramEntry> programEntries;
 
+    @AssertTrue(message = "Năm tốt nghiệp phải lớn hơn năm tuyển sinh")
+    public boolean isGraduationAfterIntake() {
+        if (intakeYear == null || graduationYear == null) {
+            return true;
+        }
+        return graduationYear > intakeYear;
+    }
 }
