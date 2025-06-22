@@ -22,10 +22,12 @@ import java.util.Optional;
 @Repository
 public interface ProgramVersionRepository extends MongoRepository<ProgramVersion, String> {
     Page<ProgramVersion> findByProgramId(String programId, Pageable pageable);
+
     Page<ProgramVersion> findByIsActive(boolean isActive, Pageable pageable);
-    List<ProgramVersion> findByProgramIdAndIsActive(String programId, boolean isActive);
+
     boolean existsByNameAndProgramId(String name, String programId);
+
     List<ProgramVersion> findProgramVersionByDegreeLevel(DegreeLevel degreeLevel);
 
-    Optional<ProgramVersion> findByProgramIdAndIntakePeriod(String programId, String intakePeriod);
+    List<ProgramVersion> findProgramVersionByDegreeLevelAndIsActive(DegreeLevel degreeLevel, boolean active);
 }

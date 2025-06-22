@@ -4,11 +4,9 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import vn.fit.iuh.thesis_service.constants.enums.CohortStatus;
-import vn.fit.iuh.thesis_service.domain.value.MilestoneConfig;
 import vn.fit.iuh.thesis_service.dtos.ProgramEntryDto;
 
 import java.time.Instant;
-import java.time.LocalDateTime;
 import java.util.List;
 
 /**

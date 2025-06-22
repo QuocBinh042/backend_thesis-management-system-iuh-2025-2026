@@ -3,6 +3,7 @@ package vn.fit.iuh.thesis_service.mappers;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import vn.fit.iuh.thesis_service.domain.Cohort;
+import vn.fit.iuh.thesis_service.dtos.request.CohortCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.request.CohortRequest;
 import vn.fit.iuh.thesis_service.dtos.response.CohortFindByNameResponse;
 import vn.fit.iuh.thesis_service.dtos.response.CohortResponse;
@@ -20,6 +21,10 @@ import vn.fit.iuh.thesis_service.dtos.response.CohortResponse;
 public interface CohortMapper {
     @Mapping(target = "id", ignore = true)
     Cohort toEntity(CohortRequest request);
+
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "programEntries", ignore = true)
+    Cohort toEntity(CohortCreateRequest request);
 
     CohortResponse toResponse(Cohort cohort);
 

@@ -3,6 +3,7 @@ package vn.fit.iuh.thesis_service.domain.value;
 import lombok.*;
 import org.springframework.data.mongodb.core.index.CompoundIndex;
 import org.springframework.data.mongodb.core.mapping.Field;
+import java.util.Map;
 
 /**
  * @author IUH Software Development Team
@@ -26,6 +27,6 @@ public class ProgramEntry {
     @Field("program_version_id")
     private String programVersionId;
 
-    @Field("milestone_config")
-    private MilestoneConfig milestoneConfig;
+    @Field("stage_timings")
+    private Map<String, StageTiming> stageTimings;
 }

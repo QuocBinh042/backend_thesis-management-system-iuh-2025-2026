@@ -2,8 +2,10 @@ package vn.fit.iuh.thesis_service.services;
 
 import vn.fit.iuh.thesis_service.constants.enums.CohortStatus;
 import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
+import vn.fit.iuh.thesis_service.dtos.request.CohortCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.request.CohortFindByNameRequest;
 import vn.fit.iuh.thesis_service.dtos.request.CohortRequest;
+import vn.fit.iuh.thesis_service.dtos.request.UpdateStageTimingRequest;
 import vn.fit.iuh.thesis_service.dtos.response.CohortFindByNameResponse;
 import vn.fit.iuh.thesis_service.dtos.response.CohortResponse;
 import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
@@ -21,7 +23,7 @@ import vn.fit.iuh.thesis_service.dtos.response.ProgramFindByCohortResponse;
 
 public interface CohortService {
 
-    CohortResponse create(CohortRequest request);
+    CohortResponse create(CohortCreateRequest request);
 
     CohortResponse update(String id, CohortRequest request);
 
@@ -45,4 +47,6 @@ public interface CohortService {
             int page,
             int pageSize
     );
+
+    CohortResponse updateStageTiming(String cohortId, String programVersionId, String stageKey, UpdateStageTimingRequest timingRequest);
 }
