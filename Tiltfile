@@ -5,3 +5,4 @@ local_resource(
     deps=['common-library/src', 'common-library/build.gradle.kts']
 )
 
+# Define the Helm repository for the Java application
