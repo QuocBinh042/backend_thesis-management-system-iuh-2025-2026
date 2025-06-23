@@ -2,12 +2,12 @@ package vn.fit.iuh.thesis_service.services;
 
 import vn.fit.iuh.thesis_service.constants.enums.CohortStatus;
 import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
+import vn.fit.iuh.thesis_service.dtos.request.ClassGroupFindByCohortIdAndMajorIdRequest;
 import vn.fit.iuh.thesis_service.dtos.request.CohortFindByNameRequest;
 import vn.fit.iuh.thesis_service.dtos.request.CohortRequest;
-import vn.fit.iuh.thesis_service.dtos.response.CohortFindByNameResponse;
-import vn.fit.iuh.thesis_service.dtos.response.CohortResponse;
-import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
-import vn.fit.iuh.thesis_service.dtos.response.ProgramFindByCohortResponse;
+import vn.fit.iuh.thesis_service.dtos.response.*;
+
+import java.util.List;
 
 /**
  * @author IUH Software Development Team
@@ -45,4 +45,8 @@ public interface CohortService {
             int page,
             int pageSize
     );
+
+    List<CohortSelectAllOptionResponse> selectAllOptions();
+
+   
 }

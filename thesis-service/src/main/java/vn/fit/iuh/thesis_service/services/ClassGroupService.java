@@ -1,6 +1,7 @@
 package vn.fit.iuh.thesis_service.services;
 
 import vn.fit.iuh.thesis_service.dtos.request.ClassGroupFindByCodeRequest;
+import vn.fit.iuh.thesis_service.dtos.request.ClassGroupFindByCohortIdAndMajorIdRequest;
 import vn.fit.iuh.thesis_service.dtos.request.ClassGroupFindByCohortIdRequest;
 import vn.fit.iuh.thesis_service.dtos.request.ClassGroupRequest;
 import vn.fit.iuh.thesis_service.dtos.response.*;
@@ -42,4 +43,8 @@ public interface ClassGroupService {
     List<ClassGroupFindByMajorIdResponse> findAllByMajorId(String majorId);
 
     List<ClassGroupFindByCohortIdResponse> findAllByCohortId(ClassGroupFindByCohortIdRequest classGroupFindByCohortIdRequest);
+
+    List<ClassGroupFindByCohortIdAndMajorIdResponse> findClassGroupsByCohortIdAndMajorId(
+            ClassGroupFindByCohortIdAndMajorIdRequest request
+    );
 }

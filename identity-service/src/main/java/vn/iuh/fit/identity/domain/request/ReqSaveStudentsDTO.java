@@ -1,5 +1,7 @@
 package vn.iuh.fit.identity.domain.request;
 
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotNull;
 import lombok.*;
 import vn.iuh.fit.identity.constants.ProgramEnum;
 
@@ -21,18 +23,19 @@ import java.time.LocalDate;
 @NoArgsConstructor
 @Builder
 public class ReqSaveStudentsDTO {
+    @NotNull(message = "username không được để trống")
     private String username;
+    @NotNull(message = "fullName không được để trống")
     private String fullName;
+    @NotNull(message = "email không được để trống")
+    @Email(message = "email không hợp lệ")
     private String email;
+    @NotNull(message = "dateOfBirth không được để trống")
     private LocalDate dateOfBirth;
     private String classGroupId;
-    private String className;
     private String cohortId;
     private String gender;
-    private Long cohortGraduationYear;
-    private Long cohortIntakeYear;
     private String facultyId;
-    private String facultyName;
     private String majorId;
-    private ProgramEnum program;
+    private String programId;
 }

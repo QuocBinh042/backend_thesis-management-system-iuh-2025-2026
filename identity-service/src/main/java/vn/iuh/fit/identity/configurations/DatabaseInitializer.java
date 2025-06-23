@@ -578,7 +578,7 @@ public class DatabaseInitializer implements CommandLineRunner {
                                         .fullName("Phan Thị Đạm Hương")
                                         .email("tantienquoc@gmail.com")
                                         .dateOfBirth(LocalDate.of(1983, 11, 28))
-                                        .program(ProgramEnum.MASTER)
+                                        .programId("68569e5bb8bb327dd2e277d1")
                                         .gender(false)
                                         .enabled(true)
                                         .password(passwordEncoder.encode("123456"))

@@ -39,10 +39,7 @@ public class StudentGrpcServer extends StudentServiceGrpc.StudentServiceImplBase
                 .email(request.getEmail())
                 .dateOfBirth(LocalDate.parse(request.getDateOfBirth()))
                 .gender(request.getGender())
-                .program(ProgramEnum.valueOf(request.getProgram()))
-                .facultyName(request.getFacultyName())
-                .cohortName(request.getCohort())
-                .className(request.getClassName())
+                .programId(request.getProgram())
                 .build();
 
         userService.saveStudent(reqDto)
@@ -53,9 +50,7 @@ public class StudentGrpcServer extends StudentServiceGrpc.StudentServiceImplBase
                         .setEmail(resCreateUserDto.getEmail())
                         .setDateOfBirth(resCreateUserDto.getDateOfBirth().toString())
 //                        .setGender("Nam".equalsIgnoreCase(resCreateUserDto.getGender()))
-                        .setProgram(resCreateUserDto.getProgram().name())
-                        .setFacultyName(resCreateUserDto.getFacultyName())
-                        .setClassName(resCreateUserDto.getClassName())
+//                        .setProgram(resCreateUserDto.getProgram().name())
                         .build())
                 .doOnNext(response -> {
                     log.info("Sending response: {}", response);

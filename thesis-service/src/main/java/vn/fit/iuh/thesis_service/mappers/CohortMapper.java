@@ -6,6 +6,9 @@ import vn.fit.iuh.thesis_service.domain.Cohort;
 import vn.fit.iuh.thesis_service.dtos.request.CohortRequest;
 import vn.fit.iuh.thesis_service.dtos.response.CohortFindByNameResponse;
 import vn.fit.iuh.thesis_service.dtos.response.CohortResponse;
+import vn.fit.iuh.thesis_service.dtos.response.CohortSelectAllOptionResponse;
+
+import java.util.List;
 
 /**
  * @author IUH Software Development Team
@@ -24,4 +27,6 @@ public interface CohortMapper {
     CohortResponse toResponse(Cohort cohort);
 
     CohortFindByNameResponse toResponseFindByName(Cohort cohort);
+
+    List<CohortSelectAllOptionResponse> toSelectAllOptionResponse(List<Cohort> cohort);
 }

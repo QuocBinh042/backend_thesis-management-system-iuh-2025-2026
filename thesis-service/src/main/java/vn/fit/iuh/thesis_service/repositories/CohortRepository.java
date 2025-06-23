@@ -5,8 +5,10 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.data.mongodb.repository.Query;
 import org.springframework.data.repository.query.Param;
+import vn.fit.iuh.thesis_service.constants.enums.CohortStatus;
 import vn.fit.iuh.thesis_service.domain.Cohort;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -24,4 +26,5 @@ public interface CohortRepository extends MongoRepository<Cohort, String> {
 
     Optional<Cohort> findByName(String name);
 
+    List<Cohort> findAllByStatusNot(CohortStatus status);
 }

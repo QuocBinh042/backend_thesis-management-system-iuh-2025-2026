@@ -1,5 +1,7 @@
 package vn.iuh.fit.identity.domain.response;
 
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotNull;
 import lombok.*;
 import org.springframework.data.mongodb.core.mapping.Field;
 import vn.iuh.fit.identity.constants.ProgramEnum;
@@ -28,13 +30,9 @@ public class ResCreateUserDto {
     private String email;
     private LocalDate dateOfBirth;
     private String classGroupId;
-    private String className;
-    private Boolean gender;
     private String cohortId;
-    private Long cohortGraduationYear;
-    private Long cohortIntakeYear;
+    private Boolean gender;
     private String facultyId;
-    private String facultyName;
     private String majorId;
-    private ProgramEnum program;
+    private String programId;
 }

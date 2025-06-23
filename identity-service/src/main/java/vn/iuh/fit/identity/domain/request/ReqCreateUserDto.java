@@ -22,34 +22,19 @@ import java.time.LocalDate;
 @NoArgsConstructor
 @Builder
 public class ReqCreateUserDto {
-    @NotBlank(message = "Tên đăng nhập không được để trống")
-    @Size(min = 8, max = 8, message = "Tên đăng nhập phải đúng 8 ký tự")
+    @NotNull(message = "Username không được để trống")
     private String username;
-
-    @NotBlank(message = "Họ tên không được để trống")
+    @NotNull(message = "FullName không được để trống")
     private String fullName;
-
-    @NotBlank(message = "Email không được để trống")
+    @NotNull(message = "Email không được để trống")
     @Email(message = "Email không hợp lệ")
     private String email;
-
     @NotNull(message = "Ngày sinh không được để trống")
-    @Past(message = "Ngày sinh phải là ngày trong quá khứ")
     private LocalDate dateOfBirth;
-
-    @NotNull(message = "Giới tính không được để trống")
+    private String classGroupId;
+    private String cohortId;
     private Boolean gender;
-
-    @NotNull(message = "Chương trình học không được để trống")
-    private ProgramEnum program;
-
-    @NotNull(message = "Tên khoa không được để trống")
-    private String facultyName;
-
-    @NotNull(message = "Năm khóa học không được để trống")
-    private String cohortName;
-
-    @NotBlank(message = "Tên lớp không được để trống")
-    @Size(min = 1, max = 50, message = "Tên lớp phải từ 1 đến 50 ký tự")
-    private String className;
+    private String facultyId;
+    private String majorId;
+    private String programId;
 }

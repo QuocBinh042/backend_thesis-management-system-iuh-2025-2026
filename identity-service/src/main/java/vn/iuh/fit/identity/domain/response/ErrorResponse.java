@@ -27,6 +27,7 @@ public class ErrorResponse {
     @Setter
     @Builder
     public static class ErrorDetail {
+        private String username;
         private String field;
         private String message;
     }

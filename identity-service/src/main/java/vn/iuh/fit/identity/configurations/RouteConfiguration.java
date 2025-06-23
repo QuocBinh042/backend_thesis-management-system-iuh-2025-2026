@@ -79,6 +79,7 @@ public class RouteConfiguration {
                         .route(POST(""), userHandler::saveStudent)
                         .andRoute(POST("/saveStudents"), userHandler::saveStudents)
                         .andRoute(GET("/getAllStudent"), userHandler::getAllStudents)
+                        .andRoute(GET("/filter"), userHandler::filterUsers)
         );
     }
 }

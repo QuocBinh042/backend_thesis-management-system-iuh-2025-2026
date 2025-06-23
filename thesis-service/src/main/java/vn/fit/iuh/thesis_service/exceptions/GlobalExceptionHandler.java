@@ -40,7 +40,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ProblemDetail> handleValidationExceptions(MethodArgumentNotValidException ex) {
         List<FieldError> fieldErrors = ex.getBindingResult().getFieldErrors();
         List<Map<String, String>> errors = new ArrayList<>();
-        
+
         for (FieldError fieldError : fieldErrors) {
             Map<String, String> errorObj = new HashMap<>();
             errorObj.put("field", fieldError.getField());
@@ -107,8 +107,8 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ProblemDetail> handleMissingServletRequestParameterException(
             MissingServletRequestParameterException ex) {
         ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
-            HttpStatus.BAD_REQUEST, 
-            "Missing required parameter: " + ex.getParameterName()
+                HttpStatus.BAD_REQUEST,
+                "Missing required parameter: " + ex.getParameterName()
         );
         problemDetail.setTitle("Bad Request");
         problemDetail.setProperty("errors", List.of("MISSING_PARAMETER"));
@@ -119,8 +119,8 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(NoHandlerFoundException.class)
     public ResponseEntity<ProblemDetail> handleNoHandlerFoundException(NoHandlerFoundException ex) {
         ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
-            HttpStatus.NOT_FOUND,
-            "No handler found for " + ex.getHttpMethod() + " " + ex.getRequestURL()
+                HttpStatus.NOT_FOUND,
+                "No handler found for " + ex.getHttpMethod() + " " + ex.getRequestURL()
         );
         problemDetail.setTitle("Not Found");
         problemDetail.setProperty("errors", List.of("NO_HANDLER_FOUND"));
@@ -166,12 +166,22 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ProblemDetail> handleAllExceptions(Exception ex) {
         log.error("Unexpected error occurred", ex);
         ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
-            HttpStatus.INTERNAL_SERVER_ERROR,
-            "An unexpected error occurred"
+                HttpStatus.INTERNAL_SERVER_ERROR,
+                "An unexpected error occurred"
         );
         problemDetail.setTitle("Internal Server Error");
         problemDetail.setProperty("errors", List.of("UNEXPECTED_ERROR"));
 
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(problemDetail);
+    }
+
+    @ExceptionHandler(NotFoundException.class)
+    public ResponseEntity<ProblemDetail> handleNotFoundException(NotFoundException ex) {
+        log.error("Resource not found: {}", ex.getMessage());
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+        problemDetail.setTitle("Not Found");
+        problemDetail.setProperty("errors", List.of("RESOURCE_NOT_FOUND"));
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(problemDetail);
     }
 }

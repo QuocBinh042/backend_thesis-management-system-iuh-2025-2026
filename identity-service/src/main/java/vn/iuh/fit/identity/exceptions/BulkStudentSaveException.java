@@ -1,17 +1,27 @@
 package vn.iuh.fit.identity.exceptions;
 
+import lombok.Getter;
+import vn.iuh.fit.identity.domain.response.ErrorResponse;
+
+import java.util.List;
+
 /**
- * @file BulkStudentSaveException.java
  * @author IUH Software Development Team
- * @date 6/22/2025 2:36 AM
  * @version 1.0
+ * @file BulkStudentSaveException.java
+ * @date 6/22/2025 2:36 AM
  * @project Thesis Management System
- * @since 1.0
  * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
+ * @since 1.0
  */
- 
+
+@Getter
 public class BulkStudentSaveException extends RuntimeException {
-  public BulkStudentSaveException(String message) {
-    super(message);
-  }
+    private final List<ErrorResponse.ErrorDetail> errors;
+
+    public BulkStudentSaveException(String message, List<ErrorResponse.ErrorDetail> errors) {
+        super(message);
+        this.errors = errors;
+    }
+
 }

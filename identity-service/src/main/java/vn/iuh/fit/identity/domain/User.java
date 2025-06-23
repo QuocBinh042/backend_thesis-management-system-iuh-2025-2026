@@ -50,11 +50,11 @@ public class User extends Auditable {
     private boolean enabled = false;
     @Field(name = "roles")
     private Set<String> roles;
-   
+
 
     //student
-    @Field(name = "program")
-    private ProgramEnum program;
+    @Field(name = "programId")
+    private String programId;
     @Field(name = "cohort_id")
     private String cohortId;
     @Field(name = "cohort_name")
@@ -86,7 +86,7 @@ public class User extends Auditable {
     @Field(name = "organization")
     private String organization;
     @Field(name = "position")
-    private String position;    
+    private String position;
     @Field(name = "degrees")
     private List<AcademicDegree> degrees;
     @Field(name = "is_internal")

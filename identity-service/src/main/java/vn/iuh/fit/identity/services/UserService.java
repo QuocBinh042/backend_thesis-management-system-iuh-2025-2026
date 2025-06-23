@@ -6,10 +6,13 @@ import reactor.core.publisher.Mono;
 import vn.iuh.fit.identity.domain.User;
 import vn.iuh.fit.identity.domain.request.ReqCreateUserDto;
 import vn.iuh.fit.identity.domain.request.ReqSaveStudentsDTO;
+import vn.iuh.fit.identity.domain.response.PaginationResponse;
 import vn.iuh.fit.identity.domain.response.ResCreateUserDto;
+import vn.iuh.fit.identity.domain.response.ResFilterUserResponse;
 import vn.iuh.fit.identity.domain.response.ResGetAllStudentDTO;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * @author IUH Software Development Team
@@ -30,4 +33,12 @@ public interface UserService {
 
 
     Flux<ResGetAllStudentDTO> getAllStudents(String sortBy, Sort.Direction direction);
+
+    Mono<PaginationResponse<ResFilterUserResponse>> filterUsers(
+            Map<String, String> filters,
+            String sortBy,
+            Sort.Direction direction,
+            int page,
+            int size
+    );
 }
