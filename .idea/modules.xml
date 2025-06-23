@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ProjectModuleManager">
+    <modules>
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/api-gateway/01-backend-eureka.api-gateway.iml" filepath="$PROJECT_DIR$/.idea/modules/api-gateway/01-backend-eureka.api-gateway.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/api-gateway/01-backend-eureka.api-gateway.main.iml" filepath="$PROJECT_DIR$/.idea/modules/api-gateway/01-backend-eureka.api-gateway.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/common-library/01-backend-eureka.common-library.iml" filepath="$PROJECT_DIR$/.idea/modules/common-library/01-backend-eureka.common-library.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/common-library/01-backend-eureka.common-library.main.iml" filepath="$PROJECT_DIR$/.idea/modules/common-library/01-backend-eureka.common-library.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/file-service/01-backend-eureka.file-service.iml" filepath="$PROJECT_DIR$/.idea/modules/file-service/01-backend-eureka.file-service.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/file-service/01-backend-eureka.file-service.main.iml" filepath="$PROJECT_DIR$/.idea/modules/file-service/01-backend-eureka.file-service.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/identity-service/01-backend-eureka.identity-service.iml" filepath="$PROJECT_DIR$/.idea/modules/identity-service/01-backend-eureka.identity-service.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/identity-service/01-backend-eureka.identity-service.main.iml" filepath="$PROJECT_DIR$/.idea/modules/identity-service/01-backend-eureka.identity-service.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/notification-service/01-backend-eureka.notification-service.iml" filepath="$PROJECT_DIR$/.idea/modules/notification-service/01-backend-eureka.notification-service.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/service-registry/01-backend-eureka.service-registry.iml" filepath="$PROJECT_DIR$/.idea/modules/service-registry/01-backend-eureka.service-registry.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/thesis-service/01-backend-eureka.thesis-service.iml" filepath="$PROJECT_DIR$/.idea/modules/thesis-service/01-backend-eureka.thesis-service.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/thesis-service/01-backend-eureka.thesis-service.main.iml" filepath="$PROJECT_DIR$/.idea/modules/thesis-service/01-backend-eureka.thesis-service.main.iml" />
+    </modules>
+  </component>
+</project>
