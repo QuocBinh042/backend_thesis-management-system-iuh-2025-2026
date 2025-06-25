@@ -1,13 +1,9 @@
 package vn.fit.iuh.thesis_service.dtos.request;
 
 import lombok.*;
-import vn.fit.iuh.thesis_service.constants.enums.StageKey;
 import vn.fit.iuh.thesis_service.domain.value.ProgramEntry;
-import vn.fit.iuh.thesis_service.domain.value.StageConfig;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  * @author IUH Software Development Team
