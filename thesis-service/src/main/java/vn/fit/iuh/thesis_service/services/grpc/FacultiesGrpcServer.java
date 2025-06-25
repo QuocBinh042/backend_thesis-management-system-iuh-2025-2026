@@ -7,9 +7,7 @@ import net.devh.boot.grpc.server.service.GrpcService;
 import vn.fit.iuh.thesis_service.dtos.request.FacultyFindByNameRequest;
 import vn.fit.iuh.thesis_service.dtos.response.FacultyFindByNameResponse;
 import vn.fit.iuh.thesis_service.services.FacultyService;
-import vn.iuh.grpc.FacultyRequest;
-import vn.iuh.grpc.FacultyResponse;
-import vn.iuh.grpc.FacultyServiceGrpc;
+import vn.iuh.grpc.*;
 
 /**
  * @author IUH Software Development Team
@@ -46,6 +44,23 @@ public class FacultiesGrpcServer extends FacultyServiceGrpc.FacultyServiceImplBa
                     .withDescription(e.getMessage())
                     .asRuntimeException());
         }
+    }
 
+    @Override
+    public void findById(FacultyFindByIdRequest request, StreamObserver<FacultyFindByIdResponse> responseObserver) {
+        try {
+            vn.fit.iuh.thesis_service.dtos.response.FacultyResponse res = facultyService.findById(request.getId());
+            FacultyFindByIdResponse response = FacultyFindByIdResponse.newBuilder()
+                    .setId(res.getId())
+                    .setName(res.getName())
+                    .setCode(res.getCode())
+                    .build();
+            responseObserver.onNext(response);
+            responseObserver.onCompleted();
+        } catch (RuntimeException e) {
+            responseObserver.onError(Status.NOT_FOUND
+                    .withDescription(e.getMessage())
+                    .asRuntimeException());
+        }
     }
 }

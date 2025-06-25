@@ -6,6 +6,7 @@ import org.mapstruct.Mapping;
 import org.mapstruct.Mappings;
 import vn.iuh.fit.identity.domain.User;
 import vn.iuh.fit.identity.domain.request.ReqCreateUserDto;
+import vn.iuh.fit.identity.domain.request.ReqSaveInstructorsDTO;
 import vn.iuh.fit.identity.domain.response.*;
 
 import java.util.List;
@@ -46,6 +47,11 @@ public interface UserMapper {
     ResGetAllStudentDTO toResGetAllStudentDTO(User user);
 
     ResFilterUserResponse toResFilterUserResponse(User user);
+
+    User toUserSaveInstructorsDTO(ReqSaveInstructorsDTO dto);
+
+    ResGetAllInstructorsDTO toResGetAllInstructorsDTO(User user);
+
 
 }
 

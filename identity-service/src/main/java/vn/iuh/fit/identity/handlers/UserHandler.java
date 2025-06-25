@@ -12,9 +12,11 @@ import reactor.core.publisher.Mono;
 import vn.iuh.fit.identity.configurations.RequestValidator;
 import vn.iuh.fit.identity.domain.User;
 import vn.iuh.fit.identity.domain.request.ReqCreateUserDto;
+import vn.iuh.fit.identity.domain.request.ReqSaveInstructorsDTO;
 import vn.iuh.fit.identity.domain.request.ReqSaveStudentsDTO;
 import vn.iuh.fit.identity.domain.response.PaginationResponse;
 import vn.iuh.fit.identity.domain.response.ResFilterUserResponse;
+import vn.iuh.fit.identity.domain.response.ResGetAllInstructorsDTO;
 import vn.iuh.fit.identity.domain.response.ResGetAllStudentDTO;
 import vn.iuh.fit.identity.services.UserService;
 
@@ -105,5 +107,63 @@ public class UserHandler {
                 .body(result, PaginationResponse.class);
     }
 
+    public Mono<ServerResponse> saveInstructors(ServerRequest request) {
+        return request.bodyToFlux(ReqSaveInstructorsDTO.class)
+                .collectList()
+                .flatMap(validator::validateAll)
+                .flatMap(userService::saveInstructors)
+                .flatMap(savedUsers -> ServerResponse.ok().bodyValue(savedUsers));
+    }
 
+    public Mono<ServerResponse> getAllInstructors(ServerRequest request) {
+        int page = Integer.parseInt(request.queryParam("page").orElse("1"));
+        int size = Integer.parseInt(request.queryParam("size").orElse("10"));
+        String sortBy = request.queryParam("sortBy").orElse("createdAt");
+        String dir = request.queryParam("dir").orElse("desc");
+
+        long skip = (long) (page - 1) * size;
+        Sort.Direction direction = "asc".equalsIgnoreCase(dir) ? Sort.Direction.ASC : Sort.Direction.DESC;
+
+        Flux<ResGetAllInstructorsDTO> instructorPage = userService
+                .getAllInstructors(sortBy, direction)
+                .skip(skip)
+                .take(size);
+
+        Mono<Long> total = userService.getAllInstructors(sortBy, direction).count();
+
+        return Mono.zip(total, instructorPage.collectList())
+                .flatMap(tuple -> {
+                    PaginationResponse<ResGetAllInstructorsDTO> response = PaginationResponse.<ResGetAllInstructorsDTO>builder()
+                            .total(tuple.getT1())
+                            .page(page)
+                            .size(size)
+                            .content(tuple.getT2())
+                            .build();
+                    return ServerResponse.ok().bodyValue(response);
+                });
+    }
+
+    public Mono<ServerResponse> filterInstructors(ServerRequest request) {
+        Map<String, String> filters = new HashMap<>();
+        request.queryParams().forEach((key, values) -> {
+            if (!values.isEmpty()) {
+                filters.put(key, values.get(0));
+            }
+        });
+
+        String sortBy = request.queryParam("sortBy").orElse(null);
+        Sort.Direction direction = Sort.Direction.fromOptionalString(
+                request.queryParam("dir").orElse(null)
+        ).orElse(null);
+
+        int page = request.queryParam("page").map(Integer::parseInt).orElse(1);
+        int size = request.queryParam("size").map(Integer::parseInt).orElse(10);
+
+        Mono<PaginationResponse<ResGetAllInstructorsDTO>> result =
+                userService.filterInstructors(filters, sortBy, direction, page, size);
+
+        return ServerResponse.ok()
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(result, PaginationResponse.class);
+    }
 }

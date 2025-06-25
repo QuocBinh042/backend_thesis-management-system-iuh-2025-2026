@@ -80,6 +80,9 @@ public class RouteConfiguration {
                         .andRoute(POST("/saveStudents"), userHandler::saveStudents)
                         .andRoute(GET("/getAllStudent"), userHandler::getAllStudents)
                         .andRoute(GET("/filter"), userHandler::filterUsers)
+                        .andRoute(POST("/saveInstructors"), userHandler::saveInstructors)
+                        .andRoute(GET("/getAllInstructors"), userHandler::getAllInstructors)
+                        .andRoute(GET("/filter-instructors"), userHandler::filterInstructors)
         );
     }
 }
