@@ -314,7 +314,7 @@ public class UserServiceImpl implements UserService {
         return Flux.fromIterable(reqSaveInstructorsDTOS)
                 .flatMap(req -> {
                     User user = userMapper.toUserSaveInstructorsDTO(req);
-                    user.setRoles(Set.of(Roles.INSTRUCTOR.toString()));
+                    user.setRoles(Set.of(Roles.LECTURER_ADVISOR.toString()));
                     return userRepository.findByUsername(user.getUsername())
                             .hasElement()
                             .flatMap(exists -> {
@@ -327,6 +327,14 @@ public class UserServiceImpl implements UserService {
                                 }
 
                                 try {
+                                    FacultyFindByIdRequest facultyRequest = FacultyFindByIdRequest.newBuilder()
+                                            .setId(user.getFacultyId())
+                                            .build();
+                                    FacultyFindByIdResponse facultyFindByIdResponse = facultyServiceStub.findById(facultyRequest);
+                                    String facultyCode = facultyFindByIdResponse.getCode();
+                                    int currentYear = Year.now().getValue();
+                                    String password = "Iuh@" + facultyCode.toUpperCase() + currentYear;
+                                    user.setPassword(passwordEncoder.encode(password));
                                     return userRepository.save(user);
                                 } catch (Exception e) {
                                     errorDetails.add(ErrorResponse.ErrorDetail.builder()
@@ -348,7 +356,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public Flux<ResGetAllInstructorsDTO> getAllInstructors(String sortBy, Sort.Direction direction) {
         return userRepository
-                .findAllByRoles(Roles.INSTRUCTOR.toString(), Sort.by(direction, sortBy))
+                .findAllByRoles(Roles.LECTURER_ADVISOR.toString(), Sort.by(direction, sortBy))
                 .flatMap(user -> {
                     FacultyFindByIdRequest facultyRequest = FacultyFindByIdRequest.newBuilder()
                             .setId(user.getFacultyId())
@@ -394,7 +402,7 @@ public class UserServiceImpl implements UserService {
                         Criteria.where("fullName").regex(keyword, "i")
                 ));
             }
-            q.addCriteria(Criteria.where("roles").is(Roles.INSTRUCTOR.toString()));
+            q.addCriteria(Criteria.where("roles").is(Roles.LECTURER_ADVISOR.toString()));
             if (sortBy != null && direction != null && allowedSortFields.contains(sortBy)) {
                 q.with(Sort.by(direction, sortBy));
             }

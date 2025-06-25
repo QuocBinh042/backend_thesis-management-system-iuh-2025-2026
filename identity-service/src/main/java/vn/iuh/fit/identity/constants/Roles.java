@@ -12,7 +12,8 @@ package vn.iuh.fit.identity.constants;
  */
 
 public enum Roles {
-    STUDENT, SUPER_ADMIN, INSTRUCTOR;
+    STUDENT, SUPER_ADMIN, INSTRUCTOR,
+    LECTURER_ADVISOR;
 
     @Override
     public String toString() {
