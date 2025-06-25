@@ -41,4 +41,6 @@ public interface ClassGroupRepository extends MongoRepository<ClassGroup, String
     List<ClassGroup> findAllByMajorId(String majorId);
 
     List<ClassGroup> findAllByCohortId(String cohortId);
+
+    List<ClassGroup> findAllByCohortIdAndMajorId(String cohortId, String majorId);
 }

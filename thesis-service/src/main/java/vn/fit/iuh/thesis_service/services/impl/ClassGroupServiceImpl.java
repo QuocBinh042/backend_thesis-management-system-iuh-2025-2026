@@ -7,10 +7,12 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import vn.fit.iuh.thesis_service.domain.ClassGroup;
 import vn.fit.iuh.thesis_service.dtos.request.ClassGroupFindByCodeRequest;
+import vn.fit.iuh.thesis_service.dtos.request.ClassGroupFindByCohortIdAndMajorIdRequest;
 import vn.fit.iuh.thesis_service.dtos.request.ClassGroupFindByCohortIdRequest;
 import vn.fit.iuh.thesis_service.dtos.request.ClassGroupRequest;
 import vn.fit.iuh.thesis_service.dtos.response.*;
 import vn.fit.iuh.thesis_service.exceptions.DuplicateResourceException;
+import vn.fit.iuh.thesis_service.exceptions.NotFoundException;
 import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;
 import vn.fit.iuh.thesis_service.mappers.ClassGroupMapper;
 import vn.fit.iuh.thesis_service.repositories.ClassGroupRepository;
@@ -181,6 +183,20 @@ public class ClassGroupServiceImpl implements ClassGroupService {
                         .isActive(classGroup.isActive())
                         .build())
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<ClassGroupFindByCohortIdAndMajorIdResponse> findClassGroupsByCohortIdAndMajorId(ClassGroupFindByCohortIdAndMajorIdRequest request) {
+        List<ClassGroup> classGroups = classGroupRepository.findAllByCohortIdAndMajorId(
+                request.getCohortId()
+                , request.getMajorId()
+        );
+        log.info("Finding class groups for cohortId: {} and majorId: {}", request.getCohortId(), request.getMajorId());
+        if (classGroups.isEmpty()) {
+            log.warn("No class groups found for cohortId: {} and majorId: {}", request.getCohortId(), request.getMajorId());
+            throw new NotFoundException("Không tìm thấy nhóm lớp nào cho khóa học và chuyên ngành đã chọn");
+        }
+        return classGroupMapper.toFindByCohortIdAndMajorIdResponses(classGroups);
     }
 
 }

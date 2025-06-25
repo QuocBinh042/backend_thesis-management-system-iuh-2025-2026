@@ -33,10 +33,8 @@ public class ResGetAllStudentDTO extends Auditable {
     private String facultyId;
     private String facultyName;
     private boolean enabled;
-    private ProgramEnum program;
+    private String program;
     private String cohortId;
-    private Long cohortGraduationYear;
-    private Long cohortIntakeYear;
     private String classGroupId;
     private String className;
 }

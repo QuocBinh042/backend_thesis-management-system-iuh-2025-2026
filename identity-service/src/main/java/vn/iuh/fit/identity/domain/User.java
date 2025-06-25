@@ -1,5 +1,6 @@
 package vn.iuh.fit.identity.domain;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.*;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
@@ -44,17 +45,17 @@ public class User extends Auditable {
     private String password;
     @Field(name = "faculty_id")
     private String facultyId;
-    @Field(name = "faculty_name")
-    private String facultyName;
+    //    @Field(name = "faculty_name")
+//    private String facultyName;
     @Field(name = "enabled")
     private boolean enabled = false;
     @Field(name = "roles")
     private Set<String> roles;
-   
+
 
     //student
-    @Field(name = "program")
-    private ProgramEnum program;
+    @Field(name = "programId")
+    private String programId;
     @Field(name = "cohort_id")
     private String cohortId;
     @Field(name = "cohort_name")
@@ -86,8 +87,9 @@ public class User extends Auditable {
     @Field(name = "organization")
     private String organization;
     @Field(name = "position")
-    private String position;    
+    private String position;
     @Field(name = "degrees")
+    @JsonFormat(shape = JsonFormat.Shape.STRING)
     private List<AcademicDegree> degrees;
     @Field(name = "is_internal")
     private Boolean isInternal;
@@ -97,5 +99,4 @@ public class User extends Auditable {
     private Integer currentStudentCount;
     @Field(name = "current_student_ids")
     private List<String> currentStudentIds;
-
 }

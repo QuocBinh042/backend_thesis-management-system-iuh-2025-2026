@@ -5,11 +5,12 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import vn.iuh.fit.identity.domain.User;
 import vn.iuh.fit.identity.domain.request.ReqCreateUserDto;
+import vn.iuh.fit.identity.domain.request.ReqSaveInstructorsDTO;
 import vn.iuh.fit.identity.domain.request.ReqSaveStudentsDTO;
-import vn.iuh.fit.identity.domain.response.ResCreateUserDto;
-import vn.iuh.fit.identity.domain.response.ResGetAllStudentDTO;
+import vn.iuh.fit.identity.domain.response.*;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * @author IUH Software Development Team
@@ -28,6 +29,28 @@ public interface UserService {
 
     Mono<Boolean> saveStudents(List<ReqSaveStudentsDTO> reqSaveStudentsDTOList);
 
-
     Flux<ResGetAllStudentDTO> getAllStudents(String sortBy, Sort.Direction direction);
+
+    Mono<PaginationResponse<ResFilterUserResponse>> filterUsers(
+            Map<String, String> filters,
+            String sortBy,
+            Sort.Direction direction,
+            int page,
+            int size
+    );
+
+    Mono<Boolean> saveInstructors(List<ReqSaveInstructorsDTO> reqSaveInstructorsDTOS);
+
+    Flux<ResGetAllInstructorsDTO> getAllInstructors(
+            String sortBy,
+            Sort.Direction direction
+    );
+
+    Mono<PaginationResponse<ResGetAllInstructorsDTO>> filterInstructors(
+            Map<String, String> filters,
+            String sortBy,
+            Sort.Direction direction,
+            int page,
+            int size
+    );
 }

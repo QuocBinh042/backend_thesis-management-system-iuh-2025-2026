@@ -1,0 +1,37 @@
+package vn.iuh.fit.identity.domain.response;
+
+import com.fasterxml.jackson.annotation.JsonInclude;
+import lombok.Getter;
+import lombok.Setter;
+import vn.iuh.fit.identity.domain.Auditable;
+
+import java.time.LocalDate;
+
+/**
+ * @author IUH Software Development Team
+ * @version 1.0
+ * @file ResFilterUserResponse.java
+ * @date 6/22/2025 9:01 PM
+ * @project Thesis Management System
+ * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
+ * @since 1.0
+ */
+
+@Getter
+@Setter
+@JsonInclude(JsonInclude.Include.NON_NULL)
+public class ResFilterUserResponse extends Auditable {
+    private String id;
+    private String username;
+    private String fullName;
+    private String email;
+    private LocalDate dateOfBirth;
+    private Boolean gender;
+    private String facultyId;
+    private String facultyName;
+    private boolean enabled;
+    private String programId;
+    private String cohortId;
+    private String classGroupId;
+    private String className;
+}

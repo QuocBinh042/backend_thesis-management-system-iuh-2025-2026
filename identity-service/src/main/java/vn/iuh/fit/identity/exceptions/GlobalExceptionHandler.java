@@ -78,4 +78,14 @@ public class GlobalExceptionHandler {
                         .build()))
                 .build();
     }
+
+    @ExceptionHandler(BulkStudentSaveException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    protected ErrorResponse handleBulkStudentSaveException(BulkStudentSaveException ex) {
+        return ErrorResponse.builder()
+                .status(HttpStatus.BAD_REQUEST.value())
+                .title(ex.getMessage())
+                .errors(ex.getErrors())
+                .build();
+    }
 }

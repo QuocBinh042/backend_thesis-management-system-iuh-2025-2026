@@ -15,8 +15,8 @@ import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
 import vn.fit.iuh.thesis_service.constants.enums.MilestoneStatus;
 import vn.fit.iuh.thesis_service.domain.Cohort;
 import vn.fit.iuh.thesis_service.domain.Program;
-import vn.fit.iuh.thesis_service.domain.value.ProgramEntry;
 import vn.fit.iuh.thesis_service.domain.ProgramVersion;
+import vn.fit.iuh.thesis_service.domain.value.ProgramEntry;
 import vn.fit.iuh.thesis_service.domain.value.StageTiming;
 import vn.fit.iuh.thesis_service.dtos.request.CohortCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.request.CohortFindByNameRequest;
@@ -24,8 +24,10 @@ import vn.fit.iuh.thesis_service.dtos.request.CohortRequest;
 import vn.fit.iuh.thesis_service.dtos.request.UpdateStageTimingRequest;
 import vn.fit.iuh.thesis_service.dtos.response.*;
 import vn.fit.iuh.thesis_service.exceptions.DuplicateResourceException;
+import vn.fit.iuh.thesis_service.exceptions.NotFoundException;
 import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;
 import vn.fit.iuh.thesis_service.mappers.CohortMapper;
+import vn.fit.iuh.thesis_service.repositories.ClassGroupRepository;
 import vn.fit.iuh.thesis_service.repositories.CohortRepository;
 import vn.fit.iuh.thesis_service.repositories.ProgramRepository;
 import vn.fit.iuh.thesis_service.repositories.ProgramVersionRepository;
@@ -57,11 +59,12 @@ public class CohortServiceImpl implements CohortService {
     private final ProgramVersionRepository programVersionRepository;
     private final ProgramRepository programRepository;
     private final MongoTemplate mongo;
+    private final ClassGroupRepository classGroupRepository;
 
     @Override
     public CohortResponse create(CohortCreateRequest request) {
         List<ProgramVersion> versions =
-                programVersionRepository.findProgramVersionByDegreeLevelAndIsActive(request.getDegreeLevel(),true);
+                programVersionRepository.findProgramVersionByDegreeLevelAndIsActive(request.getDegreeLevel(), true);
 
         Map<MasterTrack, ProgramVersion> latestByTrack = versions.stream()
                 .collect(Collectors.toMap(
@@ -304,5 +307,17 @@ public class CohortServiceImpl implements CohortService {
         log.info("Search cohorts result: total={}, page={}, size={}", total, page, pageSize);
         return resp;
     }
+
+    @Override
+    public List<CohortSelectAllOptionResponse> selectAllOptions() {
+        List<Cohort> cohorts = cohortRepository.findAllByStatusNot(CohortStatus.CLOSED);
+        if (cohorts.isEmpty()) {
+            log.warn("No cohorts found for select options");
+            throw new NotFoundException("Không tìm thấy nhóm nào để chọn");
+        }
+
+        return cohortMapper.toSelectAllOptionResponse(cohorts);
+    }
+
 
 } 

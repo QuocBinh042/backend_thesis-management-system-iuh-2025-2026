@@ -49,3 +49,7 @@ server:
 grpc:
   server:
     port: 9998
+  client:
+    thesis-service:
+      address: "static://localhost:9999"
+      negotiationType: plaintext

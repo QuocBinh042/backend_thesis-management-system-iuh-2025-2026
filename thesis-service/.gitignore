@@ -200,5 +200,7 @@ README.html
 .idea
 .exercism
 **/rebel.xml
+.rebel.xml
 rebel.xml
 *.rebel.xml*
+out/

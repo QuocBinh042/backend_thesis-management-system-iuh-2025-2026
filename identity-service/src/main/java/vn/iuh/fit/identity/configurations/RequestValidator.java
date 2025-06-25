@@ -7,7 +7,10 @@ import jakarta.validation.Validator;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Mono;
 
+import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * @author IUH Software Development Team
@@ -36,5 +39,31 @@ public class RequestValidator {
         }
 
         return Mono.error(new ConstraintViolationException(violations));
+    }
+
+    public <T> Mono<List<T>> validateAll(List<T> list) {
+        if (list == null || list.isEmpty()) {
+            return Mono.error(new IllegalArgumentException("List is empty"));
+        }
+
+        List<ConstraintViolationException> violations = list.stream()
+                .flatMap(item -> {
+                    Set<ConstraintViolation<T>> v = validator.validate(item);
+                    if (!v.isEmpty()) {
+                        return Stream.of(new ConstraintViolationException(v));
+                    }
+                    return Stream.empty();
+                })
+                .toList();
+
+        if (!violations.isEmpty()) {
+            Set<ConstraintViolation<?>> allViolations = violations.stream()
+                    .flatMap(e -> e.getConstraintViolations().stream())
+                    .collect(Collectors.toSet());
+
+            return Mono.error(new ConstraintViolationException(allViolations));
+        }
+
+        return Mono.just(list);
     }
 }

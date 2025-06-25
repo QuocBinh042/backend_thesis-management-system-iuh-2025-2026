@@ -9,9 +9,11 @@ import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
 import vn.fit.iuh.thesis_service.domain.*;
 import vn.fit.iuh.thesis_service.domain.value.ProgramEntry;
 import vn.fit.iuh.thesis_service.dtos.request.ProgramRequest;
+import vn.fit.iuh.thesis_service.dtos.request.ProgramSelectOptionsByProgramEntriesAndCohortIdRequest;
 import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.ProgramResponse;
 import vn.fit.iuh.thesis_service.dtos.response.ProgramSelectAllResponse;
+import vn.fit.iuh.thesis_service.dtos.response.ProgramSelectOptionsByProgramEntriesAndCohortIdResponse;
 import vn.fit.iuh.thesis_service.mappers.ProgramMapper;
 import vn.fit.iuh.thesis_service.repositories.ClassGroupRepository;
 import vn.fit.iuh.thesis_service.repositories.CohortRepository;
@@ -144,5 +146,40 @@ public class ProgramServiceImpl implements ProgramService {
         return result;
     }
 
+    @Override
+    public List<ProgramSelectOptionsByProgramEntriesAndCohortIdResponse> findSelectOptionsByProgramEntriesAndCohortId(
+            ProgramSelectOptionsByProgramEntriesAndCohortIdRequest request) {
 
-} 
+        List<ProgramSelectOptionsByProgramEntriesAndCohortIdResponse> result = new ArrayList<>();
+        String cohortId = request.getCohortId();
+        List<ProgramEntry> programEntries = request.getProgramEntryId();
+
+        if (cohortId == null || cohortId.isEmpty() || programEntries == null || programEntries.isEmpty()) {
+            return result;
+        }
+
+        for (ProgramEntry entry : programEntries) {
+            ProgramVersion programVersion = programVersionRepository.findById(entry.getProgramVersionId())
+                    .orElseThrow(() -> new RuntimeException("Program version not found for id: " + entry.getProgramVersionId()));
+
+            Program program = programRepository.findById(programVersion.getProgramId())
+                    .orElseThrow(() -> new RuntimeException("Program not found for id: " + programVersion.getProgramId()));
+
+            ProgramSelectOptionsByProgramEntriesAndCohortIdResponse dto =
+                    ProgramSelectOptionsByProgramEntriesAndCohortIdResponse.builder()
+                            .id(programVersion.getId())
+                            .name(program.getName())
+                            .description(program.getDescription())
+                            .degreeLevel(program.getDegreeLevel())
+                            .track(program.getTrack())
+                            .build();
+
+            result.add(dto);
+        }
+
+        log.info("Found {} program entries for cohortId: {}", result.size(), cohortId);
+        return result;
+    }
+
+
+}

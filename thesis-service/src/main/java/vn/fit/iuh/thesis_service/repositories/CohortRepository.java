@@ -3,8 +3,7 @@ package vn.fit.iuh.thesis_service.repositories;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.mongodb.repository.MongoRepository;
-import org.springframework.data.mongodb.repository.Query;
-import org.springframework.data.repository.query.Param;
+import vn.fit.iuh.thesis_service.constants.enums.CohortStatus;
 import vn.fit.iuh.thesis_service.domain.Cohort;
 
 import java.util.List;
@@ -24,6 +23,8 @@ public interface CohortRepository extends MongoRepository<Cohort, String> {
     Page<Cohort> findByIntakeYear(Integer intakeYear, Pageable pageable);
 
     Optional<Cohort> findByName(String name);
+
+    List<Cohort> findAllByStatusNot(CohortStatus status);
 
     List<Cohort> findCohortByName(String name);
 }

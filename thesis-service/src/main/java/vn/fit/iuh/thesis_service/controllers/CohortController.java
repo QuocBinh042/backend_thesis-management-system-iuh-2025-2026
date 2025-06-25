@@ -22,9 +22,12 @@ import vn.fit.iuh.thesis_service.dtos.request.CohortCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.request.CohortRequest;
 import vn.fit.iuh.thesis_service.dtos.request.UpdateStageTimingRequest;
 import vn.fit.iuh.thesis_service.dtos.response.CohortResponse;
+import vn.fit.iuh.thesis_service.dtos.response.CohortSelectAllOptionResponse;
 import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.ProgramFindByCohortResponse;
 import vn.fit.iuh.thesis_service.services.CohortService;
+
+import java.util.List;
 
 @Slf4j
 @RestController
@@ -90,7 +93,7 @@ public class CohortController {
             @RequestParam(required = false) DegreeLevel degreeLevel,
             @RequestParam(required = false) CohortStatus status,
             @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
-            @RequestParam(defaultValue = AppConstants.PAGE_SIZE)   int pageSize
+            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize
     ) {
         log.info("Searching cohorts: intakeFrom={}, intakeTo={}, degreeLevel={}, status={}, page={}, size={}",
                 intakeFrom, intakeTo, degreeLevel, status, page, pageSize);
@@ -98,6 +101,13 @@ public class CohortController {
                 intakeFrom, intakeTo, degreeLevel, status, page, pageSize
         );
         return ResponseEntity.ok(result);
+    }
+
+    @GetMapping("/select-options")
+    public ResponseEntity<List<CohortSelectAllOptionResponse>> selectAllOptions() {
+        log.info("Fetching all cohort select options");
+        List<CohortSelectAllOptionResponse> options = cohortService.selectAllOptions();
+        return ResponseEntity.ok(options);
     }
 
     @PutMapping("/{cohortId}/program-entries/{programVersionId}/stages/{stageKey}/timing")

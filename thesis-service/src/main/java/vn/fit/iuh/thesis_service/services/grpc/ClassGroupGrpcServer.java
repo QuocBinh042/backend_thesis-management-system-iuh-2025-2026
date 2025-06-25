@@ -6,9 +6,7 @@ import net.devh.boot.grpc.server.service.GrpcService;
 import vn.fit.iuh.thesis_service.dtos.request.ClassGroupFindByCodeRequest;
 import vn.fit.iuh.thesis_service.dtos.response.ClassGroupFindByCodeResponse;
 import vn.fit.iuh.thesis_service.services.ClassGroupService;
-import vn.iuh.grpc.ClassGroupRequest;
-import vn.iuh.grpc.ClassGroupResponse;
-import vn.iuh.grpc.ClassGroupServiceGrpc;
+import vn.iuh.grpc.*;
 
 /**
  * @author IUH Software Development Team
@@ -49,6 +47,44 @@ public class ClassGroupGrpcServer extends ClassGroupServiceGrpc.ClassGroupServic
                     .setName(resDto.getName())
                     .setCohort(resDto.getCohortId())
                     .setMajor(resDto.getMajorId())
+                    .build();
+
+            responseObserver.onNext(response);
+            responseObserver.onCompleted();
+
+        } catch (Exception e) {
+            responseObserver.onError(
+                    io.grpc.Status.INTERNAL
+                            .withDescription("Internal error while processing request")
+                            .withCause(e)
+                            .asRuntimeException()
+            );
+        }
+    }
+
+    @Override
+    public void findById(ClassGroupFIndByIdRequest request, StreamObserver<ClassGroupFindByIdResponse> responseObserver) {
+
+        try {
+            String classGroupId = request.getId();
+
+            vn.fit.iuh.thesis_service.dtos.response.ClassGroupResponse resDto = classGroupService.findById(classGroupId);
+
+            if (resDto == null) {
+                responseObserver.onError(
+                        io.grpc.Status.NOT_FOUND
+                                .withDescription("Class group not found with id: " + request.getId())
+                                .asRuntimeException()
+                );
+                return;
+            }
+
+            ClassGroupFindByIdResponse response = ClassGroupFindByIdResponse.newBuilder()
+                    .setId(resDto.getId())
+                    .setCode(resDto.getCode())
+                    .setName(resDto.getName())
+                    .setCohortId(resDto.getCohortId())
+                    .setMajorId(resDto.getMajorId())
                     .build();
 
             responseObserver.onNext(response);

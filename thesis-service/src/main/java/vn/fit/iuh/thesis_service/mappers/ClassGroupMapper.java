@@ -3,10 +3,7 @@ package vn.fit.iuh.thesis_service.mappers;
 import org.mapstruct.*;
 import vn.fit.iuh.thesis_service.domain.ClassGroup;
 import vn.fit.iuh.thesis_service.dtos.request.ClassGroupRequest;
-import vn.fit.iuh.thesis_service.dtos.response.ClassGroupFindByCodeResponse;
-import vn.fit.iuh.thesis_service.dtos.response.ClassGroupFindByCohortIdResponse;
-import vn.fit.iuh.thesis_service.dtos.response.ClassGroupFindByMajorIdResponse;
-import vn.fit.iuh.thesis_service.dtos.response.ClassGroupResponse;
+import vn.fit.iuh.thesis_service.dtos.response.*;
 
 import java.util.List;
 
@@ -34,5 +31,8 @@ public interface ClassGroupMapper {
 
     @Mapping(target = "isActive", source = "active")
     ClassGroupFindByMajorIdResponse toFindByMajorId(ClassGroup classGroup);
+
+    @Mapping(target = "isActive", source = "active")
+    List<ClassGroupFindByCohortIdAndMajorIdResponse> toFindByCohortIdAndMajorIdResponses(List<ClassGroup> classGroups);
 
 }
