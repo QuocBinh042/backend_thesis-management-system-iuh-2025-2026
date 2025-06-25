@@ -1,21 +1,24 @@
 package vn.fit.iuh.thesis_service.configurations.initializers;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import vn.fit.iuh.thesis_service.constants.enums.CohortStatus;
 import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
 import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
 import vn.fit.iuh.thesis_service.constants.enums.StageKey;
+import vn.fit.iuh.thesis_service.constants.enums.MilestoneStatus;
 import vn.fit.iuh.thesis_service.domain.Cohort;
 import vn.fit.iuh.thesis_service.domain.ProgramVersion;
 import vn.fit.iuh.thesis_service.domain.value.ProgramEntry;
-import vn.fit.iuh.thesis_service.domain.value.MilestoneConfig;
-import vn.fit.iuh.thesis_service.domain.value.StageConfig;
+import vn.fit.iuh.thesis_service.domain.value.StageTiming;
 import vn.fit.iuh.thesis_service.repositories.CohortRepository;
 import vn.fit.iuh.thesis_service.repositories.ProgramVersionRepository;
 
+import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -27,6 +30,8 @@ import java.util.Optional;
  * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
  * @since 1.0
  */
+
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class CohortInitializer {
@@ -35,10 +40,6 @@ public class CohortInitializer {
     private final ProgramVersionRepository programVersionRepository;
 
     public void initCohorts() {
-        MilestoneConfig milestoneMasterResearch = createMilestoneConfigForMasterResearch();
-        MilestoneConfig milestoneMasterApplication = createMilestoneConfigForMasterApplication();
-        MilestoneConfig milestoneDoctoral = createMilestoneConfigForDoctoral();
-
         // Fetch ProgramVersion IDs from MongoDB
         String masterApplicationId = getProgramVersionId(DegreeLevel.MASTER, MasterTrack.APPLICATION, "2022-2024");
         String masterResearchId = getProgramVersionId(DegreeLevel.MASTER, MasterTrack.RESEARCH, "2022-2024");
@@ -53,11 +54,11 @@ public class CohortInitializer {
                         .programEntries(List.of(
                                 ProgramEntry.builder()
                                         .programVersionId(masterApplicationId)
-                                        .milestoneConfig(milestoneMasterApplication)
+                                        .stageTimings(createStageTimingsForMasterApplication())
                                         .build(),
                                 ProgramEntry.builder()
                                         .programVersionId(masterResearchId)
-                                        .milestoneConfig(milestoneMasterResearch)
+                                        .stageTimings(createStageTimingsForMasterResearch())
                                         .build()
                         ))
                         .build(),
@@ -70,7 +71,7 @@ public class CohortInitializer {
                         .programEntries(List.of(
                                 ProgramEntry.builder()
                                         .programVersionId(doctoralId)
-                                        .milestoneConfig(milestoneDoctoral)
+                                        .stageTimings(createStageTimingsForDoctoral())
                                         .build()
                         ))
                         .build()
@@ -79,165 +80,159 @@ public class CohortInitializer {
         cohortRepository.saveAll(cohorts);
     }
 
-    private String getProgramVersionId(DegreeLevel degreeLevel, MasterTrack track, String intakePeriod) {
-        Optional<ProgramVersion> versionOpt = programVersionRepository.findAll().stream()
-                .filter(v -> v.getDegreeLevel() == degreeLevel)
-                .filter(v -> (track == null && v.getTrack() == null) || (track != null && track.equals(v.getTrack())))
+    private String getProgramVersionId(DegreeLevel degreeLevel,
+                                       MasterTrack track,
+                                       String intakePeriod) {
+
+        log.info("Looking up ProgramVersion for degreeLevel={}, track={}, intakePeriod={}",
+                degreeLevel, track, intakePeriod);
+
+        return programVersionRepository.findAll().stream()
+                .peek(v -> log.debug("Checking: name={}, intakePeriod={}, level={}, track={}",
+                        v.getName(), v.getIntakePeriod(), v.getDegreeLevel(), v.getTrack()))
+                .filter(v -> degreeLevel == v.getDegreeLevel())
+                .filter(v -> track == null ? v.getTrack() == null : track == v.getTrack())
                 .filter(v -> intakePeriod.equals(v.getIntakePeriod()))
-                .findFirst();
-        return versionOpt.map(ProgramVersion::getId)
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy ProgramVersion phù hợp cho " + degreeLevel + ", " + track + ", " + intakePeriod));
+                .map(ProgramVersion::getId)
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException(
+                        String.format("Không tìm thấy ProgramVersion phù hợp cho %s, %s, %s",
+                                degreeLevel, track, intakePeriod)));
     }
 
-    private StageConfig createStageConfig(String label, String startDate, String endDate, boolean isRequired, List<DegreeLevel> appliesTo) {
-        return StageConfig.builder()
-                .label(label)
-                .startDate(startDate)
-                .endDate(endDate)
-                .isRequired(isRequired)
-                .appliesTo(appliesTo)
-                .build();
+    private Map<String, StageTiming> createStageTimingsForMasterResearch() {
+        Map<String, StageTiming> timings = new LinkedHashMap<>();
+        timings.put(StageKey.SUPERVISOR_REGISTRATION.name(),
+                new StageTiming("Đăng ký người hướng dẫn",
+                        LocalDate.parse("2024-03-01"), LocalDate.parse("2024-03-15"),
+                        MilestoneStatus.NOT_STARTED, ""));
+        timings.put(StageKey.TOPIC_REGISTRATION.name(),
+                new StageTiming("Đăng ký đề tài",
+                        LocalDate.parse("2024-03-16"), LocalDate.parse("2024-04-15"),
+                        MilestoneStatus.NOT_STARTED, ""));
+        timings.put(StageKey.PROPOSAL_SUBMISSION.name(),
+                new StageTiming("Nộp đề cương luận văn",
+                        LocalDate.parse("2024-04-16"), LocalDate.parse("2024-05-15"),
+                        MilestoneStatus.NOT_STARTED, ""));
+        timings.put(StageKey.PROPOSAL_APPROVAL.name(),
+                new StageTiming("Xét duyệt đề cương",
+                        LocalDate.parse("2024-05-16"), LocalDate.parse("2024-06-05"),
+                        MilestoneStatus.NOT_STARTED, ""));
+        timings.put(StageKey.THESIS_EXECUTION.name(),
+                new StageTiming("Thực hiện đề tài (6 tháng)",
+                        LocalDate.parse("2024-06-06"), LocalDate.parse("2024-12-05"),
+                        MilestoneStatus.NOT_STARTED, ""));
+        timings.put(StageKey.EXTENSION.name(),
+                new StageTiming("Gia hạn",
+                        LocalDate.parse("2024-11-15"), LocalDate.parse("2024-11-30"),
+                        MilestoneStatus.NOT_STARTED, ""));
+        timings.put(StageKey.THESIS_SUBMISSION.name(),
+                new StageTiming("Nộp luận văn",
+                        LocalDate.parse("2024-12-06"), LocalDate.parse("2024-12-15"),
+                        MilestoneStatus.NOT_STARTED, ""));
+        timings.put(StageKey.DEFENSE.name(),
+                new StageTiming("Bảo vệ luận văn",
+                        LocalDate.parse("2024-12-16"), LocalDate.parse("2024-12-31"),
+                        MilestoneStatus.NOT_STARTED, ""));
+        timings.put(StageKey.FINAL_APPROVAL.name(),
+                new StageTiming("Lưu kết quả bảo vệ",
+                        LocalDate.parse("2025-01-01"), LocalDate.parse("2025-01-05"),
+                        MilestoneStatus.NOT_STARTED, ""));
+        return timings;
     }
 
-    private MilestoneConfig createMilestoneConfigForMasterResearch() {
-        MilestoneConfig config = new MilestoneConfig();
-        // Sử dụng LinkedHashMap để bảo toàn thứ tự chèn
-        config.setStageConfigs(new LinkedHashMap<StageKey, StageConfig>());
-
-        config.getStageConfigs().put(StageKey.SUPERVISOR_REGISTRATION, createStageConfig(
-                "Đăng ký người hướng dẫn", "2024-03-01", "2024-03-15", true,
-                List.of(DegreeLevel.MASTER)));
-
-        config.getStageConfigs().put(StageKey.TOPIC_REGISTRATION, createStageConfig(
-                "Đăng ký đề tài", "2024-03-16", "2024-04-15", true,
-                List.of(DegreeLevel.MASTER)));
-
-        config.getStageConfigs().put(StageKey.PROPOSAL_SUBMISSION, createStageConfig(
-                "Nộp đề cương luận văn", "2024-04-16", "2024-05-15", true,
-                List.of(DegreeLevel.MASTER)));
-
-        config.getStageConfigs().put(StageKey.PROPOSAL_APPROVAL, createStageConfig(
-                "Xét duyệt đề cương", "2024-05-16", "2024-06-05", true,
-                List.of(DegreeLevel.MASTER)));
-
-        config.getStageConfigs().put(StageKey.THESIS_EXECUTION, createStageConfig(
-                "Thực hiện đề tài (6 tháng)", "2024-06-06", "2024-12-05", true,
-                List.of(DegreeLevel.MASTER)));
-
-        config.getStageConfigs().put(StageKey.EXTENSION, createStageConfig(
-                "Gia hạn", "2024-11-15", "2024-11-30", false,
-                List.of(DegreeLevel.MASTER)));
-
-        config.getStageConfigs().put(StageKey.THESIS_SUBMISSION, createStageConfig(
-                "Nộp luận văn", "2024-12-06", "2024-12-15", true,
-                List.of(DegreeLevel.MASTER)));
-
-        config.getStageConfigs().put(StageKey.DEFENSE, createStageConfig(
-                "Bảo vệ luận văn", "2024-12-16", "2024-12-31", true,
-                List.of(DegreeLevel.MASTER)));
-
-        config.getStageConfigs().put(StageKey.FINAL_APPROVAL, createStageConfig(
-                "Lưu kết quả bảo vệ", "2025-01-01", "2025-01-05", true,
-                List.of(DegreeLevel.MASTER)));
-
-        return config;
+    private Map<String, StageTiming> createStageTimingsForMasterApplication() {
+        Map<String, StageTiming> timings = new LinkedHashMap<>();
+        timings.put(StageKey.SUPERVISOR_REGISTRATION.name(),
+                new StageTiming("Đăng ký người hướng dẫn",
+                        LocalDate.parse("2024-03-01"), LocalDate.parse("2024-03-15"),
+                        MilestoneStatus.NOT_STARTED, ""));
+        timings.put(StageKey.TOPIC_REGISTRATION.name(),
+                new StageTiming("Đăng ký đề tài",
+                        LocalDate.parse("2024-03-16"), LocalDate.parse("2024-04-15"),
+                        MilestoneStatus.NOT_STARTED, ""));
+        timings.put(StageKey.PROPOSAL_SUBMISSION.name(),
+                new StageTiming("Nộp đề cương luận văn",
+                        LocalDate.parse("2024-04-16"), LocalDate.parse("2024-05-15"),
+                        MilestoneStatus.NOT_STARTED, ""));
+        timings.put(StageKey.PROPOSAL_APPROVAL.name(),
+                new StageTiming("Xét duyệt đề cương",
+                        LocalDate.parse("2024-05-16"), LocalDate.parse("2024-06-05"),
+                        MilestoneStatus.NOT_STARTED, ""));
+        timings.put(StageKey.THESIS_EXECUTION.name(),
+                new StageTiming("Thực hiện nghiên cứu (3 tháng)",
+                        LocalDate.parse("2024-06-06"), LocalDate.parse("2024-09-05"),
+                        MilestoneStatus.NOT_STARTED, ""));
+        timings.put(StageKey.EXTENSION.name(),
+                new StageTiming("Gia hạn",
+                        LocalDate.parse("2024-08-15"), LocalDate.parse("2024-08-31"),
+                        MilestoneStatus.NOT_STARTED, ""));
+        timings.put(StageKey.THESIS_SUBMISSION.name(),
+                new StageTiming("Nộp luận văn",
+                        LocalDate.parse("2024-09-06"), LocalDate.parse("2024-09-15"),
+                        MilestoneStatus.NOT_STARTED, ""));
+        timings.put(StageKey.DEFENSE.name(),
+                new StageTiming("Bảo vệ luận văn",
+                        LocalDate.parse("2024-09-16"), LocalDate.parse("2024-09-30"),
+                        MilestoneStatus.NOT_STARTED, ""));
+        timings.put(StageKey.FINAL_APPROVAL.name(),
+                new StageTiming("Lưu kết quả bảo vệ",
+                        LocalDate.parse("2024-10-01"), LocalDate.parse("2024-10-05"),
+                        MilestoneStatus.NOT_STARTED, ""));
+        return timings;
     }
 
-    private MilestoneConfig createMilestoneConfigForMasterApplication() {
-        MilestoneConfig config = new MilestoneConfig();
-        config.setStageConfigs(new LinkedHashMap<StageKey, StageConfig>());
-
-        config.getStageConfigs().put(StageKey.SUPERVISOR_REGISTRATION, createStageConfig(
-                "Đăng ký người hướng dẫn", "2024-03-01", "2024-03-15", true,
-                List.of(DegreeLevel.MASTER)));
-
-        config.getStageConfigs().put(StageKey.TOPIC_REGISTRATION, createStageConfig(
-                "Đăng ký đề tài", "2024-03-16", "2024-04-15", true,
-                List.of(DegreeLevel.MASTER)));
-
-        config.getStageConfigs().put(StageKey.PROPOSAL_SUBMISSION, createStageConfig(
-                "Nộp đề cương luận văn", "2024-04-16", "2024-05-15", true,
-                List.of(DegreeLevel.MASTER)));
-
-        config.getStageConfigs().put(StageKey.PROPOSAL_APPROVAL, createStageConfig(
-                "Xét duyệt đề cương", "2024-05-16", "2024-06-05", true,
-                List.of(DegreeLevel.MASTER)));
-
-        config.getStageConfigs().put(StageKey.THESIS_EXECUTION, createStageConfig(
-                "Thực hiện nghiên cứu (3 tháng)", "2024-06-06", "2024-09-05", true,
-                List.of(DegreeLevel.MASTER)));
-
-        config.getStageConfigs().put(StageKey.EXTENSION, createStageConfig(
-                "Gia hạn", "2024-08-15", "2024-08-31", false,
-                List.of(DegreeLevel.MASTER)));
-
-        config.getStageConfigs().put(StageKey.THESIS_SUBMISSION, createStageConfig(
-                "Nộp luận văn", "2024-09-06", "2024-09-15", true,
-                List.of(DegreeLevel.MASTER)));
-
-        config.getStageConfigs().put(StageKey.DEFENSE, createStageConfig(
-                "Bảo vệ luận văn", "2024-09-16", "2024-09-30", true,
-                List.of(DegreeLevel.MASTER)));
-
-        config.getStageConfigs().put(StageKey.FINAL_APPROVAL, createStageConfig(
-                "Lưu kết quả bảo vệ", "2024-10-01", "2024-10-05", true,
-                List.of(DegreeLevel.MASTER)));
-
-        return config;
+    private Map<String, StageTiming> createStageTimingsForDoctoral() {
+        Map<String, StageTiming> timings = new LinkedHashMap<>();
+        timings.put(StageKey.SUPERVISOR_REGISTRATION.name(),
+                new StageTiming("Đăng ký GV hướng dẫn",
+                        LocalDate.parse("2025-06-01"), LocalDate.parse("2025-06-30"),
+                        MilestoneStatus.NOT_STARTED, ""));
+        timings.put(StageKey.TOPIC_REGISTRATION.name(),
+                new StageTiming("Đăng ký đề tài nghiên cứu",
+                        LocalDate.parse("2025-07-01"), LocalDate.parse("2025-07-31"),
+                        MilestoneStatus.NOT_STARTED, ""));
+        timings.put(StageKey.PROPOSAL_SUBMISSION.name(),
+                new StageTiming("Nộp đề cương luận án",
+                        LocalDate.parse("2025-08-01"), LocalDate.parse("2025-08-31"),
+                        MilestoneStatus.NOT_STARTED, ""));
+        timings.put(StageKey.PROPOSAL_APPROVAL.name(),
+                new StageTiming("Xét duyệt đề cương luận án",
+                        LocalDate.parse("2025-09-01"), LocalDate.parse("2025-09-30"),
+                        MilestoneStatus.NOT_STARTED, ""));
+        timings.put(StageKey.RESEARCH_PLAN_SUBMISSION.name(),
+                new StageTiming("Nộp kế hoạch nghiên cứu toàn khóa",
+                        LocalDate.parse("2025-10-01"), LocalDate.parse("2025-10-31"),
+                        MilestoneStatus.NOT_STARTED, ""));
+        timings.put(StageKey.RESEARCH_PLAN_APPROVAL.name(),
+                new StageTiming("Phê duyệt kế hoạch nghiên cứu",
+                        LocalDate.parse("2025-11-01"), LocalDate.parse("2025-11-30"),
+                        MilestoneStatus.NOT_STARTED, ""));
+        timings.put(StageKey.DISSERTATION_COMPONENT_REVIEW.name(),
+                new StageTiming("Đánh giá tiểu luận & chuyên đề",
+                        LocalDate.parse("2026-12-01"), LocalDate.parse("2026-12-31"),
+                        MilestoneStatus.NOT_STARTED, ""));
+        timings.put(StageKey.EVALUATION_AT_DEPARTMENT_LEVEL.name(),
+                new StageTiming("Đánh giá luận án cấp Khoa",
+                        LocalDate.parse("2028-03-01"), LocalDate.parse("2028-03-31"),
+                        MilestoneStatus.NOT_STARTED, ""));
+        timings.put(StageKey.EXTERNAL_REVIEW.name(),
+                new StageTiming("Phản biện độc lập ngoài trường",
+                        LocalDate.parse("2028-04-01"), LocalDate.parse("2028-05-15"),
+                        MilestoneStatus.NOT_STARTED, ""));
+        timings.put(StageKey.THESIS_SUBMISSION.name(),
+                new StageTiming("Nộp luận án hoàn chỉnh",
+                        LocalDate.parse("2028-05-16"), LocalDate.parse("2028-05-31"),
+                        MilestoneStatus.NOT_STARTED, ""));
+        timings.put(StageKey.SCHOOL_LEVEL_DEFENSE.name(),
+                new StageTiming("Bảo vệ luận án cấp Trường",
+                        LocalDate.parse("2028-06-01"), LocalDate.parse("2028-06-15"),
+                        MilestoneStatus.NOT_STARTED, ""));
+        timings.put(StageKey.FINAL_APPROVAL.name(),
+                new StageTiming("Phê duyệt học vị Tiến sĩ",
+                        LocalDate.parse("2028-06-16"), LocalDate.parse("2028-06-30"),
+                        MilestoneStatus.NOT_STARTED, ""));
+        return timings;
     }
 
-    private MilestoneConfig createMilestoneConfigForDoctoral() {
-        MilestoneConfig config = new MilestoneConfig();
-        config.setStageConfigs(new LinkedHashMap<StageKey, StageConfig>());
-
-        config.getStageConfigs().put(StageKey.SUPERVISOR_REGISTRATION, createStageConfig(
-                "Đăng ký Giảng viên hướng dẫn", "2025-06-01", "2025-06-30", true,
-                List.of(DegreeLevel.DOCTORAL)));
-
-        config.getStageConfigs().put(StageKey.TOPIC_REGISTRATION, createStageConfig(
-                "Đăng ký đề tài nghiên cứu", "2025-07-01", "2025-07-31", true,
-                List.of(DegreeLevel.DOCTORAL)));
-
-        config.getStageConfigs().put(StageKey.PROPOSAL_SUBMISSION, createStageConfig(
-                "Nộp đề cương luận án", "2025-08-01", "2025-08-31", true,
-                List.of(DegreeLevel.DOCTORAL)));
-
-        config.getStageConfigs().put(StageKey.PROPOSAL_APPROVAL, createStageConfig(
-                "Xét duyệt đề cương luận án", "2025-09-01", "2025-09-30", true,
-                List.of(DegreeLevel.DOCTORAL)));
-
-        config.getStageConfigs().put(StageKey.RESEARCH_PLAN_SUBMISSION, createStageConfig(
-                "Nộp kế hoạch nghiên cứu toàn khóa", "2025-10-01", "2025-10-31", true,
-                List.of(DegreeLevel.DOCTORAL)));
-
-        config.getStageConfigs().put(StageKey.RESEARCH_PLAN_APPROVAL, createStageConfig(
-                "Phê duyệt kế hoạch nghiên cứu", "2025-11-01", "2025-11-30", true,
-                List.of(DegreeLevel.DOCTORAL)));
-
-        config.getStageConfigs().put(StageKey.DISSERTATION_COMPONENT_REVIEW, createStageConfig(
-                "Đánh giá tiểu luận tổng quan và chuyên đề tiến sĩ", "2026-12-01", "2026-12-31", true,
-                List.of(DegreeLevel.DOCTORAL)));
-
-        config.getStageConfigs().put(StageKey.EVALUATION_AT_DEPARTMENT_LEVEL, createStageConfig(
-                "Đánh giá luận án cấp đơn vị chuyên môn", "2028-03-01", "2028-03-31", true,
-                List.of(DegreeLevel.DOCTORAL)));
-
-        config.getStageConfigs().put(StageKey.EXTERNAL_REVIEW, createStageConfig(
-                "Phản biện độc lập ngoài trường", "2028-04-01", "2028-05-15", true,
-                List.of(DegreeLevel.DOCTORAL)));
-
-        config.getStageConfigs().put(StageKey.THESIS_SUBMISSION, createStageConfig(
-                "Nộp luận án hoàn chỉnh", "2028-05-16", "2028-05-31", true,
-                List.of(DegreeLevel.DOCTORAL)));
-
-        config.getStageConfigs().put(StageKey.SCHOOL_LEVEL_DEFENSE, createStageConfig(
-                "Bảo vệ luận án cấp Trường", "2028-06-01", "2028-06-15", true,
-                List.of(DegreeLevel.DOCTORAL)));
-
-        config.getStageConfigs().put(StageKey.FINAL_APPROVAL, createStageConfig(
-                "Phê duyệt công nhận học vị Tiến sĩ", "2028-06-16", "2028-06-30", true,
-                List.of(DegreeLevel.DOCTORAL)));
-
-        return config;
-    }
 }

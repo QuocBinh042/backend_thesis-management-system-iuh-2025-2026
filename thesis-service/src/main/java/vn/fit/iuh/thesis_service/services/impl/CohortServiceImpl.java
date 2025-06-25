@@ -11,16 +11,21 @@ import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Service;
 import vn.fit.iuh.thesis_service.constants.enums.CohortStatus;
 import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
-import vn.fit.iuh.thesis_service.domain.ClassGroup;
+import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
+import vn.fit.iuh.thesis_service.constants.enums.MilestoneStatus;
 import vn.fit.iuh.thesis_service.domain.Cohort;
 import vn.fit.iuh.thesis_service.domain.Program;
-import vn.fit.iuh.thesis_service.domain.value.ProgramEntry;
 import vn.fit.iuh.thesis_service.domain.ProgramVersion;
-import vn.fit.iuh.thesis_service.dtos.request.ClassGroupFindByCohortIdAndMajorIdRequest;
+import vn.fit.iuh.thesis_service.domain.value.ProgramEntry;
+import vn.fit.iuh.thesis_service.domain.value.StageTiming;
+import vn.fit.iuh.thesis_service.dtos.request.CohortCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.request.CohortFindByNameRequest;
 import vn.fit.iuh.thesis_service.dtos.request.CohortRequest;
+import vn.fit.iuh.thesis_service.dtos.request.UpdateStageTimingRequest;
 import vn.fit.iuh.thesis_service.dtos.response.*;
+import vn.fit.iuh.thesis_service.exceptions.DuplicateResourceException;
 import vn.fit.iuh.thesis_service.exceptions.NotFoundException;
+import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;
 import vn.fit.iuh.thesis_service.mappers.CohortMapper;
 import vn.fit.iuh.thesis_service.repositories.ClassGroupRepository;
 import vn.fit.iuh.thesis_service.repositories.CohortRepository;
@@ -29,9 +34,9 @@ import vn.fit.iuh.thesis_service.repositories.ProgramVersionRepository;
 import vn.fit.iuh.thesis_service.services.CohortService;
 import vn.fit.iuh.thesis_service.services.PaginationService;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /**
  * @author IUH Software Development Team
@@ -57,13 +62,98 @@ public class CohortServiceImpl implements CohortService {
     private final ClassGroupRepository classGroupRepository;
 
     @Override
-    public CohortResponse create(CohortRequest request) {
-        Cohort entity = cohortMapper.toEntity(request);
-        Cohort saved = cohortRepository.save(entity);
+    public CohortResponse create(CohortCreateRequest request) {
+        List<ProgramVersion> versions =
+                programVersionRepository.findProgramVersionByDegreeLevelAndIsActive(request.getDegreeLevel(), true);
+
+        Map<MasterTrack, ProgramVersion> latestByTrack = versions.stream()
+                .collect(Collectors.toMap(
+                        ProgramVersion::getTrack,
+                        Function.identity(),
+                        (v1, v2) -> v1.getCreatedAt().isAfter(v2.getCreatedAt()) ? v1 : v2
+                ));
+
+        List<String> newVersionIds = latestByTrack.values().stream()
+                .map(ProgramVersion::getId)
+                .sorted()
+                .toList();
+
+        // 2. Kiểm tra trùng lặp trên name + versions
+        List<Cohort> existingList = cohortRepository.findCohortByName(request.getName());
+        for (Cohort existing : existingList) {
+            List<String> existVersionIds = existing.getProgramEntries().stream()
+                    .map(ProgramEntry::getProgramVersionId)
+                    .sorted()
+                    .toList();
+            if (existVersionIds.equals(newVersionIds)) {
+                throw new DuplicateResourceException(
+                        "Cohort",
+                        "name and programVersionIds",
+                        request.getName() + " | " + newVersionIds
+                );
+            }
+        }
+
+        // 3. Build entity và programEntries
+        Cohort cohort = cohortMapper.toEntity(request);
+        if (cohort.getStatus() == null) {
+            cohort.setStatus(CohortStatus.IN_PROGRESS);
+        }
+        List<ProgramEntry> entries = latestByTrack.values().stream()
+                .map(ver -> {
+                    Map<String, StageTiming> timings = new LinkedHashMap<>();
+                    ver.getStageMeta().forEach((stageKey, meta) -> {
+                        timings.put(stageKey, StageTiming.builder()
+                                .label(meta.getLabel())
+                                .startDate(null)
+                                .endDate(null)
+                                .status(MilestoneStatus.NOT_STARTED)
+                                .note(null)
+                                .build());
+                    });
+                    return ProgramEntry.builder()
+                            .programVersionId(ver.getId())
+                            .stageTimings(timings)
+                            .build();
+                })
+                .toList();
+        cohort.setProgramEntries(entries);
+
+        // 4. Lưu và trả về
+        Cohort saved = cohortRepository.save(cohort);
         CohortResponse response = cohortMapper.toResponse(saved);
-        log.info("Created cohort with id: {}, name: {}", response.getId(), response.getName());
+        log.info("Created cohort id={}, name={}", response.getId(), response.getName());
         return response;
     }
+
+    @Override
+    public CohortResponse updateStageTiming(String cohortId, String programVersionId, String stageKey, UpdateStageTimingRequest timingRequest) {
+        log.info("Updating stage timing for cohortId={}, programVersionId={}, stageKey={}", cohortId, programVersionId, stageKey);
+        Cohort cohort = cohortRepository.findById(cohortId)
+                .orElseThrow(() -> {
+                    log.warn("Cohort not found with id: {}", cohortId);
+                    return new ResourceNotFoundException("Cohort", "id", cohortId);
+                });
+
+        ProgramEntry entry = cohort.getProgramEntries().stream()
+                .filter(e -> e.getProgramVersionId().equals(programVersionId))
+                .findFirst().orElseThrow(() -> {
+                    log.warn("Program entry not found for programVersionId: {} in cohortId: {}", programVersionId, cohortId);
+                    return new ResourceNotFoundException("ProgramEntry", "programVersionId", programVersionId);
+                });
+
+        StageTiming timing = entry.getStageTimings().get(stageKey);
+        if (timing == null) {
+            log.warn("Stage key not found: {} in programVersionId: {} for cohortId: {}", stageKey, programVersionId, cohortId);
+            throw new ResourceNotFoundException("StageTiming", "stageKey", stageKey);
+        }
+        timing.setStartDate(timingRequest.getStartDate());
+        timing.setEndDate(timingRequest.getEndDate());
+        cohortRepository.save(cohort);
+        log.info("Updated stage timing for cohortId={}, programVersionId={}, stageKey={}", cohortId, programVersionId, stageKey);
+        return cohortMapper.toResponse(cohort);
+    }
+
 
     @Override
     public CohortResponse update(String id, CohortRequest request) {

@@ -10,6 +10,7 @@ package vn.fit.iuh.thesis_service.controllers;
  * @since 1.0
  */
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
@@ -17,7 +18,9 @@ import org.springframework.web.bind.annotation.*;
 import vn.fit.iuh.thesis_service.constants.AppConstants;
 import vn.fit.iuh.thesis_service.constants.enums.CohortStatus;
 import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
+import vn.fit.iuh.thesis_service.dtos.request.CohortCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.request.CohortRequest;
+import vn.fit.iuh.thesis_service.dtos.request.UpdateStageTimingRequest;
 import vn.fit.iuh.thesis_service.dtos.response.CohortResponse;
 import vn.fit.iuh.thesis_service.dtos.response.CohortSelectAllOptionResponse;
 import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
@@ -35,7 +38,7 @@ public class CohortController {
     private final CohortService cohortService;
 
     @PostMapping
-    public ResponseEntity<CohortResponse> create(@RequestBody CohortRequest request) {
+    public ResponseEntity<CohortResponse> create(@Valid @RequestBody CohortCreateRequest request) {
         log.info("Creating new cohort with name: {}", request.getName());
         return ResponseEntity.ok(cohortService.create(request));
     }
@@ -106,4 +109,16 @@ public class CohortController {
         List<CohortSelectAllOptionResponse> options = cohortService.selectAllOptions();
         return ResponseEntity.ok(options);
     }
+
+    @PutMapping("/{cohortId}/program-entries/{programVersionId}/stages/{stageKey}/timing")
+    public ResponseEntity<CohortResponse> updateStageTiming(
+            @PathVariable("cohortId") String cohortId,
+            @PathVariable("programVersionId") String programVersionId,
+            @PathVariable("stageKey") String stageKey,
+            @RequestBody @Valid UpdateStageTimingRequest request
+    ) {
+        CohortResponse result = cohortService.updateStageTiming(cohortId, programVersionId, stageKey, request);
+        return ResponseEntity.ok(result);
+    }
+
 }

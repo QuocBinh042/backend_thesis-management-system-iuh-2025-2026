@@ -1,30 +1,31 @@
 package vn.fit.iuh.thesis_service.domain.value;
 
-import lombok.Builder;
-import lombok.Data;
-import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
+import lombok.*;
 import org.springframework.data.mongodb.core.mapping.Field;
-import java.util.List;
+import vn.fit.iuh.thesis_service.constants.enums.MilestoneStatus;
+
+import java.time.LocalDate;
 
 /**
  * @author IUH Software Development Team
  * @version 1.0
- * @file StageConfig.java
- * @date 6/4/2025 12:07 AM
+ * @file StageTiming.java
+ * @date 6/22/2025 2:12 PM
  * @project Thesis Management System
  * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
  * @since 1.0
  */
-@Data
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
 @Builder
-public class StageConfig {
+public class StageTiming {
     private String label;
     @Field(name = "start_date")
-    private String startDate;
+    private LocalDate startDate;
     @Field(name = "end_date")
-    private String endDate;
-    @Field(name = "is_required")
-    private boolean isRequired;
-    @Field(name = "applies_to")
-    private List<DegreeLevel> appliesTo;
+    private LocalDate endDate;
+    private MilestoneStatus status;
+    private String note;
 }
