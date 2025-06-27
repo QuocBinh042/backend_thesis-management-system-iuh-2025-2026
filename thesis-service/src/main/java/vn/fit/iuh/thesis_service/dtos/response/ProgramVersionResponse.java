@@ -32,11 +32,10 @@ public class ProgramVersionResponse {
     private String id;
     private String programId;
     private String name;
-    private String intakePeriod;
     private MasterTrack track;
     private DegreeLevel degreeLevel;
 
-    private boolean isActive;
+    private boolean active;
     private String regulationDocument;
     private CommitteeRulesByStage committeeRulesByStage;
     private SupervisorConstraint supervisorConstraint;

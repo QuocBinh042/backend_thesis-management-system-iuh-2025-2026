@@ -40,10 +40,9 @@ public class CohortInitializer {
     private final ProgramVersionRepository programVersionRepository;
 
     public void initCohorts() {
-        // Fetch ProgramVersion IDs from MongoDB
-        String masterApplicationId = getProgramVersionId(DegreeLevel.MASTER, MasterTrack.APPLICATION, "2022-2024");
-        String masterResearchId = getProgramVersionId(DegreeLevel.MASTER, MasterTrack.RESEARCH, "2022-2024");
-        String doctoralId = getProgramVersionId(DegreeLevel.DOCTORAL, null, "2025-2029");
+        String masterApplicationId = getProgramVersionId(DegreeLevel.MASTER, MasterTrack.APPLICATION);
+        String masterResearchId = getProgramVersionId(DegreeLevel.MASTER, MasterTrack.RESEARCH);
+        String doctoralId = getProgramVersionId(DegreeLevel.DOCTORAL, null);
 
         List<Cohort> cohorts = List.of(
                 Cohort.builder()
@@ -80,25 +79,19 @@ public class CohortInitializer {
         cohortRepository.saveAll(cohorts);
     }
 
-    private String getProgramVersionId(DegreeLevel degreeLevel,
-                                       MasterTrack track,
-                                       String intakePeriod) {
+    private String getProgramVersionId(DegreeLevel degreeLevel, MasterTrack track) {
+        log.info("Looking up active ProgramVersion for degreeLevel={}, track={}", degreeLevel, track);
 
-        log.info("Looking up ProgramVersion for degreeLevel={}, track={}, intakePeriod={}",
-                degreeLevel, track, intakePeriod);
+        Optional<ProgramVersion> optionalVersion = (track == null)
+                ? programVersionRepository.findFirstByActiveTrueAndDegreeLevelAndTrackIsNullOrderByCreatedAtDesc(degreeLevel)
+                : programVersionRepository.findFirstByActiveTrueAndDegreeLevelAndTrackOrderByCreatedAtDesc(degreeLevel, track);
 
-        return programVersionRepository.findAll().stream()
-                .peek(v -> log.debug("Checking: name={}, intakePeriod={}, level={}, track={}",
-                        v.getName(), v.getIntakePeriod(), v.getDegreeLevel(), v.getTrack()))
-                .filter(v -> degreeLevel == v.getDegreeLevel())
-                .filter(v -> track == null ? v.getTrack() == null : track == v.getTrack())
-                .filter(v -> intakePeriod.equals(v.getIntakePeriod()))
+        return optionalVersion
                 .map(ProgramVersion::getId)
-                .findFirst()
                 .orElseThrow(() -> new IllegalStateException(
-                        String.format("Không tìm thấy ProgramVersion phù hợp cho %s, %s, %s",
-                                degreeLevel, track, intakePeriod)));
+                        String.format("Không tìm thấy ProgramVersion hoạt động cho %s, %s", degreeLevel, track)));
     }
+
 
     private Map<String, StageTiming> createStageTimingsForMasterResearch() {
         Map<String, StageTiming> timings = new LinkedHashMap<>();

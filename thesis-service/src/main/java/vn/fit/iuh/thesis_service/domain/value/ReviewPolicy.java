@@ -18,7 +18,7 @@ import vn.fit.iuh.thesis_service.domain.Auditable;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class ReviewPolicy extends Auditable {
+public class ReviewPolicy {
     private GradingRule grading;
     private DefenseRule defense;
     private ExtensionRule extension;

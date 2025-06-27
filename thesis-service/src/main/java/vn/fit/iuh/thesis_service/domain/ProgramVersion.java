@@ -44,11 +44,8 @@ public class ProgramVersion extends Auditable {
 
     private String name;
 
-    @Field(name = "intake_period")
-    private String intakePeriod;
-
-    @Field(name = "is_active")
-    private boolean isActive;
+    @Field(name = "active")
+    private boolean active;
 
     @Field(name = "regulation_document")
     private String regulationDocument;

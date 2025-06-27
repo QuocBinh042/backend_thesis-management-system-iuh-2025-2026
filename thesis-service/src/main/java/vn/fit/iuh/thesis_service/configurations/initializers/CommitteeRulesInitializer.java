@@ -20,7 +20,7 @@ import java.util.*;
 public class CommitteeRulesInitializer {
 
     public Map<MasterTrack, CommitteeRulesByStage> initAllCommitteeRules() {
-        Map<MasterTrack, CommitteeRulesByStage> rulesMap = new HashMap<>();
+        Map<MasterTrack, CommitteeRulesByStage> rulesMap = new LinkedHashMap<>();
         rulesMap.put(MasterTrack.RESEARCH,    initMasterResearchRules());
         rulesMap.put(MasterTrack.APPLICATION, initMasterApplicationRules());
         rulesMap.put(null,           initDoctoralRules());
@@ -28,7 +28,7 @@ public class CommitteeRulesInitializer {
     }
 
     private CommitteeRulesByStage initMasterResearchRules() {
-        Map<StageKey, CommitteeRules> rules = new HashMap<>();
+        Map<StageKey, CommitteeRules> rules = new LinkedHashMap<>();
 
         // Thạc sĩ - Hướng nghiên cứu
         rules.put(StageKey.PROPOSAL_APPROVAL, CommitteeRules.builder()
@@ -41,6 +41,7 @@ public class CommitteeRulesInitializer {
                         new CommitteeRoleRuleData(CommitteeRole.REVIEWER,1, 2, false, false, List.of(AcademicDegree.DOCTOR)),
                         new CommitteeRoleRuleData(CommitteeRole.MEMBER,  0, 1, false, false, null)
                 ))
+                .label("Hội đồng xét duyệt đề cương")
                 .note("ThS - Nghiên cứu: hội đồng xét duyệt đề cương cần 3–5 thành viên, không bắt buộc có người phản biện ngoài trường")
                 .build());
 
@@ -54,6 +55,7 @@ public class CommitteeRulesInitializer {
                         new CommitteeRoleRuleData(CommitteeRole.REVIEWER,2, 2, true, true, null),
                         new CommitteeRoleRuleData(CommitteeRole.MEMBER,  1, 1, true, false, null)
                 ))
+                .label("Hội đồng bảo vệ đề tài")
                 .note("ThS - Nghiên cứu:  hội đồng bảo vệ luận văn gồm 5 thành viên, phải có ít nhất 1 người phản biện ngoài trường")
                 .build());
 
@@ -63,7 +65,7 @@ public class CommitteeRulesInitializer {
     }
 
     private CommitteeRulesByStage initMasterApplicationRules() {
-        Map<StageKey, CommitteeRules> rules = new HashMap<>();
+        Map<StageKey, CommitteeRules> rules = new LinkedHashMap<>();
 
         // Thạc sĩ - Hướng ứng dụng
         rules.put(StageKey.PROPOSAL_APPROVAL, CommitteeRules.builder()
@@ -75,6 +77,7 @@ public class CommitteeRulesInitializer {
                         new CommitteeRoleRuleData(CommitteeRole.SECRETARY,1, 1, false, false, List.of(AcademicDegree.DOCTOR)),
                         new CommitteeRoleRuleData(CommitteeRole.REVIEWER,1, 1, false, false, null)
                 ))
+                .label("Hội đồng xét duyệt đề cương")
                 .note("ThS - Ứng dụng: hội đồng xét duyệt đề cương gồm 3 thành viên, không bắt buộc có người ngoài trường")
                 .build());
 
@@ -88,7 +91,8 @@ public class CommitteeRulesInitializer {
                         new CommitteeRoleRuleData(CommitteeRole.SECRETARY,1, 1, false, false, List.of(AcademicDegree.DOCTOR)),
                         new CommitteeRoleRuleData(CommitteeRole.REVIEWER,1, 1, true, true, null)
                 ))
-                .note("ThS - Ứng dụng: hội đồng bảo vệ đồ án/ đề án gồm 3 thành viên, người phải biện phải ngoài trường")
+                .label("Hội đồng bảo vệ đề tài")
+                .note("ThS - Ứng dụng: hội đồng bảo vệ đồ án/ đề án/ luận văn gồm 3 thành viên, người phải biện phải ngoài trường")
                 .build());
 
         return CommitteeRulesByStage.builder()
@@ -98,7 +102,7 @@ public class CommitteeRulesInitializer {
 
 
     private CommitteeRulesByStage initDoctoralRules() {
-        Map<StageKey, CommitteeRules> rules = new HashMap<>();
+        Map<StageKey, CommitteeRules> rules = new LinkedHashMap<>();
 
         // 2. Hội đồng đánh giá đề cương chính thức
         rules.put(StageKey.PROPOSAL_APPROVAL, CommitteeRules.builder()
@@ -110,6 +114,7 @@ public class CommitteeRulesInitializer {
                         new CommitteeRoleRuleData(CommitteeRole.SECRETARY,1, 1, false, false, null),  // Thư ký
                         new CommitteeRoleRuleData(CommitteeRole.MEMBER,  3, 3, false, false, null)   // Ủy viên (không phân biệt ngoài/trong)
                 ))
+                .label("Hội đồng xét duyệt đề cương")
                 .note("Hội đồng xét duyệt đề cương, 5-7 thành viên. linh hoạt thành phần")
                 .build());
 
@@ -123,6 +128,7 @@ public class CommitteeRulesInitializer {
                         new CommitteeRoleRuleData(CommitteeRole.SECRETARY,1, 1, false, false, null),
                         new CommitteeRoleRuleData(CommitteeRole.MEMBER,  3, 3, false, false, null)
                 ))
+                .label("Hội đồng đánh giá tiểu luận tổng quan, chuyên đề")
                 .note("Hội đồng đánh giá tiểu luận tổng quan & chuyên đề. 5-7 thành viên, linh hoạt")
                 .build());
 
@@ -138,6 +144,7 @@ public class CommitteeRulesInitializer {
                         new CommitteeRoleRuleData(CommitteeRole.MEMBER,  3, 3, false, true, null),  // Ủy viên, có thể là người ngoài
                         new CommitteeRoleRuleData(CommitteeRole.OTHER,   0, 1, false, false, null)   // Vai trò khác nếu có
                 ))
+                .label("Hội đồng đánh giá luận án cấp đơn vị chuyên môn")
                 .note("Hội đồng LATS cấp đơn vị chuyên môn. Chủ tịch là GS/PGS trong trường, phản biện gồm 1 trong trường và không đồng tác giả")
                 .build());
 
@@ -149,6 +156,7 @@ public class CommitteeRulesInitializer {
                 .rolesPattern(createRolesPatternMap(
                         new CommitteeRoleRuleData(CommitteeRole.REVIEWER, 2, 2, true, true, null)
                 ))
+                .label("Hội đồng phản biện độc lập")
                 .note("Phản biện độc lập. Thành viên PBĐL không được ngồi bất kỳ hội đồng LATS nào của NCS, không phải là người của cơ sở đào tạo. NHD và PBĐL không cùng cơ quan công tác")
                 .build());
 
@@ -164,6 +172,7 @@ public class CommitteeRulesInitializer {
                         new CommitteeRoleRuleData(CommitteeRole.MEMBER,  3, 3, false, true, null),
                         new CommitteeRoleRuleData(CommitteeRole.OTHER,   0, 2, false, true, null)
                 ))
+                .label("Hội đồng đánh giá luận án cấp trường")
                 .note("Hội đồng LATS cấp trường. Chủ tịch GS/PGS, ít nhất 2 thành viên ngoài trường, không quá 2 người chưa có học hàm GS/PGS, không trùng quá 3 người với cấp dưới")
                 .build());
 

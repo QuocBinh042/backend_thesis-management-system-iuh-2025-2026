@@ -18,7 +18,7 @@ import java.util.HashMap;
 @Getter
 @Setter
 public class GradingRule {
-    private final Map<String, GradeCondition> conditions = new HashMap<>();
+    private Map<String, GradeCondition> conditions = new HashMap<>();
 
     public void addGradeCondition(String conditionId, GradeCondition condition) {
         conditions.put(conditionId, condition);
