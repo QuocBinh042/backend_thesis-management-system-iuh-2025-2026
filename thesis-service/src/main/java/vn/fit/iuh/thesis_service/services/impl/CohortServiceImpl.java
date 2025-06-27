@@ -64,7 +64,7 @@ public class CohortServiceImpl implements CohortService {
     @Override
     public CohortResponse create(CohortCreateRequest request) {
         List<ProgramVersion> versions =
-                programVersionRepository.findProgramVersionByDegreeLevelAndIsActive(request.getDegreeLevel(), true);
+                programVersionRepository.findProgramVersionByDegreeLevelAndActive(request.getDegreeLevel(), true);
 
         Map<MasterTrack, ProgramVersion> latestByTrack = versions.stream()
                 .collect(Collectors.toMap(

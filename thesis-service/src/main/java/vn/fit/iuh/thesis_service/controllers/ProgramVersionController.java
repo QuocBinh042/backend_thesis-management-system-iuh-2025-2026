@@ -44,7 +44,7 @@ public class ProgramVersionController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ProgramVersionResponse> findById(@PathVariable String id) {
+    public ResponseEntity<ProgramVersionResponse> findById(@PathVariable("id") String id) {
         return ResponseEntity.ok(programVersionService.findById(id));
     }
 

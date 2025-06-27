@@ -5,6 +5,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.stereotype.Repository;
 import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
+import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
 import vn.fit.iuh.thesis_service.domain.ProgramVersion;
 
 import java.util.List;
@@ -23,11 +24,20 @@ import java.util.Optional;
 public interface ProgramVersionRepository extends MongoRepository<ProgramVersion, String> {
     Page<ProgramVersion> findByProgramId(String programId, Pageable pageable);
 
-    Page<ProgramVersion> findByIsActive(boolean isActive, Pageable pageable);
+    Page<ProgramVersion> findByActive(boolean isActive, Pageable pageable);
 
     boolean existsByNameAndProgramId(String name, String programId);
 
     List<ProgramVersion> findProgramVersionByDegreeLevel(DegreeLevel degreeLevel);
 
-    List<ProgramVersion> findProgramVersionByDegreeLevelAndIsActive(DegreeLevel degreeLevel, boolean active);
+    List<ProgramVersion> findProgramVersionByDegreeLevelAndActive(DegreeLevel degreeLevel, boolean active);
+
+    Optional<ProgramVersion> findFirstByActiveTrueAndDegreeLevelAndTrackOrderByCreatedAtDesc(
+            DegreeLevel degreeLevel, MasterTrack track
+    );
+
+    Optional<ProgramVersion> findFirstByActiveTrueAndDegreeLevelAndTrackIsNullOrderByCreatedAtDesc(
+            DegreeLevel degreeLevel
+    );
+
 }
