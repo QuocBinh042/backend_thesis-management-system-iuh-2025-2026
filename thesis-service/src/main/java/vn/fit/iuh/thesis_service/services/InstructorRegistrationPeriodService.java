@@ -26,5 +26,5 @@ public interface InstructorRegistrationPeriodService {
     PaginationResponse<InstructorRegistrationPeriodResponse> findAll(
             int page, int pageSize, String sortBy, String sortDir);
 
-    InstructorRegistrationPeriodFindByIdResponse findById(String id);
+    InstructorRegistrationPeriodFindByIdResponse findById(String id, int page, int size);
 }

@@ -113,7 +113,7 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
     }
 
     @Override
-    public InstructorRegistrationPeriodFindByIdResponse findById(String id) {
+    public InstructorRegistrationPeriodFindByIdResponse findById(String id, int page, int size) {
         log.info("Finding instructor registration period by ID: {}", id);
         InstructorRegistrationPeriod entity = instructorRegistrationPeriodRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Không tìm thấy kỳ đăng ký giảng viên với ID: " + id));
@@ -124,13 +124,19 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
                         .getName())
                 .toList();
 
+        List<String> instructorIds = entity.getInstructorIds();
+
+        int zeroBasedPage = Math.max(0, page - 1);
+        int fromIndex = Math.min(zeroBasedPage * size, instructorIds.size());
+        int toIndex = Math.min(fromIndex + size, instructorIds.size());
+        List<String> pagedInstructorIds = instructorIds.subList(fromIndex, toIndex);
+
         List<InstructorRegistrationPeriodFindByIdResponse.InstructorInfo> instructorInfos =
-                entity.getInstructorIds().stream()
+                pagedInstructorIds.stream()
                         .map(instrId -> {
                             GetUserByIdResponse userResponse = studentServiceBlockingStub.getUserById(
                                     GetUserByIdRequest.newBuilder().setUserId(instrId).build()
                             );
-                            log.info("User: {}", userResponse);
                             List<AcademicDegree> degrees = userResponse.getDegreesList().stream()
                                     .map(AcademicDegree::valueOf)
                                     .toList();
@@ -147,10 +153,19 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
                         })
                         .toList();
 
+        PaginationResponse<InstructorRegistrationPeriodFindByIdResponse.InstructorInfo> pagination =
+                PaginationResponse.<InstructorRegistrationPeriodFindByIdResponse.InstructorInfo>builder()
+                        .items(instructorInfos)
+                        .currentPage(page)
+                        .pageSize(size)
+                        .totalElements(instructorIds.size())
+                        .totalPages((int) Math.ceil((double) instructorIds.size() / size))
+                        .build();
+
         InstructorRegistrationPeriodFindByIdResponse response =
                 instructorRegistrationPeriodMapper.toResponseFindById(entity);
         response.setProgramNames(programNames);
-        response.setInstructors(instructorInfos);
+        response.setInstructors(pagination);
 
         return response;
     }

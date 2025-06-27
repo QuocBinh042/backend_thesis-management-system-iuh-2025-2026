@@ -37,7 +37,7 @@ public class InstructorRegistrationPeriodFindByIdResponse {
     private String createdBy;
     private String updatedBy;
     private List<String> programNames;
-    private List<InstructorInfo> instructors;
+    private PaginationResponse<InstructorInfo> instructors;
 
     @Getter
     @Setter

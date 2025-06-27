@@ -50,8 +50,10 @@ public class InstructorRegistrationPeriodController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<InstructorRegistrationPeriodFindByIdResponse> findById(@PathVariable String id) {
-        InstructorRegistrationPeriodFindByIdResponse response = instructorRegistrationPeriodService.findById(id);
+    public ResponseEntity<InstructorRegistrationPeriodFindByIdResponse> findById(@PathVariable String id,
+                                                                                 @RequestParam(defaultValue = "1") int page,
+                                                                                 @RequestParam(defaultValue = "10") int size) {
+        InstructorRegistrationPeriodFindByIdResponse response = instructorRegistrationPeriodService.findById(id, page, size);
         return ResponseEntity.ok(response);
     }
 }
