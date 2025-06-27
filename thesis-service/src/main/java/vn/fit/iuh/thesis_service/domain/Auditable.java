@@ -1,6 +1,7 @@
 package vn.fit.iuh.thesis_service.domain;
 
 import lombok.Data;
+import lombok.experimental.SuperBuilder;
 import org.springframework.data.annotation.CreatedBy;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedBy;

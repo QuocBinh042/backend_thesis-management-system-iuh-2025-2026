@@ -53,5 +53,6 @@ public interface UserMapper {
     ResGetAllInstructorsDTO toResGetAllInstructorsDTO(User user);
 
 
+    ResUserFindByIdDTO toResUserFindByIdDTO(User user);
 }
 

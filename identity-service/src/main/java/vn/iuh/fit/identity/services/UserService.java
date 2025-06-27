@@ -53,4 +53,10 @@ public interface UserService {
             int page,
             int size
     );
+
+    Mono<List<String>> findExistingUserIds(List<String> ids);
+
+    Flux<ResGetAllInstructorsDTO> getAllInstructorsRegistrationPeriod();
+
+    Mono<ResUserFindByIdDTO> findById(String id);
 }

@@ -24,8 +24,10 @@ import java.util.Optional;
 @Repository
 public interface ProgramRepository extends MongoRepository<Program, String> {
     Page<Program> findByDegreeLevel(DegreeLevel degreeLevel, Pageable pageable);
+
     List<Program> findByVersionIdsContaining(String versionId);
 
     Optional<Program> findByDegreeLevelAndTrack(DegreeLevel degreeLevel, MasterTrack track);
 
+    List<Program> findAllByIdIn(List<String> ids);
 }

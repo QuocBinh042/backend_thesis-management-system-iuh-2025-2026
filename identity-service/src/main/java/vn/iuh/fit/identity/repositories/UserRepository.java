@@ -23,4 +23,6 @@ public interface UserRepository extends ReactiveMongoRepository<User, String> {
     Mono<User> findByUsername(String username);
 
     Flux<User> findAllByRoles(String role, Sort sort);
+
+
 }
