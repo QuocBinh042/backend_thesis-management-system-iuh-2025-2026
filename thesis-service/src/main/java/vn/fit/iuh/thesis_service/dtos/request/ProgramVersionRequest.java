@@ -23,10 +23,9 @@ import vn.fit.iuh.thesis_service.domain.value.SupervisorConstraint;
 public class ProgramVersionRequest {
     private String programId;
     private String name;
-    private String intakePeriod;
     private MasterTrack track;
     private DegreeLevel degreeLevel;
-    private boolean isActive;
+    private boolean active;
     private String regulationDocument;
     private CommitteeRulesByStage committeeRulesByStage;
     private SupervisorConstraint supervisorConstraint;

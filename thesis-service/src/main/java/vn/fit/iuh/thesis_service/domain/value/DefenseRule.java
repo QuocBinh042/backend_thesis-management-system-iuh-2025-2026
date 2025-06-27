@@ -14,7 +14,7 @@ import java.util.HashMap;
  */
 @Getter
 public class DefenseRule {
-    private final Map<String, Integer> maxAttempts = new HashMap<>();
+    private Map<String, Integer> maxAttempts = new HashMap<>();
 
     public void addDefenseType(String defenseType, int max) {
         maxAttempts.put(defenseType, max);

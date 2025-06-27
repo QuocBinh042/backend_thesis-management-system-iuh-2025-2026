@@ -6,6 +6,7 @@ import vn.fit.iuh.thesis_service.constants.enums.StageKey;
 
 import java.util.Map;
 import java.util.HashMap;
+
 /**
  * @author IUH Software Development Team
  * @version 1.0
@@ -15,24 +16,30 @@ import java.util.HashMap;
  * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
  * @since 1.0
  */
-@Getter @Setter
+@Getter
+@Setter
 public class ExtensionRule {
-    private final Map<StageKey, ExtensionStageRule> stageRules = new HashMap<>();
+    private Map<StageKey, ExtensionStageRule> stageRules = new HashMap<>();
 
-    /** Thêm/cập nhật cấu hình gia hạn cho từng stage */
+    /**
+     * Thêm/cập nhật cấu hình gia hạn cho từng stage
+     */
     public void addExtensionStageRule(StageKey stageKey, ExtensionStageRule rule) {
         stageRules.put(stageKey, rule);
     }
 
-    /** Lấy rule cho stage */
+    /**
+     * Lấy rule cho stage
+     */
     public ExtensionStageRule getExtensionStageRule(StageKey stageKey) {
         return stageRules.get(stageKey);
     }
 
-    @Getter @Setter
+    @Getter
+    @Setter
     public static class ExtensionStageRule {
-        private int     maxExtensionCount;
-        private int     defaultMonthsPerExtension;
+        private int maxExtensionCount;
+        private int defaultMonthsPerExtension;
         private boolean allowExceptionalExtension;
     }
 }
