@@ -437,4 +437,44 @@ public class UserServiceImpl implements UserService {
                         tuple.getT2()
                 ));
     }
+
+    public Mono<List<String>> findExistingUserIds(List<String> ids) {
+        return userRepository.findAllById(ids)
+                .filter(user -> user.getRoles().contains(Roles.LECTURER_ADVISOR.toString()))
+                .map(User::getId)
+                .collectList();
+    }
+
+    public Flux<ResGetAllInstructorsDTO> getAllInstructorsRegistrationPeriod() {
+        return userRepository.findAll()
+                .filter(user -> user.getRoles().contains(Roles.LECTURER_ADVISOR.toString()))
+                .flatMap(user -> {
+                    FacultyFindByIdRequest facultyRequest = FacultyFindByIdRequest.newBuilder()
+                            .setId(user.getFacultyId())
+                            .build();
+                    FacultyFindByIdResponse facultyFindByIdResponse = facultyServiceStub.findById(facultyRequest);
+                    ResGetAllInstructorsDTO dto = userMapper.toResGetAllInstructorsDTO(user);
+                    dto.setFacultyName(facultyFindByIdResponse.getCode());
+                    return Mono.just(dto)
+                            .switchIfEmpty(Mono.error(new UserNotFoundException("Không tìm thấy giảng viên với ID:  " + user.getUsername())));
+                });
+
+    }
+
+    @Override
+    public Mono<ResUserFindByIdDTO> findById(String id) {
+        return userRepository.findById(id)
+                .filter(user -> user.getRoles().contains(Roles.LECTURER_ADVISOR.toString()))
+                .switchIfEmpty(Mono.error(new UserNotFoundException("Không tìm thấy giảng viên với ID: " + id)))
+                .map(userMapper::toResUserFindByIdDTO)
+                .flatMap(dto -> {
+                    FacultyFindByIdRequest facultyRequest = FacultyFindByIdRequest.newBuilder()
+                            .setId(dto.getFacultyId())
+                            .build();
+                    FacultyFindByIdResponse facultyFindByIdResponse = facultyServiceStub.findById(facultyRequest);
+                    dto.setFacultyName(facultyFindByIdResponse.getName());
+                    dto.setFacultyCode(facultyFindByIdResponse.getCode());
+                    return Mono.just(dto);
+                });
+    }
 }

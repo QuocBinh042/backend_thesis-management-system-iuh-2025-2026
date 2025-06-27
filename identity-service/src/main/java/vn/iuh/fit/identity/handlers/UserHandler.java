@@ -166,4 +166,12 @@ public class UserHandler {
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(result, PaginationResponse.class);
     }
+
+    public Mono<ServerResponse> getAllInstructorsRegistrationPeriod(ServerRequest request) {
+        Flux<ResGetAllInstructorsDTO> result =
+                userService.getAllInstructorsRegistrationPeriod();
+        return ServerResponse.ok()
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(result, ResGetAllInstructorsDTO.class);
+    }
 }

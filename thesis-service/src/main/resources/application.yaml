@@ -34,3 +34,7 @@ server:
 grpc:
   server:
     port: 9999
+  client:
+    identity-service:
+      address: "static://localhost:9998"
+      negotiationType: plaintext

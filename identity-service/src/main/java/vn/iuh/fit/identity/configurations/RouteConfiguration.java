@@ -83,6 +83,7 @@ public class RouteConfiguration {
                         .andRoute(POST("/saveInstructors"), userHandler::saveInstructors)
                         .andRoute(GET("/getAllInstructors"), userHandler::getAllInstructors)
                         .andRoute(GET("/filter-instructors"), userHandler::filterInstructors)
+                        .andRoute(GET("/getAllInstructorsRegistrationPeriod"), userHandler::getAllInstructorsRegistrationPeriod)
         );
     }
 }

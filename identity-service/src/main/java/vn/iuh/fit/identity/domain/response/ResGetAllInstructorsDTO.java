@@ -2,6 +2,7 @@ package vn.iuh.fit.identity.domain.response;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.data.annotation.Id;
@@ -23,6 +24,7 @@ import java.util.List;
 
 @Getter
 @Setter
+@Builder
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class ResGetAllInstructorsDTO extends Auditable {
     private String id;

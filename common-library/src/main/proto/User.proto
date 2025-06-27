@@ -5,6 +5,8 @@ option java_multiple_files = true;
 
 service StudentService {
   rpc SaveStudent (StudentRequest) returns (StudentResponse);
+  rpc CheckUsersExist (CheckUsersExistRequest) returns (CheckUsersExistResponse);
+  rpc GetUserById  (GetUserByIdRequest) returns (GetUserByIdResponse);
 }
 
 message StudentRequest {
@@ -29,4 +31,27 @@ message StudentResponse {
   string facultyName = 8;
   string cohort = 9;
   string className = 10;
+}
+message CheckUsersExistRequest {
+  repeated string userIds = 1;
+}
+
+message CheckUsersExistResponse {
+  repeated string existingUserIds = 1;
+}
+
+message GetUserByIdRequest {
+  string userId = 1;
+}
+message GetUserByIdResponse {
+  string id = 1;
+  string username = 2;
+  string fullName = 3;
+  string email = 4;
+  string organization = 5;
+  string position = 6;
+  string facultyName = 7;
+  repeated string degrees = 8;
+  bool isInternal = 9;
+  string facultyCode = 10;
 }
