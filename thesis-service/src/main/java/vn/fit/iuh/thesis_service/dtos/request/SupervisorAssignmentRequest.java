@@ -25,9 +25,6 @@ import java.time.LocalDate;
 @NoArgsConstructor
 @AllArgsConstructor
 public class SupervisorAssignmentRequest {
-    @NotNull(message = "Milestone stage key is required")
-    private StageKey milestoneStageKey;
-
     @NotBlank(message = "Student ID is required")
     private String studentId;
 
