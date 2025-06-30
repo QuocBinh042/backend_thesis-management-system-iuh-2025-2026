@@ -60,6 +60,7 @@ public class SecurityConfiguration {
             "/api/v1/auth/introspect",
             "/api/v1/auth/roles-to-permissions",
     };
+
     @Bean
     public ReactiveAuthenticationManager jwtReactiveAuthenticationManager() {
         return authentication -> {
@@ -88,7 +89,7 @@ public class SecurityConfiguration {
                 .authorizeExchange(exchanges -> exchanges
                         .pathMatchers(whiteList).permitAll()
                         .pathMatchers("/api/v1/auth").hasAuthority("STUDENT:READ")
-                        .pathMatchers("/api/v1/user/**").hasRole("SUPER_ADMIN")
+                        .pathMatchers("/api/v1/user/**").hasAnyRole("SUPER_ADMIN", "LECTURER_ADVISOR")
                         .anyExchange().authenticated()
                 )
                 .addFilterAt(jwtFilter, SecurityWebFiltersOrder.AUTHENTICATION)

@@ -2,7 +2,10 @@ package vn.iuh.fit.identity.handlers;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.stereotype.Component;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.reactive.function.server.ServerRequest;
@@ -124,24 +127,32 @@ public class UserHandler {
         long skip = (long) (page - 1) * size;
         Sort.Direction direction = "asc".equalsIgnoreCase(dir) ? Sort.Direction.ASC : Sort.Direction.DESC;
 
-        Flux<ResGetAllInstructorsDTO> instructorPage = userService
-                .getAllInstructors(sortBy, direction)
-                .skip(skip)
-                .take(size);
+        return request.principal()
+                .cast(JwtAuthenticationToken.class)
+                .flatMap(token -> {
+                    Jwt jwt = token.getToken();
+                    String facultyId = jwt.getClaimAsString("facultyId");
+                    
+                    Flux<ResGetAllInstructorsDTO> instructorPage = userService
+                            .getAllInstructors(sortBy, direction, facultyId)
+                            .skip(skip)
+                            .take(size);
 
-        Mono<Long> total = userService.getAllInstructors(sortBy, direction).count();
+                    Mono<Long> total = userService.getAllInstructors(sortBy, direction, facultyId).count();
 
-        return Mono.zip(total, instructorPage.collectList())
-                .flatMap(tuple -> {
-                    PaginationResponse<ResGetAllInstructorsDTO> response = PaginationResponse.<ResGetAllInstructorsDTO>builder()
-                            .total(tuple.getT1())
-                            .page(page)
-                            .size(size)
-                            .content(tuple.getT2())
-                            .build();
-                    return ServerResponse.ok().bodyValue(response);
+                    return Mono.zip(total, instructorPage.collectList())
+                            .flatMap(tuple -> {
+                                PaginationResponse<ResGetAllInstructorsDTO> response = PaginationResponse.<ResGetAllInstructorsDTO>builder()
+                                        .total(tuple.getT1())
+                                        .page(page)
+                                        .size(size)
+                                        .content(tuple.getT2())
+                                        .build();
+                                return ServerResponse.ok().bodyValue(response);
+                            });
                 });
     }
+
 
     public Mono<ServerResponse> filterInstructors(ServerRequest request) {
         Map<String, String> filters = new HashMap<>();

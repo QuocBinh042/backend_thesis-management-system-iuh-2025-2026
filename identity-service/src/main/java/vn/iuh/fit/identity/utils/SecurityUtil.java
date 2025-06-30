@@ -51,34 +51,45 @@ public class SecurityUtil {
         Instant validity = now.plus(accessTokenExpiration, ChronoUnit.SECONDS);
         String scope = buildScope(permissions);
 
-        JwtClaimsSet claims = JwtClaimsSet.builder()
+        JwtClaimsSet.Builder claimsBuilder = JwtClaimsSet.builder()
                 .issuer("IUH-Development-Team")
                 .subject(user.getUsername())
                 .issuedAt(now)
                 .id(UUID.randomUUID().toString())
                 .expiresAt(validity)
                 .claim("roles", roles)
-                .claim("scope", scope)
-                .build();
+                .claim("scope", scope);
+
+        if (user.getFacultyId() != null) {
+            claimsBuilder.claim("facultyId", user.getFacultyId());
+        }
+
+        JwtClaimsSet claims = claimsBuilder.build();
         JwsHeader jwsHeader = JwsHeader.with(JWT_ALGORITHM).build();
         return this.jwtEncoder.encode(JwtEncoderParameters.from(jwsHeader, claims)).getTokenValue();
     }
+
 
     public String createRefreshToken(User user, Set<String> roles, List<String> permissions) {
         Instant now = Instant.now();
         Instant validity = now.plus(refreshTokenExpiration, ChronoUnit.SECONDS);
         String scope = buildScope(permissions);
 
-        JwtClaimsSet claims = JwtClaimsSet.builder()
+        JwtClaimsSet.Builder claimsBuilder = JwtClaimsSet.builder()
                 .issuer("IUH-Development-Team")
                 .subject(user.getUsername())
                 .issuedAt(now)
                 .id(UUID.randomUUID().toString())
                 .expiresAt(validity)
                 .claim("roles", roles)
-                .claim("scope", scope)
-                .build();
+                .claim("scope", scope);
+
+        if (user.getFacultyId() != null) {
+            claimsBuilder.claim("facultyId", user.getFacultyId());
+        }
+
         JwsHeader jwsHeader = JwsHeader.with(JWT_ALGORITHM).build();
+        JwtClaimsSet claims = claimsBuilder.build();
         return this.jwtEncoder.encode(JwtEncoderParameters.from(jwsHeader, claims)).getTokenValue();
     }
 

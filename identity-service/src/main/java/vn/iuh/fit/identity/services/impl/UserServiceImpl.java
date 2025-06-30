@@ -1,5 +1,6 @@
 package vn.iuh.fit.identity.services.impl;
 
+import com.mongodb.lang.Nullable;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
@@ -15,6 +16,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Schedulers;
 import vn.iuh.fit.identity.constants.Roles;
 import vn.iuh.fit.identity.domain.User;
 import vn.iuh.fit.identity.domain.request.ReqCreateUserDto;
@@ -353,23 +355,35 @@ public class UserServiceImpl implements UserService {
                 }));
     }
 
-    @Override
-    public Flux<ResGetAllInstructorsDTO> getAllInstructors(String sortBy, Sort.Direction direction) {
-        return userRepository
-                .findAllByRoles(Roles.LECTURER_ADVISOR.toString(), Sort.by(direction, sortBy))
-                .flatMap(user -> {
-                    FacultyFindByIdRequest facultyRequest = FacultyFindByIdRequest.newBuilder()
-                            .setId(user.getFacultyId())
-                            .build();
-                    FacultyFindByIdResponse facultyFindByIdResponse = facultyServiceStub.findById(facultyRequest);
-                    log.info("Faculty found: {}", facultyFindByIdResponse.getName());
-                    ResGetAllInstructorsDTO dto = userMapper.toResGetAllInstructorsDTO(user);
-                    dto.setFacultyName(facultyFindByIdResponse.getName());
-                    return Mono.just(dto)
-                            .switchIfEmpty(Mono.error(new UserNotFoundException("User not found with username: " + user.getUsername())))
-                            ;
-                });
+    public Flux<ResGetAllInstructorsDTO> getAllInstructors(String sortBy, Sort.Direction direction, @Nullable String facultyId) {
+        Sort sort = Sort.by(direction, sortBy);
+
+        Flux<User> users;
+        if (facultyId != null && !facultyId.isBlank()) {
+            users = userRepository.findAllByRolesAndFacultyId(Roles.LECTURER_ADVISOR.toString(), facultyId, sort);
+        } else {
+            users = userRepository.findAllByRoles(Roles.LECTURER_ADVISOR.toString(), sort);
+        }
+
+        return users.flatMap(user -> {
+            FacultyFindByIdRequest facultyRequest = FacultyFindByIdRequest.newBuilder()
+                    .setId(user.getFacultyId())
+                    .build();
+
+            return Mono.fromCallable(() -> facultyServiceStub.findById(facultyRequest))
+                    .subscribeOn(Schedulers.boundedElastic())
+                    .map(facultyResponse -> {
+                        ResGetAllInstructorsDTO dto = userMapper.toResGetAllInstructorsDTO(user);
+                        dto.setFacultyName(facultyResponse.getName());
+                        return dto;
+                    })
+                    .onErrorResume(e -> {
+                        log.warn("Failed to fetch faculty for user {}: {}", user.getUsername(), e.getMessage());
+                        return Mono.just(userMapper.toResGetAllInstructorsDTO(user));
+                    });
+        });
     }
+
 
     @Override
     public Mono<PaginationResponse<ResGetAllInstructorsDTO>> filterInstructors(Map<String, String> filters, String sortBy, Sort.Direction direction, int page, int size) {

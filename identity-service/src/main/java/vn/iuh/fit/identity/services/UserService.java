@@ -43,7 +43,8 @@ public interface UserService {
 
     Flux<ResGetAllInstructorsDTO> getAllInstructors(
             String sortBy,
-            Sort.Direction direction
+            Sort.Direction direction,
+            String facultyId
     );
 
     Mono<PaginationResponse<ResGetAllInstructorsDTO>> filterInstructors(
