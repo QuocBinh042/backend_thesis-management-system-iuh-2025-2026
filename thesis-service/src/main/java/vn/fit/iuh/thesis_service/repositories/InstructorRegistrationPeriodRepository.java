@@ -21,6 +21,7 @@ import vn.fit.iuh.thesis_service.domain.InstructorRegistrationPeriod;
 
 @Repository
 public interface InstructorRegistrationPeriodRepository extends MongoRepository<InstructorRegistrationPeriod, String>, PagingAndSortingRepository<InstructorRegistrationPeriod, String> {
+    Page<InstructorRegistrationPeriod> findAllByFacultyId(String facultyId, Pageable pageable);
 }
 
 
