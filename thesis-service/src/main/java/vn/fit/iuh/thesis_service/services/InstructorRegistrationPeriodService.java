@@ -2,12 +2,10 @@ package vn.fit.iuh.thesis_service.services;
 
 
 import vn.fit.iuh.thesis_service.dtos.request.InstructorRegistrationPeriodCreateRequest;
-import vn.fit.iuh.thesis_service.dtos.response.InstructorRegistrationPeriodCreateResponse;
-import vn.fit.iuh.thesis_service.dtos.response.InstructorRegistrationPeriodFindByIdResponse;
-import vn.fit.iuh.thesis_service.dtos.response.InstructorRegistrationPeriodResponse;
-import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.*;
 
 import java.util.List;
+import javax.annotation.Nullable;
 
 /**
  * @author IUH Software Development Team
@@ -27,4 +25,9 @@ public interface InstructorRegistrationPeriodService {
             int page, int pageSize, String sortBy, String sortDir);
 
     InstructorRegistrationPeriodFindByIdResponse findById(String id, int page, int size);
+
+//    InstructorRegistrationPeriodResponse getLatestActivePeriodByFaculty(@Nullable String facultyId);
+
+    InstructorAssignmentPeriodResponse getLatestActivePeriodByFaculty(@Nullable String facultyId);
+
 }

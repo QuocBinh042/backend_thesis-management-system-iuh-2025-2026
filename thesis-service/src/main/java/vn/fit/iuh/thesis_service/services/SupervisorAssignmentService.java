@@ -31,7 +31,5 @@ public interface SupervisorAssignmentService {
 
     PaginationResponse<SupervisorAssignmentResponse> findBySupervisorId(String supervisorId, int page, int pageSize);
 
-    PaginationResponse<SupervisorAssignmentResponse> findByMilestoneStageKey(StageKey stageKey, int page, int pageSize);
-
     PaginationResponse<SupervisorAssignmentResponse> findByStudentIdAndSupervisorId(String studentId, String supervisorId, int page, int pageSize);
 }

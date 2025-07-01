@@ -23,6 +23,11 @@ public class ValidationException extends RuntimeException {
         this.errors = errors;
     }
 
+    public ValidationException(String message) {
+        super(message);
+        this.errors = null;
+    }
+
     public ProblemDetail toProblemDetail() {
         ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
             HttpStatus.BAD_REQUEST,

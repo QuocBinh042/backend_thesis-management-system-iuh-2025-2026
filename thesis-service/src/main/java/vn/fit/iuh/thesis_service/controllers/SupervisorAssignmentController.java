@@ -36,21 +36,21 @@ public class SupervisorAssignmentController {
 
     @PutMapping("/{id}")
     public ResponseEntity<SupervisorAssignmentResponse> update(
-            @PathVariable String id,
+            @PathVariable("id") String id,
             @Valid @RequestBody SupervisorAssignmentRequest request) {
         log.info("Updating supervisor assignment with id: {}", id);
         return ResponseEntity.ok(supervisorAssignmentService.update(id, request));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable String id) {
+    public ResponseEntity<Void> delete(@PathVariable("id") String id) {
         log.info("Deleting supervisor assignment with id: {}", id);
         supervisorAssignmentService.delete(id);
         return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<SupervisorAssignmentResponse> findById(@PathVariable String id) {
+    public ResponseEntity<SupervisorAssignmentResponse> findById(@PathVariable("id") String id) {
         log.info("Finding supervisor assignment with id: {}", id);
         return ResponseEntity.ok(supervisorAssignmentService.findById(id));
     }
@@ -65,7 +65,7 @@ public class SupervisorAssignmentController {
 
     @GetMapping("/student/{studentId}")
     public ResponseEntity<PaginationResponse<SupervisorAssignmentResponse>> findByStudentId(
-            @PathVariable String studentId,
+            @PathVariable("studentId") String studentId,
             @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
             @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
         log.info("Finding supervisor assignments for student: {}", studentId);
@@ -74,20 +74,11 @@ public class SupervisorAssignmentController {
 
     @GetMapping("/supervisor/{supervisorId}")
     public ResponseEntity<PaginationResponse<SupervisorAssignmentResponse>> findBySupervisorId(
-            @PathVariable String supervisorId,
+            @PathVariable("supervisorId") String supervisorId,
             @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
             @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
         log.info("Finding supervisor assignments for supervisor: {}", supervisorId);
         return ResponseEntity.ok(supervisorAssignmentService.findBySupervisorId(supervisorId, page, pageSize));
-    }
-
-    @GetMapping("/milestone/{stageKey}")
-    public ResponseEntity<PaginationResponse<SupervisorAssignmentResponse>> findByMilestoneStageKey(
-            @PathVariable StageKey stageKey,
-            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
-            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
-        log.info("Finding supervisor assignments for milestone stage: {}", stageKey);
-        return ResponseEntity.ok(supervisorAssignmentService.findByMilestoneStageKey(stageKey, page, pageSize));
     }
 
     @GetMapping("/student/{studentId}/supervisor/{supervisorId}")

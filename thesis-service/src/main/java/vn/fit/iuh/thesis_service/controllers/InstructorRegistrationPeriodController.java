@@ -1,16 +1,19 @@
 package vn.fit.iuh.thesis_service.controllers;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 import vn.fit.iuh.thesis_service.constants.AppConstants;
 import vn.fit.iuh.thesis_service.dtos.request.InstructorRegistrationPeriodCreateRequest;
-import vn.fit.iuh.thesis_service.dtos.response.InstructorRegistrationPeriodCreateResponse;
-import vn.fit.iuh.thesis_service.dtos.response.InstructorRegistrationPeriodFindByIdResponse;
-import vn.fit.iuh.thesis_service.dtos.response.InstructorRegistrationPeriodResponse;
-import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.*;
 import vn.fit.iuh.thesis_service.services.InstructorRegistrationPeriodService;
+import org.springframework.lang.Nullable;
+
+import java.util.List;
 
 /**
  * @author IUH Software Development Team
@@ -22,6 +25,7 @@ import vn.fit.iuh.thesis_service.services.InstructorRegistrationPeriodService;
  * @since 1.0
  */
 
+@Slf4j
 @RestController
 @RequestMapping("/instructor-registration-periods")
 @RequiredArgsConstructor
@@ -55,5 +59,15 @@ public class InstructorRegistrationPeriodController {
                                                                                  @RequestParam(defaultValue = "10") int size) {
         InstructorRegistrationPeriodFindByIdResponse response = instructorRegistrationPeriodService.findById(id, page, size);
         return ResponseEntity.ok(response);
+    }
+
+//    @GetMapping("/latest-active")
+//    public ResponseEntity<InstructorRegistrationPeriodResponse> getLatestActivePeriod(@RequestParam(value = "facultyId", required = false) @Nullable String facultyId) {
+//        return ResponseEntity.ok(instructorRegistrationPeriodService.getLatestActivePeriodByFaculty(facultyId));
+//    }
+
+    @GetMapping("/latest-active")
+    public ResponseEntity<InstructorAssignmentPeriodResponse> getLatestActivePeriod2(@RequestParam(value = "facultyId", required = false) @Nullable String facultyId) {
+        return ResponseEntity.ok(instructorRegistrationPeriodService.getLatestActivePeriodByFaculty(facultyId));
     }
 }

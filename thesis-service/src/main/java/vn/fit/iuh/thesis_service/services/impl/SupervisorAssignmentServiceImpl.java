@@ -5,16 +5,24 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import vn.fit.iuh.thesis_service.constants.enums.ActionType;
+import vn.fit.iuh.thesis_service.constants.enums.AssignmentStatus;
 import vn.fit.iuh.thesis_service.domain.SupervisorAssignment;
+import vn.fit.iuh.thesis_service.domain.value.AssignmentHistory;
 import vn.fit.iuh.thesis_service.dtos.request.SupervisorAssignmentRequest;
 import vn.fit.iuh.thesis_service.dtos.response.SupervisorAssignmentResponse;
 import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
+import vn.fit.iuh.thesis_service.exceptions.DuplicateResourceException;
 import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;
+import vn.fit.iuh.thesis_service.exceptions.ValidationException;
 import vn.fit.iuh.thesis_service.mappers.SupervisorAssignmentMapper;
 import vn.fit.iuh.thesis_service.repositories.SupervisorAssignmentRepository;
 import vn.fit.iuh.thesis_service.services.SupervisorAssignmentService;
 import vn.fit.iuh.thesis_service.constants.enums.StageKey;
 import vn.fit.iuh.thesis_service.services.PaginationService;
+
+import java.time.Instant;
+import java.util.List;
 
 /**
  * @author IUH Software Development Team
@@ -35,26 +43,31 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
 
     @Override
     public SupervisorAssignmentResponse create(SupervisorAssignmentRequest request) {
-        log.info("Creating new supervisor assignment for supervisor: {}", request.getSupervisorId());
+        List<SupervisorAssignment> existingAssignments = supervisorAssignmentRepository.findByStudentIdAndSupervisorId(request.getStudentId(), request.getSupervisorId());
 
-        // Validate supervisor existence
-//        validateSupervisor(request.getSupervisorId());
-
-        // Validate milestone stage key
-        validateMilestoneStageKey(request.getMilestoneStageKey());
-        
-        // Check if assignment already exists for this student and stage
-        if (supervisorAssignmentRepository.findByStudentIdAndMilestoneStageKey(
-                request.getStudentId(), request.getMilestoneStageKey()) != null) {
-            throw new IllegalArgumentException("Assignment already exists for student " + request.getStudentId() 
-                    + " at stage " + request.getMilestoneStageKey());
+        if (!existingAssignments.isEmpty()) {
+            throw new DuplicateResourceException("Cặp sinh viên và người hướng dẫn đã tồn tại");
         }
 
-        SupervisorAssignment assignment = supervisorAssignmentMapper.toEntity(request);
-        assignment = supervisorAssignmentRepository.save(assignment);
-        
-        log.info("Successfully created supervisor assignment with id: {}", assignment.getId());
-        return supervisorAssignmentMapper.toResponse(assignment);
+        AssignmentHistory history = new AssignmentHistory();
+        history.setAction(ActionType.CREATE);
+        history.setActorId(request.getStudentId());
+        history.setNote("ĐK mới");
+        history.setCreatedAt(Instant.now());
+
+        SupervisorAssignment assignment = new SupervisorAssignment();
+        assignment.setRegistrationPeriod(request.getRegistrationPeriod());
+        assignment.setStudentId(request.getStudentId());
+        assignment.setSupervisorId(request.getSupervisorId());
+        assignment.setMode(request.getMode());
+        assignment.setStatus(AssignmentStatus.PENDING);
+        assignment.setAssignedDate(null);
+        assignment.setEndedDate(null);
+        assignment.getHistories().add(history);
+
+        SupervisorAssignment saved = supervisorAssignmentRepository.save(assignment);
+
+        return supervisorAssignmentMapper.toResponse(saved);
     }
 
     @Override
@@ -64,19 +77,6 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
         SupervisorAssignment assignment = supervisorAssignmentRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Supervisor assignment", "id", id));
 
-        // Validate supervisor existence
-//        validateSupervisor(request.getSupervisorId());
-        
-        // Validate milestone stage key
-        validateMilestoneStageKey(request.getMilestoneStageKey());
-
-        // Check if new assignment would conflict with existing one
-        SupervisorAssignment existingAssignment = supervisorAssignmentRepository.findByStudentIdAndMilestoneStageKey(
-                request.getStudentId(), request.getMilestoneStageKey());
-        if (existingAssignment != null && !existingAssignment.getId().equals(id)) {
-            throw new IllegalArgumentException("Assignment already exists for student " + request.getStudentId() 
-                    + " at stage " + request.getMilestoneStageKey());
-        }
 
         supervisorAssignmentMapper.updateEntity(assignment, request);
         assignment = supervisorAssignmentRepository.save(assignment);
@@ -130,13 +130,6 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
         return paginationService.paginate(assignments.map(supervisorAssignmentMapper::toResponse));
     }
 
-    @Override
-    public PaginationResponse<SupervisorAssignmentResponse> findByMilestoneStageKey(StageKey stageKey, int page, int pageSize) {
-        log.info("Finding supervisor assignments for milestone stage: {} with page: {}, size: {}", stageKey, page, pageSize);
-        Pageable pageable = paginationService.createPageable(page, pageSize);
-        Page<SupervisorAssignment> assignments = supervisorAssignmentRepository.findByMilestoneStageKey(stageKey, pageable);
-        return paginationService.paginate(assignments.map(supervisorAssignmentMapper::toResponse));
-    }
 
     @Override
     public PaginationResponse<SupervisorAssignmentResponse> findByStudentIdAndSupervisorId(String studentId, String supervisorId, int page, int pageSize) {
@@ -146,14 +139,4 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
         return paginationService.paginate(assignments.map(supervisorAssignmentMapper::toResponse));
     }
 
-    private void validateMilestoneStageKey(StageKey stageKey) {
-        if (stageKey == null) {
-            throw new IllegalArgumentException("Milestone stage key cannot be null");
-        }
-        try {
-            StageKey.valueOf(stageKey.name());
-        } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("Invalid milestone stage key: " + stageKey);
-        }
-    }
 } 

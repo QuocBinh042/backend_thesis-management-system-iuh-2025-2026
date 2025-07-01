@@ -19,6 +19,13 @@ public class DuplicateResourceException extends RuntimeException {
     private final String fieldName;
     private final Object fieldValue;
 
+    public DuplicateResourceException(String message) {
+        super(message);
+        this.resourceName = null;
+        this.fieldName = null;
+        this.fieldValue = null;
+    }
+
     public DuplicateResourceException(String resourceName, String fieldName, Object fieldValue) {
         super(String.format("%s already exists with %s: '%s'", resourceName, fieldName, fieldValue));
         this.resourceName = resourceName;
@@ -27,16 +34,20 @@ public class DuplicateResourceException extends RuntimeException {
     }
 
     public ProblemDetail toProblemDetail() {
-        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
-            HttpStatus.CONFLICT,
-            String.format("%s already exists with %s: '%s'", resourceName, fieldName, fieldValue)
-        );
+        String detailMessage;
+        if (resourceName != null && fieldName != null && fieldValue != null) {
+            detailMessage = String.format("%s already exists with %s: '%s'", resourceName, fieldName, fieldValue);
+        } else {
+            detailMessage = getMessage();
+        }
+
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, detailMessage);
         problemDetail.setTitle("Resource Already Exists");
         problemDetail.setProperty("errors", List.of("DUPLICATE_RESOURCE"));
-        problemDetail.setProperty("resourceName", resourceName);
-        problemDetail.setProperty("fieldName", fieldName);
-        problemDetail.setProperty("fieldValue", fieldValue);
+        if (resourceName != null) problemDetail.setProperty("resourceName", resourceName);
+        if (fieldName != null) problemDetail.setProperty("fieldName", fieldName);
+        if (fieldValue != null) problemDetail.setProperty("fieldValue", fieldValue);
 
         return problemDetail;
     }
-} 
+}
