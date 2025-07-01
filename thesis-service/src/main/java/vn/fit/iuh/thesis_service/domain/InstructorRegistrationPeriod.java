@@ -30,6 +30,7 @@ public class InstructorRegistrationPeriod extends Auditable {
     private Instant startDate;
     private Instant endDate;
     private String description;
+    private String facultyId;
     private List<String> programIds;
     private List<String> instructorIds;
     private boolean enabled = true;

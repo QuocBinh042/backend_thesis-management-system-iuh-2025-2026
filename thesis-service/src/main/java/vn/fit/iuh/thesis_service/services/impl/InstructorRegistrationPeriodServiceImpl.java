@@ -7,15 +7,16 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.stereotype.Service;
+    import org.springframework.web.server.ResponseStatusException;
 import vn.fit.iuh.thesis_service.constants.enums.AcademicDegree;
 import vn.fit.iuh.thesis_service.domain.InstructorRegistrationPeriod;
 import vn.fit.iuh.thesis_service.domain.Program;
 import vn.fit.iuh.thesis_service.dtos.request.InstructorRegistrationPeriodCreateRequest;
-import vn.fit.iuh.thesis_service.dtos.response.InstructorRegistrationPeriodCreateResponse;
-import vn.fit.iuh.thesis_service.dtos.response.InstructorRegistrationPeriodFindByIdResponse;
-import vn.fit.iuh.thesis_service.dtos.response.InstructorRegistrationPeriodResponse;
-import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.*;
 import vn.fit.iuh.thesis_service.exceptions.NotFoundException;
 import vn.fit.iuh.thesis_service.mappers.InstructorRegistrationPeriodMapper;
 import vn.fit.iuh.thesis_service.repositories.InstructorRegistrationPeriodRepository;
@@ -26,7 +27,10 @@ import vn.iuh.grpc.GetUserByIdRequest;
 import vn.iuh.grpc.GetUserByIdResponse;
 import vn.iuh.grpc.StudentServiceGrpc;
 
+import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
+import javax.annotation.Nullable;
 
 /**
  * @author IUH Software Development Team
@@ -51,6 +55,7 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
     @Override
     public InstructorRegistrationPeriodCreateResponse createInstructorRegistrationPeriodForMaster(InstructorRegistrationPeriodCreateRequest request) {
         log.info("Creating instructor registration period for master with request: {}", request);
+
         List<String> programIds = request.getProgramIds();
         List<String> existingProgramIds = programRepository.findAllById(programIds)
                 .stream()
@@ -170,5 +175,73 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
         return response;
     }
 
+//    @Override
+//    public InstructorRegistrationPeriodResponse getLatestActivePeriodByFaculty(@Nullable String facultyId) {
+//        if (facultyId == null || facultyId.isBlank()) {
+//            facultyId = getCurrentUserFacultyId();
+//            if (facultyId == null || facultyId.isBlank()) {
+//                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+//                        "Không xác định được khoa của người dùng hiện tại.");            }
+//        }
+//        Instant now = Instant.now();
+//        return instructorRegistrationPeriodRepository
+//                .findFirstByEnabledTrueAndEndDateAfterAndFacultyIdOrderByStartDateDescCreatedAtDesc(now, facultyId)
+//                .map(instructorRegistrationPeriodMapper::toResponse)
+//                .orElseThrow(() -> new NotFoundException("Không tìm thấy kỳ đăng ký hướng dẫn viên đang hoạt động cho khoa đã chỉ định."));
+//    }
 
+    @Override
+    public InstructorAssignmentPeriodResponse getLatestActivePeriodByFaculty(@Nullable String facultyId) {
+        if (facultyId == null || facultyId.isBlank()) {
+            facultyId = getCurrentUserFacultyId();
+            if (facultyId == null || facultyId.isBlank()) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "Không xác định được khoa của người dùng hiện tại.");            }
+        }
+        Instant now = Instant.now();
+
+        // Dùng Optional, không check null nữa
+        InstructorRegistrationPeriod entity = instructorRegistrationPeriodRepository
+                .findFirstByEnabledTrueAndEndDateAfterAndFacultyIdOrderByStartDateDescCreatedAtDesc(now, facultyId)
+                .orElseThrow(() -> new NotFoundException("Không tìm thấy kỳ đăng ký hướng dẫn viên đang hoạt động cho khoa đã chỉ định."));
+
+        log.info("entity: {}", entity);
+
+        List<InstructorAssignmentPeriodResponse.InstructorInfo> instructorInfos = entity.getInstructorIds().stream()
+                .map(instrId -> {
+                    GetUserByIdResponse userResponse = studentServiceBlockingStub.getUserById(
+                            GetUserByIdRequest.newBuilder().setUserId(instrId).build()
+                    );
+                    List<AcademicDegree> degrees = userResponse.getDegreesList().stream()
+                            .map(AcademicDegree::valueOf)
+                            .toList();
+                    return new InstructorAssignmentPeriodResponse.InstructorInfo(
+                            userResponse.getId(),
+                            userResponse.getFullName(),
+                            userResponse.getOrganization(),
+                            userResponse.getPosition(),
+                            degrees,
+                            userResponse.getIsInternal(),
+                            userResponse.getFacultyName()
+                    );
+                })
+                .toList();
+
+        InstructorAssignmentPeriodResponse response = instructorRegistrationPeriodMapper.toAssignmentPeriodResponse(entity);
+        response.setInstructors(instructorInfos);
+
+        return response;
+    }
+
+
+    private String getCurrentUserFacultyId() {
+        var authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication instanceof JwtAuthenticationToken jwtAuth) {
+            Object facultyIdClaim = jwtAuth.getToken().getClaim("facultyId");
+            if (facultyIdClaim != null) {
+                return facultyIdClaim.toString();
+            }
+        }
+        return null;
+    }
 }

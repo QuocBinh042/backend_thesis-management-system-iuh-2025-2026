@@ -29,7 +29,7 @@ public class InstructorRegistrationPeriodCreateRequest {
     private String description;
     private List<String> programIds;
     private List<String> instructorIds;
-
+    private String facultyId;
     @AllArgsConstructor
     @NoArgsConstructor
     @Getter
