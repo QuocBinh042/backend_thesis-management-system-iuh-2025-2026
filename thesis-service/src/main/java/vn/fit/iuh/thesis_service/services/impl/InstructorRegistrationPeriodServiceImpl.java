@@ -22,6 +22,7 @@ import vn.fit.iuh.thesis_service.mappers.InstructorRegistrationPeriodMapper;
 import vn.fit.iuh.thesis_service.repositories.InstructorRegistrationPeriodRepository;
 import vn.fit.iuh.thesis_service.repositories.ProgramRepository;
 import vn.fit.iuh.thesis_service.services.InstructorRegistrationPeriodService;
+import vn.fit.iuh.thesis_service.utils.UserContextUtil;
 import vn.iuh.grpc.CheckUsersExistRequest;
 import vn.iuh.grpc.GetUserByIdRequest;
 import vn.iuh.grpc.GetUserByIdResponse;
@@ -193,7 +194,7 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
     @Override
     public InstructorAssignmentPeriodResponse getLatestActivePeriodByFaculty(@Nullable String facultyId) {
         if (facultyId == null || facultyId.isBlank()) {
-            facultyId = getCurrentUserFacultyId();
+            facultyId = UserContextUtil.getCurrentUserFacultyId();
             if (facultyId == null || facultyId.isBlank()) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                         "Không xác định được khoa của người dùng hiện tại.");            }
@@ -234,14 +235,5 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
     }
 
 
-    private String getCurrentUserFacultyId() {
-        var authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication instanceof JwtAuthenticationToken jwtAuth) {
-            Object facultyIdClaim = jwtAuth.getToken().getClaim("facultyId");
-            if (facultyIdClaim != null) {
-                return facultyIdClaim.toString();
-            }
-        }
-        return null;
-    }
+
 }
