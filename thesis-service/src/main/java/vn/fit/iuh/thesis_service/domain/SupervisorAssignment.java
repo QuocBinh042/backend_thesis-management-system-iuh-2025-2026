@@ -27,7 +27,7 @@ import java.util.List;
 @Getter
 @Setter
 @Builder
-public class SupervisorAssignment extends Auditable {
+public class SupervisorAssignment{
     @Id
     private String id;
 
@@ -50,6 +50,6 @@ public class SupervisorAssignment extends Auditable {
     @Field(name = "ended_date")
     private LocalDate endedDate;
 
-    private List<AssignmentHistory> history = new ArrayList<>();
+    private List<AssignmentHistory> histories = new ArrayList<>();
 
 }

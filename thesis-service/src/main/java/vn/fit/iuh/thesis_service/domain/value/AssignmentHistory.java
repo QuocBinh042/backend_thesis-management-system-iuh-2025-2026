@@ -26,5 +26,6 @@ public class AssignmentHistory {
     @Field(name = "actor_id")
     private String actorId;
     private String note;
-    private Instant at;
+    @Field(name = "created_at")
+    private Instant createdAt;
 }

@@ -200,7 +200,6 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
         }
         Instant now = Instant.now();
 
-        // Dùng Optional, không check null nữa
         InstructorRegistrationPeriod entity = instructorRegistrationPeriodRepository
                 .findFirstByEnabledTrueAndEndDateAfterAndFacultyIdOrderByStartDateDescCreatedAtDesc(now, facultyId)
                 .orElseThrow(() -> new NotFoundException("Không tìm thấy kỳ đăng ký hướng dẫn viên đang hoạt động cho khoa đã chỉ định."));
@@ -218,6 +217,7 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
                     return new InstructorAssignmentPeriodResponse.InstructorInfo(
                             userResponse.getId(),
                             userResponse.getFullName(),
+                            userResponse.getEmail(),
                             userResponse.getOrganization(),
                             userResponse.getPosition(),
                             degrees,

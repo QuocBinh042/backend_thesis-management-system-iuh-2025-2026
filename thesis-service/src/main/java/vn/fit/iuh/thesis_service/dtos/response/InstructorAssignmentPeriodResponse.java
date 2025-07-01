@@ -43,6 +43,7 @@ public class InstructorAssignmentPeriodResponse {
     public static class InstructorInfo {
         private String id;
         private String fullName;
+        private String email;
         private String organization;
         private String position;
         private List<AcademicDegree> degrees;

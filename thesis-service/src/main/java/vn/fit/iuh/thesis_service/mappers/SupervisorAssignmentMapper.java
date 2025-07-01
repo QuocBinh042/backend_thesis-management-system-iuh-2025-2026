@@ -21,12 +21,9 @@ public interface SupervisorAssignmentMapper {
     @Mapping(target = "id", ignore = true)
     SupervisorAssignment toEntity(SupervisorAssignmentRequest request);
 
-    @Mapping(target = "studentName", ignore = true)
-    @Mapping(target = "supervisorName", ignore = true)
     SupervisorAssignmentResponse toResponse(SupervisorAssignment entity);
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     @Mapping(target = "id", ignore = true)
-    @Mapping(target = "status", ignore = true)
     void updateEntity(@MappingTarget SupervisorAssignment entity, SupervisorAssignmentRequest request);
 }
