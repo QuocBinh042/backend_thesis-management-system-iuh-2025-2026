@@ -115,28 +115,30 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
     }
 
     @Override
-    public PaginationResponse<SupervisorAssignmentResponse> findByStudentId(String studentId, int page, int pageSize) {
-        log.info("Finding supervisor assignments for student: {} with page: {}, size: {}", studentId, page, pageSize);
-        Pageable pageable = paginationService.createPageable(page, pageSize);
-        Page<SupervisorAssignment> assignments = supervisorAssignmentRepository.findByStudentId(studentId, pageable);
-        return paginationService.paginate(assignments.map(supervisorAssignmentMapper::toResponse));
+    public List<SupervisorAssignmentResponse> findByStudentId(String studentId) {
+        List<SupervisorAssignment> assignments = supervisorAssignmentRepository.findByStudentId(studentId);
+        if (assignments.isEmpty()) {
+            log.info("No supervisor assignments found for student: {}", studentId);
+        }
+        return assignments.stream().map(supervisorAssignmentMapper::toResponse).toList();
     }
 
     @Override
-    public PaginationResponse<SupervisorAssignmentResponse> findBySupervisorId(String supervisorId, int page, int pageSize) {
-        log.info("Finding supervisor assignments for supervisor: {} with page: {}, size: {}", supervisorId, page, pageSize);
-        Pageable pageable = paginationService.createPageable(page, pageSize);
-        Page<SupervisorAssignment> assignments = supervisorAssignmentRepository.findBySupervisorId(supervisorId, pageable);
-        return paginationService.paginate(assignments.map(supervisorAssignmentMapper::toResponse));
+    public List<SupervisorAssignmentResponse> findBySupervisorId(String supervisorId) {
+        List<SupervisorAssignment> assignments = supervisorAssignmentRepository.findBySupervisorId(supervisorId);
+        if (assignments.isEmpty()) {
+            log.info("No supervisor assignments found for supervisor: {}", supervisorId);
+        }
+        return assignments.stream().map(supervisorAssignmentMapper::toResponse).toList();
     }
 
-
     @Override
-    public PaginationResponse<SupervisorAssignmentResponse> findByStudentIdAndSupervisorId(String studentId, String supervisorId, int page, int pageSize) {
-        log.info("Finding supervisor assignments for student: {} and supervisor: {} with page: {}, size: {}", studentId, supervisorId, page, pageSize);
-        Pageable pageable = paginationService.createPageable(page, pageSize);
-        Page<SupervisorAssignment> assignments = supervisorAssignmentRepository.findByStudentIdAndSupervisorId(studentId, supervisorId, pageable);
-        return paginationService.paginate(assignments.map(supervisorAssignmentMapper::toResponse));
+    public List<SupervisorAssignmentResponse> findByStudentIdAndSupervisorId(String studentId, String supervisorId) {
+        List<SupervisorAssignment> assignments = supervisorAssignmentRepository.findByStudentIdAndSupervisorId(studentId, supervisorId);
+        if (assignments.isEmpty()) {
+            log.info("No supervisor assignments found for student: {} and supervisor: {}", studentId, supervisorId);
+        }
+        return assignments.stream().map(supervisorAssignmentMapper::toResponse).toList();
     }
 
 } 

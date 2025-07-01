@@ -5,6 +5,8 @@ import vn.fit.iuh.thesis_service.dtos.response.SupervisorAssignmentResponse;
 import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
 import vn.fit.iuh.thesis_service.constants.enums.StageKey;
 
+import java.util.List;
+
 /**
  * Service interface for managing supervisor assignments.
  *
@@ -27,9 +29,9 @@ public interface SupervisorAssignmentService {
 
     PaginationResponse<SupervisorAssignmentResponse> findAll(int page, int pageSize);
 
-    PaginationResponse<SupervisorAssignmentResponse> findByStudentId(String studentId, int page, int pageSize);
+    List<SupervisorAssignmentResponse> findByStudentId(String studentId);
 
-    PaginationResponse<SupervisorAssignmentResponse> findBySupervisorId(String supervisorId, int page, int pageSize);
+    List<SupervisorAssignmentResponse> findBySupervisorId(String supervisorId);
 
-    PaginationResponse<SupervisorAssignmentResponse> findByStudentIdAndSupervisorId(String studentId, String supervisorId, int page, int pageSize);
+    List<SupervisorAssignmentResponse> findByStudentIdAndSupervisorId(String studentId, String supervisorId);
 }
