@@ -1,6 +1,7 @@
 package vn.iuh.fit.identity.handlers;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -37,6 +38,7 @@ import java.util.Optional;
  * @since 1.0
  */
 
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class UserHandler {
@@ -119,8 +121,8 @@ public class UserHandler {
     }
 
     public Mono<ServerResponse> getAllInstructors(ServerRequest request) {
-        int page = Integer.parseInt(request.queryParam("page").orElse("1"));
-        int size = Integer.parseInt(request.queryParam("size").orElse("10"));
+        int page = request.queryParam("page").map(Integer::parseInt).orElse(1);
+        int size = request.queryParam("size").map(Integer::parseInt).orElse(10);
         String sortBy = request.queryParam("sortBy").orElse("createdAt");
         String dir = request.queryParam("dir").orElse("desc");
 
@@ -130,25 +132,31 @@ public class UserHandler {
         return request.principal()
                 .cast(JwtAuthenticationToken.class)
                 .flatMap(token -> {
-                    Jwt jwt = token.getToken();
-                    String facultyId = jwt.getClaimAsString("facultyId");
+                    String userId = token.getToken().getSubject();
 
-                    Flux<ResGetAllInstructorsDTO> instructorPage = userService
-                            .getAllInstructors(sortBy, direction, facultyId)
-                            .skip(skip)
-                            .take(size);
+                    return userService.getUserById(userId)
+                            .flatMap(userDto -> {
+                                String facultyId = userDto.getFacultyId();
 
-                    Mono<Long> total = userService.getAllInstructors(sortBy, direction, facultyId).count();
+                                Flux<ResGetAllInstructorsDTO> instructorPage = userService
+                                        .getAllInstructors(sortBy, direction, facultyId)
+                                        .skip(skip)
+                                        .take(size);
 
-                    return Mono.zip(total, instructorPage.collectList())
-                            .flatMap(tuple -> {
-                                PaginationResponse<ResGetAllInstructorsDTO> response = PaginationResponse.<ResGetAllInstructorsDTO>builder()
-                                        .total(tuple.getT1())
-                                        .page(page)
-                                        .size(size)
-                                        .content(tuple.getT2())
-                                        .build();
-                                return ServerResponse.ok().bodyValue(response);
+                                Mono<Long> total = userService
+                                        .getAllInstructors(sortBy, direction, facultyId)
+                                        .count();
+
+                                return Mono.zip(total, instructorPage.collectList())
+                                        .flatMap(tuple -> {
+                                            PaginationResponse<ResGetAllInstructorsDTO> response = PaginationResponse.<ResGetAllInstructorsDTO>builder()
+                                                    .total(tuple.getT1())
+                                                    .page(page)
+                                                    .size(size)
+                                                    .content(tuple.getT2())
+                                                    .build();
+                                            return ServerResponse.ok().bodyValue(response);
+                                        });
                             });
                 });
     }
@@ -179,12 +187,25 @@ public class UserHandler {
     }
 
     public Mono<ServerResponse> getAllInstructorsRegistrationPeriod(ServerRequest request) {
-        Flux<ResGetAllInstructorsDTO> result =
-                userService.getAllInstructorsRegistrationPeriod();
-        return ServerResponse.ok()
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(result, ResGetAllInstructorsDTO.class);
+        return request.principal()
+                .cast(JwtAuthenticationToken.class)
+                .flatMap(token -> {
+                    Jwt jwt = token.getToken();
+                    String userId = jwt.getSubject();
+
+                    return userService.getUserById(userId)
+                            .flatMap(user -> {
+                                String facultyId = user.getFacultyId();
+                                Flux<ResGetAllInstructorsDTO> result =
+                                        userService.getAllInstructorsRegistrationPeriod(facultyId);
+
+                                return ServerResponse.ok()
+                                        .contentType(MediaType.APPLICATION_JSON)
+                                        .body(result, ResGetAllInstructorsDTO.class);
+                            });
+                });
     }
+
 
     public Mono<ServerResponse> getUserById(ServerRequest request) {
         String userId = request.pathVariable("id");

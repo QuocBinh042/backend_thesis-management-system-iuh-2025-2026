@@ -176,7 +176,7 @@ public class AuthServiceImpl implements AuthService {
         return reactiveRedisTemplate.opsForValue()
                 .set("refresh_blacklist_" + sub + "_" + jti, "1", ttl)
                 .doOnSuccess(ok -> log.info("Blacklisted old refresh token for sub={} with jti={}, TTL={}", sub, jti, ttl))
-                .then(userRepository.findByUsername(sub))
+                .then(userRepository.findById(sub))
                 .flatMap(user -> {
                     if (user == null) {
                         log.warn("User not found for username: {}", sub);

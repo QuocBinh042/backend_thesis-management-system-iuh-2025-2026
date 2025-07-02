@@ -463,21 +463,30 @@ public class UserServiceImpl implements UserService {
                 .collectList();
     }
 
-    public Flux<ResGetAllInstructorsDTO> getAllInstructorsRegistrationPeriod() {
-        return userRepository.findAll()
-                .filter(user -> user.getRoles().contains(Roles.LECTURER_ADVISOR.toString()))
-                .flatMap(user -> {
-                    FacultyFindByIdRequest facultyRequest = FacultyFindByIdRequest.newBuilder()
-                            .setId(user.getFacultyId())
-                            .build();
-                    FacultyFindByIdResponse facultyFindByIdResponse = facultyServiceStub.findById(facultyRequest);
-                    ResGetAllInstructorsDTO dto = userMapper.toResGetAllInstructorsDTO(user);
-                    dto.setFacultyName(facultyFindByIdResponse.getCode());
-                    return Mono.just(dto)
-                            .switchIfEmpty(Mono.error(new UserNotFoundException("Không tìm thấy giảng viên với ID:  " + user.getUsername())));
-                });
+    public Flux<ResGetAllInstructorsDTO> getAllInstructorsRegistrationPeriod(@Nullable String facultyId) {
+        Flux<User> users;
 
+        if (facultyId != null && !facultyId.isBlank()) {
+            users = userRepository.findAllByRolesContainingAndFacultyId(Roles.LECTURER_ADVISOR.toString(), facultyId);
+        } else {
+            users = userRepository.findAllByRolesContaining(Roles.LECTURER_ADVISOR.toString());
+        }
+
+        return users.flatMap(user -> {
+            FacultyFindByIdRequest facultyRequest = FacultyFindByIdRequest.newBuilder()
+                    .setId(user.getFacultyId())
+                    .build();
+
+            FacultyFindByIdResponse facultyFindByIdResponse = facultyServiceStub.findById(facultyRequest);
+            ResGetAllInstructorsDTO dto = userMapper.toResGetAllInstructorsDTO(user);
+            dto.setFacultyName(facultyFindByIdResponse.getCode());
+
+            return Mono.just(dto)
+                    .switchIfEmpty(Mono.error(new UserNotFoundException(
+                            "Không tìm thấy giảng viên với ID: " + user.getUsername())));
+        });
     }
+
 
     @Override
     public Mono<ResUserFindByIdDTO> findById(String id) {

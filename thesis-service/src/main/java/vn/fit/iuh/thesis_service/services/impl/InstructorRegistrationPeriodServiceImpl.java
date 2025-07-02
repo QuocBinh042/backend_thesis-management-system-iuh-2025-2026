@@ -17,9 +17,12 @@ import vn.fit.iuh.thesis_service.domain.InstructorRegistrationPeriod;
 import vn.fit.iuh.thesis_service.domain.Program;
 import vn.fit.iuh.thesis_service.dtos.request.InstructorAppendInstructorsToPeriodRequest;
 import vn.fit.iuh.thesis_service.dtos.request.InstructorRegistrationPeriodCreateRequest;
+import vn.fit.iuh.thesis_service.dtos.request.InstructorRegistrationPeriodUpdateRequest;
 import vn.fit.iuh.thesis_service.dtos.request.InstructorRemoveInstructorsToPeriodRequest;
 import vn.fit.iuh.thesis_service.dtos.response.*;
+import vn.fit.iuh.thesis_service.exceptions.InstructorFacultyMismatchException;
 import vn.fit.iuh.thesis_service.exceptions.NotFoundException;
+import vn.fit.iuh.thesis_service.exceptions.RegistrationPeriodClosedException;
 import vn.fit.iuh.thesis_service.mappers.InstructorRegistrationPeriodMapper;
 import vn.fit.iuh.thesis_service.repositories.FacultyRepository;
 import vn.fit.iuh.thesis_service.repositories.InstructorRegistrationPeriodRepository;
@@ -32,10 +35,7 @@ import vn.iuh.grpc.GetUserByIdResponse;
 import vn.iuh.grpc.StudentServiceGrpc;
 
 import java.time.Instant;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -241,7 +241,8 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
             facultyId = UserContextUtil.getCurrentUserFacultyId();
             if (facultyId == null || facultyId.isBlank()) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                        "Không xác định được khoa của người dùng hiện tại.");            }
+                        "Không xác định được khoa của người dùng hiện tại.");
+            }
         }
         Instant now = Instant.now();
 
@@ -279,18 +280,54 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
     }
 
     @Override
-    public InstructorRegistrationPeriodCreateResponse appendInstructorsToPeriod(InstructorAppendInstructorsToPeriodRequest request) {
-        log.info("Appending instructors to period with ID: {}", request.getId());
+    public InstructorRegistrationPeriodUpdateResponse updatePeriod(InstructorRegistrationPeriodUpdateRequest request) {
+
+        log.info("Updating instructor registration period with ID: {}", request.getId());
         InstructorRegistrationPeriod entity = instructorRegistrationPeriodRepository.findById(request.getId())
                 .orElseThrow(() -> new NotFoundException("Không tìm thấy kỳ đợt đăng ký nào: " + request.getId()));
+        if (!entity.isEnabled()) {
+            log.warn("Yêu cầu cập nhật bị từ chối vì đợt đăng ký đã bị đóng.");
+            throw new RegistrationPeriodClosedException("Không thể cập nhật khi đợt đăng ký đã bị đóng.");
+        }
+        entity.setRegistrationName(request.getRegistrationName());
+        entity.setEnabled(request.isEnabled());
+        entity.setStartDate(request.getStartDate());
+        entity.setEndDate(request.getEndDate());
+        entity.setDescription(request.getDescription());
+
+        List<String> programIds = request.getProgramIds();
+        List<Program> programs = programRepository.findAllById(programIds);
+        if (programs.size() != programIds.size()) {
+            List<String> invalidIds = programIds.stream()
+                    .filter(id -> programs.stream().noneMatch(p -> p.getId().equals(id)))
+                    .toList();
+            log.error("Invalid program IDs: {}", invalidIds);
+            throw new NotFoundException("Không tìm thấy chương trình với ID: " + String.join(", ", invalidIds));
+        }
+        entity.setProgramIds(programs.stream().map(Program::getId).toList());
+
+        InstructorRegistrationPeriod saved = instructorRegistrationPeriodRepository.save(entity);
+        log.info("Successfully updated instructor registration period with ID: {}", request.getId());
+        return instructorRegistrationPeriodMapper.toResponseUpdate(saved);
+    }
+
+    @Override
+    public InstructorRegistrationPeriodCreateResponse appendInstructorsToPeriod(InstructorAppendInstructorsToPeriodRequest request) {
+        log.info("Appending instructors to period with ID: {}", request.getId());
+
+        InstructorRegistrationPeriod entity = instructorRegistrationPeriodRepository.findById(request.getId())
+                .orElseThrow(() -> new NotFoundException("Không tìm thấy kỳ đợt đăng ký nào: " + request.getId()));
+
         List<String> userIds = request.getInstructorIds();
         CheckUsersExistRequest checkUsersExistRequest = CheckUsersExistRequest.newBuilder()
                 .addAllUserIds(userIds)
                 .build();
+
         List<String> existingUserIds = studentServiceBlockingStub.checkUsersExist(checkUsersExistRequest)
                 .getExistingUserIdsList()
                 .stream()
                 .toList();
+
         List<String> invalidUserIds = userIds.stream()
                 .filter(id -> !existingUserIds.contains(id))
                 .toList();
@@ -298,11 +335,31 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
             log.error("Invalid instructor IDs: {}", invalidUserIds);
             throw new NotFoundException("Không tìm thấy giảng viên với ID: " + String.join(", ", invalidUserIds));
         }
+
+        List<String> mismatchedFaculty = new ArrayList<>();
+        for (String uid : userIds) {
+            var user = studentServiceBlockingStub.fetcherUserById(
+                    vn.iuh.grpc.FetcherUserByIdRequest.newBuilder().setId(uid).build()
+            );
+
+            if (!user.getFacultyId().equals(entity.getFacultyId())) {
+                mismatchedFaculty.add(user.getFullName());
+            }
+        }
+
+        if (!mismatchedFaculty.isEmpty()) {
+            log.error("Instructors không thuộc khoa: {}", mismatchedFaculty);
+            throw new InstructorFacultyMismatchException("Chỉ được thêm giảng viên thuộc khoa của bạn vào kỳ đợt đăng ký này"
+                    + " - Giảng viên không thuộc khoa: " + String.join(", ", mismatchedFaculty));
+        }
+
         entity.getInstructorIds().addAll(userIds);
         InstructorRegistrationPeriod saved = instructorRegistrationPeriodRepository.save(entity);
         log.info("Successfully appended instructors to period with ID: {}", request.getId());
+
         return instructorRegistrationPeriodMapper.toResponseCreate(saved);
     }
+
 
     @Override
     public InstructorAppendInstructorsToPeriodRequest removeInstructorsFromPeriod(InstructorRemoveInstructorsToPeriodRequest request) {
