@@ -60,4 +60,6 @@ public interface UserService {
     Flux<ResGetAllInstructorsDTO> getAllInstructorsRegistrationPeriod();
 
     Mono<ResUserFindByIdDTO> findById(String id);
+
+    Mono<ResUserByIdDTO> getUserById(String id);
 }

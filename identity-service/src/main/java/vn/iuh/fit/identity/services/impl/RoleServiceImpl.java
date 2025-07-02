@@ -1,6 +1,7 @@
 package vn.iuh.fit.identity.services.impl;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
 import vn.iuh.fit.identity.domain.Permission;
@@ -8,6 +9,7 @@ import vn.iuh.fit.identity.domain.request.ReqAssignRolePermisisonDTO;
 import vn.iuh.fit.identity.domain.response.ResAssignRolePermisisonDTO;
 import vn.iuh.fit.identity.repositories.PermissionRepository;
 import vn.iuh.fit.identity.repositories.RoleRepository;
+import vn.iuh.fit.identity.repositories.UserRepository;
 import vn.iuh.fit.identity.services.RoleService;
 
 import java.util.HashSet;
@@ -29,7 +31,9 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class RoleServiceImpl implements RoleService {
     private final RoleRepository roleRepository;
+    private final UserRepository userRepository;
     private final PermissionRepository permissionRepository;
+    private final RedisTemplate<String, Object> redisTemplate;
 
     @Override
     public Mono<Boolean> handleAssignableRoles(List<ReqAssignRolePermisisonDTO> requests) {
@@ -63,7 +67,14 @@ public class RoleServiceImpl implements RoleService {
                                 });
 
                                 role.setPermissions(permissions);
-                                return roleRepository.save(role).thenReturn(true);
+                                return roleRepository.save(role)
+                                        .then(userRepository.findAllByRolesContains(role.getName())
+                                                .doOnNext(user -> {
+                                                    String redisKey = "user:" + user.getId();
+                                                    redisTemplate.delete(redisKey);
+                                                })
+                                                .then()
+                                                .thenReturn(true));
                             })
                             .defaultIfEmpty(false);
                 });

@@ -111,7 +111,7 @@ public class AuthServiceImpl implements AuthService {
     public Mono<ResAccountDTO> getAccount(String username) {
         log.info("Received account request with token: {}", username);
 
-        return userRepository.findByUsername(username)
+        return userRepository.findById(username)
                 .flatMap(user -> {
                     if (user == null) {
                         log.warn("User not found for username: {}", username);

@@ -4,7 +4,7 @@ spring:
   profiles:
     active: ${SPRING_PROFILES_ACTIVE:default}
   main:
-    lazy-initialization: true
+    allow-circular-references: true
   jackson:
     default-property-inclusion: non_null
   data:

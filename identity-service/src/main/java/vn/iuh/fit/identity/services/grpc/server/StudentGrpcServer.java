@@ -9,6 +9,7 @@ import reactor.core.publisher.Mono;
 import vn.iuh.fit.identity.constants.AcademicDegree;
 import vn.iuh.fit.identity.domain.request.ReqCreateUserDto;
 import vn.iuh.fit.identity.services.UserService;
+import vn.iuh.fit.identity.services.grpc.UserGrpcMapper;
 import vn.iuh.grpc.*;
 
 import java.time.LocalDate;
@@ -29,6 +30,7 @@ import java.util.List;
 @GrpcService
 public class StudentGrpcServer extends StudentServiceGrpc.StudentServiceImplBase {
     private final UserService userService;
+    private final UserGrpcMapper mapper;
 
     @Override
     public void saveStudent(StudentRequest request, StreamObserver<StudentResponse> responseObserver) {
@@ -129,4 +131,19 @@ public class StudentGrpcServer extends StudentServiceGrpc.StudentServiceImplBase
                 .subscribe();
     }
 
+    @Override
+    public void fetcherUserById(FetcherUserByIdRequest request, StreamObserver<FetcherUserByIdResponse> responseObserver) {
+        String id = request.getId();
+
+        userService.getUserById(id)
+                .map(mapper::toGrpcUserByIdResponse)
+                .subscribe(
+                        responseObserver::onNext,
+                        error -> {
+                            log.error("Lỗi khi gọi getUserById qua gRPC", error);
+                            responseObserver.onError(Status.INTERNAL.withDescription(error.getMessage()).asRuntimeException());
+                        },
+                        responseObserver::onCompleted
+                );
+    }
 }
