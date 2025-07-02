@@ -6,10 +6,12 @@ import lombok.NoArgsConstructor;
 import vn.fit.iuh.thesis_service.constants.enums.AssignmentStatus;
 import vn.fit.iuh.thesis_service.constants.enums.GuidanceMode;
 import vn.fit.iuh.thesis_service.constants.enums.StageKey;
+import vn.fit.iuh.thesis_service.domain.value.AssignmentHistory;
 
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * @author IUH Software Development Team
@@ -26,19 +28,12 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 public class SupervisorAssignmentResponse {
     private String id;
-    private StageKey milestoneStageKey;
+    private String registrationPeriod;
     private String studentId;
-    private String studentName;
     private String supervisorId;
-    private String supervisorName;
     private GuidanceMode mode;
     private AssignmentStatus status;
     private LocalDate assignedDate;
     private LocalDate endedDate;
-
-    // Audit fields
-    private Instant createdAt;
-    private String createdBy;
-    private Instant updatedAt;
-    private String updatedBy;
-} 
+    private List<AssignmentHistory> histories;
+}

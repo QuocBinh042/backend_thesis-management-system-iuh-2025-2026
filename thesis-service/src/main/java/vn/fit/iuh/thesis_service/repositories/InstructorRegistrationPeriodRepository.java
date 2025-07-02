@@ -9,6 +9,9 @@ import org.springframework.stereotype.Repository;
 import vn.fit.iuh.thesis_service.domain.Faculty;
 import vn.fit.iuh.thesis_service.domain.InstructorRegistrationPeriod;
 
+import java.time.Instant;
+import java.util.Optional;
+
 /**
  * @author IUH Software Development Team
  * @version 1.0
@@ -22,6 +25,8 @@ import vn.fit.iuh.thesis_service.domain.InstructorRegistrationPeriod;
 @Repository
 public interface InstructorRegistrationPeriodRepository extends MongoRepository<InstructorRegistrationPeriod, String>, PagingAndSortingRepository<InstructorRegistrationPeriod, String> {
     Page<InstructorRegistrationPeriod> findAllByFacultyId(String facultyId, Pageable pageable);
+    Optional<InstructorRegistrationPeriod> findFirstByEnabledTrueAndEndDateAfterAndFacultyIdOrderByStartDateDescCreatedAtDesc(Instant now, String facultyId);
+
 }
 
 

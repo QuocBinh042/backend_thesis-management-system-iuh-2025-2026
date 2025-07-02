@@ -8,7 +8,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 import vn.fit.iuh.thesis_service.constants.enums.AcademicDegree;
 import vn.fit.iuh.thesis_service.domain.Faculty;
 import vn.fit.iuh.thesis_service.domain.InstructorRegistrationPeriod;
@@ -16,21 +18,20 @@ import vn.fit.iuh.thesis_service.domain.Program;
 import vn.fit.iuh.thesis_service.dtos.request.InstructorAppendInstructorsToPeriodRequest;
 import vn.fit.iuh.thesis_service.dtos.request.InstructorRegistrationPeriodCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.request.InstructorRemoveInstructorsToPeriodRequest;
-import vn.fit.iuh.thesis_service.dtos.response.InstructorRegistrationPeriodCreateResponse;
-import vn.fit.iuh.thesis_service.dtos.response.InstructorRegistrationPeriodFindByIdResponse;
-import vn.fit.iuh.thesis_service.dtos.response.InstructorRegistrationPeriodResponse;
-import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.*;
 import vn.fit.iuh.thesis_service.exceptions.NotFoundException;
 import vn.fit.iuh.thesis_service.mappers.InstructorRegistrationPeriodMapper;
 import vn.fit.iuh.thesis_service.repositories.FacultyRepository;
 import vn.fit.iuh.thesis_service.repositories.InstructorRegistrationPeriodRepository;
 import vn.fit.iuh.thesis_service.repositories.ProgramRepository;
 import vn.fit.iuh.thesis_service.services.InstructorRegistrationPeriodService;
+import vn.fit.iuh.thesis_service.utils.UserContextUtil;
 import vn.iuh.grpc.CheckUsersExistRequest;
 import vn.iuh.grpc.GetUserByIdRequest;
 import vn.iuh.grpc.GetUserByIdResponse;
 import vn.iuh.grpc.StudentServiceGrpc;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -65,6 +66,7 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
         if (facultyId == null || facultyId.isBlank()) {
             throw new NotFoundException("Không xác định được khoa.");
         }
+
 
         List<String> programIds = request.getProgramIds();
         List<String> existingProgramIds = programRepository.findAllById(programIds)
@@ -218,6 +220,64 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
         return response;
     }
 
+//    @Override
+//    public InstructorRegistrationPeriodResponse getLatestActivePeriodByFaculty(@Nullable String facultyId) {
+//        if (facultyId == null || facultyId.isBlank()) {
+//            facultyId = getCurrentUserFacultyId();
+//            if (facultyId == null || facultyId.isBlank()) {
+//                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+//                        "Không xác định được khoa của người dùng hiện tại.");            }
+//        }
+//        Instant now = Instant.now();
+//        return instructorRegistrationPeriodRepository
+//                .findFirstByEnabledTrueAndEndDateAfterAndFacultyIdOrderByStartDateDescCreatedAtDesc(now, facultyId)
+//                .map(instructorRegistrationPeriodMapper::toResponse)
+//                .orElseThrow(() -> new NotFoundException("Không tìm thấy kỳ đăng ký hướng dẫn viên đang hoạt động cho khoa đã chỉ định."));
+//    }
+
+    @Override
+    public InstructorAssignmentPeriodResponse getLatestActivePeriodByFaculty(@Nullable String facultyId) {
+        if (facultyId == null || facultyId.isBlank()) {
+            facultyId = UserContextUtil.getCurrentUserFacultyId();
+            if (facultyId == null || facultyId.isBlank()) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "Không xác định được khoa của người dùng hiện tại.");            }
+        }
+        Instant now = Instant.now();
+
+        InstructorRegistrationPeriod entity = instructorRegistrationPeriodRepository
+                .findFirstByEnabledTrueAndEndDateAfterAndFacultyIdOrderByStartDateDescCreatedAtDesc(now, facultyId)
+                .orElseThrow(() -> new NotFoundException("Không tìm thấy kỳ đăng ký hướng dẫn viên đang hoạt động cho khoa đã chỉ định."));
+
+        log.info("entity: {}", entity);
+
+        List<InstructorAssignmentPeriodResponse.InstructorInfo> instructorInfos = entity.getInstructorIds().stream()
+                .map(instrId -> {
+                    GetUserByIdResponse userResponse = studentServiceBlockingStub.getUserById(
+                            GetUserByIdRequest.newBuilder().setUserId(instrId).build()
+                    );
+                    List<AcademicDegree> degrees = userResponse.getDegreesList().stream()
+                            .map(AcademicDegree::valueOf)
+                            .toList();
+                    return new InstructorAssignmentPeriodResponse.InstructorInfo(
+                            userResponse.getId(),
+                            userResponse.getFullName(),
+                            userResponse.getEmail(),
+                            userResponse.getOrganization(),
+                            userResponse.getPosition(),
+                            degrees,
+                            userResponse.getIsInternal(),
+                            userResponse.getFacultyName()
+                    );
+                })
+                .toList();
+
+        InstructorAssignmentPeriodResponse response = instructorRegistrationPeriodMapper.toAssignmentPeriodResponse(entity);
+        response.setInstructors(instructorInfos);
+
+        return response;
+    }
+
     @Override
     public InstructorRegistrationPeriodCreateResponse appendInstructorsToPeriod(InstructorAppendInstructorsToPeriodRequest request) {
         log.info("Appending instructors to period with ID: {}", request.getId());
@@ -262,4 +322,6 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
         response.setInstructorIds(saved.getInstructorIds());
         return response;
     }
+
+
 }

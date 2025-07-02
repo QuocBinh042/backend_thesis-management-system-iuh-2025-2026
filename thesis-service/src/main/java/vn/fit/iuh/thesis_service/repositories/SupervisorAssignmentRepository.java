@@ -7,6 +7,8 @@ import org.springframework.stereotype.Repository;
 import vn.fit.iuh.thesis_service.domain.SupervisorAssignment;
 import vn.fit.iuh.thesis_service.constants.enums.StageKey;
 
+import java.util.List;
+
 /**
  * Repository interface for managing supervisor assignments.
  *
@@ -20,13 +22,11 @@ import vn.fit.iuh.thesis_service.constants.enums.StageKey;
  */
 @Repository
 public interface SupervisorAssignmentRepository extends MongoRepository<SupervisorAssignment, String> {
-    SupervisorAssignment findByStudentIdAndMilestoneStageKey(String studentId, StageKey milestoneStageKey);
+    Page<SupervisorAssignment> findAll(Pageable pageable);
     
-    Page<SupervisorAssignment> findByStudentId(String studentId, Pageable pageable);
-    
-    Page<SupervisorAssignment> findBySupervisorId(String supervisorId, Pageable pageable);
-    
-    Page<SupervisorAssignment> findByMilestoneStageKey(StageKey milestoneStageKey, Pageable pageable);
-    
-    Page<SupervisorAssignment> findByStudentIdAndSupervisorId(String studentId, String supervisorId, Pageable pageable);
+    List<SupervisorAssignment> findByStudentId(String studentId);
+
+    List<SupervisorAssignment> findBySupervisorId(String supervisorId);
+
+    List<SupervisorAssignment> findByStudentIdAndSupervisorId(String studentId, String supervisorId);
 }

@@ -2,19 +2,32 @@ package vn.fit.iuh.thesis_service.services.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import net.devh.boot.grpc.client.inject.GrpcClient;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import vn.fit.iuh.thesis_service.constants.enums.ActionType;
+import vn.fit.iuh.thesis_service.constants.enums.AssignmentStatus;
 import vn.fit.iuh.thesis_service.domain.SupervisorAssignment;
+import vn.fit.iuh.thesis_service.domain.value.AssignmentHistory;
 import vn.fit.iuh.thesis_service.dtos.request.SupervisorAssignmentRequest;
+import vn.fit.iuh.thesis_service.dtos.response.SupervisorAssignmentInfoResponse;
 import vn.fit.iuh.thesis_service.dtos.response.SupervisorAssignmentResponse;
 import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
+import vn.fit.iuh.thesis_service.exceptions.DuplicateResourceException;
 import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;
+import vn.fit.iuh.thesis_service.exceptions.ValidationException;
 import vn.fit.iuh.thesis_service.mappers.SupervisorAssignmentMapper;
 import vn.fit.iuh.thesis_service.repositories.SupervisorAssignmentRepository;
 import vn.fit.iuh.thesis_service.services.SupervisorAssignmentService;
 import vn.fit.iuh.thesis_service.constants.enums.StageKey;
 import vn.fit.iuh.thesis_service.services.PaginationService;
+import vn.iuh.grpc.GetUserByIdRequest;
+import vn.iuh.grpc.GetUserByIdResponse;
+import vn.iuh.grpc.StudentServiceGrpc;
+
+import java.time.Instant;
+import java.util.List;
 
 /**
  * @author IUH Software Development Team
@@ -31,30 +44,38 @@ import vn.fit.iuh.thesis_service.services.PaginationService;
 public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentService {
     private final SupervisorAssignmentRepository supervisorAssignmentRepository;
     private final SupervisorAssignmentMapper supervisorAssignmentMapper;
+    @GrpcClient("identity-service")
+    private StudentServiceGrpc.StudentServiceBlockingStub userGrpcClientStudentServiceBlockingStub;
+
     private final PaginationService paginationService;
 
     @Override
     public SupervisorAssignmentResponse create(SupervisorAssignmentRequest request) {
-        log.info("Creating new supervisor assignment for supervisor: {}", request.getSupervisorId());
+        List<SupervisorAssignment> existingAssignments = supervisorAssignmentRepository.findByStudentIdAndSupervisorId(request.getStudentId(), request.getSupervisorId());
 
-        // Validate supervisor existence
-//        validateSupervisor(request.getSupervisorId());
-
-        // Validate milestone stage key
-        validateMilestoneStageKey(request.getMilestoneStageKey());
-        
-        // Check if assignment already exists for this student and stage
-        if (supervisorAssignmentRepository.findByStudentIdAndMilestoneStageKey(
-                request.getStudentId(), request.getMilestoneStageKey()) != null) {
-            throw new IllegalArgumentException("Assignment already exists for student " + request.getStudentId() 
-                    + " at stage " + request.getMilestoneStageKey());
+        if (!existingAssignments.isEmpty()) {
+            throw new DuplicateResourceException("Cặp sinh viên và người hướng dẫn đã tồn tại");
         }
 
-        SupervisorAssignment assignment = supervisorAssignmentMapper.toEntity(request);
-        assignment = supervisorAssignmentRepository.save(assignment);
-        
-        log.info("Successfully created supervisor assignment with id: {}", assignment.getId());
-        return supervisorAssignmentMapper.toResponse(assignment);
+        AssignmentHistory history = new AssignmentHistory();
+        history.setAction(ActionType.CREATE);
+        history.setActorId(request.getStudentId());
+        history.setNote("ĐK mới");
+        history.setCreatedAt(Instant.now());
+
+        SupervisorAssignment assignment = new SupervisorAssignment();
+        assignment.setRegistrationPeriod(request.getRegistrationPeriod());
+        assignment.setStudentId(request.getStudentId());
+        assignment.setSupervisorId(request.getSupervisorId());
+        assignment.setMode(request.getMode());
+        assignment.setStatus(AssignmentStatus.PENDING);
+        assignment.setAssignedDate(null);
+        assignment.setEndedDate(null);
+        assignment.getHistories().add(history);
+
+        SupervisorAssignment saved = supervisorAssignmentRepository.save(assignment);
+
+        return supervisorAssignmentMapper.toResponse(saved);
     }
 
     @Override
@@ -64,19 +85,6 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
         SupervisorAssignment assignment = supervisorAssignmentRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Supervisor assignment", "id", id));
 
-        // Validate supervisor existence
-//        validateSupervisor(request.getSupervisorId());
-        
-        // Validate milestone stage key
-        validateMilestoneStageKey(request.getMilestoneStageKey());
-
-        // Check if new assignment would conflict with existing one
-        SupervisorAssignment existingAssignment = supervisorAssignmentRepository.findByStudentIdAndMilestoneStageKey(
-                request.getStudentId(), request.getMilestoneStageKey());
-        if (existingAssignment != null && !existingAssignment.getId().equals(id)) {
-            throw new IllegalArgumentException("Assignment already exists for student " + request.getStudentId() 
-                    + " at stage " + request.getMilestoneStageKey());
-        }
 
         supervisorAssignmentMapper.updateEntity(assignment, request);
         assignment = supervisorAssignmentRepository.save(assignment);
@@ -113,47 +121,92 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
         Page<SupervisorAssignment> assignments = supervisorAssignmentRepository.findAll(pageable);
         return paginationService.paginate(assignments.map(supervisorAssignmentMapper::toResponse));
     }
-
     @Override
-    public PaginationResponse<SupervisorAssignmentResponse> findByStudentId(String studentId, int page, int pageSize) {
-        log.info("Finding supervisor assignments for student: {} with page: {}, size: {}", studentId, page, pageSize);
-        Pageable pageable = paginationService.createPageable(page, pageSize);
-        Page<SupervisorAssignment> assignments = supervisorAssignmentRepository.findByStudentId(studentId, pageable);
-        return paginationService.paginate(assignments.map(supervisorAssignmentMapper::toResponse));
-    }
-
-    @Override
-    public PaginationResponse<SupervisorAssignmentResponse> findBySupervisorId(String supervisorId, int page, int pageSize) {
-        log.info("Finding supervisor assignments for supervisor: {} with page: {}, size: {}", supervisorId, page, pageSize);
-        Pageable pageable = paginationService.createPageable(page, pageSize);
-        Page<SupervisorAssignment> assignments = supervisorAssignmentRepository.findBySupervisorId(supervisorId, pageable);
-        return paginationService.paginate(assignments.map(supervisorAssignmentMapper::toResponse));
-    }
-
-    @Override
-    public PaginationResponse<SupervisorAssignmentResponse> findByMilestoneStageKey(StageKey stageKey, int page, int pageSize) {
-        log.info("Finding supervisor assignments for milestone stage: {} with page: {}, size: {}", stageKey, page, pageSize);
-        Pageable pageable = paginationService.createPageable(page, pageSize);
-        Page<SupervisorAssignment> assignments = supervisorAssignmentRepository.findByMilestoneStageKey(stageKey, pageable);
-        return paginationService.paginate(assignments.map(supervisorAssignmentMapper::toResponse));
-    }
-
-    @Override
-    public PaginationResponse<SupervisorAssignmentResponse> findByStudentIdAndSupervisorId(String studentId, String supervisorId, int page, int pageSize) {
-        log.info("Finding supervisor assignments for student: {} and supervisor: {} with page: {}, size: {}", studentId, supervisorId, page, pageSize);
-        Pageable pageable = paginationService.createPageable(page, pageSize);
-        Page<SupervisorAssignment> assignments = supervisorAssignmentRepository.findByStudentIdAndSupervisorId(studentId, supervisorId, pageable);
-        return paginationService.paginate(assignments.map(supervisorAssignmentMapper::toResponse));
-    }
-
-    private void validateMilestoneStageKey(StageKey stageKey) {
-        if (stageKey == null) {
-            throw new IllegalArgumentException("Milestone stage key cannot be null");
+    public List<SupervisorAssignmentInfoResponse> findByStudentId(String studentId) {
+        List<SupervisorAssignment> assignments = supervisorAssignmentRepository.findByStudentId(studentId);
+        if (assignments.isEmpty()) {
+            log.info("No supervisor assignments found for student: {}", studentId);
         }
-        try {
-            StageKey.valueOf(stageKey.name());
-        } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("Invalid milestone stage key: " + stageKey);
-        }
+        return assignments.stream().map(assignment -> {
+            SupervisorAssignmentInfoResponse.InstructorInfo instructorInfo = null;
+            try {
+                GetUserByIdResponse instructor = userGrpcClientStudentServiceBlockingStub.getUserById(
+                        GetUserByIdRequest.newBuilder()
+                                .setUserId(assignment.getSupervisorId())
+                                .build()
+                );
+                instructorInfo = SupervisorAssignmentInfoResponse.InstructorInfo.builder()
+                        .id(instructor.getId())
+                        .personCode(instructor.getUsername())
+                        .fullName(instructor.getFullName())
+                        .email(instructor.getEmail())
+                        .organization(instructor.getOrganization())
+                        .position(instructor.getPosition())
+                        .degrees(instructor.getDegreesList().stream().toList())
+                        .isInternal(instructor.getIsInternal())
+                        .facultyName(instructor.getFacultyName())
+                        .build();
+            } catch (Exception e) {
+                log.error("gRPC call failed for supervisorId={}: {}", assignment.getSupervisorId(), e.getMessage());
+            }
+            return new SupervisorAssignmentInfoResponse(
+                    assignment.getId(),
+                    assignment.getStudentId(),
+                    assignment.getSupervisorId(),
+                    null,
+                    instructorInfo,
+                    assignment.getStatus(),
+                    assignment.getMode()
+            );
+        }).toList();
     }
+
+    @Override
+    public List<SupervisorAssignmentInfoResponse> findBySupervisorId(String supervisorId) {
+        List<SupervisorAssignment> assignments = supervisorAssignmentRepository.findBySupervisorId(supervisorId);
+        if (assignments.isEmpty()) {
+            log.info("No supervisor assignments found for supervisor: {}", supervisorId);
+        }
+        return assignments.stream().map(assignment -> {
+            SupervisorAssignmentInfoResponse.StudentInfo studentInfo = null;
+            try {
+                GetUserByIdResponse student = userGrpcClientStudentServiceBlockingStub.getUserByIdAnyRole(
+                        GetUserByIdRequest.newBuilder()
+                                .setUserId(assignment.getStudentId())
+                                .build()
+                );
+                studentInfo = SupervisorAssignmentInfoResponse.StudentInfo.builder()
+                        .id(student.getId())
+                        .personCode(student.getUsername())
+                        .fullName(student.getFullName())
+                        .email(student.getEmail())
+                        .facultyName(student.getFacultyName())
+                        .build();
+            } catch (Exception e) {
+                log.error("gRPC call failed for studentId={}: {}", assignment.getStudentId(), e.getMessage());
+            }
+            return new SupervisorAssignmentInfoResponse(
+                    assignment.getId(),
+                    assignment.getStudentId(),
+                    assignment.getSupervisorId(),
+                    studentInfo,
+                    null,
+                    assignment.getStatus(),
+                    assignment.getMode()
+            );
+        }).toList();
+    }
+
+
+
+
+    @Override
+    public List<SupervisorAssignmentResponse> findByStudentIdAndSupervisorId(String studentId, String supervisorId) {
+        List<SupervisorAssignment> assignments = supervisorAssignmentRepository.findByStudentIdAndSupervisorId(studentId, supervisorId);
+        if (assignments.isEmpty()) {
+            log.info("No supervisor assignments found for student: {} and supervisor: {}", studentId, supervisorId);
+        }
+        return assignments.stream().map(supervisorAssignmentMapper::toResponse).toList();
+    }
+
 } 

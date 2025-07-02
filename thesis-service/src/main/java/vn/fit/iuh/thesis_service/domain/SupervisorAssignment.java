@@ -3,12 +3,13 @@ package vn.fit.iuh.thesis_service.domain;
 import lombok.*;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
-import vn.fit.iuh.thesis_service.constants.enums.AcademicDegree;
+import org.springframework.data.mongodb.core.mapping.Field;
 import vn.fit.iuh.thesis_service.constants.enums.AssignmentStatus;
 import vn.fit.iuh.thesis_service.constants.enums.GuidanceMode;
-import vn.fit.iuh.thesis_service.constants.enums.StageKey;
-import org.springframework.data.mongodb.core.mapping.Field;
+import vn.fit.iuh.thesis_service.domain.value.AssignmentHistory;
+
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -26,12 +27,12 @@ import java.util.List;
 @Getter
 @Setter
 @Builder
-public class SupervisorAssignment extends Auditable{
+public class SupervisorAssignment{
     @Id
     private String id;
 
-    @Field(name = "milestone_stage_key")
-    private StageKey milestoneStageKey;
+    @Field(name = "registration_period_id")
+    private String registrationPeriod;
 
     @Field(name = "student_id")
     private String studentId;
@@ -48,5 +49,7 @@ public class SupervisorAssignment extends Auditable{
 
     @Field(name = "ended_date")
     private LocalDate endedDate;
+
+    private List<AssignmentHistory> histories = new ArrayList<>();
 
 }

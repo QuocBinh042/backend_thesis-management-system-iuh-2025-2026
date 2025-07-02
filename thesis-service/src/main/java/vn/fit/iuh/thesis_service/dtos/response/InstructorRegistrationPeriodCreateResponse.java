@@ -28,6 +28,7 @@ public class InstructorRegistrationPeriodCreateResponse {
     private Instant startDate;
     private Instant endDate;
     private String description;
+    private String facultyId;
     private List<String> programIds;
     private boolean enabled;
     private List<String> instructorIds;

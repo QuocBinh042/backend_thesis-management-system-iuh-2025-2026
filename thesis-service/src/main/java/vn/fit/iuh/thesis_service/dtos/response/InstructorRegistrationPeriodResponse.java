@@ -29,6 +29,7 @@ public class InstructorRegistrationPeriodResponse {
     private Instant startDate;
     private Instant endDate;
     private String description;
+    private String facultyId;
     private List<String> programIds;
     private List<String> instructorIds;
     private String facultyId;

@@ -7,6 +7,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 import vn.fit.iuh.thesis_service.constants.AppConstants;
 import vn.fit.iuh.thesis_service.dtos.request.InstructorAppendInstructorsToPeriodRequest;
@@ -16,7 +18,11 @@ import vn.fit.iuh.thesis_service.dtos.response.InstructorRegistrationPeriodCreat
 import vn.fit.iuh.thesis_service.dtos.response.InstructorRegistrationPeriodFindByIdResponse;
 import vn.fit.iuh.thesis_service.dtos.response.InstructorRegistrationPeriodResponse;
 import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.*;
 import vn.fit.iuh.thesis_service.services.InstructorRegistrationPeriodService;
+import org.springframework.lang.Nullable;
+
+import java.util.List;
 
 /**
  * @author IUH Software Development Team
@@ -99,4 +105,14 @@ public class InstructorRegistrationPeriodController {
         return ResponseEntity.noContent().build();
     }
 
+
+//    @GetMapping("/latest-active")
+//    public ResponseEntity<InstructorRegistrationPeriodResponse> getLatestActivePeriod(@RequestParam(value = "facultyId", required = false) @Nullable String facultyId) {
+//        return ResponseEntity.ok(instructorRegistrationPeriodService.getLatestActivePeriodByFaculty(facultyId));
+//    }
+
+    @GetMapping("/latest-active")
+    public ResponseEntity<InstructorAssignmentPeriodResponse> getLatestActivePeriod2(@RequestParam(value = "facultyId", required = false) @Nullable String facultyId) {
+        return ResponseEntity.ok(instructorRegistrationPeriodService.getLatestActivePeriodByFaculty(facultyId));
+    }
 }

@@ -25,20 +25,12 @@ import java.time.LocalDate;
 @NoArgsConstructor
 @AllArgsConstructor
 public class SupervisorAssignmentRequest {
-    @NotNull(message = "Milestone stage key is required")
-    private StageKey milestoneStageKey;
-
-    @NotBlank(message = "Student ID is required")
+    @NotBlank
+    private String registrationPeriod;
+    @NotBlank
     private String studentId;
-
-    @NotBlank(message = "Supervisor ID is required")
+    @NotBlank
     private String supervisorId;
-
-    @NotNull(message = "Guidance mode is required")
+    @NotNull
     private GuidanceMode mode;
-
-    private AssignmentStatus status;
-
-    private LocalDate assignedDate;
-    private LocalDate endedDate;
-} 
+}
