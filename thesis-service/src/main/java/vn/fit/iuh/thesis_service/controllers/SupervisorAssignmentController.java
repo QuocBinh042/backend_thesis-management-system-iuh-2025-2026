@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.*;
 import vn.fit.iuh.thesis_service.constants.AppConstants;
 import vn.fit.iuh.thesis_service.constants.enums.StageKey;
 import vn.fit.iuh.thesis_service.dtos.request.SupervisorAssignmentRequest;
+import vn.fit.iuh.thesis_service.dtos.response.SupervisorAssignmentInfoResponse;
 import vn.fit.iuh.thesis_service.dtos.response.SupervisorAssignmentResponse;
 import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
 import vn.fit.iuh.thesis_service.services.SupervisorAssignmentService;
@@ -66,14 +67,14 @@ public class SupervisorAssignmentController {
     }
 
     @GetMapping("/student/{studentId}")
-    public ResponseEntity<List<SupervisorAssignmentResponse>> findByStudentId(
+    public ResponseEntity<List<SupervisorAssignmentInfoResponse>> findByStudentId(
             @PathVariable("studentId") String studentId) {
         log.info("Finding supervisor assignments for student: {}", studentId);
         return ResponseEntity.ok(supervisorAssignmentService.findByStudentId(studentId));
     }
 
     @GetMapping("/supervisor/{supervisorId}")
-    public ResponseEntity<List<SupervisorAssignmentResponse>> findBySupervisorId(
+    public ResponseEntity<List<SupervisorAssignmentInfoResponse>> findBySupervisorId(
             @PathVariable("supervisorId") String supervisorId) {
         log.info("Finding supervisor assignments for supervisor: {}", supervisorId);
         return ResponseEntity.ok(supervisorAssignmentService.findBySupervisorId(supervisorId));

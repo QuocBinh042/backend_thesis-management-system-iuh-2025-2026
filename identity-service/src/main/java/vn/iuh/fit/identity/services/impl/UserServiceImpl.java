@@ -491,4 +491,21 @@ public class UserServiceImpl implements UserService {
                     return Mono.just(dto);
                 });
     }
+
+    @Override
+    public Mono<ResUserFindByIdDTO> findByIdAnyRole(String id) {
+        return userRepository.findById(id)
+                .switchIfEmpty(Mono.error(new UserNotFoundException("Không tìm thấy người dùng với ID: " + id)))
+                .map(userMapper::toResUserFindByIdDTO)
+                .flatMap(dto -> {
+                    FacultyFindByIdRequest facultyRequest = FacultyFindByIdRequest.newBuilder()
+                            .setId(dto.getFacultyId())
+                            .build();
+                    FacultyFindByIdResponse facultyFindByIdResponse = facultyServiceStub.findById(facultyRequest);
+                    dto.setFacultyName(facultyFindByIdResponse.getName());
+                    dto.setFacultyCode(facultyFindByIdResponse.getCode());
+                    return Mono.just(dto);
+                });
+    }
+
 }

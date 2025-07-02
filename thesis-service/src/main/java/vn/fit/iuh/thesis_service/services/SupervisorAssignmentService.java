@@ -1,6 +1,7 @@
 package vn.fit.iuh.thesis_service.services;
 
 import vn.fit.iuh.thesis_service.dtos.request.SupervisorAssignmentRequest;
+import vn.fit.iuh.thesis_service.dtos.response.SupervisorAssignmentInfoResponse;
 import vn.fit.iuh.thesis_service.dtos.response.SupervisorAssignmentResponse;
 import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
 import vn.fit.iuh.thesis_service.constants.enums.StageKey;
@@ -29,9 +30,9 @@ public interface SupervisorAssignmentService {
 
     PaginationResponse<SupervisorAssignmentResponse> findAll(int page, int pageSize);
 
-    List<SupervisorAssignmentResponse> findByStudentId(String studentId);
+    List<SupervisorAssignmentInfoResponse> findByStudentId(String studentId);
 
-    List<SupervisorAssignmentResponse> findBySupervisorId(String supervisorId);
+    List<SupervisorAssignmentInfoResponse> findBySupervisorId(String supervisorId);
 
     List<SupervisorAssignmentResponse> findByStudentIdAndSupervisorId(String studentId, String supervisorId);
 }
