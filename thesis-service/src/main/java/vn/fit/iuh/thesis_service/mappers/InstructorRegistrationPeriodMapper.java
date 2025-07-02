@@ -23,6 +23,7 @@ import vn.fit.iuh.thesis_service.dtos.response.InstructorRegistrationPeriodRespo
 public interface InstructorRegistrationPeriodMapper {
     InstructorRegistrationPeriodCreateResponse toResponseCreate(InstructorRegistrationPeriod instructorRegistrationPeriod);
 
+    
     InstructorRegistrationPeriodResponse toResponse(InstructorRegistrationPeriod entity);
 
     InstructorRegistrationPeriod toEntity(InstructorRegistrationPeriodCreateRequest request);

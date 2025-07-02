@@ -24,6 +24,7 @@ import java.util.Optional;
 
 @Repository
 public interface InstructorRegistrationPeriodRepository extends MongoRepository<InstructorRegistrationPeriod, String>, PagingAndSortingRepository<InstructorRegistrationPeriod, String> {
+    Page<InstructorRegistrationPeriod> findAllByFacultyId(String facultyId, Pageable pageable);
     Optional<InstructorRegistrationPeriod> findFirstByEnabledTrueAndEndDateAfterAndFacultyIdOrderByStartDateDescCreatedAtDesc(Instant now, String facultyId);
 
 }

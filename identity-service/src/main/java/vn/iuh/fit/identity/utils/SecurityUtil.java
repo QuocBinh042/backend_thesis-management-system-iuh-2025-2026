@@ -53,16 +53,16 @@ public class SecurityUtil {
 
         JwtClaimsSet.Builder claimsBuilder = JwtClaimsSet.builder()
                 .issuer("IUH-Development-Team")
-                .subject(user.getUsername())
+                .subject(user.getId())
                 .issuedAt(now)
                 .id(UUID.randomUUID().toString())
-                .expiresAt(validity)
-                .claim("roles", roles)
-                .claim("scope", scope);
+                .expiresAt(validity);
+//                .claim("roles", roles)
+//                .claim("scope", scope);
 
-        if (user.getFacultyId() != null) {
-            claimsBuilder.claim("facultyId", user.getFacultyId());
-        }
+//        if (user.getFacultyId() != null) {
+//            claimsBuilder.claim("facultyId", user.getFacultyId());
+//        }
 
         JwtClaimsSet claims = claimsBuilder.build();
         JwsHeader jwsHeader = JwsHeader.with(JWT_ALGORITHM).build();
@@ -77,16 +77,16 @@ public class SecurityUtil {
 
         JwtClaimsSet.Builder claimsBuilder = JwtClaimsSet.builder()
                 .issuer("IUH-Development-Team")
-                .subject(user.getUsername())
+                .subject(user.getId())
                 .issuedAt(now)
                 .id(UUID.randomUUID().toString())
-                .expiresAt(validity)
-                .claim("roles", roles)
-                .claim("scope", scope);
-
-        if (user.getFacultyId() != null) {
-            claimsBuilder.claim("facultyId", user.getFacultyId());
-        }
+                .expiresAt(validity);
+//                .claim("roles", roles)
+//                .claim("scope", scope);
+//
+//        if (user.getFacultyId() != null) {
+//            claimsBuilder.claim("facultyId", user.getFacultyId());
+//        }
 
         JwsHeader jwsHeader = JwsHeader.with(JWT_ALGORITHM).build();
         JwtClaimsSet claims = claimsBuilder.build();

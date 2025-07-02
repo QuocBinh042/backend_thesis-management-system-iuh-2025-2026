@@ -12,6 +12,7 @@ import org.springframework.data.mongodb.core.ReactiveMongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.CriteriaDefinition;
 import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
@@ -26,6 +27,7 @@ import vn.iuh.fit.identity.domain.response.*;
 import vn.iuh.fit.identity.exceptions.BulkStudentSaveException;
 import vn.iuh.fit.identity.exceptions.UserNotFoundException;
 import vn.iuh.fit.identity.mappers.UserMapper;
+import vn.iuh.fit.identity.repositories.RoleRepository;
 import vn.iuh.fit.identity.repositories.UserRepository;
 import vn.iuh.fit.identity.services.UserService;
 import vn.iuh.grpc.*;
@@ -56,6 +58,8 @@ public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
+    private final RoleRepository roleRepository;
+    private final RedisTemplate<String, Object> redisTemplate;
     private final ReactiveMongoTemplate reactiveMongoTemplate;
     @GrpcClient("thesis-service")
     private ClassGroupServiceGrpc.ClassGroupServiceBlockingStub classGroupServiceStub;
@@ -356,7 +360,7 @@ public class UserServiceImpl implements UserService {
     }
 
     public Flux<ResGetAllInstructorsDTO> getAllInstructors(String sortBy, Sort.Direction direction, @Nullable String facultyId) {
-        Sort sort = Sort.by(direction, sortBy);
+        Sort sort = Sort.by(direction, sortBy).and(Sort.by(direction, "id"));
 
         Flux<User> users;
         if (facultyId != null && !facultyId.isBlank()) {
@@ -491,6 +495,67 @@ public class UserServiceImpl implements UserService {
                     return Mono.just(dto);
                 });
     }
+
+    //    public Mono<ResUserByIdDTO> getUserById(String id) {
+//        log.info("Fetching user by ID: {}", id);
+//        return userRepository.findById(id)
+//                .switchIfEmpty(Mono.error(new UserNotFoundException("Không tìm thấy người dùng với ID: " + id)))
+//                .map(userMapper::toResUserByIdDTO)
+//                .flatMap(dto -> {
+//                    return roleRepository.findAllByNameIn(dto.getRoles())
+//                            .collectList()
+//                            .map(roles -> {
+//                                Set<String> permissionNames = roles.stream()
+//                                        .flatMap(role -> role.getPermissions().stream())
+//                                        .map(String::toUpperCase)
+//                                        .collect(Collectors.toSet());
+//
+//                                Set<String> roleNames = dto.getRoles().stream()
+//                                        .map(String::toUpperCase)
+//                                        .collect(Collectors.toSet());
+//
+//                                dto.setPermissions(permissionNames);
+//                                dto.setRoles(roleNames);
+//                                return dto;
+//                            });
+//                });
+//    }
+    @Override
+    public Mono<ResUserByIdDTO> getUserById(String id) {
+        log.info("Fetching user by ID: {}", id);
+
+        String redisKey = "user:" + id;
+        Object cached = redisTemplate.opsForValue().get(redisKey);
+        if (cached instanceof ResUserByIdDTO cachedUser) {
+            log.info("Loaded user from Redis cache");
+            return Mono.just(cachedUser);
+        }
+
+        return userRepository.findById(id)
+                .switchIfEmpty(Mono.error(new UserNotFoundException("Không tìm thấy người dùng với ID: " + id)))
+                .map(userMapper::toResUserByIdDTO)
+                .flatMap(dto -> roleRepository.findAllByNameIn(dto.getRoles())
+                        .collectList()
+                        .map(roles -> {
+                            Set<String> permissionNames = roles.stream()
+                                    .flatMap(role -> role.getPermissions().stream())
+                                    .map(String::toUpperCase)
+                                    .collect(Collectors.toSet());
+
+                            Set<String> roleNames = dto.getRoles().stream()
+                                    .map(String::toUpperCase)
+                                    .collect(Collectors.toSet());
+
+                            dto.setPermissions(permissionNames);
+                            dto.setRoles(roleNames);
+
+                            redisTemplate.opsForValue().set(redisKey, dto);
+
+                            return dto;
+                        })
+                );
+    }
+
 
     @Override
     public Mono<ResUserFindByIdDTO> findByIdAnyRole(String id) {

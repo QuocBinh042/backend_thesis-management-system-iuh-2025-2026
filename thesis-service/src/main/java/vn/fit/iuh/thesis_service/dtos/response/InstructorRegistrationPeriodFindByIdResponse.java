@@ -31,6 +31,9 @@ public class InstructorRegistrationPeriodFindByIdResponse {
     private String description;
     private List<String> programIds;
     private List<String> instructorIds;
+    private String facultyId;
+    private String facultyName;
+    private String facultyCode;
     private boolean enabled;
     private Instant createdAt;
     private Instant updatedAt;

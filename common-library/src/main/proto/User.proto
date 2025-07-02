@@ -7,6 +7,7 @@ service StudentService {
   rpc SaveStudent (StudentRequest) returns (StudentResponse);
   rpc CheckUsersExist (CheckUsersExistRequest) returns (CheckUsersExistResponse);
   rpc GetUserById  (GetUserByIdRequest) returns (GetUserByIdResponse);
+  rpc FetcherUserById (FetcherUserByIdRequest) returns (FetcherUserByIdResponse);
   rpc GetUserByIdAnyRole (GetUserByIdRequest) returns (GetUserByIdResponse);
 
 }
@@ -57,5 +58,46 @@ message GetUserByIdResponse {
   bool isInternal = 9;
   string facultyCode = 10;
   string personCode = 11;
+
+}
+
+message FetcherUserByIdRequest{
+  string id = 1;
+}
+
+message FetcherUserByIdResponse {
+  string id = 1;
+  string username = 2;
+  string fullName = 3;
+  string email = 4;
+  string dateOfBirth = 5;
+  bool gender = 6;
+  string facultyId = 7;
+  bool enabled = 8;
+  repeated string roles = 9;
+  repeated string permissions = 10;
+
+  // student
+  string programId = 11;
+  string cohortId = 12;
+  string cohortName = 13;
+  int64 cohortGraduationYear = 14;
+  int64 cohortIntakeYear = 15;
+  string majorId = 16;
+  string majorName = 17;
+  string classGroupId = 18;
+  string className = 19;
+  repeated string milestones = 20;
+  string registeredTopicId = 21;
+  string topicTitle = 22;
+  string proposalId = 23;
+  string thesisId = 24;
+
+  // supervisor
+  string organization = 25;
+  string position = 26;
+  repeated string degrees = 27;
+  bool isInternal = 28;
+  bool isApproved = 29;
 
 }

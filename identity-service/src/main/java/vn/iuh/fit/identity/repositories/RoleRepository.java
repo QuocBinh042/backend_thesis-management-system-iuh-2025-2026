@@ -25,5 +25,4 @@ public interface RoleRepository extends ReactiveMongoRepository<Role, String> {
 
     Mono<Role> findByName(String name);
 
-
 }

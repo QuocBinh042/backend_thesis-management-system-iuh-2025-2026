@@ -2,7 +2,9 @@ package vn.iuh.fit.identity.configurations;
 
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import com.nimbusds.jose.util.Base64;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -53,6 +55,8 @@ public class SecurityConfiguration {
 
     @Value("${spring.security.authentication.jwt.base64-secret}")
     private String jwtSecret;
+    @Autowired
+    private JwtAuthenticationConverter jwtAuthenticationConverter;
 
     String[] whiteList = {
             "/api/v1/auth/signIn",
@@ -78,7 +82,7 @@ public class SecurityConfiguration {
                                                             CustomAccessDeniedHandler customAccessDeniedHandler) {
         AuthenticationWebFilter jwtFilter = new AuthenticationWebFilter(jwtReactiveAuthenticationManager());
         jwtFilter.setServerAuthenticationConverter(
-                new CookieServerAuthenticationConverter(jwtDecoder(), jwtAuthenticationConverter())
+                new CookieServerAuthenticationConverter(jwtDecoder(), jwtAuthenticationConverter)
         );
         jwtFilter.setAuthenticationFailureHandler((exchange, ex) ->
                 customAuthenticationEntryPoint.commence(exchange.getExchange(), ex)
@@ -88,7 +92,7 @@ public class SecurityConfiguration {
                 .securityMatcher(new PathPatternParserServerWebExchangeMatcher("/api/**"))
                 .authorizeExchange(exchanges -> exchanges
                         .pathMatchers(whiteList).permitAll()
-                        .pathMatchers("/api/v1/auth").hasAuthority("STUDENT:READ")
+                        .pathMatchers("/api/v1/auth").hasAnyRole("LECTURER_ADVISOR")
                         .pathMatchers("/api/v1/user/**").hasAnyRole("SUPER_ADMIN", "LECTURER_ADVISOR")
                         .anyExchange().authenticated()
                 )
@@ -147,26 +151,26 @@ public class SecurityConfiguration {
         return new BCryptPasswordEncoder();
     }
 
-    @Bean
-    public Converter<Jwt, Mono<AbstractAuthenticationToken>> jwtAuthenticationConverter() {
-        return jwt -> {
-            Collection<GrantedAuthority> authorities = new ArrayList<>();
-
-            List<String> roles = jwt.getClaimAsStringList("roles");
-            if (roles != null) {
-                roles.forEach(role -> authorities.add(new SimpleGrantedAuthority("ROLE_" + role)));
-            }
-
-            String scope = jwt.getClaimAsString("scope");
-            if (scope != null && !scope.isBlank()) {
-                Arrays.stream(scope.split(" "))
-                        .filter(s -> !s.isBlank())
-                        .forEach(permission -> authorities.add(new SimpleGrantedAuthority(permission)));
-            }
-
-            return Mono.just(new JwtAuthenticationToken(jwt, authorities));
-        };
-    }
+//    @Bean
+//    public Converter<Jwt, Mono<AbstractAuthenticationToken>> jwtAuthenticationConverter() {
+//        return jwt -> {
+//            Collection<GrantedAuthority> authorities = new ArrayList<>();
+//
+//            List<String> roles = jwt.getClaimAsStringList("roles");
+//            if (roles != null) {
+//                roles.forEach(role -> authorities.add(new SimpleGrantedAuthority("ROLE_" + role)));
+//            }
+//
+//            String scope = jwt.getClaimAsString("scope");
+//            if (scope != null && !scope.isBlank()) {
+//                Arrays.stream(scope.split(" "))
+//                        .filter(s -> !s.isBlank())
+//                        .forEach(permission -> authorities.add(new SimpleGrantedAuthority(permission)));
+//            }
+//
+//            return Mono.just(new JwtAuthenticationToken(jwt, authorities));
+//        };
+//    }
 
     @Bean
     @Primary

@@ -132,7 +132,7 @@ public class UserHandler {
                 .flatMap(token -> {
                     Jwt jwt = token.getToken();
                     String facultyId = jwt.getClaimAsString("facultyId");
-                    
+
                     Flux<ResGetAllInstructorsDTO> instructorPage = userService
                             .getAllInstructors(sortBy, direction, facultyId)
                             .skip(skip)
@@ -185,4 +185,12 @@ public class UserHandler {
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(result, ResGetAllInstructorsDTO.class);
     }
+
+    public Mono<ServerResponse> getUserById(ServerRequest request) {
+        String userId = request.pathVariable("id");
+        return userService.getUserById(userId)
+                .flatMap(user -> ServerResponse.ok().bodyValue(user))
+                .switchIfEmpty(ServerResponse.status(HttpStatus.NOT_FOUND).build());
+    }
+
 }

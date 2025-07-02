@@ -1,7 +1,13 @@
 package vn.fit.iuh.thesis_service.services;
 
 
+import vn.fit.iuh.thesis_service.dtos.request.InstructorAppendInstructorsToPeriodRequest;
 import vn.fit.iuh.thesis_service.dtos.request.InstructorRegistrationPeriodCreateRequest;
+import vn.fit.iuh.thesis_service.dtos.request.InstructorRemoveInstructorsToPeriodRequest;
+import vn.fit.iuh.thesis_service.dtos.response.InstructorRegistrationPeriodCreateResponse;
+import vn.fit.iuh.thesis_service.dtos.response.InstructorRegistrationPeriodFindByIdResponse;
+import vn.fit.iuh.thesis_service.dtos.response.InstructorRegistrationPeriodResponse;
+import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.*;
 
 import java.util.List;
@@ -19,12 +25,17 @@ import javax.annotation.Nullable;
 
 public interface InstructorRegistrationPeriodService {
     InstructorRegistrationPeriodCreateResponse createInstructorRegistrationPeriodForMaster(
-            InstructorRegistrationPeriodCreateRequest request);
+            InstructorRegistrationPeriodCreateRequest request, String facultyId);
 
     PaginationResponse<InstructorRegistrationPeriodResponse> findAll(
-            int page, int pageSize, String sortBy, String sortDir);
+            int page, int pageSize, String sortBy, String sortDir, String facultyId);
 
     InstructorRegistrationPeriodFindByIdResponse findById(String id, int page, int size);
+
+    InstructorRegistrationPeriodCreateResponse appendInstructorsToPeriod(
+            InstructorAppendInstructorsToPeriodRequest request);
+
+    InstructorAppendInstructorsToPeriodRequest removeInstructorsFromPeriod(InstructorRemoveInstructorsToPeriodRequest request);
 
 //    InstructorRegistrationPeriodResponse getLatestActivePeriodByFaculty(@Nullable String facultyId);
 

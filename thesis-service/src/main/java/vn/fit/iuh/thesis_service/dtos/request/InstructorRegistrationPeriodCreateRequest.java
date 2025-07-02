@@ -30,6 +30,7 @@ public class InstructorRegistrationPeriodCreateRequest {
     private List<String> programIds;
     private List<String> instructorIds;
     private String facultyId;
+
     @AllArgsConstructor
     @NoArgsConstructor
     @Getter
