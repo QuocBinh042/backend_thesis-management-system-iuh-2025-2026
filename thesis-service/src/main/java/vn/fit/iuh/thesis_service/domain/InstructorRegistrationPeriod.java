@@ -33,6 +33,5 @@ public class InstructorRegistrationPeriod extends Auditable {
     private String facultyId;
     private List<String> programIds;
     private List<String> instructorIds;
-    private String facultyId;
     private boolean enabled = true;
 }
