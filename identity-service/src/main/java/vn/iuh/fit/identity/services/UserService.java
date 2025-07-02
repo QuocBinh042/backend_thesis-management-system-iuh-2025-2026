@@ -57,7 +57,7 @@ public interface UserService {
 
     Mono<List<String>> findExistingUserIds(List<String> ids);
 
-    Flux<ResGetAllInstructorsDTO> getAllInstructorsRegistrationPeriod();
+    Flux<ResGetAllInstructorsDTO> getAllInstructorsRegistrationPeriod(String facultyId);
 
     Mono<ResUserFindByIdDTO> findById(String id);
 

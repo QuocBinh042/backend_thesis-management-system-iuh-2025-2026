@@ -5,10 +5,7 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import vn.fit.iuh.thesis_service.domain.InstructorRegistrationPeriod;
 import vn.fit.iuh.thesis_service.dtos.request.InstructorRegistrationPeriodCreateRequest;
-import vn.fit.iuh.thesis_service.dtos.response.InstructorAssignmentPeriodResponse;
-import vn.fit.iuh.thesis_service.dtos.response.InstructorRegistrationPeriodCreateResponse;
-import vn.fit.iuh.thesis_service.dtos.response.InstructorRegistrationPeriodFindByIdResponse;
-import vn.fit.iuh.thesis_service.dtos.response.InstructorRegistrationPeriodResponse;
+import vn.fit.iuh.thesis_service.dtos.response.*;
 
 /**
  * @author IUH Software Development Team
@@ -23,7 +20,7 @@ import vn.fit.iuh.thesis_service.dtos.response.InstructorRegistrationPeriodRespo
 public interface InstructorRegistrationPeriodMapper {
     InstructorRegistrationPeriodCreateResponse toResponseCreate(InstructorRegistrationPeriod instructorRegistrationPeriod);
 
-    
+
     InstructorRegistrationPeriodResponse toResponse(InstructorRegistrationPeriod entity);
 
     InstructorRegistrationPeriod toEntity(InstructorRegistrationPeriodCreateRequest request);
@@ -32,4 +29,5 @@ public interface InstructorRegistrationPeriodMapper {
 
     InstructorAssignmentPeriodResponse toAssignmentPeriodResponse(InstructorRegistrationPeriod entity);
 
+    InstructorRegistrationPeriodUpdateResponse toResponseUpdate(InstructorRegistrationPeriod entity);
 }

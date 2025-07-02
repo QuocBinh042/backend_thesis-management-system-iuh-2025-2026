@@ -15,7 +15,6 @@ import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.NoHandlerFoundException;
-import vn.fit.iuh.thesis_service.constants.ErrorDetails;
 
 import java.nio.file.AccessDeniedException;
 import java.util.ArrayList;
@@ -195,4 +194,25 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(problemDetail);
     }
+
+    @ExceptionHandler(RegistrationPeriodClosedException.class)
+    public ResponseEntity<ProblemDetail> handleRegistrationPeriodClosedException(RegistrationPeriodClosedException ex) {
+        log.error("Registration period closed: {}", ex.getMessage());
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
+        problemDetail.setTitle("Bad Request");
+        problemDetail.setProperty("errors", List.of("REGISTRATION_PERIOD_CLOSED"));
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(problemDetail);
+    }
+
+    @ExceptionHandler(InstructorFacultyMismatchException.class)
+    public ResponseEntity<ProblemDetail> handleInstructorFacultyMismatchException(InstructorFacultyMismatchException ex) {
+        log.error("Instructor faculty mismatch: {}", ex.getMessage());
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
+        problemDetail.setTitle("Bad Request");
+        problemDetail.setProperty("errors", List.of("INSTRUCTOR_FACULTY_MISMATCH"));
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(problemDetail);
+    }
 }
+

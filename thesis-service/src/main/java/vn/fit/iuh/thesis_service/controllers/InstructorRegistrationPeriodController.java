@@ -1,28 +1,25 @@
 package vn.fit.iuh.thesis_service.controllers;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import net.devh.boot.grpc.client.inject.GrpcClient;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.lang.Nullable;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 import vn.fit.iuh.thesis_service.constants.AppConstants;
 import vn.fit.iuh.thesis_service.dtos.request.InstructorAppendInstructorsToPeriodRequest;
 import vn.fit.iuh.thesis_service.dtos.request.InstructorRegistrationPeriodCreateRequest;
+import vn.fit.iuh.thesis_service.dtos.request.InstructorRegistrationPeriodUpdateRequest;
 import vn.fit.iuh.thesis_service.dtos.request.InstructorRemoveInstructorsToPeriodRequest;
-import vn.fit.iuh.thesis_service.dtos.response.InstructorRegistrationPeriodCreateResponse;
-import vn.fit.iuh.thesis_service.dtos.response.InstructorRegistrationPeriodFindByIdResponse;
-import vn.fit.iuh.thesis_service.dtos.response.InstructorRegistrationPeriodResponse;
-import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.*;
 import vn.fit.iuh.thesis_service.services.InstructorRegistrationPeriodService;
-import org.springframework.lang.Nullable;
-
-import java.util.List;
+import vn.iuh.grpc.FetcherUserByIdRequest;
+import vn.iuh.grpc.FetcherUserByIdResponse;
+import vn.iuh.grpc.StudentServiceGrpc;
 
 /**
  * @author IUH Software Development Team
@@ -40,6 +37,8 @@ import java.util.List;
 @RequiredArgsConstructor
 public class InstructorRegistrationPeriodController {
     private final InstructorRegistrationPeriodService instructorRegistrationPeriodService;
+    @GrpcClient("identity-service")
+    private StudentServiceGrpc.StudentServiceBlockingStub studentServiceBlockingStub;
 
     @GetMapping("/hello")
     public ResponseEntity<String> getFaculty(@AuthenticationPrincipal Jwt principal) {
@@ -56,27 +55,45 @@ public class InstructorRegistrationPeriodController {
             @RequestParam(defaultValue = "startDate") String sortBy,
             @RequestParam(defaultValue = "desc") String sortDir
     ) {
-        String facultyId = principal.getClaim("facultyId");
+        String sub = principal.getSubject();
+        String facultyId = null;
+        if (sub != null && !sub.isBlank()) {
+            log.info("Fetching user by ID: {}", sub);
+            FetcherUserByIdRequest getUserByIdRequest = FetcherUserByIdRequest.newBuilder()
+                    .setId(sub)
+                    .build();
+            FetcherUserByIdResponse userResponse = studentServiceBlockingStub.fetcherUserById(getUserByIdRequest);
+            facultyId = userResponse.getFacultyId();
+        }
 
         return ResponseEntity.ok(
                 instructorRegistrationPeriodService.findAll(page, pageSize, sortBy, sortDir, facultyId)
         );
     }
 
-
-    @PostMapping()
+    @PostMapping
     public ResponseEntity<InstructorRegistrationPeriodCreateResponse> createInstructorRegistrationPeriodForMaster(
             @AuthenticationPrincipal Jwt principal,
             @RequestBody InstructorRegistrationPeriodCreateRequest request) {
-        String facultyId = request.getFacultyId();
-        if (facultyId == null || facultyId.isBlank()) {
-            facultyId = principal.getClaim("facultyId");
+
+        String sub = principal.getSubject();
+        String facultyId = null;
+
+        if (sub != null && !sub.isBlank()) {
+            log.info("Fetching user by ID: {}", sub);
+            FetcherUserByIdRequest getUserByIdRequest = FetcherUserByIdRequest.newBuilder()
+                    .setId(sub)
+                    .build();
+            FetcherUserByIdResponse userResponse = studentServiceBlockingStub.fetcherUserById(getUserByIdRequest);
+            facultyId = userResponse.getFacultyId();
         }
+
         InstructorRegistrationPeriodCreateResponse response = instructorRegistrationPeriodService
                 .createInstructorRegistrationPeriodForMaster(request, facultyId);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
+
 
     @GetMapping("/{id}")
     public ResponseEntity<InstructorRegistrationPeriodFindByIdResponse> findById(@PathVariable String id,
@@ -114,5 +131,15 @@ public class InstructorRegistrationPeriodController {
     @GetMapping("/latest-active")
     public ResponseEntity<InstructorAssignmentPeriodResponse> getLatestActivePeriod2(@RequestParam(value = "facultyId", required = false) @Nullable String facultyId) {
         return ResponseEntity.ok(instructorRegistrationPeriodService.getLatestActivePeriodByFaculty(facultyId));
+    }
+
+    //    update period
+    @PutMapping()
+    public ResponseEntity<InstructorRegistrationPeriodUpdateResponse> updatePeriod(
+            @Valid
+            @RequestBody InstructorRegistrationPeriodUpdateRequest request) {
+        log.info("Updating period with ID: {}", request.getId());
+        InstructorRegistrationPeriodUpdateResponse response = instructorRegistrationPeriodService.updatePeriod(request);
+        return ResponseEntity.ok(response);
     }
 }

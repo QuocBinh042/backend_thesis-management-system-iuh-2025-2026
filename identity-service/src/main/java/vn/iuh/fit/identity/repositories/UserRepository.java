@@ -22,10 +22,16 @@ import java.util.UUID;
 public interface UserRepository extends ReactiveMongoRepository<User, String> {
     Mono<User> findByUsername(String username);
 
+    Mono<User> findById(String id);
+
     Flux<User> findAllByRoles(String role, Sort sort);
 
     Flux<User> findAllByRolesAndFacultyId(String role, String facultyId, Sort sort);
 
     Flux<User> findAllByRolesContains(String role);
+
+    Flux<User> findAllByRolesContaining(String role);
+
+    Flux<User> findAllByRolesContainingAndFacultyId(String role, String facultyId);
 
 }
