@@ -7,6 +7,8 @@ service StudentService {
   rpc SaveStudent (StudentRequest) returns (StudentResponse);
   rpc CheckUsersExist (CheckUsersExistRequest) returns (CheckUsersExistResponse);
   rpc GetUserById  (GetUserByIdRequest) returns (GetUserByIdResponse);
+  rpc GetUserByIdAnyRole (GetUserByIdRequest) returns (GetUserByIdResponse);
+
 }
 
 message StudentRequest {
@@ -54,4 +56,6 @@ message GetUserByIdResponse {
   repeated string degrees = 8;
   bool isInternal = 9;
   string facultyCode = 10;
+  string personCode = 11;
+
 }
