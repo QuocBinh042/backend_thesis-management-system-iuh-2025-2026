@@ -109,6 +109,7 @@ public class StudentGrpcServer extends StudentServiceGrpc.StudentServiceImplBase
                             .setFacultyCode(u.getFacultyCode() != null ? u.getFacultyCode() : "")
                             .setIsInternal(Boolean.TRUE.equals(u.getIsInternal()));
 
+
                     if (u.getDegrees() != null) {
                         builder.addAllDegrees(
                                 u.getDegrees().stream()
@@ -117,6 +118,40 @@ public class StudentGrpcServer extends StudentServiceGrpc.StudentServiceImplBase
                         );
                     }
 
+                    return builder.build();
+                })
+                .doOnNext(responseObserver::onNext)
+                .doOnNext(r -> responseObserver.onCompleted())
+                .doOnError(e -> responseObserver.onError(
+                        Status.NOT_FOUND
+                                .withDescription("User not found: " + e.getMessage())
+                                .asRuntimeException()
+                ))
+                .subscribe();
+    }
+
+    @Override
+    public void getUserByIdAnyRole(GetUserByIdRequest request, StreamObserver<GetUserByIdResponse> responseObserver) {
+        userService.findByIdAnyRole(request.getUserId())
+                .map(u -> {
+                    GetUserByIdResponse.Builder builder = GetUserByIdResponse.newBuilder()
+                            .setId(u.getId())
+                            .setUsername(u.getUsername())
+                            .setFullName(u.getFullName())
+                            .setEmail(u.getEmail() != null ? u.getEmail() : "")
+                            .setOrganization(u.getOrganization() != null ? u.getOrganization() : "")
+                            .setPosition(u.getPosition() != null ? u.getPosition() : "")
+                            .setFacultyName(u.getFacultyName() != null ? u.getFacultyName() : "")
+                            .setFacultyCode(u.getFacultyCode() != null ? u.getFacultyCode() : "")
+                            .setIsInternal(Boolean.TRUE.equals(u.getIsInternal()));
+
+                    if (u.getDegrees() != null) {
+                        builder.addAllDegrees(
+                                u.getDegrees().stream()
+                                        .map(Enum::name)
+                                        .toList()
+                        );
+                    }
                     return builder.build();
                 })
                 .doOnNext(responseObserver::onNext)

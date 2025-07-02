@@ -2,6 +2,7 @@ package vn.fit.iuh.thesis_service.services.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import net.devh.boot.grpc.client.inject.GrpcClient;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -10,6 +11,7 @@ import vn.fit.iuh.thesis_service.constants.enums.AssignmentStatus;
 import vn.fit.iuh.thesis_service.domain.SupervisorAssignment;
 import vn.fit.iuh.thesis_service.domain.value.AssignmentHistory;
 import vn.fit.iuh.thesis_service.dtos.request.SupervisorAssignmentRequest;
+import vn.fit.iuh.thesis_service.dtos.response.SupervisorAssignmentInfoResponse;
 import vn.fit.iuh.thesis_service.dtos.response.SupervisorAssignmentResponse;
 import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
 import vn.fit.iuh.thesis_service.exceptions.DuplicateResourceException;
@@ -20,6 +22,9 @@ import vn.fit.iuh.thesis_service.repositories.SupervisorAssignmentRepository;
 import vn.fit.iuh.thesis_service.services.SupervisorAssignmentService;
 import vn.fit.iuh.thesis_service.constants.enums.StageKey;
 import vn.fit.iuh.thesis_service.services.PaginationService;
+import vn.iuh.grpc.GetUserByIdRequest;
+import vn.iuh.grpc.GetUserByIdResponse;
+import vn.iuh.grpc.StudentServiceGrpc;
 
 import java.time.Instant;
 import java.util.List;
@@ -39,6 +44,9 @@ import java.util.List;
 public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentService {
     private final SupervisorAssignmentRepository supervisorAssignmentRepository;
     private final SupervisorAssignmentMapper supervisorAssignmentMapper;
+    @GrpcClient("identity-service")
+    private StudentServiceGrpc.StudentServiceBlockingStub userGrpcClientStudentServiceBlockingStub;
+
     private final PaginationService paginationService;
 
     @Override
@@ -113,30 +121,92 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
         Page<SupervisorAssignment> assignments = supervisorAssignmentRepository.findAll(pageable);
         return paginationService.paginate(assignments.map(supervisorAssignmentMapper::toResponse));
     }
-
     @Override
-    public PaginationResponse<SupervisorAssignmentResponse> findByStudentId(String studentId, int page, int pageSize) {
-        log.info("Finding supervisor assignments for student: {} with page: {}, size: {}", studentId, page, pageSize);
-        Pageable pageable = paginationService.createPageable(page, pageSize);
-        Page<SupervisorAssignment> assignments = supervisorAssignmentRepository.findByStudentId(studentId, pageable);
-        return paginationService.paginate(assignments.map(supervisorAssignmentMapper::toResponse));
+    public List<SupervisorAssignmentInfoResponse> findByStudentId(String studentId) {
+        List<SupervisorAssignment> assignments = supervisorAssignmentRepository.findByStudentId(studentId);
+        if (assignments.isEmpty()) {
+            log.info("No supervisor assignments found for student: {}", studentId);
+        }
+        return assignments.stream().map(assignment -> {
+            SupervisorAssignmentInfoResponse.InstructorInfo instructorInfo = null;
+            try {
+                GetUserByIdResponse instructor = userGrpcClientStudentServiceBlockingStub.getUserById(
+                        GetUserByIdRequest.newBuilder()
+                                .setUserId(assignment.getSupervisorId())
+                                .build()
+                );
+                instructorInfo = SupervisorAssignmentInfoResponse.InstructorInfo.builder()
+                        .id(instructor.getId())
+                        .personCode(instructor.getUsername())
+                        .fullName(instructor.getFullName())
+                        .email(instructor.getEmail())
+                        .organization(instructor.getOrganization())
+                        .position(instructor.getPosition())
+                        .degrees(instructor.getDegreesList().stream().toList())
+                        .isInternal(instructor.getIsInternal())
+                        .facultyName(instructor.getFacultyName())
+                        .build();
+            } catch (Exception e) {
+                log.error("gRPC call failed for supervisorId={}: {}", assignment.getSupervisorId(), e.getMessage());
+            }
+            return new SupervisorAssignmentInfoResponse(
+                    assignment.getId(),
+                    assignment.getStudentId(),
+                    assignment.getSupervisorId(),
+                    null,
+                    instructorInfo,
+                    assignment.getStatus(),
+                    assignment.getMode()
+            );
+        }).toList();
     }
 
     @Override
-    public PaginationResponse<SupervisorAssignmentResponse> findBySupervisorId(String supervisorId, int page, int pageSize) {
-        log.info("Finding supervisor assignments for supervisor: {} with page: {}, size: {}", supervisorId, page, pageSize);
-        Pageable pageable = paginationService.createPageable(page, pageSize);
-        Page<SupervisorAssignment> assignments = supervisorAssignmentRepository.findBySupervisorId(supervisorId, pageable);
-        return paginationService.paginate(assignments.map(supervisorAssignmentMapper::toResponse));
+    public List<SupervisorAssignmentInfoResponse> findBySupervisorId(String supervisorId) {
+        List<SupervisorAssignment> assignments = supervisorAssignmentRepository.findBySupervisorId(supervisorId);
+        if (assignments.isEmpty()) {
+            log.info("No supervisor assignments found for supervisor: {}", supervisorId);
+        }
+        return assignments.stream().map(assignment -> {
+            SupervisorAssignmentInfoResponse.StudentInfo studentInfo = null;
+            try {
+                GetUserByIdResponse student = userGrpcClientStudentServiceBlockingStub.getUserByIdAnyRole(
+                        GetUserByIdRequest.newBuilder()
+                                .setUserId(assignment.getStudentId())
+                                .build()
+                );
+                studentInfo = SupervisorAssignmentInfoResponse.StudentInfo.builder()
+                        .id(student.getId())
+                        .personCode(student.getUsername())
+                        .fullName(student.getFullName())
+                        .email(student.getEmail())
+                        .facultyName(student.getFacultyName())
+                        .build();
+            } catch (Exception e) {
+                log.error("gRPC call failed for studentId={}: {}", assignment.getStudentId(), e.getMessage());
+            }
+            return new SupervisorAssignmentInfoResponse(
+                    assignment.getId(),
+                    assignment.getStudentId(),
+                    assignment.getSupervisorId(),
+                    studentInfo,
+                    null,
+                    assignment.getStatus(),
+                    assignment.getMode()
+            );
+        }).toList();
     }
 
 
+
+
     @Override
-    public PaginationResponse<SupervisorAssignmentResponse> findByStudentIdAndSupervisorId(String studentId, String supervisorId, int page, int pageSize) {
-        log.info("Finding supervisor assignments for student: {} and supervisor: {} with page: {}, size: {}", studentId, supervisorId, page, pageSize);
-        Pageable pageable = paginationService.createPageable(page, pageSize);
-        Page<SupervisorAssignment> assignments = supervisorAssignmentRepository.findByStudentIdAndSupervisorId(studentId, supervisorId, pageable);
-        return paginationService.paginate(assignments.map(supervisorAssignmentMapper::toResponse));
+    public List<SupervisorAssignmentResponse> findByStudentIdAndSupervisorId(String studentId, String supervisorId) {
+        List<SupervisorAssignment> assignments = supervisorAssignmentRepository.findByStudentIdAndSupervisorId(studentId, supervisorId);
+        if (assignments.isEmpty()) {
+            log.info("No supervisor assignments found for student: {} and supervisor: {}", studentId, supervisorId);
+        }
+        return assignments.stream().map(supervisorAssignmentMapper::toResponse).toList();
     }
 
 } 

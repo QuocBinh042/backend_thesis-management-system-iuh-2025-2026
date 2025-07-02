@@ -22,11 +22,11 @@ import java.util.List;
  */
 @Repository
 public interface SupervisorAssignmentRepository extends MongoRepository<SupervisorAssignment, String> {
-    Page<SupervisorAssignment> findByStudentId(String studentId, Pageable pageable);
+    Page<SupervisorAssignment> findAll(Pageable pageable);
     
-    Page<SupervisorAssignment> findBySupervisorId(String supervisorId, Pageable pageable);
+    List<SupervisorAssignment> findByStudentId(String studentId);
 
-    Page<SupervisorAssignment> findByStudentIdAndSupervisorId(String studentId, String supervisorId, Pageable pageable);
-    
+    List<SupervisorAssignment> findBySupervisorId(String supervisorId);
+
     List<SupervisorAssignment> findByStudentIdAndSupervisorId(String studentId, String supervisorId);
 }
