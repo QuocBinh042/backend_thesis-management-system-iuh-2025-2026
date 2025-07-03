@@ -1,0 +1,41 @@
+spring:
+  config:
+    activate:
+      on-profile: ${SPRING_PROFILES_ACTIVE:dev}
+  #  data:
+  #    mongodb:
+  #      uri: ${SPRING_DATA_MONGODB_URI}
+  #      database: thesis_db
+  data:
+    mongodb:
+      database: "thesis_db"
+      uri: mongodb://127.0.0.1:27017/thesis_db?directConnection=true&serverSelectionTimeoutMS=2000&appName=mongosh+2.5.0
+
+#  cloud:
+#    kubernetes:
+#      discovery:
+#        discovery-server-url: ${SPRING_CLOUD_KUBERNETES_DISCOVERY_DISCOVERY_SERVER_URL}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
+logging:
+  level:
+    root: info
+server:
+  port: 8083
+  servlet:
+    context-path: /api/v1/thesis
+
+grpc:
+  server:
+    port: 9999
+  client:
+    identity-service:
+      address: "static://localhost:9998"
+      negotiationType: plaintext

@@ -1,0 +1,56 @@
+spring:
+  config:
+    activate:
+      on-profile: ${SPRING_PROFILES_ACTIVE:staging}
+  #  data:
+  #    mongodb:
+  #      uri: ${SPRING_DATA_MONGODB_URI}
+  #      database: "file_storage_db"
+
+  data:
+    mongodb:
+      database: "file_storage_db"
+      uri: mongodb://127.0.0.1:27017/file_storage_db?directConnection=true&serverSelectionTimeoutMS=2000&appName=mongosh+2.5.0
+#  cloud:
+#    kubernetes:
+#      discovery:
+#        discovery-server-url: ${SPRING_CLOUD_KUBERNETES_DISCOVERY_DISCOVERY_SERVER_URL}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    gateway:
+      access: unrestricted
+logging:
+  level:
+    root: info
+eureka:
+  instance:
+    lease-renewal-interval-in-seconds: 5 # Gửi heartbeat mỗi 5 giây
+    lease-expiration-duration-in-seconds: 10 # Xóa instance nếu không nhận heartbeat trong 10 giây
+  client:
+    registry-fetch-interval-seconds: 5
+    service-url:
+      defaultZone: http://localhost:8761/eureka
+minio:
+  access:
+    name: admin
+    secret: sapassword
+    endpoint: http://localhost:9000
+  bucket: file-storage
+
+server:
+  port: 8082
+
+grpc:
+  server:
+    port: 9090
+  client:
+    thesis-service:
+      address: "static://localhost:9999"
+      negotiationType: plaintext
+    identity-service:
+      address: "static://localhost:9998"
+      negotiationType: plaintext
