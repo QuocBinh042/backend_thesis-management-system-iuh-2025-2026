@@ -12,22 +12,22 @@ deploy:
     - ssh-keyscan -H $SERVER_IP >> ~/.ssh/known_hosts
   script:
     - |
-      echo "SSH vào VPS để deploy..."
+      echo "🚀 SSH vào VPS để deploy..."
       ssh root@$SERVER_IP <<EOF
-        echo "Thêm GitLab vào known_hosts..."
+        echo "🔑 Thêm GitLab vào known_hosts..."
         mkdir -p ~/.ssh
         ssh-keyscan gitlab.com >> ~/.ssh/known_hosts
 
-        echo "Xoá thư mục cũ..."
+        echo "🧹 Xoá thư mục cũ..."
         rm -rf /app
 
-        echo "Clone repo từ GitLab SSH..."
+        echo "📥 Clone repo từ GitLab SSH..."
         git clone -b dev git@gitlab.com:thesis-management-system-iuh-2025-2026/01-backend-eureka.git /app
 
-        echo "Build & run docker compose..."
+        echo "🐳 Build & run docker compose..."
         cd /app/docker-compose/staging
         docker compose -f compose.infrastructure.yaml -f compose.staging.yaml build
         docker compose -f compose.infrastructure.yaml -f compose.staging.yaml up -d
       EOF
   only:
-    - staging
+    - dev
