@@ -22,7 +22,7 @@ deploy:
         rm -rf /app
 
         echo "📥 Clone repo từ GitLab SSH..."
-        git clone -b dev git@gitlab.com:thesis-management-system-iuh-2025-2026/01-backend-eureka.git /app
+        git clone -b dev https://gitlab.com/thesis-management-system-iuh-2025-2026/01-backend-eureka.git /app
 
         echo " Build & run docker compose..."
         cd /app/docker-compose/staging
