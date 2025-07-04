@@ -22,6 +22,7 @@ configurations {
 
 repositories {
     mavenCentral()
+    maven("https://jitpack.io")
 }
 
 extra["springCloudVersion"] = "2024.0.0"
@@ -39,14 +40,19 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-security")
     testImplementation("org.springframework.security:spring-security-test")
     implementation("org.springframework.boot:spring-boot-starter-oauth2-resource-server")
-//	implementation("org.springframework.cloud:spring-cloud-starter-kubernetes-discoveryclient")
     implementation("org.springframework.cloud:spring-cloud-starter-netflix-eureka-client")
     implementation("org.springframework.boot:spring-boot-starter-validation")
     implementation("org.springframework.boot:spring-boot-starter-data-mongodb-reactive")
     implementation("org.springframework.boot:spring-boot-starter-data-redis-reactive")
-    implementation(project(":common-library"))
     implementation("net.devh:grpc-spring-boot-starter:2.15.0.RELEASE")
     implementation("javax.annotation:javax.annotation-api:1.3.2")
+
+
+//    if (project.findProject(":common-library") != null) {
+    implementation(project(":common-library"))
+//    } else {
+//        implementation("com.github.Hoangle1072003:common-library:1.0.3")
+//    }
 
 }
 dependencyManagement {
@@ -55,8 +61,8 @@ dependencyManagement {
     }
 }
 
-tasks.register("prepareKotlinBuildScriptModel") {
-
+tasks.named<org.springframework.boot.gradle.tasks.bundling.BootJar>("bootJar") {
+    archiveFileName.set("identity-service.jar")
 }
 
 

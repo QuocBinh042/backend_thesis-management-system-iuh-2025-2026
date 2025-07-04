@@ -1,6 +1,7 @@
 package vn.iuh.fit.identity.configurations;
 
 import lombok.Setter;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
@@ -24,21 +25,28 @@ import org.springframework.data.redis.serializer.StringRedisSerializer;
  */
 @Configuration
 public class RedisConfig {
+    @Value("${redis.host}")
+    private String host;
+    @Value("${redis.port}")
+    private int port;
+    @Value("${redis.password}")
+    private String password;
+
     @Bean
     public LettuceConnectionFactory redisConnectionFactory() {
         RedisStandaloneConfiguration redisConf = new RedisStandaloneConfiguration();
-//        redisConf.setHostName("devoted-caiman-46884.upstash.io");
-//        redisConf.setPort(6379);
-//        redisConf.setPassword(RedisPassword.of("AbckAAIjcDEzYzc3NzkyZGU1NDY0MzA4ODg1MDk0MTRkZWRhMTQ2NnAxMA"));
+        redisConf.setHostName(host);
+        redisConf.setPort(port);
+        redisConf.setPassword(RedisPassword.of(password));
 
-        redisConf.setHostName("localhost");
-        redisConf.setPort(6379);
-        redisConf.setPassword(RedisPassword.of("eYVX7EwVmmxKPCDmwMtyKVge8oLd2t81"));
-        redisConf.setDatabase(0);
+//        redisConf.setHostName("cache");
+//        redisConf.setPort(6379);
+//        redisConf.setPassword(RedisPassword.of("eYVX7EwVmmxKPCDmwMtyKVge8oLd2t81"));
+//        redisConf.setDatabase(0);
 
 
         LettuceClientConfiguration clientConfig = LettuceClientConfiguration.builder()
-//                .useSsl()
+                .useSsl()
                 .build();
 
         return new LettuceConnectionFactory(redisConf, clientConfig);

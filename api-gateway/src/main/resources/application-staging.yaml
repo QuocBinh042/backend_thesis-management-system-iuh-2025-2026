@@ -33,5 +33,7 @@ management:
 logging:
   level:
     root: info
+auth:
+  introspect-url: http://ms-identity-service:8081/api/v1/auth/introspect
 server:
   port: ${MS_API_GATEWAY_PORT}

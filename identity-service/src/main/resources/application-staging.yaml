@@ -1,0 +1,58 @@
+spring:
+  config:
+    activate:
+      on-profile: ${SPRING_PROFILES_ACTIVE:staging}
+  main:
+    allow-circular-references: true
+  jackson:
+    default-property-inclusion: non_null
+  data:
+    mongodb:
+      database: "iam_db_staging"
+      uri: ${MONOGO_URL}
+  security:
+    authentication:
+      jwt:
+        # openssl rand -base64 64
+        base64-secret: ${JWT_SECRET}
+        access-token-validity-in-seconds: ${JWT_EXPIRATION}
+        refresh-token-validity-in-seconds: ${JWT_REFRESH_EXPIRATION}
+#  cloud:
+#    kubernetes:
+#      discovery:
+#        discovery-server-url: ${SPRING_CLOUD_KUBERNETES_DISCOVERY_DISCOVERY_SERVER_URL}
+info:
+  app:
+    name: identity-service
+    description: Identity and Access Management Service for microservices
+    version: 1.0.0
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+eureka:
+  instance:
+    lease-renewal-interval-in-seconds: 5 # Gửi heartbeat mỗi 5 giây
+    lease-expiration-duration-in-seconds: 10 # Xóa instance nếu không nhận heartbeat trong 10 giây
+  client:
+    registry-fetch-interval-seconds: 5
+    service-url:
+      defaultZone: ${MS_SERVICE_REGISTRY_URL}
+logging:
+  level:
+    root: info
+redis:
+  host: ${REDIS_HOST}
+  port: ${REDIS_PORT}
+  password: ${REDIS_PASSWORD}
+server:
+  port: ${MS_IDENTITY_SERVICE_PORT}
+
+grpc:
+  server:
+    port: ${MS_IDENTITY_SERVICE_GRPC_PORT}
+  client:
+    thesis-service:
+      address: ${MS_THESIS_SERVICE_GRPC_ADDRESS}
+      negotiationType: plaintext

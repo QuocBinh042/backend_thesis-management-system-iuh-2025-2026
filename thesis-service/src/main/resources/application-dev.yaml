@@ -8,8 +8,8 @@ spring:
   #      database: thesis_db
   data:
     mongodb:
-      database: "thesis_db"
-      uri: mongodb://127.0.0.1:27017/thesis_db?directConnection=true&serverSelectionTimeoutMS=2000&appName=mongosh+2.5.0
+      database: "thesis_db_dev"
+      uri: ${MONOGO_URL}
 
 #  cloud:
 #    kubernetes:
