@@ -25,7 +25,7 @@ deploy:
         git clone -b dev https://gitlab.com/thesis-management-system-iuh-2025-2026/01-backend-eureka.git /app
 
         echo " Build & run docker compose..."
-        cd /app/01-backend-eureka/docker-compose/staging
+        cd 01-backend-eureka/docker-compose/staging
         docker compose -f compose.infrastructure.yaml -f compose.staging.yaml build
         docker compose -f compose.infrastructure.yaml -f compose.staging.yaml up -d
       EOF
