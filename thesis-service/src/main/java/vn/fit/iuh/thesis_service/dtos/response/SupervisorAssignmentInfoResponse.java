@@ -1,9 +1,11 @@
 package vn.fit.iuh.thesis_service.dtos.response;
 
 import lombok.*;
+import vn.fit.iuh.thesis_service.constants.enums.ActionType;
 import vn.fit.iuh.thesis_service.constants.enums.AssignmentStatus;
 import vn.fit.iuh.thesis_service.constants.enums.GuidanceMode;
 
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -36,8 +38,12 @@ public class SupervisorAssignmentInfoResponse {
         private String id;
         private String personCode;
         private String fullName;
+        private String dateOfBirth;
+        private String classGroup;
+        private Boolean gender;
         private String email;
         private String facultyName;
+        private String majorName;
     }
 
     @Getter
@@ -56,5 +62,15 @@ public class SupervisorAssignmentInfoResponse {
         private Boolean isInternal;
         private String facultyName;
     }
+
+    private List<HistoryInfo> histories;
+    @Getter @Setter @AllArgsConstructor @NoArgsConstructor @Builder
+    public static class HistoryInfo {
+        private ActionType action;
+        private String actorId;
+        private String note;
+        private String createdAt;
+    }
+
 }
 

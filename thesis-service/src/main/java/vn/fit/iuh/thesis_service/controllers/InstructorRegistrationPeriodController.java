@@ -85,6 +85,7 @@ public class InstructorRegistrationPeriodController {
                     .setId(sub)
                     .build();
             FetcherUserByIdResponse userResponse = studentServiceBlockingStub.fetcherUserById(getUserByIdRequest);
+            log.info("userResponse: {}", userResponse.getFullName());
             facultyId = userResponse.getFacultyId();
         }
 
@@ -129,7 +130,7 @@ public class InstructorRegistrationPeriodController {
 //    }
 
     @GetMapping("/latest-active")
-    public ResponseEntity<InstructorAssignmentPeriodResponse> getLatestActivePeriod2(@RequestParam(value = "facultyId", required = false) @Nullable String facultyId) {
+    public ResponseEntity<InstructorAssignmentPeriodResponse> getLatestActivePeriod(@RequestParam(value = "facultyId", required = false) @Nullable String facultyId) {
         return ResponseEntity.ok(instructorRegistrationPeriodService.getLatestActivePeriodByFaculty(facultyId));
     }
 

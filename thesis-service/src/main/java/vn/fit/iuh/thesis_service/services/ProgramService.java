@@ -2,11 +2,11 @@ package vn.fit.iuh.thesis_service.services;
 
 import org.springframework.data.domain.Pageable;
 import vn.fit.iuh.thesis_service.dtos.request.ProgramRequest;
-import vn.fit.iuh.thesis_service.dtos.request.ProgramSelectOptionsByProgramEntriesAndCohortIdRequest;
+import vn.fit.iuh.thesis_service.dtos.request.ProgramSelectByCohortRequest;
 import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.ProgramResponse;
 import vn.fit.iuh.thesis_service.dtos.response.ProgramSelectAllResponse;
-import vn.fit.iuh.thesis_service.dtos.response.ProgramSelectOptionsByProgramEntriesAndCohortIdResponse;
+import vn.fit.iuh.thesis_service.dtos.response.ProgramSelectByCohortResponse;
 
 import java.util.List;
 
@@ -38,7 +38,5 @@ public interface ProgramService {
 
     List<ProgramSelectAllResponse> findAllBySelectAllAndMajorId(String majorId);
 
-    List<ProgramSelectOptionsByProgramEntriesAndCohortIdResponse> findSelectOptionsByProgramEntriesAndCohortId(
-            ProgramSelectOptionsByProgramEntriesAndCohortIdRequest request
-    );
+    List<ProgramSelectByCohortResponse> findProgramByCohortId(ProgramSelectByCohortRequest request);
 }

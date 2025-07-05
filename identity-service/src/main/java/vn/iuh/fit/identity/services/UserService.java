@@ -63,5 +63,5 @@ public interface UserService {
 
     Mono<ResUserByIdDTO> getUserById(String id);
 
-    Mono<ResUserFindByIdDTO> findByIdAnyRole(String id);
+    Mono<ResUserByIdDTO> findByIdAnyRole(String id);
 }

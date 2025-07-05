@@ -38,8 +38,6 @@ public interface InstructorRegistrationPeriodService {
 
     InstructorAppendInstructorsToPeriodRequest removeInstructorsFromPeriod(InstructorRemoveInstructorsToPeriodRequest request);
 
-//    InstructorRegistrationPeriodResponse getLatestActivePeriodByFaculty(@Nullable String facultyId);
-
     InstructorAssignmentPeriodResponse getLatestActivePeriodByFaculty(@Nullable String facultyId);
 
     InstructorRegistrationPeriodUpdateResponse updatePeriod(InstructorRegistrationPeriodUpdateRequest request);

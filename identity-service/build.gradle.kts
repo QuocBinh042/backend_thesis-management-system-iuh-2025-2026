@@ -47,6 +47,8 @@ dependencies {
     implementation(project(":common-library"))
     implementation("net.devh:grpc-spring-boot-starter:2.15.0.RELEASE")
     implementation("javax.annotation:javax.annotation-api:1.3.2")
+    implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310")
+
 
 }
 dependencyManagement {
