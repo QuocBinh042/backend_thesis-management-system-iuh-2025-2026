@@ -32,6 +32,8 @@ management:
   endpoint:
     gateway:
       access: unrestricted
+auth:
+  introspect-url: http://localhost:8081/api/v1/auth/introspect
 logging:
   level:
     root: info

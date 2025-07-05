@@ -8,8 +8,8 @@ spring:
   #      database: thesis_db
   data:
     mongodb:
-      database: "thesis_db"
-      uri: mongodb://127.0.0.1:27017/thesis_db?directConnection=true&serverSelectionTimeoutMS=2000&appName=mongosh+2.5.0
+      database: "thesis_db_staging"
+      uri: ${MONOGO_URL}
 
 #  cloud:
 #    kubernetes:
@@ -23,19 +23,19 @@ management:
 eureka:
   client:
     service-url:
-      defaultZone: http://localhost:8761/eureka
+      defaultZone: ${MS_SERVICE_REGISTRY_URL}
 logging:
   level:
     root: info
 server:
-  port: 8083
+  port: ${MS_THESIS_SERVICE_REST_PORT}
   servlet:
     context-path: /api/v1/thesis
 
 grpc:
   server:
-    port: 9999
+    port: ${MS_THESIS_SERVICE_GRPC_PORT:9999}
   client:
     identity-service:
-      address: "static://localhost:9998"
+      address: "static://ms-identity-service:9998"
       negotiationType: plaintext

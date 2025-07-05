@@ -67,8 +67,7 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
         if (facultyId == null || facultyId.isBlank()) {
             throw new NotFoundException("Không xác định được khoa.");
         }
-
-
+        
         List<String> programIds = request.getProgramIds();
         List<String> existingProgramIds = programRepository.findAllById(programIds)
                 .stream()

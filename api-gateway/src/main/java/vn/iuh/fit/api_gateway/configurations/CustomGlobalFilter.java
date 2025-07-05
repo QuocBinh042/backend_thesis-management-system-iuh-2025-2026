@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
 import org.springframework.core.Ordered;
@@ -35,6 +36,8 @@ import java.util.Map;
 public class CustomGlobalFilter implements GlobalFilter, Ordered {
     private final ObjectMapper objectMapper;
     private final WebClient.Builder webClientBuilder;
+    @Value("${auth.introspect-url}")
+    private String introspectUrl;
     private final String[] publicEndpoints = {
             "/api/v1/auth/signIn",
             "/api/v1/auth/refresh",
@@ -96,7 +99,7 @@ public class CustomGlobalFilter implements GlobalFilter, Ordered {
         log.info("Sending token to introspect: {}", token);
         return webClientBuilder.build()
                 .post()
-                .uri("http://localhost:8081/api/v1/auth/introspect")
+                .uri(introspectUrl)
                 .contentType(MediaType.APPLICATION_JSON)
                 .cookie("access_token", token)
                 .retrieve()
