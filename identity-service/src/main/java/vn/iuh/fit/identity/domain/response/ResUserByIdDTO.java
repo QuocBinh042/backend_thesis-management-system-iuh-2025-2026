@@ -32,6 +32,7 @@ public class ResUserByIdDTO extends Auditable {
     private LocalDate dateOfBirth;
     private Boolean gender;
     private String facultyId;
+    private String facultyName;
     private boolean enabled = false;
     private Set<String> roles;
     private Set<String> permissions;

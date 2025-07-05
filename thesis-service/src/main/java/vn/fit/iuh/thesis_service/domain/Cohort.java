@@ -7,9 +7,9 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Field;
 import org.springframework.data.mongodb.core.mapping.Document;
 import vn.fit.iuh.thesis_service.constants.enums.CohortStatus;
-import vn.fit.iuh.thesis_service.domain.value.ProgramEntry;
+import vn.fit.iuh.thesis_service.domain.value.StageTiming;
 
-import java.util.List;
+import java.util.Map;
 
 /**
  * @author IUH Software Development Team
@@ -45,10 +45,13 @@ public class Cohort extends Auditable {
     @Field(name = "graduation_year")
     private Integer graduationYear;
 
-    @NotEmpty(message = "Phải có ít nhất một chương trình cho niên khóa")
+    @NotBlank(message = "ID phiên bản chương trình không được để trống")
+    @Field(name = "program_version_id")
+    private String programVersionId;
+
     @Valid
-    @Field("program_entries")
-    private List<ProgramEntry> programEntries;
+    @Field(name = "stage_timings")
+    private Map<String, StageTiming> stageTimings;
 
     @AssertTrue(message = "Năm tốt nghiệp phải lớn hơn năm tuyển sinh")
     public boolean isGraduationAfterIntake() {

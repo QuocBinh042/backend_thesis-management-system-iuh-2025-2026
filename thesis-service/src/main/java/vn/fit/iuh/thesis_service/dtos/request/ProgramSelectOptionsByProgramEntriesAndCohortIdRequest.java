@@ -1,9 +1,6 @@
 package vn.fit.iuh.thesis_service.dtos.request;
 
 import lombok.*;
-import vn.fit.iuh.thesis_service.domain.value.ProgramEntry;
-
-import java.util.List;
 
 /**
  * @author IUH Software Development Team
@@ -22,5 +19,4 @@ import java.util.List;
 @Builder
 public class ProgramSelectOptionsByProgramEntriesAndCohortIdRequest {
     private String cohortId;
-    private List<ProgramEntry> programEntryId;
 }

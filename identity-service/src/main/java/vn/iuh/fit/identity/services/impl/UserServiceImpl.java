@@ -10,7 +10,6 @@ import net.devh.boot.grpc.client.inject.GrpcClient;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.ReactiveMongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
-import org.springframework.data.mongodb.core.query.CriteriaDefinition;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -567,17 +566,16 @@ public class UserServiceImpl implements UserService {
 
 
     @Override
-    public Mono<ResUserFindByIdDTO> findByIdAnyRole(String id) {
+    public Mono<ResUserByIdDTO> findByIdAnyRole(String id) {
         return userRepository.findById(id)
                 .switchIfEmpty(Mono.error(new UserNotFoundException("Không tìm thấy người dùng với ID: " + id)))
-                .map(userMapper::toResUserFindByIdDTO)
+                .map(userMapper::toResUserByIdDTO)
                 .flatMap(dto -> {
                     FacultyFindByIdRequest facultyRequest = FacultyFindByIdRequest.newBuilder()
                             .setId(dto.getFacultyId())
                             .build();
                     FacultyFindByIdResponse facultyFindByIdResponse = facultyServiceStub.findById(facultyRequest);
                     dto.setFacultyName(facultyFindByIdResponse.getName());
-                    dto.setFacultyCode(facultyFindByIdResponse.getCode());
                     return Mono.just(dto);
                 });
     }

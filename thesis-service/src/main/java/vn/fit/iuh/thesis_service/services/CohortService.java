@@ -50,5 +50,5 @@ public interface CohortService {
     List<CohortSelectAllOptionResponse> selectAllOptions();
 
 
-    CohortResponse updateStageTiming(String cohortId, String programVersionId, String stageKey, UpdateStageTimingRequest timingRequest);
+    CohortResponse updateStageTiming(String cohortId, String stageKey, UpdateStageTimingRequest timingRequest);
 }

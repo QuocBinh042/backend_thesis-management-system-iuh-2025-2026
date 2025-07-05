@@ -7,13 +7,13 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
 import vn.fit.iuh.thesis_service.domain.*;
-import vn.fit.iuh.thesis_service.domain.value.ProgramEntry;
+
 import vn.fit.iuh.thesis_service.dtos.request.ProgramRequest;
-import vn.fit.iuh.thesis_service.dtos.request.ProgramSelectOptionsByProgramEntriesAndCohortIdRequest;
+import vn.fit.iuh.thesis_service.dtos.request.ProgramSelectByCohortRequest;
 import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.ProgramResponse;
 import vn.fit.iuh.thesis_service.dtos.response.ProgramSelectAllResponse;
-import vn.fit.iuh.thesis_service.dtos.response.ProgramSelectOptionsByProgramEntriesAndCohortIdResponse;
+import vn.fit.iuh.thesis_service.dtos.response.ProgramSelectByCohortResponse;
 import vn.fit.iuh.thesis_service.mappers.ProgramMapper;
 import vn.fit.iuh.thesis_service.repositories.ClassGroupRepository;
 import vn.fit.iuh.thesis_service.repositories.CohortRepository;
@@ -118,26 +118,24 @@ public class ProgramServiceImpl implements ProgramService {
                     .orElseThrow(() -> new RuntimeException("Cohort not found for class group: " + classGroup.getId()));
             log.info("Cohort found for class group {}: {}", classGroup.getId(), cohortId);
 
-            for (ProgramEntry entry : cohort.getProgramEntries()) {
-                String programVersionId = entry.getProgramVersionId();
-                log.info("ProgramVersion id from cohort entry: {}", programVersionId);
+            String programVersionId = cohort.getProgramVersionId();
+            log.info("ProgramVersion id from cohort: {}", programVersionId);
 
-                ProgramVersion programVersion = programVersionRepository.findById(programVersionId)
-                        .orElseThrow(() -> new RuntimeException("Program version not found for cohort entry: " + programVersionId));
-                log.info("ProgramVersion found with id: {}", programVersionId);
+            ProgramVersion programVersion = programVersionRepository.findById(programVersionId)
+                    .orElseThrow(() -> new RuntimeException("Program version not found for cohort: " + programVersionId));
+            log.info("ProgramVersion found with id: {}", programVersionId);
 
-                Program program = programRepository.findById(programVersion.getProgramId())
-                        .orElseThrow(() -> new RuntimeException("Program not found for program version: " + programVersion.getId()));
-                log.info("Program found with id: {}", program.getId());
+            Program program = programRepository.findById(programVersion.getProgramId())
+                    .orElseThrow(() -> new RuntimeException("Program not found for program version: " + programVersion.getId()));
+            log.info("Program found with id: {}", program.getId());
 
-                String key = program.getId() + "-" + cohort.getId();
-                if (uniqueKeySet.add(key)) {
-                    ProgramSelectAllResponse dto = programMapper.toSelectAllResponseByMajor(program, cohort.getId());
-                    log.info("Mapped ProgramSelectAllResponse for program {} and cohort {}", program.getId(), cohort.getId());
+            String key = program.getId() + "-" + cohort.getId();
+            if (uniqueKeySet.add(key)) {
+                ProgramSelectAllResponse dto = programMapper.toSelectAllResponseByMajor(program, cohort.getId());
+                log.info("Mapped ProgramSelectAllResponse for program {} and cohort {}", program.getId(), cohort.getId());
 
-                    if (dto != null) {
-                        result.add(dto);
-                    }
+                if (dto != null) {
+                    result.add(dto);
                 }
             }
         }
@@ -147,39 +145,36 @@ public class ProgramServiceImpl implements ProgramService {
     }
 
     @Override
-    public List<ProgramSelectOptionsByProgramEntriesAndCohortIdResponse> findSelectOptionsByProgramEntriesAndCohortId(
-            ProgramSelectOptionsByProgramEntriesAndCohortIdRequest request) {
-
-        List<ProgramSelectOptionsByProgramEntriesAndCohortIdResponse> result = new ArrayList<>();
+    public List<ProgramSelectByCohortResponse> findProgramByCohortId(ProgramSelectByCohortRequest request) {
+        List<ProgramSelectByCohortResponse> result = new ArrayList<>();
         String cohortId = request.getCohortId();
-        List<ProgramEntry> programEntries = request.getProgramEntryId();
 
-        if (cohortId == null || cohortId.isEmpty() || programEntries == null || programEntries.isEmpty()) {
+        if (cohortId == null || cohortId.isEmpty()) {
             return result;
         }
 
-        for (ProgramEntry entry : programEntries) {
-            ProgramVersion programVersion = programVersionRepository.findById(entry.getProgramVersionId())
-                    .orElseThrow(() -> new RuntimeException("Program version not found for id: " + entry.getProgramVersionId()));
+        Cohort cohort = cohortRepository.findById(cohortId)
+                .orElseThrow(() -> new RuntimeException("Cohort not found for id: " + cohortId));
 
-            Program program = programRepository.findById(programVersion.getProgramId())
-                    .orElseThrow(() -> new RuntimeException("Program not found for id: " + programVersion.getProgramId()));
+        String programVersionId = cohort.getProgramVersionId();
+        ProgramVersion programVersion = programVersionRepository.findById(programVersionId)
+                .orElseThrow(() -> new RuntimeException("Program version not found for id: " + programVersionId));
 
-            ProgramSelectOptionsByProgramEntriesAndCohortIdResponse dto =
-                    ProgramSelectOptionsByProgramEntriesAndCohortIdResponse.builder()
-                            .id(programVersion.getId())
-                            .name(program.getName())
-                            .description(program.getDescription())
-                            .degreeLevel(program.getDegreeLevel())
-                            .track(program.getTrack())
-                            .build();
+        Program program = programRepository.findById(programVersion.getProgramId())
+                .orElseThrow(() -> new RuntimeException("Program not found for id: " + programVersion.getProgramId()));
 
-            result.add(dto);
-        }
+        ProgramSelectByCohortResponse dto =
+                ProgramSelectByCohortResponse.builder()
+                        .id(programVersion.getId())
+                        .name(program.getName())
+                        .description(program.getDescription())
+                        .degreeLevel(program.getDegreeLevel())
+                        .track(program.getTrack())
+                        .build();
 
-        log.info("Found {} program entries for cohortId: {}", result.size(), cohortId);
+        result.add(dto);
+
+        log.info("Found program for cohortId: {}", cohortId);
         return result;
     }
-
-
 }

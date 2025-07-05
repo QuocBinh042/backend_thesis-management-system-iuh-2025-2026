@@ -14,6 +14,7 @@ public enum AssignmentStatus {
     ASSIGNED,
     APPROVED,
     REJECTED,
+    OFFICIAL,
     ENDED,
-    CANCELED
+//    CANCELED
 }

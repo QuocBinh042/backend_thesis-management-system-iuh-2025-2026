@@ -7,7 +7,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vn.fit.iuh.thesis_service.constants.AppConstants;
 import vn.fit.iuh.thesis_service.constants.enums.StageKey;
+import vn.fit.iuh.thesis_service.dtos.request.BulkDecideSupervisorAssignmentByIdsRequest;
 import vn.fit.iuh.thesis_service.dtos.request.SupervisorAssignmentRequest;
+import vn.fit.iuh.thesis_service.dtos.request.SupervisorAssignmentUpdateRequest;
 import vn.fit.iuh.thesis_service.dtos.response.SupervisorAssignmentInfoResponse;
 import vn.fit.iuh.thesis_service.dtos.response.SupervisorAssignmentResponse;
 import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
@@ -40,9 +42,19 @@ public class SupervisorAssignmentController {
     @PutMapping("/{id}")
     public ResponseEntity<SupervisorAssignmentResponse> update(
             @PathVariable("id") String id,
-            @Valid @RequestBody SupervisorAssignmentRequest request) {
+            @Valid @RequestBody SupervisorAssignmentUpdateRequest request) {
         log.info("Updating supervisor assignment with id: {}", id);
         return ResponseEntity.ok(supervisorAssignmentService.update(id, request));
+    }
+
+    @PutMapping("/bulk-decision")
+    public ResponseEntity<Integer> bulkDecideByIds(
+            @RequestBody @Valid BulkDecideSupervisorAssignmentByIdsRequest request
+    ) {
+        int count = supervisorAssignmentService.bulkDecideByIds(request);
+        log.info("Bulk decision completed. Status: {}, Updated count: {}, Actor: {}, Target IDs: {}",
+                request.getStatus(), count, request.getActorId(), request.getIds());
+        return ResponseEntity.ok(count);
     }
 
     @DeleteMapping("/{id}")
@@ -87,4 +99,16 @@ public class SupervisorAssignmentController {
         log.info("Finding supervisor assignments for student: {} and supervisor: {}", studentId, supervisorId);
         return ResponseEntity.ok(supervisorAssignmentService.findByStudentIdAndSupervisorId(studentId, supervisorId));
     }
+
+    @GetMapping("/registration-period/{id}")
+    public ResponseEntity<PaginationResponse<SupervisorAssignmentInfoResponse>> getAssignmentsByPeriod(
+            @PathVariable("id") String registrationPeriodId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ) {
+        return ResponseEntity.ok(
+                supervisorAssignmentService.findByRegistrationPeriod(registrationPeriodId, page, size)
+        );
+    }
+
 }

@@ -7,11 +7,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vn.fit.iuh.thesis_service.constants.AppConstants;
 import vn.fit.iuh.thesis_service.dtos.request.ProgramRequest;
-import vn.fit.iuh.thesis_service.dtos.request.ProgramSelectOptionsByProgramEntriesAndCohortIdRequest;
+import vn.fit.iuh.thesis_service.dtos.request.ProgramSelectByCohortRequest;
 import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.ProgramResponse;
 import vn.fit.iuh.thesis_service.dtos.response.ProgramSelectAllResponse;
-import vn.fit.iuh.thesis_service.dtos.response.ProgramSelectOptionsByProgramEntriesAndCohortIdResponse;
+import vn.fit.iuh.thesis_service.dtos.response.ProgramSelectByCohortResponse;
 import vn.fit.iuh.thesis_service.services.ProgramService;
 
 import java.util.List;
@@ -78,12 +78,11 @@ public class ProgramController {
         return ResponseEntity.ok(programService.findAllBySelectAllAndMajorId(majorId));
     }
 
-    @PostMapping("/select-all-by-cohort-and-program-entry")
-    public ResponseEntity<List<ProgramSelectOptionsByProgramEntriesAndCohortIdResponse>> findAllByCohortIdAndProgramEntry(
-            @RequestBody ProgramSelectOptionsByProgramEntriesAndCohortIdRequest programEntry) {
-        return ResponseEntity.ok(programService.findSelectOptionsByProgramEntriesAndCohortId(programEntry));
+    @PostMapping("/select-by-cohort")
+    public ResponseEntity<List<ProgramSelectByCohortResponse>> findProgramByCohortId(
+            @RequestBody ProgramSelectByCohortRequest request) {
+        return ResponseEntity.ok(programService.findProgramByCohortId(request));
     }
-
 }
 
 

@@ -59,6 +59,7 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
     private final InstructorRegistrationPeriodMapper instructorRegistrationPeriodMapper;
     @GrpcClient("identity-service")
     private StudentServiceGrpc.StudentServiceBlockingStub studentServiceBlockingStub;
+    private final UserContextUtil userContextUtil;
 
     @Override
     public InstructorRegistrationPeriodCreateResponse createInstructorRegistrationPeriodForMaster(InstructorRegistrationPeriodCreateRequest request, @Nullable String facultyId) {
@@ -236,18 +237,23 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
 
     @Override
     public InstructorAssignmentPeriodResponse getLatestActivePeriodByFaculty(@Nullable String facultyId) {
-        if (facultyId == null || facultyId.isBlank()) {
-            facultyId = UserContextUtil.getCurrentUserFacultyId();
-            if (facultyId == null || facultyId.isBlank()) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                        "Không xác định được khoa của người dùng hiện tại.");
-            }
+        // Ưu tiên facultyId truyền vào, nếu null/blank thì lấy từ context
+        String effectiveFacultyId = (facultyId == null || facultyId.isBlank())
+                ? userContextUtil.getCurrentUserFacultyId()
+                : facultyId;
+
+        if (effectiveFacultyId == null || effectiveFacultyId.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Không xác định được khoa của người dùng hiện tại.");
         }
+
         Instant now = Instant.now();
 
         InstructorRegistrationPeriod entity = instructorRegistrationPeriodRepository
-                .findFirstByEnabledTrueAndEndDateAfterAndFacultyIdOrderByStartDateDescCreatedAtDesc(now, facultyId)
-                .orElseThrow(() -> new NotFoundException("Không tìm thấy kỳ đăng ký hướng dẫn viên đang hoạt động cho khoa đã chỉ định."));
+                .findFirstByEnabledTrueAndEndDateAfterAndFacultyIdOrderByStartDateDescCreatedAtDesc(now, effectiveFacultyId)
+                .orElseThrow(() -> new NotFoundException(
+                        "Không tìm thấy kỳ đăng ký hướng dẫn viên đang hoạt động cho khoa đã chỉ định."
+                ));
 
         log.info("entity: {}", entity);
 
