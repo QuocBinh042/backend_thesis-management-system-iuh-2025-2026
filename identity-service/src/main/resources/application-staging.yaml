@@ -51,8 +51,8 @@ server:
 
 grpc:
   server:
-    port: ${MS_IDENTITY_SERVICE_GRPC_PORT}
+    port: ${MS_IDENTITY_SERVICE_GRPC_PORT:9998}
   client:
     thesis-service:
-      address: ${MS_THESIS_SERVICE_GRPC_ADDRESS}
+      address: "static://ms-thesis-service:9999"
       negotiationType: plaintext

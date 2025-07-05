@@ -76,6 +76,7 @@ services:
     container_name: ${MS_IDENTITY_SERVICE_HOST:-ms-identity-service}
     ports:
       - "${MS_IDENTITY_SERVICE_PORT}:8081"
+      - "${MS_IDENTITY_SERVICE_GRPC_PORT}:9998"
     environment:
       - MS_IDENTITY_SERVICE_PORT=${MS_IDENTITY_SERVICE_PORT:-8081}
       - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE:-staging}
@@ -109,6 +110,7 @@ services:
     container_name: ${MS_THESIS_SERVICE_REST_HOST:-ms-thesis-service}
     ports:
       - "${MS_THESIS_SERVICE_REST_PORT}:8083"
+      - "${MS_THESIS_SERVICE_GRPC_PORT}:9999"
     environment:
       - MS_THESIS_SERVICE_REST_PORT=${MS_THESIS_SERVICE_REST_PORT:-8083}
       - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE:-staging}
