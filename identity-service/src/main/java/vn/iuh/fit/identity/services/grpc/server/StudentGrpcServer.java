@@ -8,6 +8,7 @@ import net.devh.boot.grpc.server.service.GrpcService;
 import reactor.core.publisher.Mono;
 import vn.iuh.fit.identity.constants.AcademicDegree;
 import vn.iuh.fit.identity.domain.request.ReqCreateUserDto;
+import vn.iuh.fit.identity.domain.response.ResUserByIdDTO;
 import vn.iuh.fit.identity.services.UserService;
 import vn.iuh.fit.identity.services.grpc.UserGrpcMapper;
 import vn.iuh.grpc.*;
@@ -133,19 +134,22 @@ public class StudentGrpcServer extends StudentServiceGrpc.StudentServiceImplBase
     }
 
     @Override
-    public void getUserByIdAnyRole(GetUserByIdRequest request, StreamObserver<GetUserByIdResponse> responseObserver) {
+    public void getUserByIdAnyRole(GetUserByIdRequest request, StreamObserver<FetcherUserByIdResponse> responseObserver) {
         userService.findByIdAnyRole(request.getUserId())
                 .map(u -> {
-                    GetUserByIdResponse.Builder builder = GetUserByIdResponse.newBuilder()
+                    FetcherUserByIdResponse.Builder builder = FetcherUserByIdResponse.newBuilder()
                             .setId(u.getId())
                             .setUsername(u.getUsername())
                             .setFullName(u.getFullName())
+                            .setClassGroupId(u.getClassGroupId() != null ? u.getClassGroupId() : "")
+                            .setGender(u.getGender() != null ? u.getGender() : false)
+                            .setDateOfBirth(u.getDateOfBirth() != null ? u.getDateOfBirth().toString() : "")
                             .setEmail(u.getEmail() != null ? u.getEmail() : "")
                             .setOrganization(u.getOrganization() != null ? u.getOrganization() : "")
                             .setPosition(u.getPosition() != null ? u.getPosition() : "")
                             .setFacultyName(u.getFacultyName() != null ? u.getFacultyName() : "")
-                            .setFacultyCode(u.getFacultyCode() != null ? u.getFacultyCode() : "")
-                            .setIsInternal(Boolean.TRUE.equals(u.getIsInternal()));
+                            .setMajorId(u.getMajorId() != null ? u.getMajorId() : "")
+                            .setIsInternal(u.getIsInternal() != null ? u.getIsInternal() : false);
 
                     if (u.getDegrees() != null) {
                         builder.addAllDegrees(

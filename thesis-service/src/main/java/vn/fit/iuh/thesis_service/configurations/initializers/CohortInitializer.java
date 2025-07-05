@@ -10,7 +10,6 @@ import vn.fit.iuh.thesis_service.constants.enums.StageKey;
 import vn.fit.iuh.thesis_service.constants.enums.MilestoneStatus;
 import vn.fit.iuh.thesis_service.domain.Cohort;
 import vn.fit.iuh.thesis_service.domain.ProgramVersion;
-import vn.fit.iuh.thesis_service.domain.value.ProgramEntry;
 import vn.fit.iuh.thesis_service.domain.value.StageTiming;
 import vn.fit.iuh.thesis_service.repositories.CohortRepository;
 import vn.fit.iuh.thesis_service.repositories.ProgramVersionRepository;
@@ -50,16 +49,17 @@ public class CohortInitializer {
                         .intakeYear(2022)
                         .graduationYear(2024)
                         .status(CohortStatus.IN_PROGRESS)
-                        .programEntries(List.of(
-                                ProgramEntry.builder()
-                                        .programVersionId(masterApplicationId)
-                                        .stageTimings(createStageTimingsForMasterApplication())
-                                        .build(),
-                                ProgramEntry.builder()
-                                        .programVersionId(masterResearchId)
-                                        .stageTimings(createStageTimingsForMasterResearch())
-                                        .build()
-                        ))
+                        .programVersionId(masterApplicationId)
+                        .stageTimings(createStageTimingsForMasterApplication())
+                        .build(),
+
+                Cohort.builder()
+                        .name("2022-2024-Research")
+                        .intakeYear(2022)
+                        .graduationYear(2024)
+                        .status(CohortStatus.IN_PROGRESS)
+                        .programVersionId(masterResearchId)
+                        .stageTimings(createStageTimingsForMasterResearch())
                         .build(),
 
                 Cohort.builder()
@@ -67,12 +67,8 @@ public class CohortInitializer {
                         .intakeYear(2025)
                         .graduationYear(2029)
                         .status(CohortStatus.IN_PROGRESS)
-                        .programEntries(List.of(
-                                ProgramEntry.builder()
-                                        .programVersionId(doctoralId)
-                                        .stageTimings(createStageTimingsForDoctoral())
-                                        .build()
-                        ))
+                        .programVersionId(doctoralId)
+                        .stageTimings(createStageTimingsForDoctoral())
                         .build()
         );
 

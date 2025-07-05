@@ -110,14 +110,13 @@ public class CohortController {
         return ResponseEntity.ok(options);
     }
 
-    @PutMapping("/{cohortId}/program-entries/{programVersionId}/stages/{stageKey}/timing")
+    @PutMapping("/{cohortId}/stages/{stageKey}/timing")
     public ResponseEntity<CohortResponse> updateStageTiming(
             @PathVariable("cohortId") String cohortId,
-            @PathVariable("programVersionId") String programVersionId,
             @PathVariable("stageKey") String stageKey,
             @RequestBody @Valid UpdateStageTimingRequest request
     ) {
-        CohortResponse result = cohortService.updateStageTiming(cohortId, programVersionId, stageKey, request);
+        CohortResponse result = cohortService.updateStageTiming(cohortId, stageKey, request);
         return ResponseEntity.ok(result);
     }
 

@@ -4,6 +4,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.stereotype.Repository;
+import vn.fit.iuh.thesis_service.constants.enums.AssignmentStatus;
 import vn.fit.iuh.thesis_service.domain.SupervisorAssignment;
 import vn.fit.iuh.thesis_service.constants.enums.StageKey;
 
@@ -29,4 +30,11 @@ public interface SupervisorAssignmentRepository extends MongoRepository<Supervis
     List<SupervisorAssignment> findBySupervisorId(String supervisorId);
 
     List<SupervisorAssignment> findByStudentIdAndSupervisorId(String studentId, String supervisorId);
+
+    Page<SupervisorAssignment> findByRegistrationPeriod(String registrationPeriodId, Pageable pageable);
+
+    List<SupervisorAssignment> findByStatusInAndRegistrationPeriod(List<AssignmentStatus> statuses, String registrationPeriod);
+
+    List<SupervisorAssignment> findByStatus(AssignmentStatus status);
+
 }

@@ -8,7 +8,7 @@ service StudentService {
   rpc CheckUsersExist (CheckUsersExistRequest) returns (CheckUsersExistResponse);
   rpc GetUserById  (GetUserByIdRequest) returns (GetUserByIdResponse);
   rpc FetcherUserById (FetcherUserByIdRequest) returns (FetcherUserByIdResponse);
-  rpc GetUserByIdAnyRole (GetUserByIdRequest) returns (GetUserByIdResponse);
+  rpc getUserByIdAnyRole (GetUserByIdRequest) returns (FetcherUserByIdResponse);
 
 }
 
@@ -57,8 +57,6 @@ message GetUserByIdResponse {
   repeated string degrees = 8;
   bool isInternal = 9;
   string facultyCode = 10;
-  string personCode = 11;
-
 }
 
 message FetcherUserByIdRequest{
@@ -73,31 +71,31 @@ message FetcherUserByIdResponse {
   string dateOfBirth = 5;
   bool gender = 6;
   string facultyId = 7;
-  bool enabled = 8;
-  repeated string roles = 9;
-  repeated string permissions = 10;
+  string facultyName = 8;
+  bool enabled = 9;
+  repeated string roles = 10;
+  repeated string permissions = 11;
 
   // student
-  string programId = 11;
-  string cohortId = 12;
-  string cohortName = 13;
-  int64 cohortGraduationYear = 14;
-  int64 cohortIntakeYear = 15;
-  string majorId = 16;
-  string majorName = 17;
-  string classGroupId = 18;
-  string className = 19;
-  repeated string milestones = 20;
-  string registeredTopicId = 21;
-  string topicTitle = 22;
-  string proposalId = 23;
-  string thesisId = 24;
+  string programId = 12;
+  string cohortId = 13;
+  string cohortName = 14;
+  int64 cohortGraduationYear = 15;
+  int64 cohortIntakeYear = 16;
+  string majorId = 17;
+  string majorName = 18;
+  string classGroupId = 19;
+  string className = 20;
+  repeated string milestones = 21;
+  string registeredTopicId = 22;
+  string topicTitle = 23;
+  string proposalId = 24;
+  string thesisId = 25;
 
   // supervisor
-  string organization = 25;
-  string position = 26;
-  repeated string degrees = 27;
-  bool isInternal = 28;
-  bool isApproved = 29;
-
+  string organization = 26;
+  string position = 27;
+  repeated string degrees = 28;
+  bool isInternal = 29;
+  bool isApproved = 30;
 }

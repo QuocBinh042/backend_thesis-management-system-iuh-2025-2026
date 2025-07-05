@@ -8,9 +8,13 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import vn.fit.iuh.thesis_service.constants.enums.ActionType;
 import vn.fit.iuh.thesis_service.constants.enums.AssignmentStatus;
+import vn.fit.iuh.thesis_service.domain.ClassGroup;
+import vn.fit.iuh.thesis_service.domain.Major;
 import vn.fit.iuh.thesis_service.domain.SupervisorAssignment;
 import vn.fit.iuh.thesis_service.domain.value.AssignmentHistory;
+import vn.fit.iuh.thesis_service.dtos.request.BulkDecideSupervisorAssignmentByIdsRequest;
 import vn.fit.iuh.thesis_service.dtos.request.SupervisorAssignmentRequest;
+import vn.fit.iuh.thesis_service.dtos.request.SupervisorAssignmentUpdateRequest;
 import vn.fit.iuh.thesis_service.dtos.response.SupervisorAssignmentInfoResponse;
 import vn.fit.iuh.thesis_service.dtos.response.SupervisorAssignmentResponse;
 import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
@@ -19,9 +23,12 @@ import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;
 import vn.fit.iuh.thesis_service.exceptions.ValidationException;
 import vn.fit.iuh.thesis_service.mappers.SupervisorAssignmentMapper;
 import vn.fit.iuh.thesis_service.repositories.SupervisorAssignmentRepository;
+import vn.fit.iuh.thesis_service.services.ClassGroupService;
+import vn.fit.iuh.thesis_service.services.MajorService;
 import vn.fit.iuh.thesis_service.services.SupervisorAssignmentService;
 import vn.fit.iuh.thesis_service.constants.enums.StageKey;
 import vn.fit.iuh.thesis_service.services.PaginationService;
+import vn.iuh.grpc.FetcherUserByIdResponse;
 import vn.iuh.grpc.GetUserByIdRequest;
 import vn.iuh.grpc.GetUserByIdResponse;
 import vn.iuh.grpc.StudentServiceGrpc;
@@ -46,9 +53,9 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
     private final SupervisorAssignmentMapper supervisorAssignmentMapper;
     @GrpcClient("identity-service")
     private StudentServiceGrpc.StudentServiceBlockingStub userGrpcClientStudentServiceBlockingStub;
-
+    private final MajorService  majorService;
     private final PaginationService paginationService;
-
+    private final ClassGroupService classGroupService;
     @Override
     public SupervisorAssignmentResponse create(SupervisorAssignmentRequest request) {
         List<SupervisorAssignment> existingAssignments = supervisorAssignmentRepository.findByStudentIdAndSupervisorId(request.getStudentId(), request.getSupervisorId());
@@ -79,19 +86,40 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
     }
 
     @Override
-    public SupervisorAssignmentResponse update(String id, SupervisorAssignmentRequest request) {
+    public SupervisorAssignmentResponse update(String id, SupervisorAssignmentUpdateRequest request) {
         log.info("Updating supervisor assignment with id: {}", id);
-        
+
         SupervisorAssignment assignment = supervisorAssignmentRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Supervisor assignment", "id", id));
 
 
-        supervisorAssignmentMapper.updateEntity(assignment, request);
-        assignment = supervisorAssignmentRepository.save(assignment);
-        
+        // Nếu status thay đổi thì ghi lịch sử
+        if (assignment.getStatus() != request.getStatus()) {
+            AssignmentHistory history = new AssignmentHistory();
+            history.setAction(switch (request.getStatus()) {
+                case APPROVED -> ActionType.APPROVE;
+                case REJECTED -> ActionType.REJECT;
+                case ENDED -> ActionType.ENDED;
+                case CANCELED -> ActionType.CANCEL;
+                default -> ActionType.CREATE;
+            });
+            history.setActorId(request.getUpdatedBy());
+            history.setNote(request.getNote());
+            history.setCreatedAt(Instant.now());
+            assignment.getHistories().add(history);
+        }
+
+        // Cập nhật các trường cho phép sửa
+        assignment.setStatus(request.getStatus());
+        assignment.setMode(request.getMode());
+        assignment.setEndedDate(request.getEndedDate());
+
+        SupervisorAssignment saved = supervisorAssignmentRepository.save(assignment);
         log.info("Successfully updated supervisor assignment with id: {}", id);
-        return supervisorAssignmentMapper.toResponse(assignment);
+
+        return supervisorAssignmentMapper.toResponse(saved);
     }
+
 
     @Override
     public void delete(String id) {
@@ -149,6 +177,14 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
             } catch (Exception e) {
                 log.error("gRPC call failed for supervisorId={}: {}", assignment.getSupervisorId(), e.getMessage());
             }
+            List<SupervisorAssignmentInfoResponse.HistoryInfo> historyInfos = assignment.getHistories().stream()
+                    .map(h -> SupervisorAssignmentInfoResponse.HistoryInfo.builder()
+                            .action(h.getAction())
+                            .actorId(h.getActorId())
+                            .note(h.getNote())
+                            .createdAt(h.getCreatedAt().toString())
+                            .build())
+                    .toList();
             return new SupervisorAssignmentInfoResponse(
                     assignment.getId(),
                     assignment.getStudentId(),
@@ -156,7 +192,8 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
                     null,
                     instructorInfo,
                     assignment.getStatus(),
-                    assignment.getMode()
+                    assignment.getMode(),
+                    historyInfos
             );
         }).toList();
     }
@@ -170,21 +207,35 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
         return assignments.stream().map(assignment -> {
             SupervisorAssignmentInfoResponse.StudentInfo studentInfo = null;
             try {
-                GetUserByIdResponse student = userGrpcClientStudentServiceBlockingStub.getUserByIdAnyRole(
+                FetcherUserByIdResponse student = userGrpcClientStudentServiceBlockingStub.getUserByIdAnyRole(
                         GetUserByIdRequest.newBuilder()
                                 .setUserId(assignment.getStudentId())
                                 .build()
                 );
+                String major = majorService.findById(student.getMajorId()).getName();
+                String classGroup = classGroupService.findById(student.getClassGroupId()).getCode();
                 studentInfo = SupervisorAssignmentInfoResponse.StudentInfo.builder()
                         .id(student.getId())
                         .personCode(student.getUsername())
                         .fullName(student.getFullName())
+                        .dateOfBirth(student.getDateOfBirth())
+                        .gender(student.getGender())
                         .email(student.getEmail())
                         .facultyName(student.getFacultyName())
+                        .majorName(major)
+                        .classGroup(classGroup)
                         .build();
             } catch (Exception e) {
                 log.error("gRPC call failed for studentId={}: {}", assignment.getStudentId(), e.getMessage());
             }
+            List<SupervisorAssignmentInfoResponse.HistoryInfo> historyInfos = assignment.getHistories().stream()
+                    .map(h -> SupervisorAssignmentInfoResponse.HistoryInfo.builder()
+                            .action(h.getAction())
+                            .actorId(h.getActorId())
+                            .note(h.getNote())
+                            .createdAt(h.getCreatedAt().toString())
+                            .build())
+                    .toList();
             return new SupervisorAssignmentInfoResponse(
                     assignment.getId(),
                     assignment.getStudentId(),
@@ -192,12 +243,83 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
                     studentInfo,
                     null,
                     assignment.getStatus(),
-                    assignment.getMode()
+                    assignment.getMode(),
+                    historyInfos
             );
         }).toList();
     }
 
+    @Override
+    public PaginationResponse<SupervisorAssignmentInfoResponse> findByRegistrationPeriod(String registrationPeriodId, int page, int size) {
+        Pageable pageable = paginationService.createPageable(page, size);
+        Page<SupervisorAssignment> assignments = supervisorAssignmentRepository.findByRegistrationPeriod(registrationPeriodId, pageable);
 
+        Page<SupervisorAssignmentInfoResponse> responsePage = assignments.map(assignment -> {
+            SupervisorAssignmentInfoResponse.StudentInfo studentInfo = null;
+            SupervisorAssignmentInfoResponse.InstructorInfo instructorInfo = null;
+
+            try {
+                var student = userGrpcClientStudentServiceBlockingStub.getUserByIdAnyRole(
+                        GetUserByIdRequest.newBuilder().setUserId(assignment.getStudentId()).build()
+                );
+                String major = majorService.findById(student.getMajorId()).getName();
+                String classGroup = classGroupService.findById(student.getClassGroupId()).getCode();
+                studentInfo = SupervisorAssignmentInfoResponse.StudentInfo.builder()
+                        .id(student.getId())
+                        .personCode(student.getUsername())
+                        .fullName(student.getFullName())
+                        .dateOfBirth(student.getDateOfBirth())
+                        .gender(student.getGender())
+                        .email(student.getEmail())
+                        .facultyName(student.getFacultyName())
+                        .majorName(major)
+                        .classGroup(classGroup)
+                        .build();
+            } catch (Exception e) {
+                log.warn("Failed to fetch student info for studentId={}", assignment.getStudentId());
+            }
+
+            try {
+                var instructor = userGrpcClientStudentServiceBlockingStub.getUserByIdAnyRole(
+                        GetUserByIdRequest.newBuilder().setUserId(assignment.getSupervisorId()).build()
+                );
+                instructorInfo = SupervisorAssignmentInfoResponse.InstructorInfo.builder()
+                        .id(instructor.getId())
+                        .personCode(instructor.getUsername())
+                        .fullName(instructor.getFullName())
+                        .email(instructor.getEmail())
+                        .organization(instructor.getOrganization())
+                        .position(instructor.getPosition())
+                        .degrees(instructor.getDegreesList().stream().toList())
+                        .isInternal(instructor.getIsInternal())
+                        .facultyName(instructor.getFacultyName())
+                        .build();
+            } catch (Exception e) {
+                log.warn("Failed to fetch supervisor info for supervisorId={}", assignment.getSupervisorId());
+            }
+            List<SupervisorAssignmentInfoResponse.HistoryInfo> historyInfos = assignment.getHistories().stream()
+                    .map(h -> SupervisorAssignmentInfoResponse.HistoryInfo.builder()
+                            .action(h.getAction())
+                            .actorId(h.getActorId())
+                            .note(h.getNote())
+                            .createdAt(h.getCreatedAt().toString())
+                            .build())
+                    .toList();
+
+            return new SupervisorAssignmentInfoResponse(
+                    assignment.getId(),
+                    assignment.getStudentId(),
+                    assignment.getSupervisorId(),
+                    studentInfo,
+                    instructorInfo,
+                    assignment.getStatus(),
+                    assignment.getMode(),
+                    historyInfos
+            );
+        });
+
+        return paginationService.paginate(responsePage);
+    }
 
 
     @Override
@@ -208,5 +330,36 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
         }
         return assignments.stream().map(supervisorAssignmentMapper::toResponse).toList();
     }
+
+    @Override
+    public int bulkDecideByIds(BulkDecideSupervisorAssignmentByIdsRequest request) {
+        if (request.getStatus() != AssignmentStatus.APPROVED && request.getStatus() != AssignmentStatus.REJECTED) {
+            throw new ValidationException("Chỉ cho phép duyệt hoặc từ chối!");
+        }
+
+        List<SupervisorAssignment> assignments = supervisorAssignmentRepository.findAllById(request.getIds());
+        int affected = 0;
+
+        for (SupervisorAssignment assignment : assignments) {
+            if (assignment.getStatus() == AssignmentStatus.PENDING) {
+                assignment.setStatus(request.getStatus());
+
+                AssignmentHistory history = new AssignmentHistory();
+                history.setActorId(request.getActorId());
+                history.setNote(request.getNote());
+                history.setCreatedAt(Instant.now());
+                history.setAction(request.getStatus() == AssignmentStatus.APPROVED
+                        ? ActionType.APPROVE : ActionType.REJECT);
+
+                assignment.getHistories().add(history);
+                affected++;
+            }
+        }
+
+        supervisorAssignmentRepository.saveAll(assignments);
+        return affected;
+    }
+
+
 
 } 
