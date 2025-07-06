@@ -19,6 +19,7 @@ import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 import vn.iuh.fit.identity.constants.Roles;
 import vn.iuh.fit.identity.domain.User;
+import vn.iuh.fit.identity.domain.request.ReqCreateAccountDepartmentDTO;
 import vn.iuh.fit.identity.domain.request.ReqCreateUserDto;
 import vn.iuh.fit.identity.domain.request.ReqSaveInstructorsDTO;
 import vn.iuh.fit.identity.domain.request.ReqSaveStudentsDTO;
@@ -577,6 +578,55 @@ public class UserServiceImpl implements UserService {
                     FacultyFindByIdResponse facultyFindByIdResponse = facultyServiceStub.findById(facultyRequest);
                     dto.setFacultyName(facultyFindByIdResponse.getName());
                     return Mono.just(dto);
+                });
+    }
+
+    @Override
+    public Flux<ResCreateAccountDepartmentDTO> createAccountDepartment(ReqCreateAccountDepartmentDTO reqCreateAccountDepartmentDTOList) {
+        String yy = String.valueOf(Year.now().getValue()).substring(2);
+        int hash = Math.abs(reqCreateAccountDepartmentDTOList.getFacultyId().hashCode()) % 100;
+
+        FacultyFindByIdRequest facultyRequest = FacultyFindByIdRequest.newBuilder()
+                .setId(reqCreateAccountDepartmentDTOList.getFacultyId())
+                .build();
+
+        FacultyFindByIdResponse facultyFindByIdResponse = facultyServiceStub.findById(facultyRequest);
+
+        String facultyCode = facultyFindByIdResponse.getCode();
+        int fullYear = Year.now().getValue();
+        String rawPassword = "Iuh@" + facultyCode.toUpperCase() + fullYear;
+        String encodedPassword = passwordEncoder.encode(rawPassword);
+        int quantity = reqCreateAccountDepartmentDTOList.getQuantity();
+        List<ResCreateAccountDepartmentDTO> accountList = new ArrayList<>();
+        for (int i = 0; i < quantity; i++) {
+            int randomNumber = (int) (Math.random() * 1000);
+            String fourDigit = String.format("%04d", randomNumber);
+            String username = yy + hash + fourDigit;
+            accountList.add(ResCreateAccountDepartmentDTO.builder()
+                    .username(username)
+                    .facultyId(reqCreateAccountDepartmentDTOList.getFacultyId())
+                    .build());
+        }
+        return Flux.fromIterable(accountList)
+                .flatMap(account -> {
+                    User user = User.builder()
+                            .username(account.getUsername())
+                            .fullName(facultyFindByIdResponse.getCode().toUpperCase())
+                            .password(encodedPassword)
+                            .facultyId(reqCreateAccountDepartmentDTOList.getFacultyId())
+                            .roles(Set.of(Roles.DEPARTMENT_STAFF.toString()))
+                            .enabled(true)
+                            .build();
+
+                    return userRepository.findByUsername(user.getUsername())
+                            .hasElement()
+                            .flatMap(exists -> {
+                                if (exists) {
+                                    log.warn("Username already exists: {}", user.getUsername());
+                                    return Mono.error(new UserNotFoundException("Người dùng đã tồn tại với username: " + user.getUsername()));
+                                }
+                                return userRepository.save(user).thenReturn(account);
+                            });
                 });
     }
 

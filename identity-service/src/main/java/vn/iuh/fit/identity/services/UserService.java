@@ -4,6 +4,7 @@ import org.springframework.data.domain.Sort;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import vn.iuh.fit.identity.domain.User;
+import vn.iuh.fit.identity.domain.request.ReqCreateAccountDepartmentDTO;
 import vn.iuh.fit.identity.domain.request.ReqCreateUserDto;
 import vn.iuh.fit.identity.domain.request.ReqSaveInstructorsDTO;
 import vn.iuh.fit.identity.domain.request.ReqSaveStudentsDTO;
@@ -64,4 +65,8 @@ public interface UserService {
     Mono<ResUserByIdDTO> getUserById(String id);
 
     Mono<ResUserByIdDTO> findByIdAnyRole(String id);
+
+    Flux<ResCreateAccountDepartmentDTO> createAccountDepartment(
+            ReqCreateAccountDepartmentDTO reqCreateAccountDepartmentDTOList
+    );
 }

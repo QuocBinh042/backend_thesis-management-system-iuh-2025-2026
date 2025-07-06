@@ -15,6 +15,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import vn.iuh.fit.identity.configurations.RequestValidator;
 import vn.iuh.fit.identity.domain.User;
+import vn.iuh.fit.identity.domain.request.ReqCreateAccountDepartmentDTO;
 import vn.iuh.fit.identity.domain.request.ReqCreateUserDto;
 import vn.iuh.fit.identity.domain.request.ReqSaveInstructorsDTO;
 import vn.iuh.fit.identity.domain.request.ReqSaveStudentsDTO;
@@ -214,4 +215,12 @@ public class UserHandler {
                 .switchIfEmpty(ServerResponse.status(HttpStatus.NOT_FOUND).build());
     }
 
+    public Mono<ServerResponse> createAccountDepartments(ServerRequest request) {
+        return request.bodyToMono(ReqCreateAccountDepartmentDTO.class)
+                .flatMap(validator::validate)
+                .flatMapMany(userService::createAccountDepartment)
+                .collectList()
+                .flatMap(results -> ServerResponse.ok().bodyValue(results))
+                .switchIfEmpty(ServerResponse.badRequest().build());
+    }
 }

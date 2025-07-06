@@ -53,9 +53,10 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
     private final SupervisorAssignmentMapper supervisorAssignmentMapper;
     @GrpcClient("identity-service")
     private StudentServiceGrpc.StudentServiceBlockingStub userGrpcClientStudentServiceBlockingStub;
-    private final MajorService  majorService;
+    private final MajorService majorService;
     private final PaginationService paginationService;
     private final ClassGroupService classGroupService;
+
     @Override
     public SupervisorAssignmentResponse create(SupervisorAssignmentRequest request) {
         List<SupervisorAssignment> existingAssignments = supervisorAssignmentRepository.findByStudentIdAndSupervisorId(request.getStudentId(), request.getSupervisorId());
@@ -100,7 +101,7 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
                 case APPROVED -> ActionType.APPROVE;
                 case REJECTED -> ActionType.REJECT;
                 case ENDED -> ActionType.ENDED;
-                case CANCELED -> ActionType.CANCEL;
+//                case CANCELED -> ActionType.CANCEL;
                 default -> ActionType.CREATE;
             });
             history.setActorId(request.getUpdatedBy());
@@ -124,21 +125,21 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
     @Override
     public void delete(String id) {
         log.info("Deleting supervisor assignment with id: {}", id);
-        
+
         if (!supervisorAssignmentRepository.existsById(id)) {
             throw new ResourceNotFoundException("Supervisor assignment", "id", id);
         }
-        
+
         supervisorAssignmentRepository.deleteById(id);
     }
 
     @Override
     public SupervisorAssignmentResponse findById(String id) {
         log.info("Finding supervisor assignment with id: {}", id);
-        
+
         SupervisorAssignment assignment = supervisorAssignmentRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Supervisor assignment", "id", id));
-        
+
         return supervisorAssignmentMapper.toResponse(assignment);
     }
 
@@ -149,6 +150,7 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
         Page<SupervisorAssignment> assignments = supervisorAssignmentRepository.findAll(pageable);
         return paginationService.paginate(assignments.map(supervisorAssignmentMapper::toResponse));
     }
+
     @Override
     public List<SupervisorAssignmentInfoResponse> findByStudentId(String studentId) {
         List<SupervisorAssignment> assignments = supervisorAssignmentRepository.findByStudentId(studentId);
@@ -361,5 +363,4 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
     }
 
 
-
-} 
+}
