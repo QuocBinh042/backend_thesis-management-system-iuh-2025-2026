@@ -123,18 +123,11 @@ public class InstructorRegistrationPeriodController {
         return ResponseEntity.noContent().build();
     }
 
-
-//    @GetMapping("/latest-active")
-//    public ResponseEntity<InstructorRegistrationPeriodResponse> getLatestActivePeriod(@RequestParam(value = "facultyId", required = false) @Nullable String facultyId) {
-//        return ResponseEntity.ok(instructorRegistrationPeriodService.getLatestActivePeriodByFaculty(facultyId));
-//    }
-
     @GetMapping("/latest-active")
     public ResponseEntity<InstructorAssignmentPeriodResponse> getLatestActivePeriod(@RequestParam(value = "facultyId", required = false) @Nullable String facultyId) {
         return ResponseEntity.ok(instructorRegistrationPeriodService.getLatestActivePeriodByFaculty(facultyId));
     }
 
-    //    update period
     @PutMapping()
     public ResponseEntity<InstructorRegistrationPeriodUpdateResponse> updatePeriod(
             @Valid
@@ -146,4 +139,15 @@ public class InstructorRegistrationPeriodController {
 
 
 //    @GetMapping()
+
+    @GetMapping("/{id}/supervisors")
+    public ResponseEntity<PaginationResponse<InstructorSupervisorSummaryResponse>> getSupervisorsWithStudentCountsByPeriod(
+            @PathVariable("id") String periodId,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "10") int size
+    ) {
+        return ResponseEntity.ok(
+                instructorRegistrationPeriodService.getSupervisorsWithStudentCountsByPeriod(periodId, page, size)
+        );
+    }
 }

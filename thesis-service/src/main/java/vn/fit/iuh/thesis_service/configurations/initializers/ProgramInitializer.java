@@ -10,7 +10,8 @@ import vn.fit.iuh.thesis_service.domain.ProgramVersion;
 import vn.fit.iuh.thesis_service.domain.value.CommitteeRulesByStage;
 import vn.fit.iuh.thesis_service.domain.value.ReviewPolicy;
 import vn.fit.iuh.thesis_service.domain.value.StageMeta;
-import vn.fit.iuh.thesis_service.domain.value.SupervisorConstraint;
+import vn.fit.iuh.thesis_service.domain.value.SupervisorAssignmentRule;
+import vn.fit.iuh.thesis_service.domain.SupervisorConstraint;
 import vn.fit.iuh.thesis_service.repositories.ProgramRepository;
 import vn.fit.iuh.thesis_service.repositories.ProgramVersionRepository;
 
@@ -64,6 +65,25 @@ public class ProgramInitializer {
             ReviewPolicy reviewPolicyMasterApplication,
             ReviewPolicy reviewPolicyDoctoral
     ) {
+        // Khởi tạo rule cho từng loại chương trình
+        SupervisorAssignmentRule ruleMasterResearch = new SupervisorAssignmentRule();
+        ruleMasterResearch.setMaxSupervisorsPerStudent(2);
+        ruleMasterResearch.setMinInternalSupervisors(1);
+        ruleMasterResearch.setMaxInternalSupervisors(1);
+        ruleMasterResearch.setAllowExternalSupervisors(true);
+
+        SupervisorAssignmentRule ruleMasterApplication = new SupervisorAssignmentRule();
+        ruleMasterApplication.setMaxSupervisorsPerStudent(2);
+        ruleMasterApplication.setMinInternalSupervisors(1);
+        ruleMasterApplication.setMaxInternalSupervisors(1);
+        ruleMasterApplication.setAllowExternalSupervisors(true);
+
+        SupervisorAssignmentRule ruleDoctoral = new SupervisorAssignmentRule();
+        ruleDoctoral.setMaxSupervisorsPerStudent(2);
+        ruleDoctoral.setMinInternalSupervisors(1);
+        ruleDoctoral.setMaxInternalSupervisors(2);
+        ruleDoctoral.setAllowExternalSupervisors(true);
+
         String progMasterResearchId = programRepository
                 .findByDegreeLevelAndTrack(DegreeLevel.MASTER, MasterTrack.RESEARCH)
                 .orElseThrow(() -> new IllegalStateException("Không tìm thấy chương trình Master Research"))
@@ -88,7 +108,8 @@ public class ProgramInitializer {
                         .regulationDocument("Thông tư 23/2021/TT-BGDĐT và Quyết định 1052/QĐ-ĐHCN ngày 19/6/2023")
                         .active(true)
                         .committeeRulesByStage(committeeRulesMap.get(MasterTrack.RESEARCH))
-                        .supervisorConstraint(supConMaster)
+                        .supervisorConstraintId(supConMaster.getId())
+                        .supervisorAssignmentRule(ruleMasterResearch)
                         .reviewPolicy(reviewPolicyMasterResearch)
                         .stageMeta(createStageMetaForMasterResearch())
                         .build(),
@@ -101,7 +122,8 @@ public class ProgramInitializer {
                         .regulationDocument("Thông tư 23/2021/TT-BGDĐT và Quyết định 1052/QĐ-ĐHCN ngày 19/6/2023")
                         .active(true)
                         .committeeRulesByStage(committeeRulesMap.get(MasterTrack.APPLICATION))
-                        .supervisorConstraint(supConMaster)
+                        .supervisorConstraintId(supConMaster.getId())
+                        .supervisorAssignmentRule(ruleMasterApplication)
                         .reviewPolicy(reviewPolicyMasterApplication)
                         .stageMeta(createStageMetaForMasterApplication())
                         .build(),
@@ -114,7 +136,8 @@ public class ProgramInitializer {
                         .regulationDocument("Thông tư 18/2021/TT-BGDĐT và Quyết định 1053/QĐ-ĐHCN ngày 19/6/2023")
                         .active(true)
                         .committeeRulesByStage(committeeRulesMap.get(null))
-                        .supervisorConstraint(supConDoctoral)
+                        .supervisorConstraintId(supConDoctoral.getId())
+                        .supervisorAssignmentRule(ruleDoctoral)
                         .reviewPolicy(reviewPolicyDoctoral)
                         .stageMeta(createStageMetaForDoctoral())
                         .build()

@@ -1,8 +1,9 @@
 package vn.fit.iuh.thesis_service.configurations.initializers;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import vn.fit.iuh.thesis_service.constants.enums.AcademicDegree;
-import vn.fit.iuh.thesis_service.domain.value.SupervisorConstraint;
+import vn.fit.iuh.thesis_service.domain.SupervisorConstraint;
 
 import java.util.EnumMap;
 import java.util.Map;
@@ -16,6 +17,7 @@ import java.util.Map;
  * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
  * @since 1.0
  */
+@Slf4j
 @Component
 public class SupervisorConstraintInitializer {
 
@@ -30,16 +32,14 @@ public class SupervisorConstraintInitializer {
      */
     public SupervisorConstraint initMasterSupervisorConstraint() {
         SupervisorConstraint constraint = new SupervisorConstraint();
-        constraint.setMaxSupervisorsPerStudent(2);
-        constraint.setInternalSupervisorRequired(true);
-
+        // Xóa các trường không còn trong domain
         Map<AcademicDegree, Integer> masterLimits = new EnumMap<>(AcademicDegree.class);
         masterLimits.put(AcademicDegree.ASSOCIATE_PROFESSOR, 5);
         masterLimits.put(AcademicDegree.PROFESSOR, 7);
         masterLimits.put(AcademicDegree.DOCTOR_OF_SCIENCE, 5);
         masterLimits.put(AcademicDegree.DOCTOR, 5);
-
         constraint.setMaxStudentsPerDegree(masterLimits);
+        log.info("SupervisorConstraint init masterSupervisorConstraint {}", constraint.getMaxStudentsPerDegree());
         return constraint;
     }
 
@@ -54,15 +54,12 @@ public class SupervisorConstraintInitializer {
      */
     public SupervisorConstraint initDoctoralSupervisorConstraint() {
         SupervisorConstraint constraint = new SupervisorConstraint();
-        constraint.setMaxSupervisorsPerStudent(2);
-        constraint.setInternalSupervisorRequired(true);
-
+        // Xóa các trường không còn trong domain
         Map<AcademicDegree, Integer> doctoralLimits = new EnumMap<>(AcademicDegree.class);
         doctoralLimits.put(AcademicDegree.PROFESSOR, 7);
         doctoralLimits.put(AcademicDegree.ASSOCIATE_PROFESSOR, 5);
         doctoralLimits.put(AcademicDegree.DOCTOR_OF_SCIENCE, 5);
         doctoralLimits.put(AcademicDegree.DOCTOR, 3);
-
         constraint.setMaxStudentsPerDegree(doctoralLimits);
         return constraint;
     }

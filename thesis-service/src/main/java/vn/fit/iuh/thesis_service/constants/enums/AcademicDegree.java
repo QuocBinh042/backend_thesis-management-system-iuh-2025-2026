@@ -18,8 +18,8 @@ public enum AcademicDegree {
     ASSOCIATE_PROFESSOR("PGS", "Phó Giáo sư"),
     PROFESSOR("GS", "Giáo sư"),
     DOCTOR_OF_SCIENCE("TSKH", "Tiến sĩ Khoa học"),
-    DOCTOR("TS", "Tiến sĩ");
-
+    DOCTOR("TS", "Tiến sĩ"),
+    MASTER("ThS", "Thạc sĩ sĩ");
     private final String code;
     private final String label;
 

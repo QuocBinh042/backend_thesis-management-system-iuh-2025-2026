@@ -185,4 +185,16 @@ public class StudentGrpcServer extends StudentServiceGrpc.StudentServiceImplBase
                         responseObserver::onCompleted
                 );
     }
+
+    @Override
+    public void incrementSupervisorStudentCount(IncrementSupervisorStudentCountRequest request, StreamObserver<IncrementSupervisorStudentCountResponse> responseObserver) {
+        userService.incrementSupervisorStudentCount(request.getSupervisorId(), request.getAddValue(), request.getIsDoctoral())
+                .subscribe(success -> {
+                    responseObserver.onNext(IncrementSupervisorStudentCountResponse.newBuilder().setSuccess(success).build());
+                    responseObserver.onCompleted();
+                }, error -> {
+                    responseObserver.onNext(IncrementSupervisorStudentCountResponse.newBuilder().setSuccess(false).build());
+                    responseObserver.onCompleted();
+                });
+    }
 }
