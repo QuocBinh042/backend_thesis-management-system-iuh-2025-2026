@@ -15,5 +15,6 @@ public enum ActionType {
     REJECT,
     CANCEL,
     ENDED,
+    UPDATE,
     CHANGE_MOD
 }

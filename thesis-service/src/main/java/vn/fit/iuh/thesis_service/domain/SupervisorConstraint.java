@@ -1,13 +1,12 @@
-package vn.fit.iuh.thesis_service.domain.value;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-import vn.fit.iuh.thesis_service.constants.enums.AcademicDegree;
-import vn.fit.iuh.thesis_service.domain.Auditable;
+package vn.fit.iuh.thesis_service.domain;
+
+import lombok.*;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
-import java.util.EnumMap;
+import vn.fit.iuh.thesis_service.constants.enums.AcademicDegree;
 import java.util.Map;
+
 /**
  * @author IUH Software Development Team
  * @version 1.0
@@ -17,11 +16,15 @@ import java.util.Map;
  * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
  * @since 1.0
  */
-@AllArgsConstructor
-@NoArgsConstructor
+@Document(collection = "supervisor_constraints")
 @Getter
 @Setter
-public class SupervisorConstraint extends Auditable {
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class SupervisorConstraint {
+    @Id
+    private String id;
 
     /** Tối đa tổng số GV hướng dẫn cho 1 học viên (chính + phụ) */
     @Field(name = "max_supervisors_per_student")
@@ -37,7 +40,6 @@ public class SupervisorConstraint extends Auditable {
      * Với Doctoral constraint, đây là giới hạn của Doctoral.
      */
     @Field(name = "max_students_per_degree")
-    private Map<AcademicDegree, Integer> maxStudentsPerDegree = new EnumMap<>(AcademicDegree.class);
-
+    private Map<AcademicDegree, Integer> maxStudentsPerDegree;
 }
 

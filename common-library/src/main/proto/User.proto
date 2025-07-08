@@ -9,7 +9,7 @@ service StudentService {
   rpc GetUserById  (GetUserByIdRequest) returns (GetUserByIdResponse);
   rpc FetcherUserById (FetcherUserByIdRequest) returns (FetcherUserByIdResponse);
   rpc getUserByIdAnyRole (GetUserByIdRequest) returns (FetcherUserByIdResponse);
-
+  rpc IncrementSupervisorStudentCount (IncrementSupervisorStudentCountRequest) returns (IncrementSupervisorStudentCountResponse);
 }
 
 message StudentRequest {
@@ -98,4 +98,17 @@ message FetcherUserByIdResponse {
   repeated string degrees = 28;
   bool isInternal = 29;
   bool isApproved = 30;
+  double master_student_count = 31;
+  double doctoral_student_count = 32;
+
+}
+
+message IncrementSupervisorStudentCountRequest {
+  string supervisorId = 1;
+  double addValue = 2;
+  bool isDoctoral = 3;
+}
+
+message IncrementSupervisorStudentCountResponse {
+  bool success = 1;
 }

@@ -60,5 +60,8 @@ public class ResUserByIdDTO extends Auditable {
     private List<AcademicDegree> degrees;
     private Boolean isInternal;
     private Boolean isApproved;
+    private Double masterStudentCount;
+    private Double doctoralStudentCount;
+
 }
 

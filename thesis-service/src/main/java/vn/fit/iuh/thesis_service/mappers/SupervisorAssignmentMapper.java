@@ -2,7 +2,7 @@ package vn.fit.iuh.thesis_service.mappers;
 
 import org.mapstruct.*;
 import vn.fit.iuh.thesis_service.domain.SupervisorAssignment;
-import vn.fit.iuh.thesis_service.dtos.request.SupervisorAssignmentRequest;
+import vn.fit.iuh.thesis_service.dtos.request.SupervisorAssignmentCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.response.SupervisorAssignmentResponse;
 
 /**
@@ -19,11 +19,11 @@ import vn.fit.iuh.thesis_service.dtos.response.SupervisorAssignmentResponse;
 @Mapper(componentModel = "spring", uses = {DateTimeMapper.class})
 public interface SupervisorAssignmentMapper {
     @Mapping(target = "id", ignore = true)
-    SupervisorAssignment toEntity(SupervisorAssignmentRequest request);
+    SupervisorAssignment toEntity(SupervisorAssignmentCreateRequest request);
 
     SupervisorAssignmentResponse toResponse(SupervisorAssignment entity);
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     @Mapping(target = "id", ignore = true)
-    void updateEntity(@MappingTarget SupervisorAssignment entity, SupervisorAssignmentRequest request);
+    void updateEntity(@MappingTarget SupervisorAssignment entity, SupervisorAssignmentCreateRequest request);
 }

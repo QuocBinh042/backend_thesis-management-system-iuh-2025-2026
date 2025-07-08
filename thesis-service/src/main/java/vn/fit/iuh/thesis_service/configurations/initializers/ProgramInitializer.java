@@ -10,7 +10,7 @@ import vn.fit.iuh.thesis_service.domain.ProgramVersion;
 import vn.fit.iuh.thesis_service.domain.value.CommitteeRulesByStage;
 import vn.fit.iuh.thesis_service.domain.value.ReviewPolicy;
 import vn.fit.iuh.thesis_service.domain.value.StageMeta;
-import vn.fit.iuh.thesis_service.domain.value.SupervisorConstraint;
+import vn.fit.iuh.thesis_service.domain.SupervisorConstraint;
 import vn.fit.iuh.thesis_service.repositories.ProgramRepository;
 import vn.fit.iuh.thesis_service.repositories.ProgramVersionRepository;
 
@@ -88,7 +88,7 @@ public class ProgramInitializer {
                         .regulationDocument("Thông tư 23/2021/TT-BGDĐT và Quyết định 1052/QĐ-ĐHCN ngày 19/6/2023")
                         .active(true)
                         .committeeRulesByStage(committeeRulesMap.get(MasterTrack.RESEARCH))
-                        .supervisorConstraint(supConMaster)
+                        .supervisorConstraintId(supConMaster.getId())
                         .reviewPolicy(reviewPolicyMasterResearch)
                         .stageMeta(createStageMetaForMasterResearch())
                         .build(),
@@ -101,7 +101,7 @@ public class ProgramInitializer {
                         .regulationDocument("Thông tư 23/2021/TT-BGDĐT và Quyết định 1052/QĐ-ĐHCN ngày 19/6/2023")
                         .active(true)
                         .committeeRulesByStage(committeeRulesMap.get(MasterTrack.APPLICATION))
-                        .supervisorConstraint(supConMaster)
+                        .supervisorConstraintId(supConMaster.getId())
                         .reviewPolicy(reviewPolicyMasterApplication)
                         .stageMeta(createStageMetaForMasterApplication())
                         .build(),
@@ -114,7 +114,7 @@ public class ProgramInitializer {
                         .regulationDocument("Thông tư 18/2021/TT-BGDĐT và Quyết định 1053/QĐ-ĐHCN ngày 19/6/2023")
                         .active(true)
                         .committeeRulesByStage(committeeRulesMap.get(null))
-                        .supervisorConstraint(supConDoctoral)
+                        .supervisorConstraintId(supConDoctoral.getId())
                         .reviewPolicy(reviewPolicyDoctoral)
                         .stageMeta(createStageMetaForDoctoral())
                         .build()

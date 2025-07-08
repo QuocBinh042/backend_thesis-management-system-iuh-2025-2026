@@ -7,7 +7,7 @@ import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
 import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
 import vn.fit.iuh.thesis_service.domain.value.CommitteeRulesByStage;
 import vn.fit.iuh.thesis_service.domain.value.ReviewPolicy;
-import vn.fit.iuh.thesis_service.domain.value.SupervisorConstraint;
+import vn.fit.iuh.thesis_service.domain.SupervisorConstraint;
 /**
  * @author IUH Software Development Team
  * @version 1.0

@@ -1,13 +1,11 @@
 package vn.fit.iuh.thesis_service.services;
 
-import vn.fit.iuh.thesis_service.constants.enums.AssignmentStatus;
 import vn.fit.iuh.thesis_service.dtos.request.BulkDecideSupervisorAssignmentByIdsRequest;
-import vn.fit.iuh.thesis_service.dtos.request.SupervisorAssignmentRequest;
+import vn.fit.iuh.thesis_service.dtos.request.SupervisorAssignmentCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.request.SupervisorAssignmentUpdateRequest;
 import vn.fit.iuh.thesis_service.dtos.response.SupervisorAssignmentInfoResponse;
 import vn.fit.iuh.thesis_service.dtos.response.SupervisorAssignmentResponse;
 import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
-import vn.fit.iuh.thesis_service.constants.enums.StageKey;
 
 import java.util.List;
 
@@ -23,7 +21,7 @@ import java.util.List;
  * @since 1.0
  */
 public interface SupervisorAssignmentService {
-    SupervisorAssignmentResponse create(SupervisorAssignmentRequest request);
+    SupervisorAssignmentResponse create(SupervisorAssignmentCreateRequest request);
 
     SupervisorAssignmentResponse update(String id, SupervisorAssignmentUpdateRequest request);
 
@@ -43,10 +41,8 @@ public interface SupervisorAssignmentService {
 
     int bulkDecideByIds(BulkDecideSupervisorAssignmentByIdsRequest request);
 
-//    List<SupervisorAssignmentInfoResponse> findEligibleStudentsByStatus(
-//            List<AssignmentStatus> statuses,
-//            String periodId,
-//            String degreeLevel
-//    );
+
+    boolean decideAndUpdateStatus(String assignmentId, vn.fit.iuh.thesis_service.dtos.request.SupervisorAssignmentUpdateRequest updateRequest);
+
 
 }
