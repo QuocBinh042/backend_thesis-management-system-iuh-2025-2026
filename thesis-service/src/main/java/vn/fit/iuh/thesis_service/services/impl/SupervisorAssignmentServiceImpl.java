@@ -370,9 +370,23 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
             return ApprovalResultResponse.rejected("Không có thông tin ràng buộc supervisor");
         }
 
-        // Ràng buộc: Không cho phép sinh viên đăng ký quá N người hướng dẫn cùng lúc
-        int maxSupervisorsPerStudent = supervisorConstraint.getMaxSupervisorsPerStudent();
-        log.warn("[PRE-APPROVE] maxSupervisorsPerStudent: {}", supervisorConstraint.getMaxSupervisorsPerStudent());
+        // Log thông tin constraint của GV
+        log.info("[PRE-APPROVE] supervisorConstraint: maxStudentsPerDegree={}", supervisorConstraint.getMaxStudentsPerDegree());
+
+        // Lấy rule phân công từ ProgramVersion
+        var assignmentRule = programVersion.getSupervisorAssignmentRule();
+        if (assignmentRule == null || assignmentRule.getMaxSupervisorsPerStudent() == null) {
+            log.warn("[PRE-APPROVE] Không có SupervisorAssignmentRule hoặc maxSupervisorsPerStudent trong ProgramVersion: {}", programVersion.getId());
+            return ApprovalResultResponse.rejected("Không có thông tin ràng buộc số lượng người hướng dẫn cho sinh viên");
+        }
+        // Log thông tin rule của SV
+        log.info("[PRE-APPROVE] assignmentRule: maxSupervisorsPerStudent={}, minInternalSupervisors={}, maxInternalSupervisors={}, allowExternalSupervisors={}",
+                assignmentRule.getMaxSupervisorsPerStudent(),
+                assignmentRule.getMinInternalSupervisors(),
+                assignmentRule.getMaxInternalSupervisors(),
+                assignmentRule.getAllowExternalSupervisors());
+        int maxSupervisorsPerStudent = assignmentRule.getMaxSupervisorsPerStudent();
+        log.warn("[PRE-APPROVE] maxSupervisorsPerStudent (from rule): {}", maxSupervisorsPerStudent);
         log.warn("[PRE-APPROVE] findByStudentId: {}", assignment.getStudentId());
 
         List<SupervisorAssignment> currentAssignments = supervisorAssignmentRepository.findByStudentId(assignment.getStudentId());
@@ -388,8 +402,6 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
                     String.format("Không thể đăng ký thêm người hướng dẫn. Số lượng tối đa cho phép là %d.", maxSupervisorsPerStudent)
             );
         }
-
-        log.info("[PRE-APPROVE] supervisorConstraint: maxSupervisorsPerStudent={}, internalSupervisorRequired={}, maxStudentsPerDegree={}", supervisorConstraint.getMaxSupervisorsPerStudent(), supervisorConstraint.getInternalSupervisorRequired(), supervisorConstraint.getMaxStudentsPerDegree());
 
         log.info("[PRE-APPROVE] Supervisor degrees: {}", supervisorInfo.getDegreesList());
         AcademicDegree supervisorDegree = getHighestDegree(supervisorInfo.getDegreesList());

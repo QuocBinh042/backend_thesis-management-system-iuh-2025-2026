@@ -28,6 +28,6 @@ public class ProgramVersionRequest {
     private boolean active;
     private String regulationDocument;
     private CommitteeRulesByStage committeeRulesByStage;
-    private SupervisorConstraint supervisorConstraint;
+    private String supervisorConstraintId;
     private ReviewPolicy reviewPolicy;
 } 

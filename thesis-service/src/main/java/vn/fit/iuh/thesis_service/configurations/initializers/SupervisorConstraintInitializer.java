@@ -32,15 +32,12 @@ public class SupervisorConstraintInitializer {
      */
     public SupervisorConstraint initMasterSupervisorConstraint() {
         SupervisorConstraint constraint = new SupervisorConstraint();
-        constraint.setMaxSupervisorsPerStudent(2);
-        constraint.setInternalSupervisorRequired(true);
-
+        // Xóa các trường không còn trong domain
         Map<AcademicDegree, Integer> masterLimits = new EnumMap<>(AcademicDegree.class);
         masterLimits.put(AcademicDegree.ASSOCIATE_PROFESSOR, 5);
         masterLimits.put(AcademicDegree.PROFESSOR, 7);
         masterLimits.put(AcademicDegree.DOCTOR_OF_SCIENCE, 5);
         masterLimits.put(AcademicDegree.DOCTOR, 5);
-
         constraint.setMaxStudentsPerDegree(masterLimits);
         log.info("SupervisorConstraint init masterSupervisorConstraint {}", constraint.getMaxStudentsPerDegree());
         return constraint;
@@ -57,15 +54,12 @@ public class SupervisorConstraintInitializer {
      */
     public SupervisorConstraint initDoctoralSupervisorConstraint() {
         SupervisorConstraint constraint = new SupervisorConstraint();
-        constraint.setMaxSupervisorsPerStudent(2);
-        constraint.setInternalSupervisorRequired(true);
-
+        // Xóa các trường không còn trong domain
         Map<AcademicDegree, Integer> doctoralLimits = new EnumMap<>(AcademicDegree.class);
         doctoralLimits.put(AcademicDegree.PROFESSOR, 7);
         doctoralLimits.put(AcademicDegree.ASSOCIATE_PROFESSOR, 5);
         doctoralLimits.put(AcademicDegree.DOCTOR_OF_SCIENCE, 5);
         doctoralLimits.put(AcademicDegree.DOCTOR, 3);
-
         constraint.setMaxStudentsPerDegree(doctoralLimits);
         return constraint;
     }

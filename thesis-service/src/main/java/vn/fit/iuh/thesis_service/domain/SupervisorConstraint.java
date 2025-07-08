@@ -26,14 +26,6 @@ public class SupervisorConstraint {
     @Id
     private String id;
 
-    /** Tối đa tổng số GV hướng dẫn cho 1 học viên (chính + phụ) */
-    @Field(name = "max_supervisors_per_student")
-    private Integer maxSupervisorsPerStudent;
-
-    /** Bắt buộc phải có ít nhất 1 giảng viên cơ hữu (trong trường) */
-    @Field(name = "internal_supervisor_required")
-    private Boolean internalSupervisorRequired;
-
     /**
      * Giới hạn số học viên theo học hàm.
      * Với Master constraint, đây là giới hạn của Master;

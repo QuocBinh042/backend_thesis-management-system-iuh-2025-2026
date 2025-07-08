@@ -34,7 +34,7 @@ public interface CohortService {
 
     PaginationResponse<CohortResponse> findByIntakeYear(Integer intakeYear, int page, int pageSize);
 
-    CohortFindByNameResponse findByName(CohortFindByNameRequest request);
+    List<CohortFindByNameResponse> findByName(CohortFindByNameRequest request);
 
     ProgramFindByCohortResponse findByProgramByCohortId(String cohortId);
 

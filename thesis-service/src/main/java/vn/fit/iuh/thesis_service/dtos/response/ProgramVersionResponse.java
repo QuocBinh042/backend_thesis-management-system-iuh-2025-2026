@@ -37,7 +37,7 @@ public class ProgramVersionResponse {
     private boolean active;
     private String regulationDocument;
     private CommitteeRulesByStage committeeRulesByStage;
-    private SupervisorConstraint supervisorConstraint;
+    private String supervisorConstraintId;
     private ReviewPolicy reviewPolicy;
     private Map<String, StageMeta> stageMeta;
 

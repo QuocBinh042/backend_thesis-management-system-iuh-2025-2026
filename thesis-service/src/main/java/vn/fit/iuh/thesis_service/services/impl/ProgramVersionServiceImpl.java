@@ -35,6 +35,7 @@ public class ProgramVersionServiceImpl implements ProgramVersionService {
             throw new IllegalArgumentException("Program version name already exists for this program");
         }
         ProgramVersion entity = programVersionMapper.toEntity(request);
+        entity.setSupervisorConstraintId(request.getSupervisorConstraintId());
         return programVersionMapper.toResponse(programVersionRepository.save(entity));
     }
 
@@ -44,6 +45,7 @@ public class ProgramVersionServiceImpl implements ProgramVersionService {
                 .orElseThrow(() -> new RuntimeException("ProgramVersion not found"));
         ProgramVersion updated = programVersionMapper.toEntity(request);
         updated.setId(id);
+        updated.setSupervisorConstraintId(request.getSupervisorConstraintId());
         return programVersionMapper.toResponse(programVersionRepository.save(updated));
     }
 

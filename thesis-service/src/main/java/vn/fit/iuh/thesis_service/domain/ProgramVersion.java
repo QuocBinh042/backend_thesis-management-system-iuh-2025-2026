@@ -10,6 +10,8 @@ import org.springframework.data.mongodb.core.mapping.Field;
 import vn.fit.iuh.thesis_service.domain.value.CommitteeRulesByStage;
 import vn.fit.iuh.thesis_service.domain.value.ReviewPolicy;
 import vn.fit.iuh.thesis_service.domain.value.StageMeta;
+import vn.fit.iuh.thesis_service.domain.value.SupervisorAssignmentRule;
+
 import java.util.Map;
 
 /**
@@ -54,6 +56,8 @@ public class ProgramVersion extends Auditable {
 
     @Field(name = "supervisor_constraint_id")
     private String supervisorConstraintId;
+
+    private SupervisorAssignmentRule supervisorAssignmentRule;
 
     @Field(name = "review_policy")
     private ReviewPolicy reviewPolicy;
