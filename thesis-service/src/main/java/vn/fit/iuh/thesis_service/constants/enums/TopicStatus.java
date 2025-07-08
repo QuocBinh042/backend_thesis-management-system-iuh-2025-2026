@@ -17,7 +17,8 @@ import lombok.Getter;
 public enum TopicStatus {
     PUBLISHED("Đã công bố"),
     APPROVED("Đã phê duyệt"),
-    REJECTED("Bị từ chối");
+    REJECTED("Bị từ chối"),
+    PENDING("Đang chờ duyệt");
 
     private final String label;
 

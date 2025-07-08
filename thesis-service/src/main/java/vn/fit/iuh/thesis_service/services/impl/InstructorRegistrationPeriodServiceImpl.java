@@ -15,11 +15,13 @@ import vn.fit.iuh.thesis_service.constants.enums.AcademicDegree;
 import vn.fit.iuh.thesis_service.domain.Faculty;
 import vn.fit.iuh.thesis_service.domain.InstructorRegistrationPeriod;
 import vn.fit.iuh.thesis_service.domain.Program;
+import vn.fit.iuh.thesis_service.domain.RegistrationPeriodTopic;
 import vn.fit.iuh.thesis_service.dtos.request.InstructorAppendInstructorsToPeriodRequest;
 import vn.fit.iuh.thesis_service.dtos.request.InstructorRegistrationPeriodCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.request.InstructorRegistrationPeriodUpdateRequest;
 import vn.fit.iuh.thesis_service.dtos.request.InstructorRemoveInstructorsToPeriodRequest;
 import vn.fit.iuh.thesis_service.dtos.response.*;
+import vn.fit.iuh.thesis_service.exceptions.ConflictException;
 import vn.fit.iuh.thesis_service.exceptions.InstructorFacultyMismatchException;
 import vn.fit.iuh.thesis_service.exceptions.NotFoundException;
 import vn.fit.iuh.thesis_service.exceptions.RegistrationPeriodClosedException;
@@ -74,12 +76,14 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
     private final PaginationService paginationService;
 
     @Override
-    public InstructorRegistrationPeriodCreateResponse createInstructorRegistrationPeriodForMaster(InstructorRegistrationPeriodCreateRequest request, @Nullable String facultyId) {
+    public InstructorRegistrationPeriodCreateResponse createInstructorRegistrationPeriodForMaster(InstructorRegistrationPeriodCreateRequest request, @Nullable String facultyIdFromUser) {
         log.info("Creating instructor registration period for master with request: {}", request);
-        if (facultyId == null || facultyId.isBlank()) {
-            throw new NotFoundException("Không xác định được khoa.");
-        }
-        
+        String facultyId = Optional.ofNullable(facultyIdFromUser)
+                .filter(id -> !id.isBlank())
+                .orElseGet(() -> Optional.ofNullable(request.getFacultyId())
+                        .filter(id -> !id.isBlank())
+                        .orElseThrow(() -> new NotFoundException("Không xác định được khoa (facultyId).")));
+
         List<String> programIds = request.getProgramIds();
         List<String> existingProgramIds = programRepository.findAllById(programIds)
                 .stream()
@@ -109,6 +113,16 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
         if (!invalidUserIds.isEmpty()) {
             log.error("Invalid instructor IDs: {}", invalidUserIds);
             throw new NotFoundException("Không tìm thấy giảng viên với ID: " + String.join(", ", invalidUserIds));
+        }
+
+        Instant startDate = request.getRegistrationPeriod().getStartDate();
+        Instant endDate = request.getRegistrationPeriod().getEndDate();
+
+        List<InstructorRegistrationPeriod> existingPeriods = instructorRegistrationPeriodRepository.findByTimeOverlap(startDate, endDate, facultyId);
+
+        log.info("existingPeriods: {}", existingPeriods);
+        if (!existingPeriods.isEmpty()) {
+            throw new ConflictException("Đã có đợt đăng ký trong khoảng thời gian này.");
         }
 
         InstructorRegistrationPeriod entity = instructorRegistrationPeriodMapper.toEntity(request);

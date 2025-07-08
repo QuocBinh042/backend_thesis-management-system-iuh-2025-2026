@@ -137,6 +137,9 @@ public class InstructorRegistrationPeriodController {
         return ResponseEntity.ok(response);
     }
 
+
+//    @GetMapping()
+
     @GetMapping("/{id}/supervisors")
     public ResponseEntity<PaginationResponse<InstructorSupervisorSummaryResponse>> getSupervisorsWithStudentCountsByPeriod(
             @PathVariable("id") String periodId,

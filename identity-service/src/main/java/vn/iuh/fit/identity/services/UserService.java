@@ -70,5 +70,7 @@ public interface UserService {
             ReqCreateAccountDepartmentDTO reqCreateAccountDepartmentDTOList
     );
 
+    Mono<ResStudentFindByIdDTO> getStudentById(String id);
+
     Mono<Boolean> incrementSupervisorStudentCount(String supervisorId, double addValue, boolean isDoctoral);
 }

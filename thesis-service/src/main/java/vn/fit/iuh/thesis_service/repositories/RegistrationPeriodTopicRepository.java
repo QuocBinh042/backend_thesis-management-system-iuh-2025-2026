@@ -4,10 +4,12 @@ package vn.fit.iuh.thesis_service.repositories;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.mongodb.repository.MongoRepository;
+import org.springframework.data.mongodb.repository.Query;
 import org.springframework.stereotype.Repository;
 import vn.fit.iuh.thesis_service.domain.RegistrationPeriodTopic;
 import vn.fit.iuh.thesis_service.dtos.response.RegistrationPeriodTopicsResponse;
 
+import java.time.Instant;
 import java.util.List;
 
 /**
@@ -25,4 +27,10 @@ public interface RegistrationPeriodTopicRepository extends MongoRepository<Regis
     List<RegistrationPeriodTopic> findAllByActive(boolean active);
 
     Page<RegistrationPeriodTopic> findAllByFacultyId(String facultyId, Pageable pageable);
+
+    @Query("{ 'facultyId': ?2, 'startTime': { $lt: ?1 }, 'endTime': { $gt: ?0 }}")
+    List<RegistrationPeriodTopic> findByTimeOverlap(Instant startTime, Instant endTime, String facultyId);
+
+    RegistrationPeriodTopic findFirstByFacultyIdAndActiveOrderByEndTimeDesc(String facultyId, boolean active);
+
 }

@@ -85,6 +85,7 @@ public class RouteConfiguration {
                         .andRoute(GET("/filter-instructors"), userHandler::filterInstructors)
                         .andRoute(GET("/getAllInstructorsRegistrationPeriod"), userHandler::getAllInstructorsRegistrationPeriod)
                         .andRoute(POST("/create-account-departments"), userHandler::createAccountDepartments)
+                        .andRoute(GET("/student/{id}"), userHandler::getStudentById)
                         .andRoute(GET("/{id}"), userHandler::getUserById)
         );
     }

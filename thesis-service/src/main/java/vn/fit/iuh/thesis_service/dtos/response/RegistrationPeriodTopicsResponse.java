@@ -33,6 +33,7 @@ public class RegistrationPeriodTopicsResponse {
     private Instant startTime;
     private Instant endTime;
     private String facultyId;
+    private String facultyName;
     private List<String> programIds;
     private String description;
     private boolean active;
