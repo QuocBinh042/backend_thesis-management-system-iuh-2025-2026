@@ -7,9 +7,6 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import vn.fit.iuh.thesis_service.constants.enums.AssignmentStatus;
 import vn.fit.iuh.thesis_service.constants.enums.GuidanceMode;
-import vn.fit.iuh.thesis_service.constants.enums.StageKey;
-
-import java.time.LocalDate;
 
 /**
  * @author IUH Software Development Team
@@ -24,8 +21,7 @@ import java.time.LocalDate;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class SupervisorAssignmentRequest {
-    @NotBlank
+public class SupervisorAssignmentCreateRequest {
     private String registrationPeriod;
     @NotBlank
     private String studentId;
@@ -33,4 +29,6 @@ public class SupervisorAssignmentRequest {
     private String supervisorId;
     @NotNull
     private GuidanceMode mode;
+
+    private AssignmentStatus status;
 }

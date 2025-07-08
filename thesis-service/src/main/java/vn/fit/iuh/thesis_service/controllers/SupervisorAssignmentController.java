@@ -6,9 +6,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vn.fit.iuh.thesis_service.constants.AppConstants;
-import vn.fit.iuh.thesis_service.constants.enums.StageKey;
 import vn.fit.iuh.thesis_service.dtos.request.BulkDecideSupervisorAssignmentByIdsRequest;
-import vn.fit.iuh.thesis_service.dtos.request.SupervisorAssignmentRequest;
+import vn.fit.iuh.thesis_service.dtos.request.SupervisorAssignmentCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.request.SupervisorAssignmentUpdateRequest;
 import vn.fit.iuh.thesis_service.dtos.response.SupervisorAssignmentInfoResponse;
 import vn.fit.iuh.thesis_service.dtos.response.SupervisorAssignmentResponse;
@@ -34,7 +33,7 @@ public class SupervisorAssignmentController {
     private final SupervisorAssignmentService supervisorAssignmentService;
 
     @PostMapping
-    public ResponseEntity<SupervisorAssignmentResponse> create(@Valid @RequestBody SupervisorAssignmentRequest request) {
+    public ResponseEntity<SupervisorAssignmentResponse> create(@Valid @RequestBody SupervisorAssignmentCreateRequest request) {
         log.info("Creating new supervisor assignment for student: {}", request.getStudentId());
         return ResponseEntity.ok(supervisorAssignmentService.create(request));
     }
@@ -109,6 +108,13 @@ public class SupervisorAssignmentController {
         return ResponseEntity.ok(
                 supervisorAssignmentService.findByRegistrationPeriod(registrationPeriodId, page, size)
         );
+    }
+
+    @PutMapping("/{id}/decide-and-update")
+    public ResponseEntity<Boolean> decideAndUpdateStatus(
+            @PathVariable("id") String assignmentId, @RequestBody SupervisorAssignmentUpdateRequest updateRequest) {
+        boolean result = supervisorAssignmentService.decideAndUpdateStatus(assignmentId, updateRequest);
+        return ResponseEntity.ok(result);
     }
 
 }

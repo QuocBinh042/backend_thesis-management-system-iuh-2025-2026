@@ -59,8 +59,10 @@ public class ResAccountDTO {
     private List<AcademicDegree> degrees;
     private boolean isInternal;
     private boolean isApproved;
-    private int currentStudentCount;
-    private List<String> currentStudentIds;
+    private List<String> masterStudentIds;
+    private List<String> doctoralStudentIds;
+    private Double masterStudentCount;
+    private Double doctoralStudentCount;
    
 
 }

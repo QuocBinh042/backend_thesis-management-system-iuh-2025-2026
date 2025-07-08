@@ -23,16 +23,24 @@ import vn.fit.iuh.thesis_service.dtos.response.*;
 import vn.fit.iuh.thesis_service.exceptions.InstructorFacultyMismatchException;
 import vn.fit.iuh.thesis_service.exceptions.NotFoundException;
 import vn.fit.iuh.thesis_service.exceptions.RegistrationPeriodClosedException;
+import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;
 import vn.fit.iuh.thesis_service.mappers.InstructorRegistrationPeriodMapper;
 import vn.fit.iuh.thesis_service.repositories.FacultyRepository;
 import vn.fit.iuh.thesis_service.repositories.InstructorRegistrationPeriodRepository;
 import vn.fit.iuh.thesis_service.repositories.ProgramRepository;
 import vn.fit.iuh.thesis_service.services.InstructorRegistrationPeriodService;
 import vn.fit.iuh.thesis_service.utils.UserContextUtil;
-import vn.iuh.grpc.CheckUsersExistRequest;
-import vn.iuh.grpc.GetUserByIdRequest;
-import vn.iuh.grpc.GetUserByIdResponse;
-import vn.iuh.grpc.StudentServiceGrpc;
+import vn.iuh.grpc.*;
+import vn.fit.iuh.thesis_service.dtos.response.InstructorSupervisorSummaryResponse;
+import vn.fit.iuh.thesis_service.repositories.SupervisorAssignmentRepository;
+import vn.fit.iuh.thesis_service.domain.SupervisorAssignment;
+import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
+import vn.fit.iuh.thesis_service.domain.Cohort;
+import vn.fit.iuh.thesis_service.repositories.CohortRepository;
+import vn.fit.iuh.thesis_service.repositories.ProgramVersionRepository;
+import vn.fit.iuh.thesis_service.domain.ProgramVersion;
+import org.springframework.beans.factory.annotation.Autowired;
+import vn.fit.iuh.thesis_service.services.PaginationService;
 
 import java.time.Instant;
 import java.util.*;
@@ -59,7 +67,11 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
     private final InstructorRegistrationPeriodMapper instructorRegistrationPeriodMapper;
     @GrpcClient("identity-service")
     private StudentServiceGrpc.StudentServiceBlockingStub studentServiceBlockingStub;
+    private final SupervisorAssignmentRepository supervisorAssignmentRepository;
+    private final CohortRepository cohortRepository;
+    private final ProgramVersionRepository programVersionRepository;
     private final UserContextUtil userContextUtil;
+    private final PaginationService paginationService;
 
     @Override
     public InstructorRegistrationPeriodCreateResponse createInstructorRegistrationPeriodForMaster(InstructorRegistrationPeriodCreateRequest request, @Nullable String facultyId) {
@@ -220,21 +232,6 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
         return response;
     }
 
-//    @Override
-//    public InstructorRegistrationPeriodResponse getLatestActivePeriodByFaculty(@Nullable String facultyId) {
-//        if (facultyId == null || facultyId.isBlank()) {
-//            facultyId = getCurrentUserFacultyId();
-//            if (facultyId == null || facultyId.isBlank()) {
-//                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-//                        "Không xác định được khoa của người dùng hiện tại.");            }
-//        }
-//        Instant now = Instant.now();
-//        return instructorRegistrationPeriodRepository
-//                .findFirstByEnabledTrueAndEndDateAfterAndFacultyIdOrderByStartDateDescCreatedAtDesc(now, facultyId)
-//                .map(instructorRegistrationPeriodMapper::toResponse)
-//                .orElseThrow(() -> new NotFoundException("Không tìm thấy kỳ đăng ký hướng dẫn viên đang hoạt động cho khoa đã chỉ định."));
-//    }
-
     @Override
     public InstructorAssignmentPeriodResponse getLatestActivePeriodByFaculty(@Nullable String facultyId) {
         // Ưu tiên facultyId truyền vào, nếu null/blank thì lấy từ context
@@ -385,5 +382,43 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
         return response;
     }
 
+    @Override
+    public PaginationResponse<InstructorSupervisorSummaryResponse> getSupervisorsWithStudentCountsByPeriod(String periodId, int page, int pageSize) {
+        InstructorRegistrationPeriod period = instructorRegistrationPeriodRepository.findById(periodId)
+                .orElseThrow(() -> new NotFoundException("Không tìm thấy đợt đăng ký giảng viên với id: " + periodId));
+        List<String> instructorIds = period.getInstructorIds();
+        PaginationResponse<String> pagedIds = paginationService.paginate(instructorIds, page, pageSize);
+        List<InstructorSupervisorSummaryResponse> items = pagedIds.getItems().stream().map(instrId -> {
+            var userResponse = studentServiceBlockingStub.fetcherUserById(
+                FetcherUserByIdRequest.newBuilder().setId(instrId).build()
+            );
+            List<String> degrees = userResponse.getDegreesList().stream().toList();
+
+            String facultyName = facultyRepository.findById(userResponse.getFacultyId())
+                    .map(Faculty::getName)
+                    .orElse("Unknown Faculty");
+
+            return InstructorSupervisorSummaryResponse.builder()
+                    .id(userResponse.getId())
+                    .personCode(userResponse.getUsername())
+                    .fullName(userResponse.getFullName())
+                    .email(userResponse.getEmail())
+                    .organization(userResponse.getOrganization())
+                    .position(userResponse.getPosition())
+                    .degrees(degrees)
+                    .isInternal(userResponse.getIsInternal())
+                    .facultyName(facultyName)
+                    .masterCount(userResponse.getMasterStudentCount())
+                    .doctoralCount(userResponse.getDoctoralStudentCount())
+                    .build();
+        }).toList();
+        return new PaginationResponse<>(
+                items,
+                pagedIds.getTotalElements(),
+                pagedIds.getTotalPages(),
+                pagedIds.getCurrentPage(),
+                pagedIds.getPageSize()
+        );
+    }
 
 }

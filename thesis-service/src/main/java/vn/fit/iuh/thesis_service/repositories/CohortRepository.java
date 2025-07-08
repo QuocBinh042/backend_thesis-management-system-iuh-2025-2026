@@ -22,8 +22,6 @@ public interface CohortRepository extends MongoRepository<Cohort, String> {
 
     Page<Cohort> findByIntakeYear(Integer intakeYear, Pageable pageable);
 
-    Optional<Cohort> findByName(String name);
-
     List<Cohort> findAllByStatusNot(CohortStatus status);
 
     List<Cohort> findCohortByName(String name);

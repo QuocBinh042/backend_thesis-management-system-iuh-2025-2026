@@ -187,16 +187,16 @@ public class CohortServiceImpl implements CohortService {
     }
 
     @Override
-    public CohortFindByNameResponse findByName(CohortFindByNameRequest request) {
-        Optional<Cohort> cohortOptional = cohortRepository.findByName(request.getName());
-        if (cohortOptional.isPresent()) {
-            Cohort cohort = cohortOptional.get();
-            CohortFindByNameResponse response = cohortMapper.toResponseFindByName(cohort);
-            log.info("Found cohort with name: {}, id: {}", response.getName(), response.getId());
-            return response;
-        } else {
+    public List<CohortFindByNameResponse> findByName(CohortFindByNameRequest request) {
+        List<Cohort> cohorts = cohortRepository.findCohortByName(request.getName());
+        if (cohorts.isEmpty()) {
             throw new RuntimeException("Cohort not found with name: " + request.getName());
         }
+        List<CohortFindByNameResponse> responses = cohorts.stream()
+                .map(cohortMapper::toResponseFindByName)
+                .toList();
+        log.info("Found {} cohorts with name: {}", responses.size(), request.getName());
+        return responses;
     }
 
 

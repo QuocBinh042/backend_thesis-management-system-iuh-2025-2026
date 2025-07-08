@@ -54,7 +54,7 @@ public class CohortInitializer {
                         .build(),
 
                 Cohort.builder()
-                        .name("2022-2024-Research")
+                        .name("2022-2024")
                         .intakeYear(2022)
                         .graduationYear(2024)
                         .status(CohortStatus.IN_PROGRESS)

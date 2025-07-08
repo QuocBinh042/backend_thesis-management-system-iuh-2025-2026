@@ -41,4 +41,6 @@ public interface InstructorRegistrationPeriodService {
     InstructorAssignmentPeriodResponse getLatestActivePeriodByFaculty(@Nullable String facultyId);
 
     InstructorRegistrationPeriodUpdateResponse updatePeriod(InstructorRegistrationPeriodUpdateRequest request);
+
+    PaginationResponse<InstructorSupervisorSummaryResponse> getSupervisorsWithStudentCountsByPeriod(String periodId, int page, int pageSize);
 }

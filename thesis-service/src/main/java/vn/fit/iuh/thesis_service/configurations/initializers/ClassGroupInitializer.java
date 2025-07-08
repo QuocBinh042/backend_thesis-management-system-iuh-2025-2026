@@ -4,12 +4,16 @@ import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
 import vn.fit.iuh.thesis_service.domain.ClassGroup;
+import vn.fit.iuh.thesis_service.domain.Cohort;
 import vn.fit.iuh.thesis_service.domain.Faculty;
+import vn.fit.iuh.thesis_service.domain.ProgramVersion;
 import vn.fit.iuh.thesis_service.repositories.ClassGroupRepository;
 import vn.fit.iuh.thesis_service.repositories.CohortRepository;
 import vn.fit.iuh.thesis_service.repositories.FacultyRepository;
 import vn.fit.iuh.thesis_service.repositories.MajorRepository;
+import vn.fit.iuh.thesis_service.repositories.ProgramVersionRepository;
 
 import java.util.List;
 import java.util.Map;
@@ -24,6 +28,7 @@ public class ClassGroupInitializer {
     private final CohortRepository cohortRepository;
     private final MajorRepository majorRepository;
     private final FacultyRepository facultyRepository;
+    private final ProgramVersionRepository programVersionRepository;
 
     public void initClassGroups() {
         if (classGroupRepository.count() > 0) {
@@ -36,9 +41,9 @@ public class ClassGroupInitializer {
         Map<String, String> facultyCodeToId = facultyRepository.findAll().stream()
                 .collect(Collectors.toMap(Faculty::getCode, Faculty::getId));
 
-        String cohortAppId = getCohortIdByName("2022-2024");
-        String cohortResId = getCohortIdByName("2022-2024");
-        String cohortDocId = getCohortIdByName("2025-2029");
+        String cohortAppId = getCohortIdByName("2022-2024", MasterTrack.APPLICATION);
+        String cohortResId = getCohortIdByName("2022-2024", MasterTrack.RESEARCH);
+        String cohortDocId = getCohortIdByName("2025-2029", null);
 
         log.info("Thạc sĩ cohortId = {}, Tiến sĩ cohortId = {}", cohortAppId, cohortDocId);
         List<ClassGroup> groups = List.of(
@@ -313,11 +318,22 @@ public class ClassGroupInitializer {
         log.info("Initialized {} class groups", groups.size());
     }
 
-    private String getCohortIdByName(String name) {
-        log.info("getCohortIdByName {} ", name);
-        return cohortRepository.findByName(name)
-                .map(c -> c.getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy cohort với tên: " + name));
+    private String getCohortIdByName(String name, MasterTrack track) {
+        log.info("getCohortIdByName {} track={}", name, track);
+        List<Cohort> cohorts = cohortRepository.findCohortByName(name);
+        if (cohorts == null || cohorts.isEmpty()) {
+            throw new IllegalStateException("Không tìm thấy cohort với tên: " + name);
+        }
+        for (Cohort cohort : cohorts) {
+            var programVersionOpt = programVersionRepository.findById(cohort.getProgramVersionId());
+            if (programVersionOpt.isPresent()) {
+                ProgramVersion pv = programVersionOpt.get();
+                if ((track == null && pv.getTrack() == null) || (track != null && track.equals(pv.getTrack()))) {
+                    return cohort.getId();
+                }
+            }
+        }
+        throw new IllegalStateException("Không tìm thấy cohort với tên: " + name + " và track: " + track);
     }
 
     private String getMajorIdByCodeAndFaculty(String code, String facultyId) {
@@ -325,7 +341,6 @@ public class ClassGroupInitializer {
         if (majors == null || majors.isEmpty())
             throw new IllegalStateException("Không tìm thấy major với code: " + code);
         if (majors.size() == 1) return majors.get(0).getId();
-        // Nếu có nhiều hơn 1 major, lọc theo facultyId
         return majors.stream()
                 .filter(m -> m.getFacultyId().equals(facultyId))
                 .findFirst()

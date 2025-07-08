@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import vn.fit.iuh.thesis_service.repositories.*;
+import vn.fit.iuh.thesis_service.repositories.SupervisorConstraintRepository;
 
 @Slf4j
 @Component
@@ -21,9 +22,11 @@ public class DataInitializer {
     private final ClassGroupInitializer classGroupInitializer;
     private final TopicInitializer topicInitializer;
     private final SupervisorConstraintInitializer supervisorConstraintInitializer;
+    private final SupervisorConstraintRepository supervisorConstraintRepository;
 
     @PostConstruct
     public void init() {
+
         if (programRepository.count() > 0) {
             log.info("Dữ liệu đã được khởi tạo");
             return;
@@ -52,6 +55,15 @@ public class DataInitializer {
             log.info("Khởi tạo SupervisorConstraint...");
             var supervisorConstraintMaster = supervisorConstraintInitializer.initMasterSupervisorConstraint();
             var supervisorConstraintDoctoral = supervisorConstraintInitializer.initDoctoralSupervisorConstraint();
+            // Lưu vào database nếu chưa có
+            if (supervisorConstraintRepository.count() == 0) {
+                supervisorConstraintMaster = supervisorConstraintRepository.save(supervisorConstraintMaster);
+                supervisorConstraintDoctoral = supervisorConstraintRepository.save(supervisorConstraintDoctoral);
+            } else {
+                // Nếu đã có, lấy lại bản ghi đầu tiên cho mỗi loại (giả sử chỉ có 1 bản ghi cho mỗi loại)
+                supervisorConstraintMaster = supervisorConstraintRepository.findAll().stream().findFirst().orElse(supervisorConstraintMaster);
+                supervisorConstraintDoctoral = supervisorConstraintRepository.findAll().stream().skip(1).findFirst().orElse(supervisorConstraintDoctoral);
+            }
 
             // Phase 3: Khởi tạo chương trình đào tạo
             log.info("=== Phase 3: Khởi tạo chương trình đào tạo ===");

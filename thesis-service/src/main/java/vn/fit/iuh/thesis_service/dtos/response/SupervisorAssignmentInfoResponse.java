@@ -19,6 +19,7 @@ import java.util.List;
  */
 @Getter
 @Setter
+@Builder
 @AllArgsConstructor
 @NoArgsConstructor
 public class SupervisorAssignmentInfoResponse {
@@ -61,6 +62,8 @@ public class SupervisorAssignmentInfoResponse {
         private List<String> degrees;
         private Boolean isInternal;
         private String facultyName;
+        private double masterCount;
+        private double doctoralCount;
     }
 
     private List<HistoryInfo> histories;

@@ -95,8 +95,8 @@ public class User extends Auditable {
     private Boolean isInternal;
     @Field(name = "is_approved")
     private Boolean isApproved;
-    @Field(name = "current_student_count")
-    private Integer currentStudentCount;
-    @Field(name = "current_student_ids")
-    private List<String> currentStudentIds;
+    @Field(name = "master_student_count")
+    private Double masterStudentCount;
+    @Field(name = "doctoral_student_count")
+    private Double doctoralStudentCount;
 }

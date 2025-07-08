@@ -10,6 +10,8 @@ import vn.iuh.grpc.CohortRequest;
 import vn.iuh.grpc.CohortResponse;
 import vn.iuh.grpc.CohortServiceGrpc;
 
+import java.util.List;
+
 /**
  * @author IUH Software Development Team
  * @version 1.0
@@ -32,13 +34,15 @@ public class CohortGrpcServer extends CohortServiceGrpc.CohortServiceImplBase {
                 .build();
 
         try {
-            CohortFindByNameResponse cohortResponse = cohortService.findByName(cohortFindByNameRequest);
-            CohortResponse.Builder responseBuilder = CohortResponse.newBuilder()
-                    .setId(cohortResponse.getId())
-                    .setName(cohortResponse.getName())
-                    .setIntakeYear(cohortResponse.getIntakeYear())
-                    .setGraduationYear(cohortResponse.getGraduationYear());
-            responseObserver.onNext(responseBuilder.build());
+            List<CohortFindByNameResponse> cohortResponses = cohortService.findByName(cohortFindByNameRequest);
+            for (CohortFindByNameResponse cohortResponse : cohortResponses) {
+                CohortResponse.Builder responseBuilder = CohortResponse.newBuilder()
+                        .setId(cohortResponse.getId())
+                        .setName(cohortResponse.getName())
+                        .setIntakeYear(cohortResponse.getIntakeYear())
+                        .setGraduationYear(cohortResponse.getGraduationYear());
+                responseObserver.onNext(responseBuilder.build());
+            }
             responseObserver.onCompleted();
         } catch (RuntimeException e) {
             responseObserver.onError(io.grpc.Status.NOT_FOUND
