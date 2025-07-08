@@ -13,6 +13,7 @@ import vn.fit.iuh.thesis_service.constants.AppConstants;
 import vn.fit.iuh.thesis_service.dtos.request.RegistrationPeriodTopicCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.RegistrationPeriodTopicCreateResponse;
+import vn.fit.iuh.thesis_service.dtos.response.RegistrationPeriodTopicsGetUserByFacultyResponse;
 import vn.fit.iuh.thesis_service.dtos.response.RegistrationPeriodTopicsResponse;
 import vn.fit.iuh.thesis_service.services.RegistrationPeriodTopicService;
 import vn.iuh.grpc.FetcherUserByIdRequest;
@@ -77,5 +78,27 @@ public class RegistrationPeriodTopicController {
             facultyId = userResponse.getFacultyId();
         }
         return ResponseEntity.ok(registrationPeriodTopicService.getAllRegistrationPeriodTopics(page, pageSize, sortBy, sortDir, facultyId));
+    }
+
+    //    Get user by faculty ID
+    @GetMapping("/get-by-faculty")
+    public ResponseEntity<RegistrationPeriodTopicsGetUserByFacultyResponse> getRegistrationPeriodTopicsByFacultyId(
+            @AuthenticationPrincipal Jwt principal
+    ) {
+        String sub = principal.getSubject();
+        String facultyId = null;
+        if (sub != null && !sub.isBlank()) {
+            FetcherUserByIdRequest getUserByIdRequest = FetcherUserByIdRequest.newBuilder()
+                    .setId(sub)
+                    .build();
+            FetcherUserByIdResponse userResponse = studentServiceBlockingStub.fetcherUserById(getUserByIdRequest);
+            facultyId = userResponse.getFacultyId();
+        }
+        log.info("Fetching registration period topics for faculty ID: {}", facultyId);
+        RegistrationPeriodTopicsGetUserByFacultyResponse response = registrationPeriodTopicService.getRegistrationPeriodTopicsByFacultyId(facultyId, sub);
+        if (response == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+        return ResponseEntity.ok(response);
     }
 }

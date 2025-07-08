@@ -5,6 +5,7 @@ import org.mapstruct.Mapper;
 import vn.fit.iuh.thesis_service.domain.RegistrationPeriodTopic;
 import vn.fit.iuh.thesis_service.dtos.request.RegistrationPeriodTopicCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.response.RegistrationPeriodTopicCreateResponse;
+import vn.fit.iuh.thesis_service.dtos.response.RegistrationPeriodTopicsGetUserByFacultyResponse;
 import vn.fit.iuh.thesis_service.dtos.response.RegistrationPeriodTopicsResponse;
 
 /**
@@ -23,5 +24,7 @@ public interface RegistrationPeriodTopicMapper {
     RegistrationPeriodTopicCreateResponse toCreateResponse(RegistrationPeriodTopic entity);
 
     RegistrationPeriodTopicsResponse toDto(RegistrationPeriodTopic entity);
+
+    RegistrationPeriodTopicsGetUserByFacultyResponse toGetUserByFacultyResponse(RegistrationPeriodTopic entity);
 
 }

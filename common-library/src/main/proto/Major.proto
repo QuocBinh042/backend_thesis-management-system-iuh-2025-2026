@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+option java_package = "vn.iuh.grpc";
+option java_multiple_files = true;
+
+service MajorService {
+  rpc findMajorById (MajorByIdRequest) returns (MajorByIdResponse);
+}
+message MajorByIdRequest{
+  string id = 1;
+}
+message MajorByIdResponse {
+  string id = 1;
+  string name = 2;
+  string code = 3;
+}

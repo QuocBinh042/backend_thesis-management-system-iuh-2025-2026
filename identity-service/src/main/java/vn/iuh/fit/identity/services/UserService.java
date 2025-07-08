@@ -69,4 +69,6 @@ public interface UserService {
     Flux<ResCreateAccountDepartmentDTO> createAccountDepartment(
             ReqCreateAccountDepartmentDTO reqCreateAccountDepartmentDTOList
     );
+
+    Mono<ResStudentFindByIdDTO> getStudentById(String id);
 }

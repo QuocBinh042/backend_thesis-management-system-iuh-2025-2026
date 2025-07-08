@@ -4,6 +4,7 @@ package vn.fit.iuh.thesis_service.services;
 import vn.fit.iuh.thesis_service.dtos.request.RegistrationPeriodTopicCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.RegistrationPeriodTopicCreateResponse;
+import vn.fit.iuh.thesis_service.dtos.response.RegistrationPeriodTopicsGetUserByFacultyResponse;
 import vn.fit.iuh.thesis_service.dtos.response.RegistrationPeriodTopicsResponse;
 
 import javax.annotation.Nullable;
@@ -34,4 +35,6 @@ public interface RegistrationPeriodTopicService {
             String sortDir,
             @Nullable String facultyId
     );
+
+    RegistrationPeriodTopicsGetUserByFacultyResponse getRegistrationPeriodTopicsByFacultyId(String facultyId, String sub);
 }

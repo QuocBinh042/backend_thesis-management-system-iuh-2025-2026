@@ -30,6 +30,9 @@ import vn.iuh.fit.identity.mappers.UserMapper;
 import vn.iuh.fit.identity.repositories.RoleRepository;
 import vn.iuh.fit.identity.repositories.UserRepository;
 import vn.iuh.fit.identity.services.UserService;
+import vn.iuh.fit.identity.services.grpc.client.MajorGrpcClientService;
+import vn.iuh.fit.identity.services.grpc.client.ProgramGrpcClientService;
+import vn.iuh.fit.identity.services.grpc.client.ProgramVersionGrpcClientService;
 import vn.iuh.grpc.*;
 
 import java.time.*;
@@ -65,6 +68,9 @@ public class UserServiceImpl implements UserService {
     private ClassGroupServiceGrpc.ClassGroupServiceBlockingStub classGroupServiceStub;
     @GrpcClient("thesis-service")
     private FacultyServiceGrpc.FacultyServiceBlockingStub facultyServiceStub;
+    private final ProgramGrpcClientService programGrpcClientService;
+    private final ProgramVersionGrpcClientService programVersionGrpcClientService;
+    private final MajorGrpcClientService majorGrpcClientService;
 
     @Override
     public Mono<User> getUserByUsernameReactive(String username) {
@@ -629,5 +635,48 @@ public class UserServiceImpl implements UserService {
                             });
                 });
     }
+
+    @Override
+    public Mono<ResStudentFindByIdDTO> getStudentById(String id) {
+        return userRepository.findById(id)
+                .filter(user -> user.getRoles().contains(Roles.STUDENT.toString()))
+                .switchIfEmpty(Mono.error(new UserNotFoundException("Không tìm thấy sinh viên với ID: " + id)))
+                .flatMap(user -> {
+                    ResStudentFindByIdDTO dto = userMapper.toResStudentFindByIdDTO(user);
+
+                    if (user.getProgramId() == null && user.getMajorId() == null) {
+                        return Mono.just(dto);
+                    }
+
+                    Mono<ProgramByIdResponse> programMono = programVersionGrpcClientService
+                            .findProgramVersionById(user.getProgramId())
+                            .flatMap(programVersionResponse ->
+                                    programGrpcClientService.findProgramById(programVersionResponse.getProgramId())
+                            );
+
+                    Mono<MajorByIdResponse> majorMono = (user.getMajorId() != null)
+                            ? majorGrpcClientService.findMajorById(user.getMajorId())
+                            : Mono.empty();
+
+                    return Mono.zip(programMono, majorMono)
+                            .map(tuple -> {
+                                ProgramByIdResponse program = tuple.getT1();
+                                MajorByIdResponse major = tuple.getT2();
+
+                                dto.setProgramId(program.getId());
+                                dto.setProgramName(program.getName());
+                                dto.setDescriptionProgram(program.getDescription());
+
+                                if (major != null) {
+                                    dto.setMajorId(major.getId());
+                                    dto.setMajorName(major.getName());
+                                    dto.setMajorCode(major.getCode());
+                                }
+
+                                return dto;
+                            });
+                });
+    }
+
 
 }

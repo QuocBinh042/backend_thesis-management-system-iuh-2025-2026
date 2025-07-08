@@ -223,4 +223,12 @@ public class UserHandler {
                 .flatMap(results -> ServerResponse.ok().bodyValue(results))
                 .switchIfEmpty(ServerResponse.badRequest().build());
     }
+
+
+    public Mono<ServerResponse> getStudentById(ServerRequest request) {
+        String studentId = request.pathVariable("id");
+        return userService.getStudentById(studentId)
+                .flatMap(student -> ServerResponse.ok().bodyValue(student))
+                .switchIfEmpty(ServerResponse.status(HttpStatus.NOT_FOUND).build());
+    }
 }

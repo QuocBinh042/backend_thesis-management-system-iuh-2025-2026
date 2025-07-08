@@ -8,6 +8,7 @@ import vn.fit.iuh.thesis_service.constants.enums.TopicStatus;
 
 import java.time.LocalDate;
 import java.util.List;
+
 /**
  * @author IUH Software Development Team
  * @version 1.0
@@ -23,19 +24,17 @@ import java.util.List;
 @Getter
 @Setter
 @Builder
-public class Topic extends Auditable{
+public class Topic extends Auditable {
     @Id
     private String id;
-
-    private String code;
 
     @Field(name = "student_id")
     private String studentId;
 
-    private String title;
+    @Field(name = "faculty_id")
+    private String facultyId;
 
-    @Field(name = "title_en")
-    private String titleEn;
+    private String title;
 
     private String description;
 
@@ -46,8 +45,5 @@ public class Topic extends Auditable{
 
     @Field(name = "approved_at")
     private LocalDate approvedAt;
-    
-    @Field(name = "rejection_reason")
-    private String rejectionReason;
 
 }

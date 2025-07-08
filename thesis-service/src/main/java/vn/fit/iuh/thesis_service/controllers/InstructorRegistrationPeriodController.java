@@ -143,4 +143,7 @@ public class InstructorRegistrationPeriodController {
         InstructorRegistrationPeriodUpdateResponse response = instructorRegistrationPeriodService.updatePeriod(request);
         return ResponseEntity.ok(response);
     }
+
+
+//    @GetMapping()
 }
