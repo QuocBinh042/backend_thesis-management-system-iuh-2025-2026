@@ -8,6 +8,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.fit.iuh.thesis_service.constants.enums.*;
+import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
 import vn.fit.iuh.thesis_service.domain.SupervisorAssignment;
 import vn.fit.iuh.thesis_service.domain.value.AssignmentHistory;
 import vn.fit.iuh.thesis_service.dtos.request.BulkDecideSupervisorAssignmentByIdsRequest;
@@ -358,7 +359,7 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
         }
 
         var programVersion = programVersionOpt.get();
-        log.info("[PRE-APPROVE] Đã lấy programVersion: id={}, name={}, degreeLevel={}, supervisorConstraintId={}", programVersion.getId(), programVersion.getName(), programVersion.getDegreeLevel(), programVersion.getSupervisorConstraintId());
+        log.info("[PRE-APPROVE] Đã lấy programVersion: id={}, name={}, degreeLevel={}, supervisorConstraintId={}, SupervisorAssignmentRule={}", programVersion.getId(), programVersion.getName(), programVersion.getDegreeLevel(), programVersion.getSupervisorConstraintId(), programVersion.getSupervisorAssignmentRule().getAllowExternalSupervisors());
 
         var supervisorConstraint = supervisorConstraintService.findById(programVersion.getSupervisorConstraintId());
         if (supervisorConstraint == null
