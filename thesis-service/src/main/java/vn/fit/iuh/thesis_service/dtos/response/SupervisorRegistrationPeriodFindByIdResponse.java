@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * @author IUH Software Development Team
  * @version 1.0
- * @file InstructorRegistrationPeriodFindByIdResponse.java
+ * @file SupervisorRegistrationPeriodFindByIdResponse.java
  * @date 6/28/2025 2:29 AM
  * @project Thesis Management System
  * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
@@ -23,7 +23,7 @@ import java.util.List;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-public class InstructorRegistrationPeriodFindByIdResponse {
+public class SupervisorRegistrationPeriodFindByIdResponse {
     private String id;
     private String registrationName;
     private Instant startDate;
@@ -57,4 +57,4 @@ public class InstructorRegistrationPeriodFindByIdResponse {
         private String facultyCode;
     }
 
-}
+} 

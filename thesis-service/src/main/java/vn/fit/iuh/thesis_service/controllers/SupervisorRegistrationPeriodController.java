@@ -12,11 +12,11 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 import vn.fit.iuh.thesis_service.constants.AppConstants;
 import vn.fit.iuh.thesis_service.dtos.request.InstructorAppendInstructorsToPeriodRequest;
-import vn.fit.iuh.thesis_service.dtos.request.InstructorRegistrationPeriodCreateRequest;
-import vn.fit.iuh.thesis_service.dtos.request.InstructorRegistrationPeriodUpdateRequest;
+import vn.fit.iuh.thesis_service.dtos.request.SupervisorRegistrationPeriodCreateRequest;
+import vn.fit.iuh.thesis_service.dtos.request.SupervisorRegistrationPeriodUpdateRequest;
 import vn.fit.iuh.thesis_service.dtos.request.InstructorRemoveInstructorsToPeriodRequest;
 import vn.fit.iuh.thesis_service.dtos.response.*;
-import vn.fit.iuh.thesis_service.services.InstructorRegistrationPeriodService;
+import vn.fit.iuh.thesis_service.services.SupervisorRegistrationPeriodService;
 import vn.iuh.grpc.FetcherUserByIdRequest;
 import vn.iuh.grpc.FetcherUserByIdResponse;
 import vn.iuh.grpc.StudentServiceGrpc;
@@ -24,7 +24,7 @@ import vn.iuh.grpc.StudentServiceGrpc;
 /**
  * @author IUH Software Development Team
  * @version 1.0
- * @file InstructorRegistrationPeriodController.java
+ * @file SupervisorRegistrationPeriodController.java
  * @date 6/27/2025 4:57 PM
  * @project Thesis Management System
  * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
@@ -35,8 +35,8 @@ import vn.iuh.grpc.StudentServiceGrpc;
 @RestController
 @RequestMapping("/instructor-registration-periods")
 @RequiredArgsConstructor
-public class InstructorRegistrationPeriodController {
-    private final InstructorRegistrationPeriodService instructorRegistrationPeriodService;
+public class SupervisorRegistrationPeriodController {
+    private final SupervisorRegistrationPeriodService instructorRegistrationPeriodService;
     @GrpcClient("identity-service")
     private StudentServiceGrpc.StudentServiceBlockingStub studentServiceBlockingStub;
 
@@ -48,7 +48,7 @@ public class InstructorRegistrationPeriodController {
 
 
     @GetMapping
-    public ResponseEntity<PaginationResponse<InstructorRegistrationPeriodResponse>> findAll(
+    public ResponseEntity<PaginationResponse<SupervisorRegistrationPeriodResponse>> findAll(
             @AuthenticationPrincipal Jwt principal,
             @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
             @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize,
@@ -72,9 +72,9 @@ public class InstructorRegistrationPeriodController {
     }
 
     @PostMapping
-    public ResponseEntity<InstructorRegistrationPeriodCreateResponse> createInstructorRegistrationPeriodForMaster(
+    public ResponseEntity<SupervisorRegistrationPeriodCreateResponse> createInstructorRegistrationPeriodForMaster(
             @AuthenticationPrincipal Jwt principal,
-            @RequestBody InstructorRegistrationPeriodCreateRequest request) {
+            @RequestBody SupervisorRegistrationPeriodCreateRequest request) {
 
         String sub = principal.getSubject();
         String facultyId = null;
@@ -89,7 +89,7 @@ public class InstructorRegistrationPeriodController {
             facultyId = userResponse.getFacultyId();
         }
 
-        InstructorRegistrationPeriodCreateResponse response = instructorRegistrationPeriodService
+        SupervisorRegistrationPeriodCreateResponse response = instructorRegistrationPeriodService
                 .createInstructorRegistrationPeriodForMaster(request, facultyId);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
@@ -97,19 +97,19 @@ public class InstructorRegistrationPeriodController {
 
 
     @GetMapping("/{id}")
-    public ResponseEntity<InstructorRegistrationPeriodFindByIdResponse> findById(@PathVariable String id,
+    public ResponseEntity<SupervisorRegistrationPeriodFindByIdResponse> findById(@PathVariable String id,
                                                                                  @RequestParam(defaultValue = "1") int page,
                                                                                  @RequestParam(defaultValue = "10") int size) {
-        InstructorRegistrationPeriodFindByIdResponse response = instructorRegistrationPeriodService.findById(id, page, size);
+        SupervisorRegistrationPeriodFindByIdResponse response = instructorRegistrationPeriodService.findById(id, page, size);
         return ResponseEntity.ok(response);
     }
 
 
     @PostMapping("/appendInstructorsToPeriod")
-    public ResponseEntity<InstructorRegistrationPeriodCreateResponse> appendInstructorsToPeriod(
+    public ResponseEntity<SupervisorRegistrationPeriodCreateResponse> appendInstructorsToPeriod(
             @RequestBody InstructorAppendInstructorsToPeriodRequest request) {
         log.info("ID: {}", request.getId());
-        InstructorRegistrationPeriodCreateResponse response = instructorRegistrationPeriodService
+        SupervisorRegistrationPeriodCreateResponse response = instructorRegistrationPeriodService
                 .appendInstructorsToPeriod(request);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
@@ -129,11 +129,11 @@ public class InstructorRegistrationPeriodController {
     }
 
     @PutMapping()
-    public ResponseEntity<InstructorRegistrationPeriodUpdateResponse> updatePeriod(
+    public ResponseEntity<SupervisorRegistrationPeriodUpdateResponse> updatePeriod(
             @Valid
-            @RequestBody InstructorRegistrationPeriodUpdateRequest request) {
+            @RequestBody SupervisorRegistrationPeriodUpdateRequest request) {
         log.info("Updating period with ID: {}", request.getId());
-        InstructorRegistrationPeriodUpdateResponse response = instructorRegistrationPeriodService.updatePeriod(request);
+        SupervisorRegistrationPeriodUpdateResponse response = instructorRegistrationPeriodService.updatePeriod(request);
         return ResponseEntity.ok(response);
     }
 
@@ -150,4 +150,4 @@ public class InstructorRegistrationPeriodController {
                 instructorRegistrationPeriodService.getSupervisorsWithStudentCountsByPeriod(periodId, page, size)
         );
     }
-}
+} 

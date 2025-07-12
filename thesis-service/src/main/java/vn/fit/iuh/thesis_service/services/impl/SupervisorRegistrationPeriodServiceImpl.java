@@ -1,4 +1,4 @@
-package vn.fit.iuh.thesis_service.services.impl;
+ package vn.fit.iuh.thesis_service.services.impl;
 
 import com.mongodb.lang.Nullable;
 import lombok.RequiredArgsConstructor;
@@ -13,12 +13,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import vn.fit.iuh.thesis_service.constants.enums.AcademicDegree;
 import vn.fit.iuh.thesis_service.domain.Faculty;
-import vn.fit.iuh.thesis_service.domain.InstructorRegistrationPeriod;
+import vn.fit.iuh.thesis_service.domain.SupervisorRegistrationPeriod;
 import vn.fit.iuh.thesis_service.domain.Program;
 import vn.fit.iuh.thesis_service.domain.RegistrationPeriodTopic;
 import vn.fit.iuh.thesis_service.dtos.request.InstructorAppendInstructorsToPeriodRequest;
-import vn.fit.iuh.thesis_service.dtos.request.InstructorRegistrationPeriodCreateRequest;
-import vn.fit.iuh.thesis_service.dtos.request.InstructorRegistrationPeriodUpdateRequest;
+import vn.fit.iuh.thesis_service.dtos.request.SupervisorRegistrationPeriodCreateRequest;
+import vn.fit.iuh.thesis_service.dtos.request.SupervisorRegistrationPeriodUpdateRequest;
 import vn.fit.iuh.thesis_service.dtos.request.InstructorRemoveInstructorsToPeriodRequest;
 import vn.fit.iuh.thesis_service.dtos.response.*;
 import vn.fit.iuh.thesis_service.exceptions.ConflictException;
@@ -26,11 +26,11 @@ import vn.fit.iuh.thesis_service.exceptions.InstructorFacultyMismatchException;
 import vn.fit.iuh.thesis_service.exceptions.NotFoundException;
 import vn.fit.iuh.thesis_service.exceptions.RegistrationPeriodClosedException;
 import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;
-import vn.fit.iuh.thesis_service.mappers.InstructorRegistrationPeriodMapper;
+import vn.fit.iuh.thesis_service.mappers.SupervisorRegistrationPeriodMapper;
 import vn.fit.iuh.thesis_service.repositories.FacultyRepository;
-import vn.fit.iuh.thesis_service.repositories.InstructorRegistrationPeriodRepository;
+import vn.fit.iuh.thesis_service.repositories.SupervisorRegistrationPeriodRepository;
 import vn.fit.iuh.thesis_service.repositories.ProgramRepository;
-import vn.fit.iuh.thesis_service.services.InstructorRegistrationPeriodService;
+import vn.fit.iuh.thesis_service.services.SupervisorRegistrationPeriodService;
 import vn.fit.iuh.thesis_service.utils.UserContextUtil;
 import vn.iuh.grpc.*;
 import vn.fit.iuh.thesis_service.dtos.response.InstructorSupervisorSummaryResponse;
@@ -52,7 +52,7 @@ import java.util.stream.Collectors;
 /**
  * @author IUH Software Development Team
  * @version 1.0
- * @file InstructorRegistrationPeriodServiceImpl.java
+ * @file SupervisorRegistrationPeriodServiceImpl.java
  * @date 6/27/2025 5:16 PM
  * @project Thesis Management System
  * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
@@ -62,11 +62,11 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 @Log4j2
-public class InstructorRegistrationPeriodServiceImpl implements InstructorRegistrationPeriodService {
-    private final InstructorRegistrationPeriodRepository instructorRegistrationPeriodRepository;
+public class SupervisorRegistrationPeriodServiceImpl implements SupervisorRegistrationPeriodService {
+    private final SupervisorRegistrationPeriodRepository instructorRegistrationPeriodRepository;
     private final ProgramRepository programRepository;
     private final FacultyRepository facultyRepository;
-    private final InstructorRegistrationPeriodMapper instructorRegistrationPeriodMapper;
+    private final SupervisorRegistrationPeriodMapper instructorRegistrationPeriodMapper;
     @GrpcClient("identity-service")
     private StudentServiceGrpc.StudentServiceBlockingStub studentServiceBlockingStub;
     private final SupervisorAssignmentRepository supervisorAssignmentRepository;
@@ -76,7 +76,7 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
     private final PaginationService paginationService;
 
     @Override
-    public InstructorRegistrationPeriodCreateResponse createInstructorRegistrationPeriodForMaster(InstructorRegistrationPeriodCreateRequest request, @Nullable String facultyIdFromUser) {
+    public SupervisorRegistrationPeriodCreateResponse createInstructorRegistrationPeriodForMaster(SupervisorRegistrationPeriodCreateRequest request, @Nullable String facultyIdFromUser) {
         log.info("Creating instructor registration period for master with request: {}", request);
         String facultyId = Optional.ofNullable(facultyIdFromUser)
                 .filter(id -> !id.isBlank())
@@ -118,28 +118,28 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
         Instant startDate = request.getRegistrationPeriod().getStartDate();
         Instant endDate = request.getRegistrationPeriod().getEndDate();
 
-        List<InstructorRegistrationPeriod> existingPeriods = instructorRegistrationPeriodRepository.findByTimeOverlap(startDate, endDate, facultyId);
+        List<SupervisorRegistrationPeriod> existingPeriods = instructorRegistrationPeriodRepository.findByTimeOverlap(startDate, endDate, facultyId);
 
         log.info("existingPeriods: {}", existingPeriods);
         if (!existingPeriods.isEmpty()) {
             throw new ConflictException("Đã có đợt đăng ký trong khoảng thời gian này.");
         }
 
-        InstructorRegistrationPeriod entity = instructorRegistrationPeriodMapper.toEntity(request);
+        SupervisorRegistrationPeriod entity = instructorRegistrationPeriodMapper.toEntity(request);
         entity.setEnabled(true);
         entity.setStartDate(request.getRegistrationPeriod().getStartDate());
         entity.setEndDate(request.getRegistrationPeriod().getEndDate());
         entity.setFacultyId(facultyId);
-        InstructorRegistrationPeriod saved = instructorRegistrationPeriodRepository.save(entity);
+        SupervisorRegistrationPeriod saved = instructorRegistrationPeriodRepository.save(entity);
         return instructorRegistrationPeriodMapper.toResponseCreate(saved);
     }
 
     @Override
-    public PaginationResponse<InstructorRegistrationPeriodResponse> findAll(int page, int pageSize, String sortBy, String sortDir, @Nullable String facultyId) {
+    public PaginationResponse<SupervisorRegistrationPeriodResponse> findAll(int page, int pageSize, String sortBy, String sortDir, @Nullable String facultyId) {
         Sort.Direction direction = "desc".equalsIgnoreCase(sortDir) ? Sort.Direction.DESC : Sort.Direction.ASC;
         Pageable pageable = PageRequest.of(page - 1, pageSize, Sort.by(direction, sortBy));
 
-        Page<InstructorRegistrationPeriod> result;
+        Page<SupervisorRegistrationPeriod> result;
 
         if (facultyId != null && !facultyId.isBlank()) {
             result = instructorRegistrationPeriodRepository.findAllByFacultyId(facultyId, pageable);
@@ -149,7 +149,7 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
 
         Set<String> facultyIds = result.getContent()
                 .stream()
-                .map(InstructorRegistrationPeriod::getFacultyId)
+                .map(SupervisorRegistrationPeriod::getFacultyId)
                 .filter(Objects::nonNull)
                 .collect(Collectors.toSet());
 
@@ -157,7 +157,7 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
                 .stream()
                 .collect(Collectors.toMap(Faculty::getId, Function.identity()));
 
-        List<InstructorRegistrationPeriodResponse> data = result.getContent()
+        List<SupervisorRegistrationPeriodResponse> data = result.getContent()
                 .stream()
                 .map(instructorRegistrationPeriodMapper::toResponse)
                 .peek(res -> {
@@ -180,9 +180,9 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
 
 
     @Override
-    public InstructorRegistrationPeriodFindByIdResponse findById(String id, int page, int size) {
+    public SupervisorRegistrationPeriodFindByIdResponse findById(String id, int page, int size) {
         log.info("Finding instructor registration period by ID: {}", id);
-        InstructorRegistrationPeriod entity = instructorRegistrationPeriodRepository.findById(id)
+        SupervisorRegistrationPeriod entity = instructorRegistrationPeriodRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Không tìm thấy kỳ đăng ký giảng viên với ID: " + id));
 
         List<String> programNames = entity.getProgramIds().stream()
@@ -198,7 +198,7 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
         int toIndex = Math.min(fromIndex + size, instructorIds.size());
         List<String> pagedInstructorIds = instructorIds.subList(fromIndex, toIndex);
 
-        List<InstructorRegistrationPeriodFindByIdResponse.InstructorInfo> instructorInfos =
+        List<SupervisorRegistrationPeriodFindByIdResponse.InstructorInfo> instructorInfos =
                 pagedInstructorIds.stream()
                         .map(instrId -> {
                             GetUserByIdResponse userResponse = studentServiceBlockingStub.getUserById(
@@ -207,7 +207,7 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
                             List<AcademicDegree> degrees = userResponse.getDegreesList().stream()
                                     .map(AcademicDegree::valueOf)
                                     .toList();
-                            return new InstructorRegistrationPeriodFindByIdResponse.InstructorInfo(
+                            return new SupervisorRegistrationPeriodFindByIdResponse.InstructorInfo(
                                     userResponse.getId(),
                                     userResponse.getFullName(),
                                     userResponse.getOrganization(),
@@ -220,8 +220,8 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
                         })
                         .toList();
 
-        PaginationResponse<InstructorRegistrationPeriodFindByIdResponse.InstructorInfo> pagination =
-                PaginationResponse.<InstructorRegistrationPeriodFindByIdResponse.InstructorInfo>builder()
+        PaginationResponse<SupervisorRegistrationPeriodFindByIdResponse.InstructorInfo> pagination =
+                PaginationResponse.<SupervisorRegistrationPeriodFindByIdResponse.InstructorInfo>builder()
                         .items(instructorInfos)
                         .currentPage(page)
                         .pageSize(size)
@@ -230,7 +230,7 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
                         .build();
 
 
-        InstructorRegistrationPeriodFindByIdResponse response =
+        SupervisorRegistrationPeriodFindByIdResponse response =
                 instructorRegistrationPeriodMapper.toResponseFindById(entity);
         String facultyId = entity.getFacultyId();
         if (facultyId != null && !facultyId.isBlank()) {
@@ -260,7 +260,7 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
 
         Instant now = Instant.now();
 
-        InstructorRegistrationPeriod entity = instructorRegistrationPeriodRepository
+        SupervisorRegistrationPeriod entity = instructorRegistrationPeriodRepository
                 .findFirstByEnabledTrueAndEndDateAfterAndFacultyIdOrderByStartDateDescCreatedAtDesc(now, effectiveFacultyId)
                 .orElseThrow(() -> new NotFoundException(
                         "Không tìm thấy kỳ đăng ký hướng dẫn viên đang hoạt động cho khoa đã chỉ định."
@@ -296,10 +296,10 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
     }
 
     @Override
-    public InstructorRegistrationPeriodUpdateResponse updatePeriod(InstructorRegistrationPeriodUpdateRequest request) {
+    public SupervisorRegistrationPeriodUpdateResponse updatePeriod(SupervisorRegistrationPeriodUpdateRequest request) {
 
         log.info("Updating instructor registration period with ID: {}", request.getId());
-        InstructorRegistrationPeriod entity = instructorRegistrationPeriodRepository.findById(request.getId())
+        SupervisorRegistrationPeriod entity = instructorRegistrationPeriodRepository.findById(request.getId())
                 .orElseThrow(() -> new NotFoundException("Không tìm thấy kỳ đợt đăng ký nào: " + request.getId()));
         if (!entity.isEnabled()) {
             log.warn("Yêu cầu cập nhật bị từ chối vì đợt đăng ký đã bị đóng.");
@@ -322,16 +322,16 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
         }
         entity.setProgramIds(programs.stream().map(Program::getId).toList());
 
-        InstructorRegistrationPeriod saved = instructorRegistrationPeriodRepository.save(entity);
+        SupervisorRegistrationPeriod saved = instructorRegistrationPeriodRepository.save(entity);
         log.info("Successfully updated instructor registration period with ID: {}", request.getId());
         return instructorRegistrationPeriodMapper.toResponseUpdate(saved);
     }
 
     @Override
-    public InstructorRegistrationPeriodCreateResponse appendInstructorsToPeriod(InstructorAppendInstructorsToPeriodRequest request) {
+    public SupervisorRegistrationPeriodCreateResponse appendInstructorsToPeriod(InstructorAppendInstructorsToPeriodRequest request) {
         log.info("Appending instructors to period with ID: {}", request.getId());
 
-        InstructorRegistrationPeriod entity = instructorRegistrationPeriodRepository.findById(request.getId())
+        SupervisorRegistrationPeriod entity = instructorRegistrationPeriodRepository.findById(request.getId())
                 .orElseThrow(() -> new NotFoundException("Không tìm thấy kỳ đợt đăng ký nào: " + request.getId()));
 
         List<String> userIds = request.getInstructorIds();
@@ -370,7 +370,7 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
         }
 
         entity.getInstructorIds().addAll(userIds);
-        InstructorRegistrationPeriod saved = instructorRegistrationPeriodRepository.save(entity);
+        SupervisorRegistrationPeriod saved = instructorRegistrationPeriodRepository.save(entity);
         log.info("Successfully appended instructors to period with ID: {}", request.getId());
 
         return instructorRegistrationPeriodMapper.toResponseCreate(saved);
@@ -381,12 +381,12 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
     public InstructorAppendInstructorsToPeriodRequest removeInstructorsFromPeriod(InstructorRemoveInstructorsToPeriodRequest request) {
         log.info("Removing instructors from period with ID: {}", request.getId());
 
-        InstructorRegistrationPeriod entity = instructorRegistrationPeriodRepository.findById(request.getId())
+        SupervisorRegistrationPeriod entity = instructorRegistrationPeriodRepository.findById(request.getId())
                 .orElseThrow(() -> new NotFoundException("Không tìm thấy kỳ đợt đăng ký nào: " + request.getId()));
 
         entity.getInstructorIds().remove(request.getInstructorId());
 
-        InstructorRegistrationPeriod saved = instructorRegistrationPeriodRepository.save(entity);
+        SupervisorRegistrationPeriod saved = instructorRegistrationPeriodRepository.save(entity);
 
         log.info("Successfully removed instructors from period with ID: {}", request.getId());
 
@@ -398,7 +398,7 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
 
     @Override
     public PaginationResponse<InstructorSupervisorSummaryResponse> getSupervisorsWithStudentCountsByPeriod(String periodId, int page, int pageSize) {
-        InstructorRegistrationPeriod period = instructorRegistrationPeriodRepository.findById(periodId)
+        SupervisorRegistrationPeriod period = instructorRegistrationPeriodRepository.findById(periodId)
                 .orElseThrow(() -> new NotFoundException("Không tìm thấy đợt đăng ký giảng viên với id: " + periodId));
         List<String> instructorIds = period.getInstructorIds();
         PaginationResponse<String> pagedIds = paginationService.paginate(instructorIds, page, pageSize);
