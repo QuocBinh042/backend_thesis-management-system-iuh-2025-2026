@@ -1,10 +1,10 @@
 package vn.fit.iuh.thesis_service.services;
 
 
-import vn.fit.iuh.thesis_service.dtos.request.InstructorAppendInstructorsToPeriodRequest;
+import vn.fit.iuh.thesis_service.dtos.request.SupervisorAppendInstructorsToPeriodRequest;
 import vn.fit.iuh.thesis_service.dtos.request.SupervisorRegistrationPeriodCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.request.SupervisorRegistrationPeriodUpdateRequest;
-import vn.fit.iuh.thesis_service.dtos.request.InstructorRemoveInstructorsToPeriodRequest;
+import vn.fit.iuh.thesis_service.dtos.request.SupervisorRemoveInstructorsToPeriodRequest;
 import vn.fit.iuh.thesis_service.dtos.response.SupervisorRegistrationPeriodCreateResponse;
 import vn.fit.iuh.thesis_service.dtos.response.SupervisorRegistrationPeriodFindByIdResponse;
 import vn.fit.iuh.thesis_service.dtos.response.SupervisorRegistrationPeriodResponse;
@@ -34,13 +34,13 @@ public interface SupervisorRegistrationPeriodService {
     SupervisorRegistrationPeriodFindByIdResponse findById(String id, int page, int size);
 
     SupervisorRegistrationPeriodCreateResponse appendInstructorsToPeriod(
-            InstructorAppendInstructorsToPeriodRequest request);
+            SupervisorAppendInstructorsToPeriodRequest request);
 
-    InstructorAppendInstructorsToPeriodRequest removeInstructorsFromPeriod(InstructorRemoveInstructorsToPeriodRequest request);
+    SupervisorAppendInstructorsToPeriodRequest removeInstructorsFromPeriod(SupervisorRemoveInstructorsToPeriodRequest request);
 
-    InstructorAssignmentPeriodResponse getLatestActivePeriodByFaculty(@Nullable String facultyId);
+    SupervisorAssignmentPeriodResponse getLatestActivePeriodByFaculty(@Nullable String facultyId);
 
     SupervisorRegistrationPeriodUpdateResponse updatePeriod(SupervisorRegistrationPeriodUpdateRequest request);
 
-    PaginationResponse<InstructorSupervisorSummaryResponse> getSupervisorsWithStudentCountsByPeriod(String periodId, int page, int pageSize);
+    PaginationResponse<SupervisorSummaryResponse> getSupervisorsWithStudentCountsByPeriod(String periodId, int page, int pageSize);
 } 

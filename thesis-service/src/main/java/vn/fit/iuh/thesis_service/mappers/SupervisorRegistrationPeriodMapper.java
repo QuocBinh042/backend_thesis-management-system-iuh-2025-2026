@@ -27,7 +27,7 @@ public interface SupervisorRegistrationPeriodMapper {
 
     SupervisorRegistrationPeriodFindByIdResponse toResponseFindById(SupervisorRegistrationPeriod entity);
 
-    InstructorAssignmentPeriodResponse toAssignmentPeriodResponse(SupervisorRegistrationPeriod entity);
+    SupervisorAssignmentPeriodResponse toAssignmentPeriodResponse(SupervisorRegistrationPeriod entity);
 
     SupervisorRegistrationPeriodUpdateResponse toResponseUpdate(SupervisorRegistrationPeriod entity);
 } 

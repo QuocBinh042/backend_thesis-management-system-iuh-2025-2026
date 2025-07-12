@@ -3,13 +3,11 @@ package vn.fit.iuh.thesis_service.dtos.request;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.util.List;
-
 /**
  * @author IUH Software Development Team
  * @version 1.0
- * @file InstructorRemoveInstructorsToPeriodRequest.java
- * @date 7/1/2025 3:43 AM
+ * @file SupervisorUpdateInstructorsToPeriodRequest.java
+ * @date 7/1/2025 5:26 AM
  * @project Thesis Management System
  * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
  * @since 1.0
@@ -17,7 +15,5 @@ import java.util.List;
 
 @Getter
 @Setter
-public class InstructorRemoveInstructorsToPeriodRequest {
-    private String id;
-    private String instructorId;
-}
+public class SupervisorUpdateInstructorsToPeriodRequest {
+} 
