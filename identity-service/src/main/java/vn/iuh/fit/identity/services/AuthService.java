@@ -1,6 +1,7 @@
 package vn.iuh.fit.identity.services;
 
 
+import org.springframework.security.oauth2.jwt.Jwt;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import vn.iuh.fit.identity.domain.request.ReqSignInDTO;
@@ -23,7 +24,7 @@ import java.time.Instant;
 public interface AuthService {
     Mono<ResSignInDTO> signIn(ReqSignInDTO reqSignInDTO);
 
-    Mono<Boolean> introspect(String token);
+    Mono<Jwt> introspect(String token);
 
     Mono<ResAccountDTO> getAccount(String token);
 

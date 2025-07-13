@@ -2,7 +2,9 @@ package vn.fit.iuh.thesis_service.services;
 
 
 import vn.fit.iuh.thesis_service.dtos.request.TopicRegistrationCreateRequest;
+import vn.fit.iuh.thesis_service.dtos.request.TopicRegistrationUpdateRequest;
 import vn.fit.iuh.thesis_service.dtos.response.TopicRegistrationCreateResponse;
+import vn.fit.iuh.thesis_service.dtos.response.TopicRegistrationUpdateResponse;
 
 import java.util.List;
 
@@ -20,4 +22,6 @@ public interface TopicRegistrationService {
     TopicRegistrationCreateResponse createTopicRegistration(TopicRegistrationCreateRequest request);
 
     List<TopicRegistrationCreateResponse> getTopicRegistrationById(String studentId);
+
+    TopicRegistrationUpdateResponse updateTopicRegistration(TopicRegistrationUpdateRequest request);
 }

@@ -30,6 +30,7 @@ import vn.iuh.fit.identity.mappers.UserMapper;
 import vn.iuh.fit.identity.repositories.RoleRepository;
 import vn.iuh.fit.identity.repositories.UserRepository;
 import vn.iuh.fit.identity.services.UserService;
+import vn.iuh.fit.identity.services.grpc.client.CohortGrpcClientService;
 import vn.iuh.fit.identity.services.grpc.client.MajorGrpcClientService;
 import vn.iuh.fit.identity.services.grpc.client.ProgramGrpcClientService;
 import vn.iuh.fit.identity.services.grpc.client.ProgramVersionGrpcClientService;
@@ -71,6 +72,7 @@ public class UserServiceImpl implements UserService {
     private final ProgramGrpcClientService programGrpcClientService;
     private final ProgramVersionGrpcClientService programVersionGrpcClientService;
     private final MajorGrpcClientService majorGrpcClientService;
+    private final CohortGrpcClientService cohortGrpcClientService;
 
     @Override
     public Mono<User> getUserByUsernameReactive(String username) {
@@ -654,8 +656,11 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public Mono<ResStudentFindByIdDTO> getStudentById(String id) {
+
         return userRepository.findById(id)
-                .filter(user -> user.getRoles().contains(Roles.STUDENT.toString()))
+                .filter(user -> {
+                    return user.getRoles().contains(Roles.STUDENT.toString());
+                })
                 .switchIfEmpty(Mono.error(new UserNotFoundException("Không tìm thấy sinh viên với ID: " + id)))
                 .flatMap(user -> {
                     ResStudentFindByIdDTO dto = userMapper.toResStudentFindByIdDTO(user);
@@ -664,35 +669,44 @@ public class UserServiceImpl implements UserService {
                         return Mono.just(dto);
                     }
 
-                    Mono<ProgramByIdResponse> programMono = programVersionGrpcClientService
-                            .findProgramVersionById(user.getProgramId())
-                            .flatMap(programVersionResponse ->
-                                    programGrpcClientService.findProgramById(programVersionResponse.getProgramId())
-                            );
+                    return cohortGrpcClientService.findCohortById(user.getCohortId())
+                            .switchIfEmpty(Mono.error(new UserNotFoundException("Không tìm thấy khóa học với ID: " + user.getCohortId())))
+                            .flatMap(cohortResponse -> {
+                                CohortFindByIdResponse cohort = CohortFindByIdResponse.newBuilder()
+                                        .setId(cohortResponse.getId())
+                                        .setName(cohortResponse.getName())
+                                        .setIntakeYear(cohortResponse.getIntakeYear())
+                                        .setGraduationYear(cohortResponse.getGraduationYear())
+                                        .setStatus(cohortResponse.getStatus())
+                                        .setProgramVersionId(cohortResponse.getProgramVersionId())
+                                        .build();
 
-                    Mono<MajorByIdResponse> majorMono = (user.getMajorId() != null)
-                            ? majorGrpcClientService.findMajorById(user.getMajorId())
-                            : Mono.empty();
 
-                    return Mono.zip(programMono, majorMono)
-                            .map(tuple -> {
-                                ProgramByIdResponse program = tuple.getT1();
-                                MajorByIdResponse major = tuple.getT2();
+                                return programVersionGrpcClientService.findProgramVersionById(cohort.getProgramVersionId())
+                                        .switchIfEmpty(Mono.error(new UserNotFoundException("Không tìm thấy phiên bản chương trình với ID: " + cohort.getProgramVersionId())))
+                                        .flatMap(programVersionResponse -> {
+                                            Mono<ProgramByIdResponse> programMono = programGrpcClientService.findProgramById(programVersionResponse.getProgramId())
+                                                    .switchIfEmpty(Mono.error(new UserNotFoundException("Không tìm thấy chương trình với ID: " + programVersionResponse.getProgramId())));
 
-                                dto.setProgramId(program.getId());
-                                dto.setProgramName(program.getName());
-                                dto.setDescriptionProgram(program.getDescription());
+                                            Mono<MajorByIdResponse> majorMono = majorGrpcClientService.findMajorById(user.getMajorId())
+                                                    .switchIfEmpty(Mono.error(new UserNotFoundException("Không tìm thấy chuyên ngành với ID: " + user.getMajorId())));
+                                            return Mono.zip(programMono, majorMono)
+                                                    .map(tuple -> {
+                                                        ProgramByIdResponse program = tuple.getT1();
+                                                        MajorByIdResponse major = tuple.getT2();
 
-                                if (major != null) {
-                                    dto.setMajorId(major.getId());
-                                    dto.setMajorName(major.getName());
-                                    dto.setMajorCode(major.getCode());
-                                }
+                                                        dto.setProgramId(program.getId());
+                                                        dto.setProgramName(program.getName());
+                                                        dto.setMajorName(major.getName());
+                                                        dto.setMajorCode(major.getCode());
+                                                        dto.setCohortName(cohort.getName());
 
-                                return dto;
+                                                        return dto;
+                                                    });
+                                        });
+
                             });
                 });
     }
-
 
 }

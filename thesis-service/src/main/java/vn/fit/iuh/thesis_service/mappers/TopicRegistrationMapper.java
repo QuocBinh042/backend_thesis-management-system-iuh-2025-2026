@@ -5,6 +5,7 @@ import org.mapstruct.Mapper;
 import vn.fit.iuh.thesis_service.domain.TopicRegistration;
 import vn.fit.iuh.thesis_service.dtos.request.TopicRegistrationCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.response.TopicRegistrationCreateResponse;
+import vn.fit.iuh.thesis_service.dtos.response.TopicRegistrationUpdateResponse;
 
 /**
  * @author IUH Software Development Team
@@ -22,4 +23,6 @@ public interface TopicRegistrationMapper {
     TopicRegistration toEntity(TopicRegistrationCreateRequest response);
 
     TopicRegistrationCreateResponse toResponse(TopicRegistration entity);
+
+    TopicRegistrationUpdateResponse toUpdateResponse(TopicRegistration entity);
 }

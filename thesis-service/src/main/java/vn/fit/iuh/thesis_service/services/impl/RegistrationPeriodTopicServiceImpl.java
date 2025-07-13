@@ -10,8 +10,10 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import vn.fit.iuh.thesis_service.constants.enums.AcademicDegree;
 import vn.fit.iuh.thesis_service.constants.enums.AssignmentStatus;
+import vn.fit.iuh.thesis_service.constants.enums.TopicStatus;
 import vn.fit.iuh.thesis_service.domain.Program;
 import vn.fit.iuh.thesis_service.domain.RegistrationPeriodTopic;
+import vn.fit.iuh.thesis_service.domain.TopicRegistration;
 import vn.fit.iuh.thesis_service.dtos.request.RegistrationPeriodTopicCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.response.*;
 import vn.fit.iuh.thesis_service.exceptions.ConflictException;
@@ -19,6 +21,7 @@ import vn.fit.iuh.thesis_service.exceptions.NotFoundException;
 import vn.fit.iuh.thesis_service.mappers.RegistrationPeriodTopicMapper;
 import vn.fit.iuh.thesis_service.repositories.ProgramRepository;
 import vn.fit.iuh.thesis_service.repositories.RegistrationPeriodTopicRepository;
+import vn.fit.iuh.thesis_service.repositories.TopicRegistrationRepository;
 import vn.fit.iuh.thesis_service.services.FacultyService;
 import vn.fit.iuh.thesis_service.services.RegistrationPeriodTopicService;
 import vn.fit.iuh.thesis_service.services.SupervisorAssignmentService;
@@ -46,6 +49,7 @@ import java.util.stream.Collectors;
 public class RegistrationPeriodTopicServiceImpl implements RegistrationPeriodTopicService {
     private final RegistrationPeriodTopicRepository registrationPeriodTopicRepository;
     private final ProgramRepository programRepository;
+    private final TopicRegistrationRepository topicRegistrationRepository;
     private final FacultyService facultyService;
     private final SupervisorAssignmentService supervisorAssignmentService;
     private final RegistrationPeriodTopicMapper periodTopicMapper;
@@ -97,7 +101,7 @@ public class RegistrationPeriodTopicServiceImpl implements RegistrationPeriodTop
 
 
     @Override
-    @Scheduled(fixedRate = 3600000)
+    @Scheduled(fixedRate = 10_000)
     public void autoCloseExpiredPeriods() {
         log.info("Scheduler is working at {}", Instant.now());
         Instant now = Instant.now();
@@ -105,12 +109,26 @@ public class RegistrationPeriodTopicServiceImpl implements RegistrationPeriodTop
 
         for (RegistrationPeriodTopic period : activePeriods) {
             if (period.getEndTime().isBefore(now)) {
+                List<TopicRegistration> pendingRegistrations = topicRegistrationRepository
+                        .findAllByRegistrationPeriodId(period.getId())
+                        .stream()
+                        .filter(reg -> reg.getStatus() == TopicStatus.PENDING)
+                        .map(reg -> {
+                            reg.setCurrentStep(3);
+                            reg.setStatus(TopicStatus.PENDING);
+                            return topicRegistrationRepository.save(reg);
+                        })
+                        .toList();
+
                 period.setActive(false);
                 registrationPeriodTopicRepository.save(period);
+
                 log.info("Đã tự động đóng đợt đăng ký: {}", period.getName());
+                log.info("Đã cập nhật {} đăng ký ở trạng thái PENDING sang bước 3.", pendingRegistrations.size());
             }
         }
     }
+
 
     @Override
     public PaginationResponse<RegistrationPeriodTopicsResponse> getAllRegistrationPeriodTopics(int page, int pageSize, String sortBy, String sortDir, @Nullable String facultyId) {

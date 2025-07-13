@@ -27,7 +27,7 @@ import java.util.List;
 @Getter
 @Setter
 @Builder
-public class Topic {
+public class Topic extends Auditable {
     @Id
     private String id;
 
