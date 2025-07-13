@@ -57,6 +57,7 @@ public class ProgramVersion extends Auditable {
     @Field(name = "supervisor_constraint_id")
     private String supervisorConstraintId;
 
+    @Field(name ="supervisor_assignment_rule")
     private SupervisorAssignmentRule supervisorAssignmentRule;
 
     @Field(name = "review_policy")

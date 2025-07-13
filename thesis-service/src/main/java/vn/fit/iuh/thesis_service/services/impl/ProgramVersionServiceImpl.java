@@ -12,6 +12,7 @@ import vn.fit.iuh.thesis_service.mappers.ProgramVersionMapper;
 import vn.fit.iuh.thesis_service.repositories.ProgramVersionRepository;
 import vn.fit.iuh.thesis_service.services.PaginationService;
 import vn.fit.iuh.thesis_service.services.ProgramVersionService;
+import vn.fit.iuh.thesis_service.services.SupervisorConstraintService;
 
 /**
  * @author IUH Software Development Team
@@ -28,6 +29,7 @@ public class ProgramVersionServiceImpl implements ProgramVersionService {
     private final ProgramVersionRepository programVersionRepository;
     private final ProgramVersionMapper programVersionMapper;
     private final PaginationService paginationService;
+    private final SupervisorConstraintService supervisorConstraintService;
 
     @Override
     public ProgramVersionResponse create(ProgramVersionRequest request) {
@@ -59,32 +61,66 @@ public class ProgramVersionServiceImpl implements ProgramVersionService {
 
     @Override
     public ProgramVersionResponse findById(String id) {
-        return programVersionRepository.findById(id)
-                .map(programVersionMapper::toResponse)
+        ProgramVersion programVersion = programVersionRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("ProgramVersion not found"));
+        
+        ProgramVersionResponse response = programVersionMapper.toResponse(programVersion);
+        populateSupervisorConstraint(programVersion, response);
+        
+        return response;
     }
 
     @Override
     public PaginationResponse<ProgramVersionResponse> findAll(int page, int pageSize) {
         Pageable pageable = paginationService.createPageable(page, pageSize);
-        Page<ProgramVersionResponse> programVersionPage = programVersionRepository.findAll(pageable)
-                .map(programVersionMapper::toResponse);
-        return paginationService.paginate(programVersionPage);
+        Page<ProgramVersion> programVersionPage = programVersionRepository.findAll(pageable);
+        
+        Page<ProgramVersionResponse> responsePage = programVersionPage.map(programVersion -> {
+            ProgramVersionResponse response = programVersionMapper.toResponse(programVersion);
+            populateSupervisorConstraint(programVersion, response);
+            return response;
+        });
+        
+        return paginationService.paginate(responsePage);
     }
 
     @Override
     public PaginationResponse<ProgramVersionResponse> findByProgramId(String programId, int page, int pageSize) {
         Pageable pageable = paginationService.createPageable(page, pageSize);
-        Page<ProgramVersionResponse> programVersionPage = programVersionRepository.findByProgramId(programId, pageable)
-                .map(programVersionMapper::toResponse);
-        return paginationService.paginate(programVersionPage);
+        Page<ProgramVersion> programVersionPage = programVersionRepository.findByProgramId(programId, pageable);
+        
+        Page<ProgramVersionResponse> responsePage = programVersionPage.map(programVersion -> {
+            ProgramVersionResponse response = programVersionMapper.toResponse(programVersion);
+            populateSupervisorConstraint(programVersion, response);
+            return response;
+        });
+        
+        return paginationService.paginate(responsePage);
     }
 
     @Override
     public PaginationResponse<ProgramVersionResponse> findActiveVersions(int page, int pageSize) {
         Pageable pageable = paginationService.createPageable(page, pageSize);
-        Page<ProgramVersionResponse> programVersionPage = programVersionRepository.findByActive(true, pageable)
-                .map(programVersionMapper::toResponse);
-        return paginationService.paginate(programVersionPage);
+        Page<ProgramVersion> programVersionPage = programVersionRepository.findByActive(true, pageable);
+        
+        Page<ProgramVersionResponse> responsePage = programVersionPage.map(programVersion -> {
+            ProgramVersionResponse response = programVersionMapper.toResponse(programVersion);
+            populateSupervisorConstraint(programVersion, response);
+            return response;
+        });
+        
+        return paginationService.paginate(responsePage);
+    }
+    
+    /**
+     * Helper method to populate SupervisorConstraint object in ProgramVersionResponse
+     */
+    private void populateSupervisorConstraint(ProgramVersion programVersion, ProgramVersionResponse response) {
+        if (programVersion.getSupervisorConstraintId() != null && !programVersion.getSupervisorConstraintId().isEmpty()) {
+            var supervisorConstraint = supervisorConstraintService.findById(programVersion.getSupervisorConstraintId());
+            if (supervisorConstraint != null) {
+                response.setSupervisorConstraint(supervisorConstraint);
+            }
+        }
     }
 } 

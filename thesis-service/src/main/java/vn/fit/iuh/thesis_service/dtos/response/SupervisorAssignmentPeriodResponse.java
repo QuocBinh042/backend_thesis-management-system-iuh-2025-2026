@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * @author IUH Software Development Team
  * @version 1.0
- * @file InstructorAssignmentPeriodResponse.java
+ * @file SupervisorAssignmentPeriodResponse.java
  * @date 7/1/2025 3:52 PM
  * @project Thesis Management System
  * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
@@ -22,7 +22,7 @@ import java.util.List;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-public class InstructorAssignmentPeriodResponse {
+public class SupervisorAssignmentPeriodResponse {
     private String id;
     private String registrationName;
     private Instant startDate;
@@ -50,4 +50,4 @@ public class InstructorAssignmentPeriodResponse {
         private Boolean isInternal;
         private String facultyName;
     }
-}
+} 
