@@ -51,7 +51,6 @@ public class AuthHandler {
     }
 
 
-
     public Mono<ServerResponse> signIn(ServerRequest request) {
         return request.bodyToMono(ReqSignInDTO.class)
                 .flatMap(validator::validate)
@@ -90,7 +89,8 @@ public class AuthHandler {
         return authService.introspect(token)
                 .flatMap(result -> ServerResponse.ok()
                         .contentType(MediaType.APPLICATION_JSON)
-                        .bodyValue(Map.of("valid", true)))
+                        .bodyValue(Map.of("valid", true,
+                                "userId", result.getSubject())))
                 .onErrorResume(e -> {
                     log.warn("Token introspection failed: {}", e.getMessage());
                     return ServerResponse.status(HttpStatus.UNAUTHORIZED)

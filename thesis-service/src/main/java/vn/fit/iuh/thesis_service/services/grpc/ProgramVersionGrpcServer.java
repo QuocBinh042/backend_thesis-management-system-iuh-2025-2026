@@ -28,6 +28,7 @@ public class ProgramVersionGrpcServer extends ProgramVersionServiceGrpc.ProgramV
     public void findProgramVersionById(ProgramVersionByIdRequest request, StreamObserver<ProgramVersionByIdResponse> responseObserver) {
         try {
             String id = request.getId();
+            log.info("Received request to find program version by id: {}", id);
             ProgramVersionResponse programVersionResponse = programVersionService.findById(id);
 
             var grpcTrack = MasterTrack.valueOf(programVersionResponse.getTrack().name());
@@ -36,7 +37,7 @@ public class ProgramVersionGrpcServer extends ProgramVersionServiceGrpc.ProgramV
             log.info("Find program version by id: {}", programVersionResponse);
             log.info("Find program version by id: {}", grpcDegreeLevel);
             log.info("Find program version by id: {}", grpcTrack);
-            
+
             ProgramVersionByIdResponse response = ProgramVersionByIdResponse.newBuilder()
                     .setId(programVersionResponse.getId())
                     .setName(programVersionResponse.getName())

@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.ReactiveRedisTemplate;
 import org.springframework.security.authentication.ReactiveAuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -87,22 +88,19 @@ public class AuthServiceImpl implements AuthService {
     }
 
 
-    @Override
-    public Mono<Boolean> introspect(String token) {
+    public Mono<Jwt> introspect(String token) {
         log.info("Received introspection request with token: {}", token);
+
         if (token == null || token.isEmpty()) {
             log.warn("Token is null or empty");
             return Mono.error(new RuntimeException("Token is missing"));
         }
 
         return securityUtil.checkToken(token)
-                .map(jwt -> {
-                    log.info("Token is valid for subject: {}", jwt.getSubject());
-                    return true;
-                })
+                .doOnNext(jwt -> log.info("Token is valid for subject: {}", jwt.getSubject()))
                 .onErrorResume(e -> {
                     log.error("Token introspection failed: {}", e.getMessage());
-                    return Mono.just(false);
+                    return Mono.error(new RuntimeException("Token invalid"));
                 });
     }
 

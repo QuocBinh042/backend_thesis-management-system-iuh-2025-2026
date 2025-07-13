@@ -2,6 +2,7 @@ package vn.iuh.fit.identity.services.grpc.client;
 
 import io.grpc.stub.StreamObserver;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import net.devh.boot.grpc.client.inject.GrpcClient;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
@@ -18,6 +19,7 @@ import vn.iuh.grpc.ProgramVersionServiceGrpc;
  * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
  * @since 1.0
  */
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class ProgramVersionGrpcClientService {
@@ -30,6 +32,7 @@ public class ProgramVersionGrpcClientService {
                     .setId(programVersionId)
                     .build();
 
+            log.info("Sending request to find program version by ID: {}", programVersionId);
             programVersionServiceStub.findProgramVersionById(request, new StreamObserver<ProgramVersionByIdResponse>() {
                 @Override
                 public void onNext(ProgramVersionByIdResponse response) {

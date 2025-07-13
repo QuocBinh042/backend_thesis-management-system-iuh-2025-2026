@@ -24,4 +24,7 @@ public interface TopicRegistrationRepository extends MongoRepository<TopicRegist
 
     List<TopicRegistration> findAllByStudentIdOrderByRegisteredAtDesc(String studentId);
 
+    boolean existsByRegistrationPeriodId(String registrationPeriodId);
+
+    List<TopicRegistration> findAllByRegistrationPeriodId(String registrationPeriodId);
 }

@@ -5,7 +5,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vn.fit.iuh.thesis_service.dtos.request.TopicRegistrationCreateRequest;
+import vn.fit.iuh.thesis_service.dtos.request.TopicRegistrationUpdateRequest;
 import vn.fit.iuh.thesis_service.dtos.response.TopicRegistrationCreateResponse;
+import vn.fit.iuh.thesis_service.dtos.response.TopicRegistrationUpdateResponse;
 import vn.fit.iuh.thesis_service.services.TopicRegistrationService;
 
 import java.util.List;
@@ -38,6 +40,14 @@ public class TopicRegistrationController {
     @GetMapping("/{studentId}")
     public ResponseEntity<List<TopicRegistrationCreateResponse>> getTopicRegistrationById(@PathVariable String studentId) {
         List<TopicRegistrationCreateResponse> response = topicRegistrationService.getTopicRegistrationById(studentId);
+        return ResponseEntity.ok(response);
+    }
+
+    @PutMapping
+    public ResponseEntity<TopicRegistrationUpdateResponse> updateTopicRegistration(
+            @Valid
+            @RequestBody TopicRegistrationUpdateRequest request) {
+        TopicRegistrationUpdateResponse response = topicRegistrationService.updateTopicRegistration(request);
         return ResponseEntity.ok(response);
     }
 }

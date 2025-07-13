@@ -1,17 +1,24 @@
 package vn.fit.iuh.thesis_service.services.impl;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import net.devh.boot.grpc.client.inject.GrpcClient;
 import org.springframework.stereotype.Service;
 import vn.fit.iuh.thesis_service.constants.enums.TopicStatus;
 import vn.fit.iuh.thesis_service.domain.TopicRegistration;
 import vn.fit.iuh.thesis_service.dtos.request.TopicRegistrationCreateRequest;
+import vn.fit.iuh.thesis_service.dtos.request.TopicRegistrationUpdateRequest;
 import vn.fit.iuh.thesis_service.dtos.response.TopicRegistrationCreateResponse;
+import vn.fit.iuh.thesis_service.dtos.response.TopicRegistrationUpdateResponse;
 import vn.fit.iuh.thesis_service.exceptions.DuplicateTopicRegistrationException;
 import vn.fit.iuh.thesis_service.exceptions.NotFoundException;
 import vn.fit.iuh.thesis_service.mappers.TopicRegistrationMapper;
 import vn.fit.iuh.thesis_service.repositories.TopicRegistrationRepository;
 import vn.fit.iuh.thesis_service.repositories.TopicRepository;
 import vn.fit.iuh.thesis_service.services.TopicRegistrationService;
+import vn.iuh.grpc.FetcherUserByIdRequest;
+import vn.iuh.grpc.FetcherUserByIdResponse;
+import vn.iuh.grpc.StudentServiceGrpc;
 
 import java.time.Instant;
 import java.util.List;
@@ -26,12 +33,15 @@ import java.util.List;
  * @since 1.0
  */
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class TopicRegistrationServiceImpl implements TopicRegistrationService {
     private final TopicRegistrationRepository topicRegistrationRepository;
     private final TopicRepository topicRepository;
     private final TopicRegistrationMapper topicRegistrationMapper;
+    @GrpcClient("identity-service")
+    private StudentServiceGrpc.StudentServiceBlockingStub studentServiceBlockingStub;
 
     @Override
     public TopicRegistrationCreateResponse createTopicRegistration(TopicRegistrationCreateRequest request) {
@@ -60,6 +70,9 @@ public class TopicRegistrationServiceImpl implements TopicRegistrationService {
         List<TopicRegistration> registrations = topicRegistrationRepository
                 .findAllByStudentIdOrderByRegisteredAtDesc(studentId);
 
+        log.info("Lấy danh sách đăng ký đề tài cho sinh viên ID: {}", studentId);
+        registrations.forEach(System.out::println);
+
         if (registrations.isEmpty()) {
             throw new NotFoundException("Không tìm thấy đăng ký đề tài nào cho sinh viên ID: " + studentId);
         }
@@ -67,5 +80,19 @@ public class TopicRegistrationServiceImpl implements TopicRegistrationService {
         return registrations.stream()
                 .map(topicRegistrationMapper::toResponse)
                 .toList();
+    }
+
+    @Override
+    public TopicRegistrationUpdateResponse updateTopicRegistration(TopicRegistrationUpdateRequest request) {
+        FetcherUserByIdRequest fetcherUserByIdRequest = FetcherUserByIdRequest.newBuilder()
+                .setId(request.getStudentId())
+                .build();
+        FetcherUserByIdResponse fetcherUserByIdResponse = studentServiceBlockingStub.fetcherUserById(fetcherUserByIdRequest);
+        log.info("Lấy thông tin sinh viên ID: {}", fetcherUserByIdResponse);
+
+        if (fetcherUserByIdResponse == null || !fetcherUserByIdResponse.getId().equals(request.getStudentId())) {
+            throw new NotFoundException("Không tìm thấy sinh viên với ID: " + request.getStudentId());
+        }
+        return null;
     }
 }

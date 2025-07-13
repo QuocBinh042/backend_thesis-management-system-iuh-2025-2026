@@ -45,5 +45,4 @@ public class Topic extends Auditable {
 
     @Field(name = "approved_at")
     private LocalDate approvedAt;
-
 }

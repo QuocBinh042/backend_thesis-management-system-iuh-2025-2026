@@ -6,9 +6,7 @@ import net.devh.boot.grpc.server.service.GrpcService;
 import vn.fit.iuh.thesis_service.dtos.request.CohortFindByNameRequest;
 import vn.fit.iuh.thesis_service.dtos.response.CohortFindByNameResponse;
 import vn.fit.iuh.thesis_service.services.CohortService;
-import vn.iuh.grpc.CohortRequest;
-import vn.iuh.grpc.CohortResponse;
-import vn.iuh.grpc.CohortServiceGrpc;
+import vn.iuh.grpc.*;
 
 import java.util.List;
 
@@ -43,6 +41,25 @@ public class CohortGrpcServer extends CohortServiceGrpc.CohortServiceImplBase {
                         .setGraduationYear(cohortResponse.getGraduationYear());
                 responseObserver.onNext(responseBuilder.build());
             }
+            responseObserver.onCompleted();
+        } catch (RuntimeException e) {
+            responseObserver.onError(io.grpc.Status.NOT_FOUND
+                    .withDescription(e.getMessage())
+                    .asRuntimeException());
+        }
+    }
+
+    @Override
+    public void findById(CohortFindByIdRequest request, StreamObserver<CohortFindByIdResponse> responseObserver) {
+        try {
+            vn.fit.iuh.thesis_service.dtos.response.CohortResponse cohortResponse = cohortService.findById(request.getId());
+            CohortFindByIdResponse.Builder responseBuilder = CohortFindByIdResponse.newBuilder()
+                    .setId(cohortResponse.getId())
+                    .setName(cohortResponse.getName())
+                    .setIntakeYear(cohortResponse.getIntakeYear())
+                    .setProgramVersionId(cohortResponse.getProgramVersionId())
+                    .setGraduationYear(cohortResponse.getGraduationYear());
+            responseObserver.onNext(responseBuilder.build());
             responseObserver.onCompleted();
         } catch (RuntimeException e) {
             responseObserver.onError(io.grpc.Status.NOT_FOUND
