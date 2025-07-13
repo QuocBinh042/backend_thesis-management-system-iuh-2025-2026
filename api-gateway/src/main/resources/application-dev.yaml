@@ -34,6 +34,10 @@ management:
       access: unrestricted
 auth:
   introspect-url: http://localhost:8081/api/v1/auth/introspect
+redis:
+  host: ${REDIS_HOST}
+  port: ${REDIS_PORT}
+  password: ${REDIS_PASSWORD}
 logging:
   level:
     root: info

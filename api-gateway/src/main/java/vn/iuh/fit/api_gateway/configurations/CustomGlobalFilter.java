@@ -16,6 +16,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
+import reactor.util.function.Tuple2;
+import reactor.util.function.Tuples;
 import vn.iuh.fit.api_gateway.dtos.ApiResponse;
 
 import java.util.Arrays;
@@ -74,17 +76,24 @@ public class CustomGlobalFilter implements GlobalFilter, Ordered {
         }
 
         return checkToken(token)
-                .flatMap(isValid -> {
+                .flatMap(result -> {
+                    Boolean isValid = result.getT1();
+                    String userId = result.getT2();
+
                     if (!isValid) {
                         log.warn("Invalid token");
                         return unauthorized(exchange.getResponse());
                     }
+
+                    log.info("Token is valid, userId = {}", userId);
+
                     ServerWebExchange modifiedExchange = exchange.mutate()
                             .request(exchange.getRequest().mutate()
                                     .header("Authorization", "Bearer " + token)
+                                    .header("X-User-Id", userId)
                                     .build())
                             .build();
-                    log.info("Token validated, proceeding with request");
+
                     return chain.filter(modifiedExchange);
                 });
     }
@@ -95,7 +104,7 @@ public class CustomGlobalFilter implements GlobalFilter, Ordered {
      * @param token JWT từ cookie
      * @return Mono<Boolean> trả về true nếu token hợp lệ, false nếu không
      */
-    private Mono<Boolean> checkToken(String token) {
+    private Mono<Tuple2<Boolean, String>> checkToken(String token) {
         log.info("Sending token to introspect: {}", token);
         return webClientBuilder.build()
                 .post()
@@ -107,11 +116,13 @@ public class CustomGlobalFilter implements GlobalFilter, Ordered {
                 })
                 .map(responseMap -> {
                     log.info("Introspect response map: {}", responseMap);
-                    return Boolean.TRUE.equals(responseMap.get("valid"));
+                    Boolean valid = Boolean.TRUE.equals(responseMap.get("valid"));
+                    String userId = (String) responseMap.getOrDefault("userId", "anonymous");
+                    return Tuples.of(valid, userId);
                 })
                 .onErrorResume(e -> {
                     log.error("Error during token validation: {}", e.getMessage());
-                    return Mono.just(false);
+                    return Mono.just(Tuples.of(false, "anonymous"));
                 });
     }
 

@@ -47,5 +47,5 @@ public class TopicRegistration extends Auditable {
     @Field(name = "rejection_reason")
     private String rejectionReason;
 
-    private Integer currentStep; // start from 2, end at 4, default is 2
+    private Integer currentStep; // start from 2, end at 5,6,7, default is 2
 }
