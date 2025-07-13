@@ -1,10 +1,13 @@
 package vn.fit.iuh.thesis_service.services.impl;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import vn.fit.iuh.thesis_service.domain.Topic;
+import vn.fit.iuh.thesis_service.domain.value.TopicHistory;
+import vn.fit.iuh.thesis_service.constants.enums.ActionType;
 import vn.fit.iuh.thesis_service.dtos.request.TopicRequest;
 import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.TopicResponse;
@@ -12,6 +15,9 @@ import vn.fit.iuh.thesis_service.mappers.TopicMapper;
 import vn.fit.iuh.thesis_service.repositories.TopicRepository;
 import vn.fit.iuh.thesis_service.services.PaginationService;
 import vn.fit.iuh.thesis_service.services.TopicService;
+import vn.fit.iuh.thesis_service.utils.UserContextUtil;
+import java.time.Instant;
+import java.util.ArrayList;
 
 /**
  * @author IUH Software Development Team
@@ -22,20 +28,26 @@ import vn.fit.iuh.thesis_service.services.TopicService;
  * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
  * @since 1.0
  */
-
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class TopicServiceImpl implements TopicService {
     private final TopicRepository topicRepository;
     private final TopicMapper topicMapper;
     private final PaginationService paginationService;
+    private final UserContextUtil userContextUtil;
 
     @Override
     public TopicResponse create(TopicRequest request) {
-        if (topicRepository.existsByTitle(request.getTitle())) {
-            throw new IllegalArgumentException("Topic title already exists");
-        }
         Topic entity = topicMapper.toEntity(request);
+        entity.setHistories(new ArrayList<>());
+        TopicHistory history = TopicHistory.builder()
+                .action(ActionType.CREATE)
+                .createdAt(Instant.now())
+                .actorId(request.getActorId())
+                .note("Đăng ký đề tài")
+                .build();
+        entity.getHistories().add(history);
         return topicMapper.toResponse(topicRepository.save(entity));
     }
 

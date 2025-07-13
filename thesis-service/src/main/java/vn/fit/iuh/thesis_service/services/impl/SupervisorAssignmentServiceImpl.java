@@ -103,8 +103,6 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
         assignment.setSupervisorId(request.getSupervisorId());
         assignment.setMode(request.getMode());
         assignment.setStatus(request.getStatus());
-        assignment.setAssignedDate(null);
-        assignment.setEndedDate(null);
         assignment.getHistories().add(history);
 
         SupervisorAssignment saved = supervisorAssignmentRepository.save(assignment);
@@ -247,7 +245,6 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
 
         assignment.setStatus(request.getStatus());
         assignment.setMode(request.getMode());
-        assignment.setEndedDate(request.getEndedDate());
 
         SupervisorAssignment saved = supervisorAssignmentRepository.save(assignment);
 

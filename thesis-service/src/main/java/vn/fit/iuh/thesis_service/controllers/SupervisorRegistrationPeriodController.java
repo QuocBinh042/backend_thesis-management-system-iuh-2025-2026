@@ -33,7 +33,7 @@ import vn.iuh.grpc.StudentServiceGrpc;
 
 @Slf4j
 @RestController
-@RequestMapping("/instructor-registration-periods")
+@RequestMapping("/supervisor-registration-periods")
 @RequiredArgsConstructor
 public class SupervisorRegistrationPeriodController {
     private final SupervisorRegistrationPeriodService supervisorRegistrationPeriodService;
@@ -137,8 +137,6 @@ public class SupervisorRegistrationPeriodController {
         return ResponseEntity.ok(response);
     }
 
-
-//    @GetMapping()
 
     @GetMapping("/{id}/supervisors")
     public ResponseEntity<PaginationResponse<SupervisorSummaryResponse>> getSupervisorsWithStudentCountsByPeriod(

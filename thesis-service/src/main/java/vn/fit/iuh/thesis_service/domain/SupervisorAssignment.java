@@ -44,12 +44,6 @@ public class SupervisorAssignment{
 
     private AssignmentStatus status;
 
-    @Field(name = "assigned_date")
-    private LocalDate assignedDate;
-
-    @Field(name = "ended_date")
-    private LocalDate endedDate;
-
     private List<AssignmentHistory> histories = new ArrayList<>();
 
 }
