@@ -10,7 +10,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class InstructorSupervisorSummaryResponse {
+public class SupervisorSummaryResponse {
     private String id;
     private String personCode;
     private String fullName;

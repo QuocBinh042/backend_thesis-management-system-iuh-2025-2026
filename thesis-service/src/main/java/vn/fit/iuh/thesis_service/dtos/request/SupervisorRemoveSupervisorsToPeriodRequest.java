@@ -1,6 +1,8 @@
 package vn.fit.iuh.thesis_service.dtos.request;
 
+import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.util.List;
@@ -8,8 +10,8 @@ import java.util.List;
 /**
  * @author IUH Software Development Team
  * @version 1.0
- * @file InstructorRemoveInstructorsToPeriodRequest.java
- * @date 7/1/2025 3:43 AM
+ * @file SupervisorRemoveSupervisorsToPeriodRequest.java
+ * @date 6/27/2025 5:14 PM
  * @project Thesis Management System
  * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
  * @since 1.0
@@ -17,7 +19,9 @@ import java.util.List;
 
 @Getter
 @Setter
-public class InstructorRemoveInstructorsToPeriodRequest {
+@AllArgsConstructor
+@NoArgsConstructor
+public class SupervisorRemoveSupervisorsToPeriodRequest {
     private String id;
-    private String instructorId;
+    private List<String> supervisorIds;
 }

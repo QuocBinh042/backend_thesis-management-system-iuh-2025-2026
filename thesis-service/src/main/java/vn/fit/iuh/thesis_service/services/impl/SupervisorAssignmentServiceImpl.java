@@ -359,7 +359,7 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
         }
 
         var programVersion = programVersionOpt.get();
-        log.info("[PRE-APPROVE] Đã lấy programVersion: id={}, name={}, degreeLevel={}, supervisorConstraintId={}", programVersion.getId(), programVersion.getName(), programVersion.getDegreeLevel(), programVersion.getSupervisorConstraintId());
+        log.info("[PRE-APPROVE] Đã lấy programVersion: id={}, name={}, degreeLevel={}, supervisorConstraintId={}, SupervisorAssignmentRule={}", programVersion.getId(), programVersion.getName(), programVersion.getDegreeLevel(), programVersion.getSupervisorConstraintId(), programVersion.getSupervisorAssignmentRule().getAllowExternalSupervisors());
 
         var supervisorConstraint = supervisorConstraintService.findById(programVersion.getSupervisorConstraintId());
         if (supervisorConstraint == null
