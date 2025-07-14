@@ -3,6 +3,7 @@ package vn.fit.iuh.thesis_service.domain;
 import lombok.*;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.Field;
 
 import java.time.Instant;
 import java.util.List;
@@ -17,7 +18,7 @@ import java.util.List;
  * @since 1.0
  */
 
-@Document(collection = "instructor_registration_periods")
+@Document(collection = "supervisor_registration_periods")
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter
@@ -26,12 +27,20 @@ import java.util.List;
 public class SupervisorRegistrationPeriod extends Auditable {
     @Id
     private String id;
+    @Field(name = "registration_name")
     private String registrationName;
+    @Field(name = "start_date")
     private Instant startDate;
+    @Field(name = "end_date")
     private Instant endDate;
     private String description;
+    @Field(name = "faculty_id")
     private String facultyId;
+    @Field(name = "cohort_ids")
+    private List<String> cohortIds;
+    @Field(name = "program_ids")
     private List<String> programIds;
+    @Field(name = "instructor_ids")
     private List<String> instructorIds;
     private boolean enabled = true;
 } 

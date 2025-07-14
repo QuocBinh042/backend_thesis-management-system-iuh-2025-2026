@@ -21,15 +21,7 @@ import java.util.List;
  */
 @Repository
 public interface TopicRepository extends MongoRepository<Topic, String> {
-    boolean existsByTitle(String title);
-    
-    Page<Topic> findByStudentId(String studentId, Pageable pageable);
-    
-    Page<Topic> findByStatus(TopicStatus status, Pageable pageable);
-    
+
     @Query("{'$or': [{'title': {$regex: ?0, $options: 'i'}}, {'titleEn': {$regex: ?0, $options: 'i'}}, {'description': {$regex: ?0, $options: 'i'}}]}")
     Page<Topic> search(String keyword, Pageable pageable);
-    
-    @Query("{'studentId': ?0, 'status': ?1}")
-    Page<Topic> findByStudentIdAndStatus(String studentId, TopicStatus status, Pageable pageable);
 }

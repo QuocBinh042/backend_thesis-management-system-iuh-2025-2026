@@ -245,10 +245,8 @@ public class SupervisorRegistrationPeriodServiceImpl implements SupervisorRegist
 
         return response;
     }
-
     @Override
     public SupervisorAssignmentPeriodResponse getLatestActivePeriodByFaculty(@Nullable String facultyId) {
-        // Ưu tiên facultyId truyền vào, nếu null/blank thì lấy từ context
         String effectiveFacultyId = (facultyId == null || facultyId.isBlank())
                 ? userContextUtil.getCurrentUserFacultyId()
                 : facultyId;
@@ -260,12 +258,14 @@ public class SupervisorRegistrationPeriodServiceImpl implements SupervisorRegist
 
         Instant now = Instant.now();
 
-        SupervisorRegistrationPeriod entity = supervisorRegistrationPeriodRepository
-                .findFirstByEnabledTrueAndEndDateAfterAndFacultyIdOrderByStartDateDescCreatedAtDesc(now, effectiveFacultyId)
-                .orElseThrow(() -> new NotFoundException(
-                        "Không tìm thấy kỳ đăng ký hướng dẫn viên đang hoạt động cho khoa đã chỉ định."
-                ));
+        Optional<SupervisorRegistrationPeriod> entityOpt = supervisorRegistrationPeriodRepository
+                .findFirstByEnabledTrueAndEndDateAfterAndFacultyIdOrderByStartDateDescCreatedAtDesc(now, effectiveFacultyId);
 
+        if (entityOpt.isEmpty()) {
+            return null;
+        }
+
+        SupervisorRegistrationPeriod entity = entityOpt.get();
         log.info("entity: {}", entity);
 
         List<SupervisorAssignmentPeriodResponse.InstructorInfo> instructorInfos = entity.getInstructorIds().stream()
@@ -294,6 +294,7 @@ public class SupervisorRegistrationPeriodServiceImpl implements SupervisorRegist
 
         return response;
     }
+
 
     @Override
     public SupervisorRegistrationPeriodUpdateResponse updatePeriod(SupervisorRegistrationPeriodUpdateRequest request) {
