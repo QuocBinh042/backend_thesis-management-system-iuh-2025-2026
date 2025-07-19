@@ -4,9 +4,12 @@ import lombok.*;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
+import vn.fit.iuh.thesis_service.constants.enums.AssignmentStatus;
 import vn.fit.iuh.thesis_service.constants.enums.TopicStatus;
+import vn.fit.iuh.thesis_service.domain.value.TopicHistory;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -28,21 +31,13 @@ public class Topic extends Auditable {
     @Id
     private String id;
 
-    @Field(name = "student_id")
-    private String studentId;
-
-    @Field(name = "faculty_id")
-    private String facultyId;
-
     private String title;
+
+    @Field(name = "title_en")
+    private String titleEn;
 
     private String description;
 
-    private TopicStatus status;
+    private List<TopicHistory> histories = new ArrayList<>();
 
-    @Field(name = "submitted_at")
-    private LocalDate submittedAt;
-
-    @Field(name = "approved_at")
-    private LocalDate approvedAt;
 }

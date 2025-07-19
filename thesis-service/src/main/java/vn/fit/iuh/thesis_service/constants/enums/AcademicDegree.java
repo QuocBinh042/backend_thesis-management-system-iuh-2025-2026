@@ -19,7 +19,7 @@ public enum AcademicDegree {
     PROFESSOR("GS", "Giáo sư"),
     DOCTOR_OF_SCIENCE("TSKH", "Tiến sĩ Khoa học"),
     DOCTOR("TS", "Tiến sĩ"),
-    MASTER("ThS", "Thạc sĩ sĩ");
+    MASTER("ThS", "Thạc sĩ");
     private final String code;
     private final String label;
 

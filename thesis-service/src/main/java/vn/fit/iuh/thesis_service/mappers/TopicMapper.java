@@ -21,7 +21,4 @@ public interface TopicMapper {
 
     TopicResponse toResponse(Topic entity);
 
-    @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
-    @Mapping(target = "id", ignore = true)
-    void updateEntity(@MappingTarget Topic entity, TopicRequest request);
 }

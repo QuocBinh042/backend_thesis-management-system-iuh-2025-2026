@@ -16,5 +16,7 @@ public enum ActionType {
     CANCEL,
     ENDED,
     UPDATE,
-    CHANGE_MOD
+    CHANGE_MOD,
+    CHANGE_SUPERVISOR,
+    CHANGE_TOPIC
 }

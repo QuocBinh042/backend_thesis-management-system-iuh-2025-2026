@@ -28,4 +28,6 @@ public class AssignmentHistory {
     private String note;
     @Field(name = "created_at")
     private Instant createdAt;
+    @Field(name = "old_supervisor_id")
+    private String oldSupervisorId;
 }
