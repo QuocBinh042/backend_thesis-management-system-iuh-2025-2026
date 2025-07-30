@@ -42,4 +42,6 @@ public interface MajorService {
 
     PaginationResponse<MajorResponse> search(Boolean isActive, String keyword, String facultyId, String facultyCode, int page, int pageSize);
 
+    List<MajorResponse> findByCodeOrName(String keyword);
+
 }

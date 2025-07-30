@@ -26,6 +26,7 @@ import java.time.LocalDate;
 public class ResGetAllStudentDTO extends Auditable {
     private String id;
     private String username;
+    private String role;
     private String fullName;
     private String email;
     private LocalDate dateOfBirth;
@@ -33,8 +34,10 @@ public class ResGetAllStudentDTO extends Auditable {
     private String facultyId;
     private String facultyName;
     private boolean enabled;
-    private String program;
     private String cohortId;
+    private String cohortName;
     private String classGroupId;
     private String className;
+    private String majorId;
+    private String majorName;
 }

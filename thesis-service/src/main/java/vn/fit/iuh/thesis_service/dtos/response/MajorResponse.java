@@ -3,6 +3,7 @@ package vn.fit.iuh.thesis_service.dtos.response;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import vn.fit.iuh.thesis_service.domain.Auditable;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -20,17 +21,11 @@ import java.time.LocalDateTime;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class MajorResponse {
+public class MajorResponse extends Auditable {
     private String id;
     private String facultyId;
     private String facultyName;
     private String code;
     private String name;
     private boolean isActive;
-    
-    // Audit fields
-    private Instant createdAt;
-    private String createdBy;
-    private Instant updatedAt;
-    private String updatedBy;
 } 

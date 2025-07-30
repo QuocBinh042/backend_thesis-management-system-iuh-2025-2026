@@ -38,6 +38,4 @@ public class Topic extends Auditable {
 
     private String description;
 
-    private List<TopicHistory> histories = new ArrayList<>();
-
 }

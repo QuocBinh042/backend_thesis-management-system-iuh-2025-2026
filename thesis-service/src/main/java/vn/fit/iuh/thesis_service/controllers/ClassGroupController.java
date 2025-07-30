@@ -60,7 +60,7 @@ public class ClassGroupController {
     @GetMapping("/code/{code}")
     public ResponseEntity<ClassGroupResponse> findByCode(@PathVariable String code) {
         log.info("Finding class group with code: {}", code);
-        return ResponseEntity.ok(classGroupService.findByCode(code));
+        return ResponseEntity.ok( classGroupService.findByCode(code));
     }
 
     @GetMapping

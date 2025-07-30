@@ -1,0 +1,40 @@
+package vn.iuh.fit.identity.domain.response;
+
+import com.fasterxml.jackson.annotation.JsonInclude;
+import lombok.Getter;
+import lombok.Setter;
+import vn.iuh.fit.identity.domain.Auditable;
+
+import java.time.LocalDate;
+
+/**
+ * @author IUH Software Development Team
+ * @version 1.0
+ * @file ResGetStudentByRoleDTO.java
+ * @date 7/29/2025 9:06 PM
+ * @project Thesis Management System
+ * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
+ * @since 1.0
+ */
+
+@Getter
+@Setter
+@JsonInclude(JsonInclude.Include.NON_NULL)
+public class ResStudentDTO extends Auditable {
+    private String id;
+    private String username;
+    private String role;
+    private String fullName;
+    private String email;
+    private LocalDate dateOfBirth;
+    private Boolean gender;
+    private String facultyId;
+    private String facultyName;
+    private boolean enabled;
+    private String cohortId;
+    private String cohortName;
+    private String classGroupId;
+    private String className;
+    private String majorId;
+    private String majorName;
+}

@@ -7,6 +7,7 @@ import jakarta.validation.Validator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.devh.boot.grpc.client.inject.GrpcClient;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.ReactiveMongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
@@ -29,6 +30,7 @@ import vn.iuh.fit.identity.exceptions.UserNotFoundException;
 import vn.iuh.fit.identity.mappers.UserMapper;
 import vn.iuh.fit.identity.repositories.RoleRepository;
 import vn.iuh.fit.identity.repositories.UserRepository;
+import vn.iuh.fit.identity.services.PaginationService;
 import vn.iuh.fit.identity.services.UserService;
 import vn.iuh.fit.identity.services.grpc.client.CohortGrpcClientService;
 import vn.iuh.fit.identity.services.grpc.client.MajorGrpcClientService;
@@ -73,6 +75,7 @@ public class UserServiceImpl implements UserService {
     private final ProgramVersionGrpcClientService programVersionGrpcClientService;
     private final MajorGrpcClientService majorGrpcClientService;
     private final CohortGrpcClientService cohortGrpcClientService;
+    private final PaginationService paginationService;
 
     @Override
     public Mono<User> getUserByUsernameReactive(String username) {
@@ -84,7 +87,6 @@ public class UserServiceImpl implements UserService {
     public Mono<ResCreateUserDto> saveStudent(ReqCreateUserDto reqCreateUserDto) {
         User user = userMapper.toUser(reqCreateUserDto);
         String username = user.getUsername();
-
         return userRepository.findByUsername(username)
                 .flatMap(existingUser ->
                         Mono.<ResCreateUserDto>error(
@@ -97,7 +99,7 @@ public class UserServiceImpl implements UserService {
                                 .format(DateTimeFormatter.ofPattern("ddMMyyyy"));
 
                         user.setPassword(passwordEncoder.encode(rawPassword));
-                        user.setRoles(Set.of(Roles.STUDENT.toString()));
+                        user.setRoles(Set.of(reqCreateUserDto.getRole()));
 
                         return userRepository.save(user)
                                 .map(userMapper::toResCreateUserDto);
@@ -116,7 +118,6 @@ public class UserServiceImpl implements UserService {
         List<ErrorResponse.ErrorDetail> errorDetails = new ArrayList<>();
 
         Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
-
         for (ReqSaveStudentsDTO dto : reqList) {
             Set<ConstraintViolation<ReqSaveStudentsDTO>> violations = validator.validate(dto);
             for (ConstraintViolation<ReqSaveStudentsDTO> violation : violations) {
@@ -147,7 +148,6 @@ public class UserServiceImpl implements UserService {
         return Flux.fromIterable(reqList)
                 .flatMap(req -> {
                     Boolean gender = "Nam".equalsIgnoreCase(req.getGender());
-
                     User user = User.builder()
                             .username(req.getUsername())
                             .fullName(req.getFullName())
@@ -158,7 +158,7 @@ public class UserServiceImpl implements UserService {
                             .majorId(req.getMajorId())
                             .gender(gender)
                             .classGroupId(req.getClassGroupId())
-                            .programId(req.getProgramId())
+                            .roles(Set.of(req.getRole()))
                             .build();
 
                     return userRepository.findByUsername(user.getUsername())
@@ -175,7 +175,6 @@ public class UserServiceImpl implements UserService {
                                 try {
                                     String rawPassword = user.getDateOfBirth().format(DateTimeFormatter.ofPattern("ddMMyyyy"));
                                     user.setPassword(passwordEncoder.encode(rawPassword));
-                                    user.setRoles(Set.of(Roles.STUDENT.toString()));
                                     return userRepository.save(user);
                                 } catch (Exception e) {
                                     errorDetails.add(ErrorResponse.ErrorDetail.builder()
@@ -196,34 +195,32 @@ public class UserServiceImpl implements UserService {
 
 
     @Override
-    public Flux<ResGetAllStudentDTO> getAllStudents(String sortBy, Sort.Direction direction) {
+    public Flux<ResStudentDTO> getAllStudents(String sortBy, Sort.Direction direction) {
         return userRepository
                 .findAllByRoles(Roles.STUDENT.toString(), Sort.by(direction, sortBy))
                 .flatMap(user -> {
-                    log.info("Processing user: {}", user.getUsername());
                     ClassGroupFIndByIdRequest classGroupRequest = ClassGroupFIndByIdRequest.newBuilder()
                             .setId(user.getClassGroupId())
                             .build();
 
-                    ClassGroupFindByIdResponse classGroupFindByIdResponse = classGroupServiceStub.findById(classGroupRequest);
-                    log.info("Class group found: {}", classGroupFindByIdResponse.getName());
+                    Mono<ClassGroupFindByIdResponse> classGroupMono =
+                            Mono.fromCallable(() -> classGroupServiceStub.findById(classGroupRequest));
 
-//                    return Mono.just(user)
-//                            .filter(u -> u.getRoles() != null && u.getRoles().contains(Roles.STUDENT.toString()))
-//                            .switchIfEmpty(Mono.error(new UserNotFoundException("User not found with username: " + user.getUsername())));
-                    return Mono.just(user)
-                            .filter(u -> u.getRoles() != null && u.getRoles().contains(Roles.STUDENT.toString()))
-                            .switchIfEmpty(Mono.error(new UserNotFoundException("User not found with username: " + user.getUsername())))
-                            .map(u -> {
-                                u.setClassName(classGroupFindByIdResponse.getCode());
-                                return u;
+                    Mono<MajorByIdResponse> majorMono = majorGrpcClientService.findMajorById(user.getMajorId());
+
+                    return Mono.zip(classGroupMono, majorMono)
+                            .map(tuple -> {
+                                ClassGroupFindByIdResponse classGroup = tuple.getT1();
+                                MajorByIdResponse major = tuple.getT2();
+                                user.setClassName(classGroup.getCode());
+                                user.setMajorName(major.getName());
+                                return user;
                             });
                 })
-                .map(userMapper::toResGetAllStudentDTO);
+                .map(userMapper::toResStudentDTO);
     }
-
     @Override
-    public Mono<PaginationResponse<ResFilterUserResponse>> filterUsers(
+    public Mono<PaginationResponse<ResStudentDTO>> filterUsers(
             Map<String, String> filters,
             String sortBy,
             Sort.Direction direction,
@@ -232,67 +229,81 @@ public class UserServiceImpl implements UserService {
     ) {
         Set<String> allowedKeys = Set.of(
                 "facultyId", "programId", "majorId",
-                "cohortId", "classGroupId", "status", "keyword"
+                "cohortId", "classGroupId", "status", "keyword", "role"
         );
         Set<String> allowedSortFields = Set.of("username", "email", "fullName", "createdAt");
 
-        Function<Boolean, Query> buildQuery = (isPaged) -> {
-            Query q = new Query();
-            filters.forEach((key, value) -> {
-                if (!"keyword".equals(key)
-                        && allowedKeys.contains(key)
-                        && value != null && !value.isBlank()) {
-                    q.addCriteria(Criteria.where(key).is(value));
-                }
-            });
-            String keyword = filters.get("keyword");
-            if (keyword != null && !keyword.isBlank()) {
-                q.addCriteria(new Criteria().orOperator(
-                        Criteria.where("username").regex(keyword, "i"),
-                        Criteria.where("email").regex(keyword, "i"),
-                        Criteria.where("fullName").regex(keyword, "i")
-                ));
-            }
-            q.addCriteria(Criteria.where("roles").is(Roles.STUDENT.toString()));
-            if (sortBy != null && direction != null && allowedSortFields.contains(sortBy)) {
-                q.with(Sort.by(direction, sortBy));
-            }
-            if (isPaged) {
-                q.skip((long) (page - 1) * size).limit(size);
-            }
-            return q;
-        };
+        // Lấy role từ filter, mặc định STUDENT_MASTER
+        String role = filters.getOrDefault("role", Roles.STUDENT_MASTER.toString());
+        Pageable pageable = paginationService.createPageable(page, size);
 
-        Query countQuery = buildQuery.apply(false);
-        Query pagedQuery = buildQuery.apply(true);
+        Query query = new Query();
+        filters.forEach((key, value) -> {
+            if (!"keyword".equals(key) && !"role".equals(key)
+                    && allowedKeys.contains(key)
+                    && value != null && !value.isBlank()) {
+                query.addCriteria(Criteria.where(key).is(value));
+            }
+        });
 
-        Mono<Long> totalMono = reactiveMongoTemplate.count(countQuery, User.class);
-        Flux<ResFilterUserResponse> pageFlux = reactiveMongoTemplate.find(pagedQuery, User.class)
+        // keyword search
+        String keyword = filters.get("keyword");
+        if (keyword != null && !keyword.isBlank()) {
+            query.addCriteria(new Criteria().orOperator(
+                    Criteria.where("username").regex(keyword, "i"),
+                    Criteria.where("email").regex(keyword, "i"),
+                    Criteria.where("fullName").regex(keyword, "i")
+            ));
+        }
+
+        // Lọc theo đúng role
+        query.addCriteria(Criteria.where("roles").is(role));
+
+        // Sắp xếp
+        if (sortBy != null && direction != null && allowedSortFields.contains(sortBy)) {
+            query.with(Sort.by(direction, sortBy));
+        }
+        // Phân trang
+        query.with(pageable);
+
+        // Tổng số phần tử
+        Mono<Long> totalMono = reactiveMongoTemplate.count(query.skip(-1).limit(0), User.class);
+
+        // Lấy dữ liệu trang
+        Flux<ResStudentDTO> contentFlux = reactiveMongoTemplate.find(query, User.class)
                 .flatMap(user -> {
-                    ClassGroupFIndByIdRequest classGroupRequest = ClassGroupFIndByIdRequest.newBuilder()
+                    // gRPC call lấy classGroup và major
+                    ClassGroupFIndByIdRequest grpReq = ClassGroupFIndByIdRequest.newBuilder()
                             .setId(user.getClassGroupId())
                             .build();
+                    Mono<ClassGroupFindByIdResponse> grpMono =
+                            Mono.fromCallable(() -> classGroupServiceStub.findById(grpReq));
+                    Mono<MajorByIdResponse> majorMono =
+                            majorGrpcClientService.findMajorById(user.getMajorId());
 
-                    ClassGroupFindByIdResponse classGroupFindByIdResponse = classGroupServiceStub.findById(classGroupRequest);
-                    log.info("Class group found: {}", classGroupFindByIdResponse.getName());
-                    return Mono.just(user)
-                            .filter(u -> u.getRoles() != null && u.getRoles().contains(Roles.STUDENT.toString()))
-                            .switchIfEmpty(Mono.error(new UserNotFoundException("User not found with username: " + user.getUsername())))
-                            .map(u -> {
-                                u.setClassName(classGroupFindByIdResponse.getCode());
-                                return u;
+                    return Mono.zip(grpMono, majorMono)
+                            .map(tuple -> {
+                                user.setClassName(tuple.getT1().getCode());
+                                user.setMajorName(tuple.getT2().getName());
+                                return user;
                             });
                 })
-                .map(userMapper::toResFilterUserResponse);
+                .map(u -> {
+                    ResStudentDTO dto = userMapper.toResStudentDTO(u);
+                    dto.setRole(role);
+                    return dto;
+                });
 
-        return totalMono.zipWith(pageFlux.collectList())
-                .map(tuple -> new PaginationResponse<>(
-                        tuple.getT1(),
+        return totalMono
+                .zipWith(contentFlux.collectList())
+                .map(tp -> new PaginationResponse<>(
+                        tp.getT1(),
                         page,
                         size,
-                        tuple.getT2()
+                        tp.getT2()
                 ));
     }
+
 
     @Override
     public Mono<Boolean> saveInstructors(List<ReqSaveInstructorsDTO> reqSaveInstructorsDTOS) {
@@ -708,5 +719,6 @@ public class UserServiceImpl implements UserService {
                             });
                 });
     }
+
 
 }

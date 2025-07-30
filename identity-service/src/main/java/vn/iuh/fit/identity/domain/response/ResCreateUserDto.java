@@ -7,6 +7,7 @@ import org.springframework.data.mongodb.core.mapping.Field;
 import vn.iuh.fit.identity.constants.ProgramEnum;
 
 import java.time.LocalDate;
+import java.util.Set;
 
 /**
  * @author IUH Software Development Team
@@ -28,11 +29,11 @@ public class ResCreateUserDto {
     private String username;
     private String fullName;
     private String email;
+    private Set<String> roles;
+    private Boolean gender;
     private LocalDate dateOfBirth;
     private String classGroupId;
     private String cohortId;
-    private Boolean gender;
     private String facultyId;
     private String majorId;
-    private String programId;
 }

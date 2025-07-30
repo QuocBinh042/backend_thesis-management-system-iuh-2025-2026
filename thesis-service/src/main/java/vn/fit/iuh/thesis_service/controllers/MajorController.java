@@ -118,4 +118,11 @@ public class MajorController {
         return ResponseEntity.ok(majorService.findAllByFacultyId(facultyId));
     }
 
+    @GetMapping("/search/code-or-name")
+    public ResponseEntity<List<MajorResponse>> findByCodeOrName(
+            @RequestParam("keyword") String keyword
+    ) {
+        log.info("Searching majors by code or name, keyword: {}", keyword);
+        return ResponseEntity.ok(majorService.findByCodeOrName(keyword));
+    }
 }
