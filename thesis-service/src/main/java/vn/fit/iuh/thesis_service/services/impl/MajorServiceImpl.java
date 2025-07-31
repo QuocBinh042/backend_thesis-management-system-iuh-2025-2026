@@ -219,4 +219,18 @@ public class MajorServiceImpl implements MajorService {
                 .map(majorMapper::toFindByFacultyIdResponse)
                 .collect(Collectors.toList());
     }
+
+    @Override
+    public List<MajorResponse> findByCodeOrName(String keyword) {
+        if (keyword == null || keyword.trim().isEmpty()) {
+            throw new IllegalArgumentException("Keyword must not be empty");
+        }
+        List<Major> majors = majorRepository.findByCodeIgnoreCaseOrNameIgnoreCase(keyword.trim());
+        if (majors.isEmpty()) {
+            throw new ResourceNotFoundException("Major", "codeOrName", keyword);
+        }
+        return majors.stream()
+                .map(majorMapper::toResponse)
+                .collect(Collectors.toList());
+    }
 }

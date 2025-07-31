@@ -46,6 +46,8 @@ public interface UserMapper {
 
     ResGetAllStudentDTO toResGetAllStudentDTO(User user);
 
+    ResStudentDTO  toResStudentDTO(User user);
+
     ResFilterUserResponse toResFilterUserResponse(User user);
 
     User toUserSaveInstructorsDTO(ReqSaveInstructorsDTO dto);

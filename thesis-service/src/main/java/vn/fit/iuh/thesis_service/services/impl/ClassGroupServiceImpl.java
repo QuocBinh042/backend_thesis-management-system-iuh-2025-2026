@@ -96,12 +96,12 @@ public class ClassGroupServiceImpl implements ClassGroupService {
 
     @Override
     public ClassGroupResponse findByCode(String code) {
-        log.info("Finding class group with code: {}", code);
 
         ClassGroup classGroup = classGroupRepository.findByCode(code);
         if (classGroup == null) {
             throw new ResourceNotFoundException("ClassGroup", "code", code);
         }
+        log.info("Finding class group with code: {}", classGroup.getName());
 
         return classGroupMapper.toResponse(classGroup);
     }

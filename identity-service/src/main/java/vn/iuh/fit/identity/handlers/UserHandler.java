@@ -19,10 +19,8 @@ import vn.iuh.fit.identity.domain.request.ReqCreateAccountDepartmentDTO;
 import vn.iuh.fit.identity.domain.request.ReqCreateUserDto;
 import vn.iuh.fit.identity.domain.request.ReqSaveInstructorsDTO;
 import vn.iuh.fit.identity.domain.request.ReqSaveStudentsDTO;
-import vn.iuh.fit.identity.domain.response.PaginationResponse;
-import vn.iuh.fit.identity.domain.response.ResFilterUserResponse;
-import vn.iuh.fit.identity.domain.response.ResGetAllInstructorsDTO;
-import vn.iuh.fit.identity.domain.response.ResGetAllStudentDTO;
+import vn.iuh.fit.identity.domain.response.*;
+import vn.iuh.fit.identity.services.PaginationService;
 import vn.iuh.fit.identity.services.UserService;
 
 import java.util.HashMap;
@@ -45,6 +43,7 @@ import java.util.Optional;
 public class UserHandler {
     private final UserService userService;
     private final RequestValidator validator;
+    private final PaginationService  paginationService;
 
     public Mono<ServerResponse> saveStudent(ServerRequest request) {
         return request.bodyToMono(ReqCreateUserDto.class)
@@ -54,6 +53,7 @@ public class UserHandler {
     }
 
     public Mono<ServerResponse> saveStudents(ServerRequest request) {
+        log.info("aaaaaaaaaaaaaaaaaaaaaaaaa");
         return request.bodyToFlux(ReqSaveStudentsDTO.class)
                 .collectList()
                 .flatMap(validator::validateAll)
@@ -66,28 +66,14 @@ public class UserHandler {
         int size = Integer.parseInt(request.queryParam("size").orElse("10"));
         String sortBy = request.queryParam("sortBy").orElse("createdAt");
         String dir = request.queryParam("dir").orElse("desc");
-
-        long skip = (long) (page - 1) * size;
         Sort.Direction direction = "asc".equalsIgnoreCase(dir) ? Sort.Direction.ASC : Sort.Direction.DESC;
 
-        Flux<ResGetAllStudentDTO> studentPage = userService
-                .getAllStudents(sortBy, direction)
-                .skip(skip)
-                .take(size);
-
-        Mono<Long> total = userService.getAllStudents(sortBy, direction).count();
-
-        return Mono.zip(total, studentPage.collectList())
-                .flatMap(tuple -> {
-                    PaginationResponse<ResGetAllStudentDTO> response = PaginationResponse.<ResGetAllStudentDTO>builder()
-                            .total(tuple.getT1())
-                            .page(page)
-                            .size(size)
-                            .content(tuple.getT2())
-                            .build();
-                    return ServerResponse.ok().bodyValue(response);
-                });
+        return userService.getAllStudents(sortBy, direction)
+                .collectList()
+                .map(list -> paginationService.paginate(list, page, size))
+                .flatMap(res -> ServerResponse.ok().bodyValue(res));
     }
+
 
     public Mono<ServerResponse> filterUsers(ServerRequest request) {
         Map<String, String> filters = new HashMap<>();
@@ -105,7 +91,7 @@ public class UserHandler {
         int page = request.queryParam("page").map(Integer::parseInt).orElse(1);
         int size = request.queryParam("size").map(Integer::parseInt).orElse(10);
 
-        Mono<PaginationResponse<ResFilterUserResponse>> result =
+        Mono<PaginationResponse<ResStudentDTO>> result =
                 userService.filterUsers(filters, sortBy, direction, page, size);
 
         return ServerResponse.ok()

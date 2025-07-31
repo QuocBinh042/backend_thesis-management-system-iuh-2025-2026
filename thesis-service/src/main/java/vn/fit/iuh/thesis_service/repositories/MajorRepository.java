@@ -36,5 +36,7 @@ public interface MajorRepository extends MongoRepository<Major, String> {
 
     List<Major> findAllByCode(String code);
 
+    @Query("{$or: [ {'code': { $regex: ?0, $options: 'i' }}, {'name': { $regex: ?0, $options: 'i' }} ] }")
+    List<Major> findByCodeIgnoreCaseOrNameIgnoreCase(String keyword);
 }
 

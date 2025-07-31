@@ -19,12 +19,10 @@ import vn.fit.iuh.thesis_service.constants.AppConstants;
 import vn.fit.iuh.thesis_service.constants.enums.CohortStatus;
 import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
 import vn.fit.iuh.thesis_service.dtos.request.CohortCreateRequest;
+import vn.fit.iuh.thesis_service.dtos.request.CohortFindByNameRequest;
 import vn.fit.iuh.thesis_service.dtos.request.CohortRequest;
 import vn.fit.iuh.thesis_service.dtos.request.UpdateStageTimingRequest;
-import vn.fit.iuh.thesis_service.dtos.response.CohortResponse;
-import vn.fit.iuh.thesis_service.dtos.response.CohortSelectAllOptionResponse;
-import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
-import vn.fit.iuh.thesis_service.dtos.response.ProgramFindByCohortResponse;
+import vn.fit.iuh.thesis_service.dtos.response.*;
 import vn.fit.iuh.thesis_service.services.CohortService;
 
 import java.util.List;
@@ -120,4 +118,14 @@ public class CohortController {
         return ResponseEntity.ok(result);
     }
 
+    @GetMapping("/search/name")
+    public ResponseEntity<List<CohortFindByNameResponse>> findByName(
+            @RequestParam("name") String name
+    ) {
+        log.info("Finding cohorts by name: {}", name);
+        var request = new CohortFindByNameRequest();
+        request.setName(name);
+        List<CohortFindByNameResponse> result = cohortService.findByName(request);
+        return ResponseEntity.ok(result);
+    }
 }
