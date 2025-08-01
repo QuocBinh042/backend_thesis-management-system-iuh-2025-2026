@@ -11,7 +11,7 @@ package vn.fit.iuh.thesis_service.services;
  */
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import vn.fit.iuh.thesis_service.dtos.response.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
 
 import java.util.List;
 

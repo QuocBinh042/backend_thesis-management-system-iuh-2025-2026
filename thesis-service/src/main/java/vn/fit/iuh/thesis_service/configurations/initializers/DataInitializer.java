@@ -4,8 +4,8 @@ import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
-import vn.fit.iuh.thesis_service.repositories.*;
-import vn.fit.iuh.thesis_service.repositories.SupervisorConstraintRepository;
+import vn.fit.iuh.thesis_service.repositories.academic.SupervisorConstraintRepository;
+import vn.fit.iuh.thesis_service.repositories.academic.ProgramRepository;
 
 @Slf4j
 @Component

@@ -3,7 +3,7 @@ package vn.fit.iuh.thesis_service.configurations.initializers;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import vn.fit.iuh.thesis_service.constants.enums.AcademicDegree;
-import vn.fit.iuh.thesis_service.domain.SupervisorConstraint;
+import vn.fit.iuh.thesis_service.domain.academic.SupervisorConstraint;
 
 import java.util.EnumMap;
 import java.util.Map;

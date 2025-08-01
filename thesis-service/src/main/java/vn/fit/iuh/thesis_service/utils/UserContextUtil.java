@@ -40,13 +40,13 @@ public class UserContextUtil {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth instanceof JwtAuthenticationToken jwtAuth) {
 
-            // 1️⃣ Lấy trực tiếp claim facultyId nếu có
+            // Lấy trực tiếp claim facultyId nếu có
             Object facultyIdClaim = jwtAuth.getToken().getClaim("facultyId");
             if (facultyIdClaim != null && !facultyIdClaim.toString().isBlank()) {
                 return facultyIdClaim.toString();
             }
 
-            // 2️⃣ Fallback: dùng sub gọi gRPC
+            // Fallback: dùng sub gọi gRPC
             String sub = jwtAuth.getToken().getSubject();
             Assert.notNull(sub, "JWT subject (user id) must not be null");
 

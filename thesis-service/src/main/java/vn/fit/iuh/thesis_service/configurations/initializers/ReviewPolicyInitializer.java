@@ -1,10 +1,10 @@
 package vn.fit.iuh.thesis_service.configurations.initializers;
 import org.springframework.stereotype.Component;
 import vn.fit.iuh.thesis_service.constants.enums.*;
-import vn.fit.iuh.thesis_service.domain.value.DefenseRule;
-import vn.fit.iuh.thesis_service.domain.value.ExtensionRule;
-import vn.fit.iuh.thesis_service.domain.value.GradingRule;
-import vn.fit.iuh.thesis_service.domain.value.ReviewPolicy;
+import vn.fit.iuh.thesis_service.domain.academic.DefenseRule;
+import vn.fit.iuh.thesis_service.domain.academic.ExtensionRule;
+import vn.fit.iuh.thesis_service.domain.academic.GradingRule;
+import vn.fit.iuh.thesis_service.domain.academic.ReviewPolicy;
 
 /**
  * @author IUH Software Development Team
