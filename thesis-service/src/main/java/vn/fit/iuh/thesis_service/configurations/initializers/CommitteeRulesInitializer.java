@@ -2,9 +2,9 @@ package vn.fit.iuh.thesis_service.configurations.initializers;
 
 import org.springframework.stereotype.Component;
 import vn.fit.iuh.thesis_service.constants.enums.*;
-import vn.fit.iuh.thesis_service.domain.value.CommitteeRoleRule;
-import vn.fit.iuh.thesis_service.domain.value.CommitteeRules;
-import vn.fit.iuh.thesis_service.domain.value.CommitteeRulesByStage;
+import vn.fit.iuh.thesis_service.domain.committee.CommitteeRoleRule;
+import vn.fit.iuh.thesis_service.domain.committee.CommitteeRules;
+import vn.fit.iuh.thesis_service.domain.committee.CommitteeRulesByStage;
 
 import java.util.*;
 /**

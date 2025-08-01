@@ -4,8 +4,8 @@ import io.grpc.stub.StreamObserver;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.devh.boot.grpc.server.service.GrpcService;
-import vn.fit.iuh.thesis_service.dtos.response.ProgramVersionResponse;
-import vn.fit.iuh.thesis_service.services.ProgramVersionService;
+import vn.fit.iuh.thesis_service.dtos.response.academic.ProgramVersionResponse;
+import vn.fit.iuh.thesis_service.services.academic.ProgramVersionService;
 import vn.iuh.grpc.*;
 
 /**

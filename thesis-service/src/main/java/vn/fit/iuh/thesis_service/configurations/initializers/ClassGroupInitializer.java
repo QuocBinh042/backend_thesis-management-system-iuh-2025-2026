@@ -1,19 +1,18 @@
 package vn.fit.iuh.thesis_service.configurations.initializers;
 
-import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
-import vn.fit.iuh.thesis_service.domain.ClassGroup;
-import vn.fit.iuh.thesis_service.domain.Cohort;
-import vn.fit.iuh.thesis_service.domain.Faculty;
-import vn.fit.iuh.thesis_service.domain.ProgramVersion;
-import vn.fit.iuh.thesis_service.repositories.ClassGroupRepository;
-import vn.fit.iuh.thesis_service.repositories.CohortRepository;
-import vn.fit.iuh.thesis_service.repositories.FacultyRepository;
-import vn.fit.iuh.thesis_service.repositories.MajorRepository;
-import vn.fit.iuh.thesis_service.repositories.ProgramVersionRepository;
+import vn.fit.iuh.thesis_service.domain.academic.ClassGroup;
+import vn.fit.iuh.thesis_service.domain.academic.Cohort;
+import vn.fit.iuh.thesis_service.domain.academic.Faculty;
+import vn.fit.iuh.thesis_service.domain.academic.ProgramVersion;
+import vn.fit.iuh.thesis_service.repositories.academic.ClassGroupRepository;
+import vn.fit.iuh.thesis_service.repositories.academic.CohortRepository;
+import vn.fit.iuh.thesis_service.repositories.academic.FacultyRepository;
+import vn.fit.iuh.thesis_service.repositories.academic.MajorRepository;
+import vn.fit.iuh.thesis_service.repositories.academic.ProgramVersionRepository;
 
 import java.util.List;
 import java.util.Map;

@@ -8,11 +8,11 @@ import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
 import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
 import vn.fit.iuh.thesis_service.constants.enums.StageKey;
 import vn.fit.iuh.thesis_service.constants.enums.MilestoneStatus;
-import vn.fit.iuh.thesis_service.domain.Cohort;
-import vn.fit.iuh.thesis_service.domain.ProgramVersion;
-import vn.fit.iuh.thesis_service.domain.value.StageTiming;
-import vn.fit.iuh.thesis_service.repositories.CohortRepository;
-import vn.fit.iuh.thesis_service.repositories.ProgramVersionRepository;
+import vn.fit.iuh.thesis_service.domain.academic.Cohort;
+import vn.fit.iuh.thesis_service.domain.academic.ProgramVersion;
+import vn.fit.iuh.thesis_service.domain.academic.StageTiming;
+import vn.fit.iuh.thesis_service.repositories.academic.CohortRepository;
+import vn.fit.iuh.thesis_service.repositories.academic.ProgramVersionRepository;
 
 import java.time.LocalDate;
 import java.util.LinkedHashMap;

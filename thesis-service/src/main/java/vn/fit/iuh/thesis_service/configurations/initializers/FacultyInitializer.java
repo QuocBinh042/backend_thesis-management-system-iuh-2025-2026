@@ -3,8 +3,8 @@ package vn.fit.iuh.thesis_service.configurations.initializers;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
-import vn.fit.iuh.thesis_service.domain.Faculty;
-import vn.fit.iuh.thesis_service.repositories.FacultyRepository;
+import vn.fit.iuh.thesis_service.domain.academic.Faculty;
+import vn.fit.iuh.thesis_service.repositories.academic.FacultyRepository;
 
 import java.util.List;
 

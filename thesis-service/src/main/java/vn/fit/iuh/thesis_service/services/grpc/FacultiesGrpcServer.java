@@ -4,9 +4,9 @@ import io.grpc.Status;
 import io.grpc.stub.StreamObserver;
 import lombok.RequiredArgsConstructor;
 import net.devh.boot.grpc.server.service.GrpcService;
-import vn.fit.iuh.thesis_service.dtos.request.FacultyFindByNameRequest;
-import vn.fit.iuh.thesis_service.dtos.response.FacultyFindByNameResponse;
-import vn.fit.iuh.thesis_service.services.FacultyService;
+import vn.fit.iuh.thesis_service.dtos.request.academic.FacultyFindByNameRequest;
+import vn.fit.iuh.thesis_service.dtos.response.academic.FacultyFindByNameResponse;
+import vn.fit.iuh.thesis_service.services.academic.FacultyService;
 import vn.iuh.grpc.*;
 
 /**
@@ -49,7 +49,7 @@ public class FacultiesGrpcServer extends FacultyServiceGrpc.FacultyServiceImplBa
     @Override
     public void findById(FacultyFindByIdRequest request, StreamObserver<FacultyFindByIdResponse> responseObserver) {
         try {
-            vn.fit.iuh.thesis_service.dtos.response.FacultyResponse res = facultyService.findById(request.getId());
+            vn.fit.iuh.thesis_service.dtos.response.academic.FacultyResponse res = facultyService.findById(request.getId());
             FacultyFindByIdResponse response = FacultyFindByIdResponse.newBuilder()
                     .setId(res.getId())
                     .setName(res.getName())

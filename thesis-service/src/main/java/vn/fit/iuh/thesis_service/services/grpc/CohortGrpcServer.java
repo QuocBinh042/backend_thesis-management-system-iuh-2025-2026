@@ -3,9 +3,9 @@ package vn.fit.iuh.thesis_service.services.grpc;
 import io.grpc.stub.StreamObserver;
 import lombok.RequiredArgsConstructor;
 import net.devh.boot.grpc.server.service.GrpcService;
-import vn.fit.iuh.thesis_service.dtos.request.CohortFindByNameRequest;
-import vn.fit.iuh.thesis_service.dtos.response.CohortFindByNameResponse;
-import vn.fit.iuh.thesis_service.services.CohortService;
+import vn.fit.iuh.thesis_service.dtos.request.academic.CohortFindByNameRequest;
+import vn.fit.iuh.thesis_service.dtos.response.academic.CohortFindByNameResponse;
+import vn.fit.iuh.thesis_service.services.academic.CohortService;
 import vn.iuh.grpc.*;
 
 import java.util.List;
@@ -52,7 +52,7 @@ public class CohortGrpcServer extends CohortServiceGrpc.CohortServiceImplBase {
     @Override
     public void findById(CohortFindByIdRequest request, StreamObserver<CohortFindByIdResponse> responseObserver) {
         try {
-            vn.fit.iuh.thesis_service.dtos.response.CohortResponse cohortResponse = cohortService.findById(request.getId());
+            vn.fit.iuh.thesis_service.dtos.response.academic.CohortResponse cohortResponse = cohortService.findById(request.getId());
             CohortFindByIdResponse.Builder responseBuilder = CohortFindByIdResponse.newBuilder()
                     .setId(cohortResponse.getId())
                     .setName(cohortResponse.getName())

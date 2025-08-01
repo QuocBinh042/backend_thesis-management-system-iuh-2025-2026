@@ -3,7 +3,7 @@ package vn.fit.iuh.thesis_service.services.grpc;
 import io.grpc.stub.StreamObserver;
 import lombok.RequiredArgsConstructor;
 import net.devh.boot.grpc.server.service.GrpcService;
-import vn.fit.iuh.thesis_service.services.ProgramService;
+import vn.fit.iuh.thesis_service.services.academic.ProgramService;
 import vn.iuh.grpc.ProgramByIdRequest;
 import vn.iuh.grpc.ProgramByIdResponse;
 import vn.iuh.grpc.ProgramServiceGrpc;
