@@ -2,9 +2,11 @@ package vn.fit.iuh.thesis_service.services.registration;
 
 import vn.fit.iuh.thesis_service.dtos.request.registration.StudentRegistrationRequest;
 import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationOverviewResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationResponse;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * @author IUH Software Development Team
@@ -29,6 +31,7 @@ public interface StudentRegistrationService {
 
     List<StudentRegistrationResponse> findByStudentId(String studentId);
 
+    Optional<StudentRegistrationOverviewResponse> getOverviewByStudentId(String studentId);
 
     PaginationResponse<StudentRegistrationResponse> findByTopicId(String topicId, int page, int pageSize);
 }

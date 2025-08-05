@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.*;
 import vn.fit.iuh.thesis_service.constants.AppConstants;
 import vn.fit.iuh.thesis_service.dtos.request.registration.StudentRegistrationRequest;
 import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationOverviewResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.SupervisorAssignmentInfoResponse;
 import vn.fit.iuh.thesis_service.services.registration.StudentRegistrationService;
@@ -69,4 +70,14 @@ public class StudentRegistrationController {
         log.info("Finding student registrations for student: {}", studentId);
         return ResponseEntity.ok(studentRegistrationService.findByStudentId(studentId));
     }
+
+    @GetMapping("/overview/{studentId}")
+    public ResponseEntity<StudentRegistrationOverviewResponse> getOverviewByStudentId(
+            @PathVariable String studentId) {
+        log.info("Finding registration overview for studentId: {}", studentId);
+        return studentRegistrationService.getOverviewByStudentId(studentId)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.noContent().build());
+    }
+
 }

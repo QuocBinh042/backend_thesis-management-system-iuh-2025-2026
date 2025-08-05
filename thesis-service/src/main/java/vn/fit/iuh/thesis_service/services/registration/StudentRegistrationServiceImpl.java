@@ -2,22 +2,31 @@ package vn.fit.iuh.thesis_service.services.registration;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import net.devh.boot.grpc.client.inject.GrpcClient;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vn.fit.iuh.thesis_service.domain.academic.Topic;
 import vn.fit.iuh.thesis_service.domain.registration.StudentRegistration;
 import vn.fit.iuh.thesis_service.dtos.request.registration.StudentRegistrationRequest;
 import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationOverviewResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationResponse;
 import vn.fit.iuh.thesis_service.exceptions.DuplicateResourceException;
 import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;
 import vn.fit.iuh.thesis_service.mappers.registration.StudentRegistrationMapper;
+import vn.fit.iuh.thesis_service.repositories.academic.TopicRepository;
 import vn.fit.iuh.thesis_service.repositories.registration.StudentRegistrationRepository;
+import vn.fit.iuh.thesis_service.repositories.registration.SupervisorAssignmentRepository;
 import vn.fit.iuh.thesis_service.services.PaginationService;
+import vn.iuh.grpc.FetcherUserByIdRequest;
+import vn.iuh.grpc.FetcherUserByIdResponse;
+import vn.iuh.grpc.StudentServiceGrpc;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
@@ -36,6 +45,76 @@ public class StudentRegistrationServiceImpl implements StudentRegistrationServic
     private final StudentRegistrationRepository studentRegistrationRepository;
     private final StudentRegistrationMapper studentRegistrationMapper;
     private final PaginationService paginationService;
+    private final TopicRepository topicRepository;
+    private final SupervisorAssignmentRepository supervisorAssignmentRepository;
+
+    @GrpcClient("identity-service")
+    private StudentServiceGrpc.StudentServiceBlockingStub userGrpcClientStudentServiceBlockingStub;
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<StudentRegistrationOverviewResponse> getOverviewByStudentId(String studentId) {
+        log.info("[OVERVIEW] Fetching registration overview for studentId={}", studentId);
+
+        StudentRegistration reg = studentRegistrationRepository
+                .findTopByStudentIdOrderByAssignedDateDesc(studentId)
+                .orElse(null);
+
+        if (reg == null) {
+            log.info("[OVERVIEW] No registration found for studentId={}", studentId);
+            return Optional.empty();
+        }
+
+        Topic topic = null;
+        if (reg.getTopicId() != null) {
+            topic = topicRepository.findById(reg.getTopicId()).orElse(null);
+        }
+
+        StudentRegistrationOverviewResponse.TopicInfo topicInfo = null;
+        if (topic != null) {
+            topicInfo = StudentRegistrationOverviewResponse.TopicInfo.builder()
+                    .id(topic.getId())
+                    .title(topic.getTitle())
+                    .titleEn(topic.getTitleEn())
+                    .status(topic.getStatus())
+                    .build();
+        }
+
+        List<StudentRegistrationOverviewResponse.SupervisorInfo> supervisors =
+                supervisorAssignmentRepository
+                        .findAllById(reg.getSupervisorAssignmentIds())
+                        .stream()
+                        .map(asg -> {
+                            FetcherUserByIdResponse sup = userGrpcClientStudentServiceBlockingStub
+                                    .fetcherUserById(
+                                            FetcherUserByIdRequest.newBuilder()
+                                                    .setId(asg.getSupervisorId())
+                                                    .build()
+                                    );
+                            return StudentRegistrationOverviewResponse.SupervisorInfo.builder()
+                                    .id(sup.getId())
+                                    .fullName(sup.getFullName())
+                                    .email(sup.getEmail())
+                                    .mode(asg.getMode())
+                                    .organization(sup.getOrganization())
+//                                    .degrees(sup.getDegrees())
+                                    .status(asg.getStatus())
+                                    .build();
+                        })
+                        .collect(Collectors.toList());
+
+        var overview = StudentRegistrationOverviewResponse.builder()
+                .registered(true)
+                .status(reg.getRegistrationStatus())
+                .topic(topicInfo)
+                .supervisors(supervisors)
+                .build();
+
+        log.info("[OVERVIEW] Returning overview for studentId={}, registered={}, supervisorsCount={}",
+                studentId, overview.isRegistered(), supervisors.size());
+        return Optional.of(overview);
+    }
+
 
     @Override
     @Transactional
@@ -227,4 +306,6 @@ public class StudentRegistrationServiceImpl implements StudentRegistrationServic
             throw new RuntimeException("Không thể lấy danh sách đăng ký cho đề tài", e);
         }
     }
+
+
 }

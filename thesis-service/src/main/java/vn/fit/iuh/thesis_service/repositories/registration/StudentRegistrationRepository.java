@@ -35,4 +35,7 @@ public interface StudentRegistrationRepository extends MongoRepository<StudentRe
     List<StudentRegistration> findByStudentId(String studentId);
 
     List<StudentRegistration> findByTopicId(String topicId);
+
+    Optional<StudentRegistration> findTopByStudentIdOrderByAssignedDateDesc(String studentId);
+
 }

@@ -4,6 +4,7 @@ import lombok.*;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
+import vn.fit.iuh.thesis_service.constants.enums.AssignmentStatus;
 import vn.fit.iuh.thesis_service.domain.Auditable;
 import vn.fit.iuh.thesis_service.domain.registration.TopicHistory;
 
@@ -32,6 +33,8 @@ public class Topic extends Auditable {
 
     @Field(name = "title_en")
     private String titleEn;
+
+    private AssignmentStatus status;
 
     private List<TopicHistory> histories;
 }

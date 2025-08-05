@@ -50,4 +50,5 @@ public class StudentRegistration {
 
     @Field(name = "status")
     private RegistrationStatus registrationStatus;
+
 }
