@@ -87,8 +87,6 @@ public class SupervisorRegistrationPeriodServiceImpl implements SupervisorRegist
             log.error("[CREATE-PERIOD] Invalid program IDs found, invalidIds={}", invalidIds);
             throw new NotFoundException("Không tìm thấy chương trình với ID: " + String.join(", ", invalidIds));
         }
-        log.debug("[CREATE-PERIOD] All program IDs validated successfully, validProgramCount={}", existingProgramIds.size());
-
         List<String> userIds = request.getInstructorIds();
         CheckUsersExistRequest checkUsersExistRequest = CheckUsersExistRequest.newBuilder()
                 .addAllUserIds(userIds)
@@ -110,7 +108,6 @@ public class SupervisorRegistrationPeriodServiceImpl implements SupervisorRegist
 
         List<SupervisorRegistrationPeriod> existingPeriods = supervisorRegistrationPeriodRepository.findByTimeOverlap(startDate, endDate, facultyId);
 
-        log.debug("[CREATE-PERIOD] Checking time overlap, existingPeriodCount={}, facultyId={}", existingPeriods.size(), facultyId);
         if (!existingPeriods.isEmpty()) {
             throw new ConflictException("Đã có đợt đăng ký trong khoảng thời gian này.");
         }

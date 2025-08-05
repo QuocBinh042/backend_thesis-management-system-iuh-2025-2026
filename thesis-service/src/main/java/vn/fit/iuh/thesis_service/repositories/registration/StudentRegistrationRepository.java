@@ -23,14 +23,16 @@ import java.util.Optional;
 @Repository
 public interface StudentRegistrationRepository extends MongoRepository<StudentRegistration, String> {
 
-    @Query("{'$or': [{'studentId': {$regex: ?0, $options: 'i'}}, {'topicId': {$regex: ?0, $options: 'i'}}, {'registrationPeriodId': {$regex: ?0, $options: 'i'}}]}")
-    Page<StudentRegistration> search(String keyword, Pageable pageable);
+    // Check if registration exists for student-topic pair
+    boolean existsByStudentIdAndTopicId(String studentId, String topicId);
+
+    boolean existsByStudentIdAndTopicIdAndIdNot(String studentId, String topicId, String excludeId);
+
+    Page<StudentRegistration> findByStudentId(String studentId, Pageable pageable);
+
+    Page<StudentRegistration> findByTopicId(String topicId, Pageable pageable);
 
     List<StudentRegistration> findByStudentId(String studentId);
 
     List<StudentRegistration> findByTopicId(String topicId);
-
-    List<StudentRegistration> findByRegistrationPeriodId(String registrationPeriodId);
-
-    Optional<StudentRegistration> findByStudentIdAndTopicId(String studentId, String topicId);
 }

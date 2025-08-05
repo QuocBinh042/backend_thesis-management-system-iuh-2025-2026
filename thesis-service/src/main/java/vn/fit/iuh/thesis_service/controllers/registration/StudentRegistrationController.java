@@ -8,7 +8,10 @@ import vn.fit.iuh.thesis_service.constants.AppConstants;
 import vn.fit.iuh.thesis_service.dtos.request.registration.StudentRegistrationRequest;
 import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.registration.SupervisorAssignmentInfoResponse;
 import vn.fit.iuh.thesis_service.services.registration.StudentRegistrationService;
+
+import java.util.List;
 
 /**
  * @author IUH Software Development Team
@@ -58,5 +61,12 @@ public class StudentRegistrationController {
             @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
         log.info("Finding all student registrations with page: {}, pageSize: {}", page, pageSize);
         return ResponseEntity.ok(studentRegistrationService.findAll(page, pageSize));
+    }
+
+    @GetMapping("/student/{studentId}")
+    public ResponseEntity<List<StudentRegistrationResponse>> findByStudentId(
+            @PathVariable("studentId") String studentId) {
+        log.info("Finding student registrations for student: {}", studentId);
+        return ResponseEntity.ok(studentRegistrationService.findByStudentId(studentId));
     }
 }

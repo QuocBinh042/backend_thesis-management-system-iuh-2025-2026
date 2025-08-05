@@ -4,6 +4,8 @@ import vn.fit.iuh.thesis_service.dtos.request.registration.StudentRegistrationRe
 import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationResponse;
 
+import java.util.List;
+
 /**
  * @author IUH Software Development Team
  * @version 1.0
@@ -24,4 +26,9 @@ public interface StudentRegistrationService {
     StudentRegistrationResponse findById(String id);
 
     PaginationResponse<StudentRegistrationResponse> findAll(int page, int pageSize);
+
+    List<StudentRegistrationResponse> findByStudentId(String studentId);
+
+
+    PaginationResponse<StudentRegistrationResponse> findByTopicId(String topicId, int page, int pageSize);
 }

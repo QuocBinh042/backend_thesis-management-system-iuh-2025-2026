@@ -34,6 +34,7 @@ import vn.iuh.grpc.*;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -52,16 +53,31 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
     @GrpcClient("identity-service")
     private StudentServiceGrpc.StudentServiceBlockingStub userGrpcClientStudentServiceBlockingStub;
 
+    private static final Set<AssignmentStatus> ACTIVE_STATUSES = Set.of(
+            AssignmentStatus.PENDING,
+            AssignmentStatus.ASSIGNED,
+            AssignmentStatus.APPROVED,
+            AssignmentStatus.OFFICIAL
+    );
+
     @Override
     @Transactional
     public SupervisorAssignmentResponse create(SupervisorAssignmentCreateRequest request) {
+        log.info("[CREATE-ASSIGNMENT] Creating supervisor assignment, studentId={}, supervisorId={}, mode={}",
+                request.getStudentId(), request.getSupervisorId(), request.getMode());
+
         List<SupervisorAssignment> existingAssignments =
                 supervisorAssignmentRepository.findByStudentIdAndSupervisorId(
                         request.getStudentId(), request.getSupervisorId());
 
-        if (!existingAssignments.isEmpty()) {
-            log.warn(" Supervisor assignment with id {} already exists", request.getSupervisorId());
-            throw new DuplicateResourceException("Cặp sinh viên và người hướng dẫn đã tồn tại");
+        // Check if there's any active assignment
+        boolean hasActiveAssignment = existingAssignments.stream()
+                .anyMatch(assignment -> ACTIVE_STATUSES.contains(assignment.getStatus()));
+
+        if (hasActiveAssignment) {
+            log.warn("[CREATE-ASSIGNMENT] Active supervisor assignment already exists, studentId={}, supervisorId={}, existingCount={}",
+                    request.getStudentId(), request.getSupervisorId(), existingAssignments.size());
+            throw new DuplicateResourceException("Cặp sinh viên và người hướng dẫn đã có đăng ký đang hoạt động");
         }
 
         // Kiểm tra điều kiện pre-approve trước khi tạo assignment
@@ -78,7 +94,9 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
         temp.setMode(request.getMode());
         temp.setStudentId(request.getStudentId());
 
-        log.info("[DECIDE] Đã lấy studentInfo: id={}, name={}, cohortId={}", studentInfo.getId(), studentInfo.getFullName(), cohortId);
+        log.info("[CREATE-ASSIGNMENT] Retrieved student info, studentId={}, studentName={}, cohortId={}",
+                studentInfo.getId(), studentInfo.getFullName(), cohortId);
+
         var approvalResult = preApproveAssignment(temp, cohortId, supervisorInfo);
         if (!approvalResult.isApproved()) {
             String reason = approvalResult.getReason();
@@ -87,6 +105,8 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
             } else if (!reason.contains("Không") && !reason.contains("Từ chối")) {
                 reason = "Không đủ điều kiện để đăng ký: " + reason;
             }
+            log.warn("[CREATE-ASSIGNMENT] Pre-approval failed, studentId={}, supervisorId={}, reason={}",
+                    request.getStudentId(), request.getSupervisorId(), reason);
             throw new ValidationException(reason);
         }
 
@@ -105,6 +125,8 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
         assignment.getHistories().add(history);
 
         SupervisorAssignment saved = supervisorAssignmentRepository.save(assignment);
+        log.info("[CREATE-ASSIGNMENT] Successfully created supervisor assignment, assignmentId={}, status={}",
+                saved.getId(), saved.getStatus());
 
         return supervisorAssignmentMapper.toResponse(saved);
     }
@@ -112,34 +134,40 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
     @Override
     @Transactional
     public void delete(String id) {
-        log.info("Deleting supervisor assignment with id: {}", id);
+        log.info("[DELETE-ASSIGNMENT] Deleting supervisor assignment, assignmentId={}", id);
 
         if (!supervisorAssignmentRepository.existsById(id)) {
+            log.warn("[DELETE-ASSIGNMENT] Assignment not found, assignmentId={}", id);
             throw new ResourceNotFoundException("Supervisor assignment", "id", id);
         }
 
         supervisorAssignmentRepository.deleteById(id);
+        log.info("[DELETE-ASSIGNMENT] Successfully deleted supervisor assignment, assignmentId={}", id);
     }
 
     @Override
     @Transactional(readOnly = true)
     public SupervisorAssignmentResponse findById(String id) {
-        log.info("Finding supervisor assignment with id: {}", id);
+        log.info("[FIND-ASSIGNMENT-BY-ID] Finding supervisor assignment, assignmentId={}", id);
 
         SupervisorAssignment assignment = supervisorAssignmentRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Supervisor assignment", "id", id));
 
+        log.debug("[FIND-ASSIGNMENT-BY-ID] Found assignment, assignmentId={}, status={}", id, assignment.getStatus());
         return supervisorAssignmentMapper.toResponse(assignment);
     }
 
     @Override
     @Transactional(readOnly = true)
     public PaginationResponse<SupervisorAssignmentResponse> findAll(int page, int pageSize) {
-        log.info("Finding all supervisor assignments with page: {}, size: {}", page, pageSize);
+        log.info("[FIND-ALL-ASSIGNMENTS] Finding all supervisor assignments, page={}, pageSize={}", page, pageSize);
 
         Pageable pageable = paginationService.createPageable(page, pageSize);
         Page<SupervisorAssignment> assignments =
                 supervisorAssignmentRepository.findAll(pageable);
+
+        log.info("[FIND-ALL-ASSIGNMENTS] Found assignments, totalElements={}, currentPage={}, totalPages={}",
+                assignments.getTotalElements(), assignments.getNumber() + 1, assignments.getTotalPages());
 
         return paginationService.paginate(
                 assignments.map(supervisorAssignmentMapper::toResponse)
@@ -149,12 +177,15 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
     @Override
     @Transactional(readOnly = true)
     public List<SupervisorAssignmentInfoResponse> findByStudentId(String studentId) {
+        log.info("[FIND-BY-STUDENT] Finding supervisor assignments by student, studentId={}", studentId);
+
         List<SupervisorAssignment> assignments =
                 supervisorAssignmentRepository.findByStudentId(studentId);
 
-
         if (assignments.isEmpty()) {
-            log.info("No supervisor assignments found for supervisor: {}", studentId);
+            log.info("[FIND-BY-STUDENT] No supervisor assignments found, studentId={}", studentId);
+        } else {
+            log.info("[FIND-BY-STUDENT] Found assignments, studentId={}, count={}", studentId, assignments.size());
         }
 
         return assignments.stream()
@@ -165,11 +196,15 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
     @Override
     @Transactional(readOnly = true)
     public List<SupervisorAssignmentInfoResponse> findBySupervisorId(String supervisorId) {
+        log.info("[FIND-BY-SUPERVISOR] Finding supervisor assignments by supervisor, supervisorId={}", supervisorId);
+
         List<SupervisorAssignment> assignments =
                 supervisorAssignmentRepository.findBySupervisorId(supervisorId);
 
         if (assignments.isEmpty()) {
-            log.info("No supervisor assignments found for student: {}", supervisorId);
+            log.info("[FIND-BY-SUPERVISOR] No supervisor assignments found, supervisorId={}", supervisorId);
+        } else {
+            log.info("[FIND-BY-SUPERVISOR] Found assignments, supervisorId={}, count={}", supervisorId, assignments.size());
         }
 
         return assignments.stream()
@@ -184,6 +219,9 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
             int page,
             int size) {
 
+        log.info("[FIND-BY-PERIOD] Finding assignments by registration period, periodId={}, page={}, size={}",
+                registrationPeriodId, page, size);
+
         Pageable pageable = paginationService.createPageable(page, size);
         Page<SupervisorAssignment> assignments =
                 supervisorAssignmentRepository.findByRegistrationPeriod(
@@ -191,6 +229,9 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
 
         Page<SupervisorAssignmentInfoResponse> responsePage =
                 assignments.map(a -> mapToInfo(a, Role.BOTH));
+
+        log.info("[FIND-BY-PERIOD] Found assignments by period, periodId={}, totalElements={}, currentPage={}, totalPages={}",
+                registrationPeriodId, responsePage.getTotalElements(), responsePage.getNumber() + 1, responsePage.getTotalPages());
 
         return paginationService.paginate(responsePage);
     }
@@ -201,15 +242,19 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
             String studentId,
             String supervisorId) {
 
+        log.info("[FIND-BY-PAIR] Finding assignments by student-supervisor pair, studentId={}, supervisorId={}",
+                studentId, supervisorId);
+
         List<SupervisorAssignment> assignments =
                 supervisorAssignmentRepository.findByStudentIdAndSupervisorId(
                         studentId, supervisorId);
 
         if (assignments.isEmpty()) {
-            log.info(
-                    "No supervisor assignments found for student: {} and supervisor: {}",
-                    studentId, supervisorId
-            );
+            log.info("[FIND-BY-PAIR] No assignments found for pair, studentId={}, supervisorId={}",
+                    studentId, supervisorId);
+        } else {
+            log.info("[FIND-BY-PAIR] Found assignments for pair, studentId={}, supervisorId={}, count={}",
+                    studentId, supervisorId, assignments.size());
         }
 
         return assignments.stream()
@@ -223,7 +268,8 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
             String id,
             SupervisorAssignmentUpdateRequest request) {
 
-        log.info("Updating supervisor assignment with id: {}", id);
+        log.info("[UPDATE-ASSIGNMENT] Updating supervisor assignment, assignmentId={}, newStatus={}",
+                id, request.getStatus());
 
         SupervisorAssignment assignment = supervisorAssignmentRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Supervisor assignment", "id", id));
@@ -240,6 +286,9 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
             history.setNote(request.getNote());
             history.setCreatedAt(Instant.now());
             assignment.getHistories().add(history);
+
+            log.debug("[UPDATE-ASSIGNMENT] Added history entry, assignmentId={}, action={}, actorId={}",
+                    id, history.getAction(), history.getActorId());
         }
 
         assignment.setStatus(request.getStatus());
@@ -247,19 +296,24 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
 
         SupervisorAssignment saved = supervisorAssignmentRepository.save(assignment);
 
-        log.info("Successfully updated supervisor assignment with id: {}", id);
+        log.info("[UPDATE-ASSIGNMENT] Successfully updated assignment, assignmentId={}, finalStatus={}",
+                id, saved.getStatus());
         return supervisorAssignmentMapper.toResponse(saved);
     }
 
     @Override
     @Transactional
     public int bulkDecideByIds(BulkDecideSupervisorAssignmentByIdsRequest request) {
+        log.info("[BULK-DECIDE] Starting bulk decision process, assignmentCount={}, actorId={}",
+                request.getIds().size(), request.getActorId());
+
         List<SupervisorAssignment> assignments = supervisorAssignmentRepository.findAllById(request.getIds());
         List<SupervisorAssignment> updated = new ArrayList<>();
 
         for (SupervisorAssignment a : assignments) {
             if (a.getStatus() != AssignmentStatus.PENDING) {
-                log.info("[BULK-DECIDE] Skipping assignmentId={} because status={}", a.getId(), a.getStatus());
+                log.debug("[BULK-DECIDE] Skipping assignment - not pending, assignmentId={}, currentStatus={}",
+                        a.getId(), a.getStatus());
                 continue;
             }
 
@@ -270,7 +324,8 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
                         FetcherUserByIdRequest.newBuilder().setId(a.getSupervisorId()).build()
                 );
             } catch (Exception e) {
-                log.error("[BULK-DECIDE] gRPC fetch supervisor failed for id={}: {}", a.getSupervisorId(), e.getMessage());
+                log.error("[BULK-DECIDE] Failed to fetch supervisor info, assignmentId={}, supervisorId={}, error={}",
+                        a.getId(), a.getSupervisorId(), e.getMessage());
                 continue;
             }
 
@@ -281,7 +336,8 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
                         FetcherUserByIdRequest.newBuilder().setId(a.getStudentId()).build()
                 );
             } catch (Exception e) {
-                log.error("[BULK-DECIDE] gRPC fetch student failed for id={}: {}", a.getStudentId(), e.getMessage());
+                log.error("[BULK-DECIDE] Failed to fetch student info, assignmentId={}, studentId={}, error={}",
+                        a.getId(), a.getStudentId(), e.getMessage());
                 continue;
             }
             String cohortId = stu.getCohortId();
@@ -311,10 +367,10 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
 
             if (ok) {
                 incrementSupervisorStudentCount(a.getSupervisorId(), res.getAddValue(), res.isDoctoral());
-                log.info("[BULK-DECIDE] Approved assignmentId={}, addValue={}, doctoral={}",
-                        a.getId(), res.getAddValue(), res.isDoctoral());
+                log.info("[BULK-DECIDE] Approved assignment, assignmentId={}, supervisorId={}, addValue={}, isDoctoral={}",
+                        a.getId(), a.getSupervisorId(), res.getAddValue(), res.isDoctoral());
             } else {
-                log.info("[BULK-DECIDE] Rejected assignmentId={}, reason={}", a.getId(), res.getReason());
+                log.info("[BULK-DECIDE] Rejected assignment, assignmentId={}, reason={}", a.getId(), res.getReason());
             }
 
             updated.add(a);
@@ -323,9 +379,11 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
         if (!updated.isEmpty()) {
             supervisorAssignmentRepository.saveAll(updated);
         }
+
+        log.info("[BULK-DECIDE] Completed bulk decision process, processedCount={}, totalRequested={}",
+                updated.size(), request.getIds().size());
         return updated.size();
     }
-
 
     @Transactional(readOnly = true)
     public ApprovalResultResponse preApproveAssignment(
@@ -333,97 +391,92 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
             String studentCohortId,
             FetcherUserByIdResponse supervisorInfo) {
 
-        log.info("[PRE-APPROVE] Kiểm tra điều kiện duyệt cho assignmentId={}, mode={}, supervisorId={}, cohortId={}", assignment.getId(), assignment.getMode(), assignment.getSupervisorId(), studentCohortId);
+        log.info("[PRE-APPROVE] Checking approval conditions, assignmentId={}, mode={}, supervisorId={}, cohortId={}",
+                assignment.getId(), assignment.getMode(), assignment.getSupervisorId(), studentCohortId);
 
         var cohortOpt = cohortRepository.findById(studentCohortId);
         if (cohortOpt.isEmpty()) {
-            log.warn("[PRE-APPROVE] Không tìm thấy cohort với id: {}", studentCohortId);
+            log.warn("[PRE-APPROVE] Cohort not found, cohortId={}", studentCohortId);
             return ApprovalResultResponse.rejected("Không tìm thấy thông tin cohort");
         }
 
         var cohort = cohortOpt.get();
-        log.info("[PRE-APPROVE] Đã lấy cohort: id={}, name={}, programVersionId={}", cohort.getId(), cohort.getName(), cohort.getProgramVersionId());
+        log.debug("[PRE-APPROVE] Retrieved cohort info, cohortId={}, cohortName={}, programVersionId={}",
+                cohort.getId(), cohort.getName(), cohort.getProgramVersionId());
 
         var programVersionOpt =
                 programVersionRepository.findById(cohort.getProgramVersionId());
         if (programVersionOpt.isEmpty()) {
-            log.warn(
-                    "[PRE-APPROVE] Không tìm thấy ProgramVersion với id: {}",
-                    cohort.getProgramVersionId()
-            );
+            log.warn("[PRE-APPROVE] Program version not found, programVersionId={}", cohort.getProgramVersionId());
             return ApprovalResultResponse.rejected("Không tìm thấy thông tin chương trình");
         }
 
         var programVersion = programVersionOpt.get();
-        log.info("[PRE-APPROVE] Đã lấy programVersion: id={}, name={}, degreeLevel={}, supervisorConstraintId={}, SupervisorAssignmentRule={}", programVersion.getId(), programVersion.getName(), programVersion.getDegreeLevel(), programVersion.getSupervisorConstraintId(), programVersion.getSupervisorAssignmentRule().getAllowExternalSupervisors());
+        log.debug("[PRE-APPROVE] Retrieved program version, programVersionId={}, name={}, degreeLevel={}, constraintId={}, allowExternal={}",
+                programVersion.getId(), programVersion.getName(), programVersion.getDegreeLevel(),
+                programVersion.getSupervisorConstraintId(),
+                programVersion.getSupervisorAssignmentRule().getAllowExternalSupervisors());
 
         var supervisorConstraint = supervisorConstraintService.findById(programVersion.getSupervisorConstraintId());
         if (supervisorConstraint == null
                 || supervisorConstraint.getMaxStudentsPerDegree() == null) {
-            log.warn(
-                    "[PRE-APPROVE] Không có supervisorConstraint hoặc maxStudentsPerDegree trong ProgramVersion: {}",
-                    cohort.getProgramVersionId()
-            );
+            log.warn("[PRE-APPROVE] Missing supervisor constraint, programVersionId={}, constraintId={}",
+                    cohort.getProgramVersionId(), programVersion.getSupervisorConstraintId());
             return ApprovalResultResponse.rejected("Không có thông tin ràng buộc supervisor");
         }
 
-        // Log thông tin constraint của GV
-        log.info("[PRE-APPROVE] supervisorConstraint: maxStudentsPerDegree={}", supervisorConstraint.getMaxStudentsPerDegree());
+        log.debug("[PRE-APPROVE] Supervisor constraint loaded, maxStudentsPerDegree={}",
+                supervisorConstraint.getMaxStudentsPerDegree());
 
         // Lấy rule phân công từ ProgramVersion
         var assignmentRule = programVersion.getSupervisorAssignmentRule();
         if (assignmentRule == null || assignmentRule.getMaxSupervisorsPerStudent() == null) {
-            log.warn("[PRE-APPROVE] Không có SupervisorAssignmentRule hoặc maxSupervisorsPerStudent trong ProgramVersion: {}", programVersion.getId());
+            log.warn("[PRE-APPROVE] Missing assignment rule, programVersionId={}", programVersion.getId());
             return ApprovalResultResponse.rejected("Không có thông tin ràng buộc số lượng người hướng dẫn cho sinh viên");
         }
-        // Log thông tin rule của SV
-        log.info("[PRE-APPROVE] assignmentRule: maxSupervisorsPerStudent={}, minInternalSupervisors={}, maxInternalSupervisors={}, allowExternalSupervisors={}",
+
+        log.debug("[PRE-APPROVE] Assignment rule loaded, maxSupervisorsPerStudent={}, minInternal={}, maxInternal={}, allowExternal={}",
                 assignmentRule.getMaxSupervisorsPerStudent(),
                 assignmentRule.getMinInternalSupervisors(),
                 assignmentRule.getMaxInternalSupervisors(),
                 assignmentRule.getAllowExternalSupervisors());
+
         int maxSupervisorsPerStudent = assignmentRule.getMaxSupervisorsPerStudent();
-        log.warn("[PRE-APPROVE] maxSupervisorsPerStudent (from rule): {}", maxSupervisorsPerStudent);
-        log.warn("[PRE-APPROVE] findByStudentId: {}", assignment.getStudentId());
 
         List<SupervisorAssignment> currentAssignments = supervisorAssignmentRepository.findByStudentId(assignment.getStudentId());
-        log.warn("[PRE-APPROVE] currentAssignments: {}", currentAssignments);
 
         long activeCount = currentAssignments.stream()
                 .filter(a -> a.getStatus() == AssignmentStatus.PENDING || a.getStatus() == AssignmentStatus.APPROVED)
                 .count();
-        log.warn("[PRE-APPROVE] activeCount: {}", activeCount);
+
+        log.debug("[PRE-APPROVE] Student assignment check, studentId={}, maxAllowed={}, currentActive={}",
+                assignment.getStudentId(), maxSupervisorsPerStudent, activeCount);
+
         if (activeCount >= maxSupervisorsPerStudent) {
-            log.warn("[PRE-APPROVE] Sinh viên đã đăng ký đủ số lượng người hướng dẫn cho phép: {}", maxSupervisorsPerStudent);
+            log.warn("[PRE-APPROVE] Student exceeded max supervisors, studentId={}, activeCount={}, maxAllowed={}",
+                    assignment.getStudentId(), activeCount, maxSupervisorsPerStudent);
             return ApprovalResultResponse.rejected(
                     String.format("Không thể đăng ký thêm người hướng dẫn. Số lượng tối đa cho phép là %d.", maxSupervisorsPerStudent)
             );
         }
 
-        log.info("[PRE-APPROVE] Supervisor degrees: {}", supervisorInfo.getDegreesList());
+        log.debug("[PRE-APPROVE] Supervisor degrees check, supervisorId={}, degrees={}",
+                assignment.getSupervisorId(), supervisorInfo.getDegreesList());
         AcademicDegree supervisorDegree = getHighestDegree(supervisorInfo.getDegreesList());
         if (supervisorDegree == null) {
-            log.warn(
-                    "[PRE-APPROVE] Supervisor không có degree hợp lệ, reject assignmentId={}",
-                    assignment.getId()
-            );
+            log.warn("[PRE-APPROVE] Supervisor has no valid degree, assignmentId={}, supervisorId={}",
+                    assignment.getId(), assignment.getSupervisorId());
             return ApprovalResultResponse.rejected("Supervisor không có degree hợp lệ");
         }
 
-        log.info("[PRE-APPROVE] Supervisor chọn degree để check constraint: {}", supervisorDegree);
+        log.debug("[PRE-APPROVE] Using supervisor degree for constraint check, degree={}", supervisorDegree);
 
-        boolean isDoctoral =
-                programVersion.getDegreeLevel() == DegreeLevel.DOCTORAL;
-        Integer maxCount =
-                supervisorConstraint.getMaxStudentsPerDegree().get(supervisorDegree);
+        boolean isDoctoral = programVersion.getDegreeLevel() == DegreeLevel.DOCTORAL;
+        Integer maxCount = supervisorConstraint.getMaxStudentsPerDegree().get(supervisorDegree);
 
         if (maxCount == null) {
-            log.warn(
-                    "[PRE-APPROVE] Không có maxCount cho degree {} ({}), reject assignmentId={}",
-                    supervisorDegree,
-                    isDoctoral ? "Tiến sĩ" : "Thạc sĩ",
-                    assignment.getId()
-            );
+            log.warn("[PRE-APPROVE] No max count for degree, assignmentId={}, degree={}, isDoctoral={}",
+                    assignment.getId(), supervisorDegree, isDoctoral);
             return ApprovalResultResponse.rejected(
                     String.format("Không có giới hạn cho degree %s", supervisorDegree)
             );
@@ -436,22 +489,16 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
                 ? GuidanceModeValue.fromGuidanceMode(assignment.getMode())
                 : 1.0;
 
-        log.info("[PRE-APPROVE] {}: currentCount={}, addValue={}, maxCount={}, degreeUsed={}", isDoctoral ? "Tiến sĩ" : "Thạc sĩ", currentCount, addValue, maxCount, supervisorDegree);
+        log.info("[PRE-APPROVE] Supervisor capacity check, supervisorId={}, level={}, currentCount={}, addValue={}, maxCount={}, degree={}",
+                assignment.getSupervisorId(), isDoctoral ? "DOCTORAL" : "MASTER", currentCount, addValue, maxCount, supervisorDegree);
 
         if ((currentCount + addValue) <= maxCount) {
-            log.info(
-                    "[PRE-APPROVE] ĐỦ điều kiện duyệt assignmentId={}",
-                    assignment.getId()
-            );
+            log.info("[PRE-APPROVE] Assignment approved - capacity available, assignmentId={}, totalAfter={}, maxAllowed={}",
+                    assignment.getId(), (currentCount + addValue), maxCount);
             return ApprovalResultResponse.approved(addValue, isDoctoral);
         } else {
-            log.info(
-                    "[PRE-APPROVE] KHÔNG đủ điều kiện duyệt assignmentId={}: tổng={} vượt maxCount={} cho degree {}",
-                    assignment.getId(),
-                    (currentCount + addValue),
-                    maxCount,
-                    supervisorDegree
-            );
+            log.info("[PRE-APPROVE] Assignment rejected - capacity exceeded, assignmentId={}, totalAfter={}, maxAllowed={}, degree={}",
+                    assignment.getId(), (currentCount + addValue), maxCount, supervisorDegree);
             return ApprovalResultResponse.rejected(
                     String.format(
                             "Vượt quá giới hạn: %.1f/%d cho degree %s",
@@ -469,21 +516,20 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
             String assignmentId,
             SupervisorAssignmentUpdateRequest updateRequest) {
 
-        log.info("[DECIDE] Bắt đầu kiểm tra và cập nhật trạng thái assignmentId={}...", assignmentId);
+        log.info("[DECIDE-STATUS] Starting decision process, assignmentId={}, updatedBy={}",
+                assignmentId, updateRequest.getUpdatedBy());
 
         SupervisorAssignment assignment = supervisorAssignmentRepository.findById(assignmentId)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Supervisor assignment", "id", assignmentId
                 ));
 
-        log.info("[DECIDE] Đã lấy assignment: {}", assignment.getId());
+        log.debug("[DECIDE-STATUS] Retrieved assignment, assignmentId={}, currentStatus={}",
+                assignmentId, assignment.getStatus());
 
         if (assignment.getStatus() != AssignmentStatus.PENDING) {
-            log.warn(
-                    "[DECIDE] Không thể duyệt assignmentId={} vì trạng thái hiện tại là {} (chỉ cho phép duyệt khi trạng thái là PENDING)",
-                    assignmentId,
-                    assignment.getStatus()
-            );
+            log.warn("[DECIDE-STATUS] Cannot decide non-pending assignment, assignmentId={}, currentStatus={}",
+                    assignmentId, assignment.getStatus());
             return false;
         }
 
@@ -492,7 +538,8 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
                         .setId(assignment.getSupervisorId())
                         .build()
         );
-        log.info("[DECIDE] Đã lấy supervisorInfo: id={}, name={}", supervisorInfo.getId(), supervisorInfo.getFullName());
+        log.debug("[DECIDE-STATUS] Retrieved supervisor info, supervisorId={}, name={}",
+                supervisorInfo.getId(), supervisorInfo.getFullName());
 
         FetcherUserByIdResponse studentInfo = userGrpcClientStudentServiceBlockingStub.fetcherUserById(
                 FetcherUserByIdRequest.newBuilder()
@@ -500,13 +547,15 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
                         .build()
         );
         String cohortId = studentInfo.getCohortId();
-        log.info("[DECIDE] Đã lấy studentInfo: id={}, name={}, cohortId={}", studentInfo.getId(), studentInfo.getFullName(), cohortId);
+        log.debug("[DECIDE-STATUS] Retrieved student info, studentId={}, name={}, cohortId={}",
+                studentInfo.getId(), studentInfo.getFullName(), cohortId);
 
         ApprovalResultResponse approvalResult =
                 preApproveAssignment(assignment, cohortId, supervisorInfo);
         boolean canApprove = approvalResult.isApproved();
 
-        log.info("[DECIDE] Kết quả kiểm tra điều kiện: {} - {}", canApprove ? "APPROVED" : "REJECTED", approvalResult.getReason());
+        log.info("[DECIDE-STATUS] Pre-approval result, assignmentId={}, canApprove={}, reason={}",
+                assignmentId, canApprove, approvalResult.getReason());
 
         SupervisorAssignmentUpdateRequest req = new SupervisorAssignmentUpdateRequest();
         req.setStatus(canApprove ? AssignmentStatus.APPROVED : AssignmentStatus.REJECTED);
@@ -538,10 +587,12 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
                     approvalResult.getAddValue(),
                     approvalResult.isDoctoral()
             );
-            log.info("[DECIDE] Đã cộng thêm {} sinh viên {} cho supervisorId={}", approvalResult.getAddValue(), approvalResult.isDoctoral() ? "tiến sĩ" : "thạc sĩ", assignment.getSupervisorId());
+            log.info("[DECIDE-STATUS] Incremented supervisor count, supervisorId={}, addValue={}, isDoctoral={}",
+                    assignment.getSupervisorId(), approvalResult.getAddValue(), approvalResult.isDoctoral());
         }
 
-        log.info("[DECIDE] Đã cập nhật trạng thái assignmentId={} thành {}", assignmentId, req.getStatus());
+        log.info("[DECIDE-STATUS] Decision process completed, assignmentId={}, finalStatus={}",
+                assignmentId, req.getStatus());
         return canApprove;
     }
 
@@ -549,6 +600,9 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
             String supervisorId,
             double addValue,
             boolean isDoctoral) {
+
+        log.debug("[INCREMENT-COUNT] Incrementing supervisor student count, supervisorId={}, addValue={}, isDoctoral={}",
+                supervisorId, addValue, isDoctoral);
 
         IncrementSupervisorStudentCountRequest request =
                 IncrementSupervisorStudentCountRequest.newBuilder()
