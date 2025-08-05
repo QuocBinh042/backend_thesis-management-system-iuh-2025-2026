@@ -30,6 +30,6 @@ public class Topic extends Auditable {
     @Field(name = "title_en")
     private String titleEn;
 
-    private String description;
+
 
 }

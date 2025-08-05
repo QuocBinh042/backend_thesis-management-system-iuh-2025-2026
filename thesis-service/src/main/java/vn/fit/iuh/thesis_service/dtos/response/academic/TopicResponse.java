@@ -24,6 +24,4 @@ public class TopicResponse {
     private String id;
     private String title;
     private String titleEn;
-    private List<TopicHistory> histories = new ArrayList<>();
-    private String keywords;
-} 
+}

@@ -23,11 +23,12 @@ import java.time.Instant;
 @Builder
 public class AssignmentHistory {
     private ActionType action;
+
     @Field(name = "actor_id")
     private String actorId;
+
     private String note;
+
     @Field(name = "created_at")
     private Instant createdAt;
-    @Field(name = "old_supervisor_id")
-    private String oldSupervisorId;
 }

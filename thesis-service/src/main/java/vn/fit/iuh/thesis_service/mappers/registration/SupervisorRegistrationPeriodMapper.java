@@ -19,7 +19,6 @@ import vn.fit.iuh.thesis_service.dtos.response.registration.*;
 public interface SupervisorRegistrationPeriodMapper {
     SupervisorRegistrationPeriodCreateResponse toResponseCreate(SupervisorRegistrationPeriod instructorRegistrationPeriod);
 
-
     SupervisorRegistrationPeriodResponse toResponse(SupervisorRegistrationPeriod entity);
 
     SupervisorRegistrationPeriod toEntity(SupervisorRegistrationPeriodCreateRequest request);

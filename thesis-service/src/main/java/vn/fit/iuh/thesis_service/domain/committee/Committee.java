@@ -26,7 +26,6 @@ import java.util.List;
 @Setter
 @Builder
 public class Committee extends Auditable {
-
     @Id
     private String id;
 

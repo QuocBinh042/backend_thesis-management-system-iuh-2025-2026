@@ -1,0 +1,62 @@
+package vn.fit.iuh.thesis_service.controllers.registration;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import vn.fit.iuh.thesis_service.constants.AppConstants;
+import vn.fit.iuh.thesis_service.dtos.request.registration.StudentRegistrationRequest;
+import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationResponse;
+import vn.fit.iuh.thesis_service.services.registration.StudentRegistrationService;
+
+/**
+ * @author IUH Software Development Team
+ * @version 1.0
+ * @file StudentRegistrationController.java
+ * @date 8/4/2025 10:55 PM
+ * @project Thesis Management System
+ * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
+ * @since 1.0
+ */
+@Slf4j
+@RestController
+@RequestMapping("/student-registrations")
+@RequiredArgsConstructor
+public class StudentRegistrationController {
+    private final StudentRegistrationService studentRegistrationService;
+
+    @PostMapping
+    public ResponseEntity<StudentRegistrationResponse> create(@RequestBody StudentRegistrationRequest request) {
+        log.info("Creating new student registration with studentId: {}", request.getStudentId());
+        return ResponseEntity.ok(studentRegistrationService.create(request));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<StudentRegistrationResponse> update(@PathVariable String id,
+                                                              @RequestBody StudentRegistrationRequest request) {
+        log.info("Updating student registration with id: {}", id);
+        return ResponseEntity.ok(studentRegistrationService.update(id, request));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable String id) {
+        log.info("Deleting student registration with id: {}", id);
+        studentRegistrationService.delete(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<StudentRegistrationResponse> findById(@PathVariable String id) {
+        log.info("Finding student registration with id: {}", id);
+        return ResponseEntity.ok(studentRegistrationService.findById(id));
+    }
+
+    @GetMapping
+    public ResponseEntity<PaginationResponse<StudentRegistrationResponse>> findAll(
+            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
+        log.info("Finding all student registrations with page: {}, pageSize: {}", page, pageSize);
+        return ResponseEntity.ok(studentRegistrationService.findAll(page, pageSize));
+    }
+}
