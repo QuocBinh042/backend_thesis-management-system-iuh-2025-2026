@@ -62,7 +62,6 @@ message GetUserByIdResponse {
 message FetcherUserByIdRequest{
   string id = 1;
 }
-
 message FetcherUserByIdResponse {
   string id = 1;
   string username = 2;
@@ -76,7 +75,6 @@ message FetcherUserByIdResponse {
   repeated string roles = 10;
   repeated string permissions = 11;
 
-  // student
   string programId = 12;
   string cohortId = 13;
   string cohortName = 14;
@@ -92,17 +90,24 @@ message FetcherUserByIdResponse {
   string proposalId = 24;
   string thesisId = 25;
 
-  // supervisor
   string organization = 26;
   string position = 27;
   repeated string degrees = 28;
-  bool isInternal = 29;
-  bool isApproved = 30;
-  double master_student_count = 31;
-  double doctoral_student_count = 32;
+  string phoneNumber = 29;
+  bool isInternal = 30;
+  bool isApproved = 31;
+  double masterStudentCount = 32;
+  double doctoralStudentCount = 33;
 
+  repeated AcademicRecord academicHistory = 34;
 }
 
+message AcademicRecord {
+  string effectiveDate = 1;
+  string organization = 2;
+  string position = 3;
+  repeated string degrees = 4;
+}
 message IncrementSupervisorStudentCountRequest {
   string supervisorId = 1;
   double addValue = 2;

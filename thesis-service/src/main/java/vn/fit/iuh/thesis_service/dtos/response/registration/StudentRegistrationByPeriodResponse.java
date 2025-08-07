@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import vn.fit.iuh.thesis_service.constants.enums.*;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 /**
@@ -29,7 +30,10 @@ public class StudentRegistrationByPeriodResponse {
     private StudentInfo student;
     private TopicInfo topic;
     private List<SupervisorInfo> supervisors;
-
+    private Instant createdAt;
+    private Instant updatedAt;
+    private String createdBy;
+    private String updatedBy;
     @Data
     @Builder
     public static class StudentInfo {
@@ -66,6 +70,8 @@ public class StudentRegistrationByPeriodResponse {
         private GuidanceMode mode;
         private AssignmentStatus status;
         private List<AcademicDegree> degrees;
+        private Double masterStudentCount;
+        private Double doctoralStudentCount;
 
     }
 }

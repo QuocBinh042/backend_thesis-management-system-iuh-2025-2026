@@ -9,6 +9,8 @@ import vn.iuh.fit.identity.constants.AcademicDegree;
 import vn.iuh.fit.identity.constants.ProgramEnum;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
@@ -91,6 +93,9 @@ public class User extends Auditable {
     @Field(name = "degrees")
     @JsonFormat(shape = JsonFormat.Shape.STRING)
     private List<AcademicDegree> degrees;
+
+    @Field(name = "phone_number")
+    private String phoneNumber;
     @Field(name = "is_internal")
     private Boolean isInternal;
     @Field(name = "is_approved")
@@ -99,4 +104,24 @@ public class User extends Auditable {
     private Double masterStudentCount;
     @Field(name = "doctoral_student_count")
     private Double doctoralStudentCount;
+
+    @Field(name = "academic_history")
+    private List<AcademicRecord> academicHistory = new ArrayList<>();
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class AcademicRecord {
+        @Field(name = "effective_date")
+        private LocalDateTime effectiveDate;
+
+        @Field(name = "organization")
+        private String organization;
+
+        @Field(name = "position")
+        private String position;
+
+        @Field(name = "degrees")
+        private List<AcademicDegree> degrees;
+    }
 }

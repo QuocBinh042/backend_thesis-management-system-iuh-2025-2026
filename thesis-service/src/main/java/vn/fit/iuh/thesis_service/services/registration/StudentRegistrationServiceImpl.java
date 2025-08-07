@@ -10,6 +10,9 @@ import org.springframework.transaction.annotation.Transactional;
 import vn.fit.iuh.thesis_service.constants.enums.AcademicDegree;
 import vn.fit.iuh.thesis_service.constants.enums.AssignmentStatus;
 import vn.fit.iuh.thesis_service.constants.enums.TopicStatus;
+import vn.fit.iuh.thesis_service.domain.academic.ClassGroup;
+import vn.fit.iuh.thesis_service.domain.academic.Faculty;
+import vn.fit.iuh.thesis_service.domain.academic.Major;
 import vn.fit.iuh.thesis_service.domain.academic.Topic;
 import vn.fit.iuh.thesis_service.domain.registration.StudentRegistration;
 import vn.fit.iuh.thesis_service.dtos.request.registration.StudentRegistrationRequest;
@@ -20,6 +23,9 @@ import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationR
 import vn.fit.iuh.thesis_service.exceptions.DuplicateResourceException;
 import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;
 import vn.fit.iuh.thesis_service.mappers.registration.StudentRegistrationMapper;
+import vn.fit.iuh.thesis_service.repositories.academic.ClassGroupRepository;
+import vn.fit.iuh.thesis_service.repositories.academic.FacultyRepository;
+import vn.fit.iuh.thesis_service.repositories.academic.MajorRepository;
 import vn.fit.iuh.thesis_service.repositories.academic.TopicRepository;
 import vn.fit.iuh.thesis_service.repositories.registration.StudentRegistrationRepository;
 import vn.fit.iuh.thesis_service.repositories.registration.SupervisorAssignmentRepository;
@@ -50,6 +56,9 @@ public class StudentRegistrationServiceImpl implements StudentRegistrationServic
     private final StudentRegistrationMapper studentRegistrationMapper;
     private final PaginationService paginationService;
     private final TopicRepository topicRepository;
+    private final ClassGroupRepository classGroupRepository;
+    private final FacultyRepository facultyRepository;
+    private final MajorRepository majorRepository;
     private final SupervisorAssignmentRepository supervisorAssignmentRepository;
 
     @GrpcClient("identity-service")
@@ -320,7 +329,6 @@ public class StudentRegistrationServiceImpl implements StudentRegistrationServic
         try {
             Pageable pageable = paginationService.createPageable(page, pageSize);
             Page<StudentRegistration> registrationPage = studentRegistrationRepository.findByRegistrationPeriodId(periodId, pageable);
-            log.info("123");
             if (registrationPage.isEmpty()) {
                 log.info("[GET-STUDENT-REGISTRATION-BY-PERIOD] No registrations found for period, periodId={}", periodId);
                 return paginationService.paginate(Page.empty());
@@ -331,6 +339,23 @@ public class StudentRegistrationServiceImpl implements StudentRegistrationServic
                         .fetcherUserById(FetcherUserByIdRequest.newBuilder()
                                 .setId(registration.getStudentId())
                                 .build());
+                log.info("Processing student - Faculty ID: {}, Class Group ID: {}, Major ID: {}",
+                        student.getFacultyId(), student.getClassGroupId(), student.getMajorId());
+
+                String facultyName = Optional.ofNullable(student.getFacultyId())
+                        .flatMap(facultyRepository::findById)
+                        .map(Faculty::getName)
+                        .orElse("Unknown Faculty");
+
+                String classGroupCode = Optional.ofNullable(student.getClassGroupId())
+                        .flatMap(classGroupRepository::findById)
+                        .map(ClassGroup::getCode)
+                        .orElse("Unknown Class Group");
+
+                String majorName = Optional.ofNullable(student.getMajorId())
+                        .flatMap(majorRepository::findById)
+                        .map(Major::getName)
+                        .orElse("Unknown Major");
 
                 StudentRegistrationByPeriodResponse.StudentInfo studentInfo =
                         StudentRegistrationByPeriodResponse.StudentInfo.builder()
@@ -338,14 +363,13 @@ public class StudentRegistrationServiceImpl implements StudentRegistrationServic
                                 .personCode(student.getUsername())
                                 .fullName(student.getFullName())
                                 .dateOfBirth(student.getDateOfBirth())
-                                .classGroup(student.getClassName())
+                                .classGroup(classGroupCode)
                                 .gender(student.getGender())
                                 .email(student.getEmail())
                                 .facultyId(student.getFacultyId())
-                                .facultyName(student.getFacultyName())
-                                .majorName(student.getMajorName())
+                                .facultyName(facultyName)
+                                .majorName(majorName)
                                 .build();
-
                 // Fetch topic info
                 StudentRegistrationByPeriodResponse.TopicInfo topicInfo = null;
                 if (registration.getTopicId() != null) {
@@ -379,6 +403,8 @@ public class StudentRegistrationServiceImpl implements StudentRegistrationServic
                                             .organization(supervisor.getOrganization())
                                             .mode(assignment.getMode())
                                             .status(assignment.getStatus())
+                                            .masterStudentCount(supervisor.getMasterStudentCount())
+                                            .doctoralStudentCount(supervisor.getDoctoralStudentCount())
                                             .degrees(supervisor.getDegreesList().stream()
                                                     .map(degree -> AcademicDegree.valueOf(degree))
                                                     .collect(Collectors.toList()))
