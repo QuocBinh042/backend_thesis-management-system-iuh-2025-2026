@@ -2,6 +2,7 @@ package vn.fit.iuh.thesis_service.services.registration;
 
 import vn.fit.iuh.thesis_service.dtos.request.registration.StudentRegistrationRequest;
 import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationByPeriodResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationOverviewResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationResponse;
 
@@ -34,4 +35,7 @@ public interface StudentRegistrationService {
     Optional<StudentRegistrationOverviewResponse> getOverviewByStudentId(String studentId);
 
     PaginationResponse<StudentRegistrationResponse> findByTopicId(String topicId, int page, int pageSize);
+
+    PaginationResponse<StudentRegistrationByPeriodResponse> getStudentRegistrationByPeriod(String periodId, int page, int pageSize);
+
 }

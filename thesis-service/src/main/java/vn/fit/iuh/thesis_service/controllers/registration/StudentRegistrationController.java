@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.*;
 import vn.fit.iuh.thesis_service.constants.AppConstants;
 import vn.fit.iuh.thesis_service.dtos.request.registration.StudentRegistrationRequest;
 import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationByPeriodResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationOverviewResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.SupervisorAssignmentInfoResponse;
@@ -80,4 +81,12 @@ public class StudentRegistrationController {
                 .orElse(ResponseEntity.noContent().build());
     }
 
+    @GetMapping("/period/{periodId}")
+    public ResponseEntity<PaginationResponse<StudentRegistrationByPeriodResponse>> getStudentRegistrationByPeriod(
+            @PathVariable String periodId,
+            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
+        log.info("Finding student registrations for period: {}, page: {}, pageSize: {}", periodId, page, pageSize);
+        return ResponseEntity.ok(studentRegistrationService.getStudentRegistrationByPeriod(periodId, page, pageSize));
+    }
 }

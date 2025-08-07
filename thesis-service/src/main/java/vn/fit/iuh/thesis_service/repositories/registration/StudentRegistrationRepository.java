@@ -38,4 +38,6 @@ public interface StudentRegistrationRepository extends MongoRepository<StudentRe
 
     Optional<StudentRegistration> findTopByStudentIdOrderByAssignedDateDesc(String studentId);
 
+    Page<StudentRegistration> findByRegistrationPeriodId(String periodId, Pageable pageable);
+
 }

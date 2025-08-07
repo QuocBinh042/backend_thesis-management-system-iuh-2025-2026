@@ -7,10 +7,14 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vn.fit.iuh.thesis_service.constants.enums.AcademicDegree;
+import vn.fit.iuh.thesis_service.constants.enums.AssignmentStatus;
+import vn.fit.iuh.thesis_service.constants.enums.TopicStatus;
 import vn.fit.iuh.thesis_service.domain.academic.Topic;
 import vn.fit.iuh.thesis_service.domain.registration.StudentRegistration;
 import vn.fit.iuh.thesis_service.dtos.request.registration.StudentRegistrationRequest;
 import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationByPeriodResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationOverviewResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationResponse;
 import vn.fit.iuh.thesis_service.exceptions.DuplicateResourceException;
@@ -304,6 +308,105 @@ public class StudentRegistrationServiceImpl implements StudentRegistrationServic
             log.error("[FIND-BY-TOPIC-ID] Failed to retrieve registrations by topic, topicId={}, error={}",
                     topicId, e.getMessage());
             throw new RuntimeException("Không thể lấy danh sách đăng ký cho đề tài", e);
+        }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PaginationResponse<StudentRegistrationByPeriodResponse> getStudentRegistrationByPeriod(String periodId, int page, int pageSize) {
+        log.info("[GET-STUDENT-REGISTRATION-BY-PERIOD] Finding registrations by period, periodId={}, page={}, pageSize={}",
+                periodId, page, pageSize);
+
+        try {
+            Pageable pageable = paginationService.createPageable(page, pageSize);
+            Page<StudentRegistration> registrationPage = studentRegistrationRepository.findByRegistrationPeriodId(periodId, pageable);
+            log.info("123");
+            if (registrationPage.isEmpty()) {
+                log.info("[GET-STUDENT-REGISTRATION-BY-PERIOD] No registrations found for period, periodId={}", periodId);
+                return paginationService.paginate(Page.empty());
+            }
+
+            Page<StudentRegistrationByPeriodResponse> responsePage = registrationPage.map(registration -> {
+                FetcherUserByIdResponse student = userGrpcClientStudentServiceBlockingStub
+                        .fetcherUserById(FetcherUserByIdRequest.newBuilder()
+                                .setId(registration.getStudentId())
+                                .build());
+
+                StudentRegistrationByPeriodResponse.StudentInfo studentInfo =
+                        StudentRegistrationByPeriodResponse.StudentInfo.builder()
+                                .id(student.getId())
+                                .personCode(student.getUsername())
+                                .fullName(student.getFullName())
+                                .dateOfBirth(student.getDateOfBirth())
+                                .classGroup(student.getClassName())
+                                .gender(student.getGender())
+                                .email(student.getEmail())
+                                .facultyId(student.getFacultyId())
+                                .facultyName(student.getFacultyName())
+                                .majorName(student.getMajorName())
+                                .build();
+
+                // Fetch topic info
+                StudentRegistrationByPeriodResponse.TopicInfo topicInfo = null;
+                if (registration.getTopicId() != null) {
+                    Topic topic = topicRepository.findById(registration.getTopicId()).orElse(null);
+                    if (topic != null) {
+                        topicInfo = StudentRegistrationByPeriodResponse.TopicInfo.builder()
+                                .id(topic.getId())
+                                .title(topic.getTitle())
+                                .titleEn(topic.getTitleEn())
+                                .status(topic.getStatus() != null ? AssignmentStatus.valueOf(topic.getStatus().name()): null)
+                                .build();
+                    }
+                }
+
+                // Fetch supervisor info
+                List<StudentRegistrationByPeriodResponse.SupervisorInfo> supervisors =
+                        supervisorAssignmentRepository.findAllById(registration.getSupervisorAssignmentIds())
+                                .stream()
+                                .map(assignment -> {
+                                    FetcherUserByIdResponse supervisor = userGrpcClientStudentServiceBlockingStub
+                                            .fetcherUserById(FetcherUserByIdRequest.newBuilder()
+                                                    .setId(assignment.getSupervisorId())
+                                                    .build());
+
+                                    return StudentRegistrationByPeriodResponse.SupervisorInfo.builder()
+                                            .id(supervisor.getId())
+                                            .personCode(supervisor.getUsername())
+                                            .fullName(supervisor.getFullName())
+                                            .email(supervisor.getEmail())
+                                            .phoneNumber(supervisor.getPhoneNumber())
+                                            .organization(supervisor.getOrganization())
+                                            .mode(assignment.getMode())
+                                            .status(assignment.getStatus())
+                                            .degrees(supervisor.getDegreesList().stream()
+                                                    .map(degree -> AcademicDegree.valueOf(degree))
+                                                    .collect(Collectors.toList()))
+                                            .build();
+                                })
+                                .collect(Collectors.toList());
+
+                return StudentRegistrationByPeriodResponse.builder()
+                        .id(registration.getId())
+                        .registrationStatus(registration.getRegistrationStatus())
+                        .assignedDate(registration.getAssignedDate())
+                        .endedDate(registration.getEndedDate())
+                        .student(studentInfo)
+                        .topic(topicInfo)
+                        .supervisors(supervisors)
+                        .build();
+            });
+
+            PaginationResponse<StudentRegistrationByPeriodResponse> response = paginationService.paginate(responsePage);
+
+            log.info("[GET-STUDENT-REGISTRATION-BY-PERIOD] Successfully retrieved registrations by period, periodId={}, totalElements={}, totalPages={}, currentPage={}",
+                    periodId, response.getTotalElements(), response.getTotalPages(), response.getCurrentPage());
+            return response;
+
+        } catch (Exception e) {
+            log.error("[GET-STUDENT-REGISTRATION-BY-PERIOD] Failed to retrieve registrations by period, periodId={}, error={}",
+                    periodId, e.getMessage());
+            throw new RuntimeException("Không thể lấy danh sách đăng ký theo kỳ", e);
         }
     }
 
