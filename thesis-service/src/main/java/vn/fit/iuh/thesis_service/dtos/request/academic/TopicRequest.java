@@ -19,7 +19,5 @@ import lombok.NoArgsConstructor;
 public class TopicRequest {
     private String title;
     private String titleEn;
-    private String keywords;
-    private String actorId;
 
 } 

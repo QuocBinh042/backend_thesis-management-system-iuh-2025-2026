@@ -24,17 +24,17 @@ import java.time.Instant;
 public class TopicHistory {
     private ActionType action;
 
+    @Field(name = "actor_id")
+    private String actorId;
+
     @Field(name = "old_title")
     private String oldTitle;
 
     @Field(name = "old_title_en")
     private String oldTitleEn;
 
-    @Field(name = "actor_id")
-    private String actorId;
+    private String note;
 
     @Field(name = "created_at")
     private Instant createdAt;
-
-    private String note;
 }

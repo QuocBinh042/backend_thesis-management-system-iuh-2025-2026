@@ -33,22 +33,23 @@ public class TopicInitializer {
         log.info("Initializing topics...");
         List<Topic> topics = List.of(
                 Topic.builder()
-                        .title("Mô hình tính toán thông minh chẩn đoán tổn thương phổi")
-                        .description("Research and development of ML applications for healthcare diagnosis")
+                        .title("Ảnh hưởng của môi trường và cá nhân đến ý định mua sắm trực tuyến của người tiêu dùng đối với thương hiệu thời trang nội địa trên mạng xã hội")
+                        .titleEn("The influence of environmental and personal factors on consumer purchase intention for local fashion brands on social media platforms")
                         .build(),
 
                 Topic.builder()
-                        .title("Tối ưu hóa đầu tư trong danh mục cổ phiếu chia cổ tức")
-                        .description("Development of a blockchain solution for supply chain tracking")
+                        .title("Những yếu tố tác động đến nhận thức tính hữu ích và ý định áp dụng trí tuệ nhân tạo trong các doanh nghiệp sản xuất ở khu vực Đông Nam bộ")
+                        .titleEn("Factors affecting the perceived usefulness and intention to adopt artificial intelligence in manufacturing enterprises in the Southeast region")
                         .build(),
 
                 Topic.builder()
-                        .title("Hỗ trợ chẩn đoán bệnh qua ảnh tế bào máu sử dụng mô hình học sâu")
-                        .description("Research on quantum algorithms for optimization problems")
+                        .title("Các yếu tố ảnh hưởng đến ý định và hành vi sử dụng blockchain tại Thành phố Hồ Chí Minh")
+                        .titleEn("Factors affecting the intention and behavior to adopt blockchain technology in Ho Chi Minh City")
                         .build(),
 
                 Topic.builder()
-                        .title("Tổng hợp nanocomposite Ag/UiO-66/Fe3O4 ứng dụng làm xúc tác chuyển hóa nitrophenol")
+                        .title("Ảnh hưởng của việc sử dụng công nghệ thông tin và truyền thông ngoài giờ làm việc cho mục đích công việc đến xung đột công việc - gia đình và sự gắn kết của nhân viên")
+                        .titleEn("The impact of using information and communication technologies outside of work hours on work-family conflict and employee engagement")
                         .build(),
 
                 Topic.builder()

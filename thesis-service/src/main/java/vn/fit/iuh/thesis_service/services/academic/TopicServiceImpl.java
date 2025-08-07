@@ -38,13 +38,6 @@ public class TopicServiceImpl implements TopicService {
     @Override
     public TopicResponse create(TopicRequest request) {
         Topic entity = topicMapper.toEntity(request);
-
-        TopicHistory history = TopicHistory.builder()
-                .action(ActionType.CREATE)
-                .createdAt(Instant.now())
-                .actorId(request.getActorId())
-                .note("Đăng ký đề tài")
-                .build();
         return topicMapper.toResponse(topicRepository.save(entity));
     }
 

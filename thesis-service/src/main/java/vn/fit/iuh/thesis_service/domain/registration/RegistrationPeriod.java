@@ -30,17 +30,15 @@ public class RegistrationPeriod extends Auditable {
     @Id
     private String id;
 
-    private String code;
-
     private String name;
 
     private StageKey type;
 
-    @Field(name = "degree_levels")
-    private List<DegreeLevel> degreeLevels;
-
     @Field(name = "cohort_ids")
     private List<String> cohortIds;
+
+    @Field(name = "faculty_id")
+    private String facultyId;
 
     @Field(name = "start_date")
     private Instant startDate;
@@ -48,6 +46,5 @@ public class RegistrationPeriod extends Auditable {
     @Field(name = "end_date")
     private Instant endDate;
 
-    @Field(name = "student_ids")
-    private List<String> studentIds;
+    private boolean enabled = true;
 }

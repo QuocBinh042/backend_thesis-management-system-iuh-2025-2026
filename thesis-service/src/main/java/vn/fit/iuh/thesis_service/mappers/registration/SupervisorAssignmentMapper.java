@@ -18,7 +18,6 @@ import vn.fit.iuh.thesis_service.dtos.response.registration.SupervisorAssignment
  */
 @Mapper(componentModel = "spring")
 public interface SupervisorAssignmentMapper {
-    @Mapping(target = "id", ignore = true)
     SupervisorAssignment toEntity(SupervisorAssignmentCreateRequest request);
 
     SupervisorAssignmentResponse toResponse(SupervisorAssignment entity);

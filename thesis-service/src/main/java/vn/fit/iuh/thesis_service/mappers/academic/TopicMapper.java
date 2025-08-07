@@ -16,7 +16,6 @@ import vn.fit.iuh.thesis_service.dtos.response.academic.TopicResponse;
  */
 @Mapper(componentModel = "spring")
 public interface TopicMapper {
-    @Mapping(target = "id", ignore = true)
     Topic toEntity(TopicRequest request);
 
     TopicResponse toResponse(Topic entity);

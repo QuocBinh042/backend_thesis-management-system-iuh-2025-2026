@@ -17,8 +17,6 @@ import vn.fit.iuh.thesis_service.dtos.response.evaluation.StudentResultResponse;
  */
 @Mapper(componentModel = "spring")
 public interface StudentResultMapper {
-
-    @Mapping(target = "id", ignore = true)
     StudentResult toEntity(StudentResultRequest request);
 
     StudentResultResponse toResponse(StudentResult entity);
