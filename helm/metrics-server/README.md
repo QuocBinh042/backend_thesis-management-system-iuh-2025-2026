@@ -2,11 +2,13 @@
 
 # Bitnami package for Metrics Server
 
-Metrics Server aggregates resource usage data, such as container CPU and memory usage, in a Kubernetes cluster and makes it available via the Metrics API.
+Metrics Server aggregates resource usage data, such as container CPU and memory usage, in a Kubernetes cluster and makes
+it available via the Metrics API.
 
 [Overview of Metrics Server](https://github.com/kubernetes-incubator/metrics-server)
 
-Trademarks: This software listing is packaged by Bitnami. The respective trademarks mentioned in the offering are owned by the respective companies, and use of them does not imply any affiliation or endorsement.
+Trademarks: This software listing is packaged by Bitnami. The respective trademarks mentioned in the offering are owned
+by the respective companies, and use of them does not imply any affiliation or endorsement.
 
 ## TL;DR
 
@@ -14,13 +16,16 @@ Trademarks: This software listing is packaged by Bitnami. The respective tradema
 helm install my-release oci://registry-1.docker.io/bitnamicharts/metrics-server
 ```
 
-Looking to use Metrics Server in production? Try [VMware Tanzu Application Catalog](https://bitnami.com/enterprise), the commercial edition of the Bitnami catalog.
+Looking to use Metrics Server in production? Try [VMware Tanzu Application Catalog](https://bitnami.com/enterprise), the
+commercial edition of the Bitnami catalog.
 
 ## Introduction
 
-This chart bootstraps a [Metrics Server](https://github.com/bitnami/containers/tree/main/bitnami/metrics-server) deployment on a [Kubernetes](https://kubernetes.io) cluster using the [Helm](https://helm.sh) package manager.
+This chart bootstraps a [Metrics Server](https://github.com/bitnami/containers/tree/main/bitnami/metrics-server)
+deployment on a [Kubernetes](https://kubernetes.io) cluster using the [Helm](https://helm.sh) package manager.
 
-Bitnami charts can be used with [Kubeapps](https://kubeapps.dev/) for deployment and management of Helm Charts in clusters.
+Bitnami charts can be used with [Kubeapps](https://kubeapps.dev/) for deployment and management of Helm Charts in
+clusters.
 
 ## Prerequisites
 
@@ -35,9 +40,12 @@ To install the chart with the release name `my-release`:
 helm install my-release oci://REGISTRY_NAME/REPOSITORY_NAME/metrics-server
 ```
 
-> Note: You need to substitute the placeholders `REGISTRY_NAME` and `REPOSITORY_NAME` with a reference to your Helm chart registry and repository. For example, in the case of Bitnami, you need to use `REGISTRY_NAME=registry-1.docker.io` and `REPOSITORY_NAME=bitnamicharts`.
+> Note: You need to substitute the placeholders `REGISTRY_NAME` and `REPOSITORY_NAME` with a reference to your Helm
+> chart registry and repository. For example, in the case of Bitnami, you need to use `REGISTRY_NAME=registry-1.docker.io`
+> and `REPOSITORY_NAME=bitnamicharts`.
 
-These commands deploy Metrics Server on the Kubernetes cluster in the default configuration. The [Parameters](#parameters) section lists the parameters that can be configured during installation.
+These commands deploy Metrics Server on the Kubernetes cluster in the default configuration.
+The [Parameters](#parameters) section lists the parameters that can be configured during installation.
 
 > **Tip**: List all releases using `helm list`
 
@@ -45,15 +53,24 @@ These commands deploy Metrics Server on the Kubernetes cluster in the default co
 
 ### Resource requests and limits
 
-Bitnami charts allow setting resource requests and limits for all containers inside the chart deployment. These are inside the `resources` value (check parameter table). Setting requests is essential for production workloads and these should be adapted to your specific use case.
+Bitnami charts allow setting resource requests and limits for all containers inside the chart deployment. These are
+inside the `resources` value (check parameter table). Setting requests is essential for production workloads and these
+should be adapted to your specific use case.
 
-To make this process easier, the chart contains the `resourcesPreset` values, which automatically sets the `resources` section according to different presets. Check these presets in [the bitnami/common chart](https://github.com/bitnami/charts/blob/main/bitnami/common/templates/_resources.tpl#L15). However, in production workloads using `resourcesPreset` is discouraged as it may not fully adapt to your specific needs. Find more information on container resource management in the [official Kubernetes documentation](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/).
+To make this process easier, the chart contains the `resourcesPreset` values, which automatically sets the `resources`
+section according to different presets. Check these presets
+in [the bitnami/common chart](https://github.com/bitnami/charts/blob/main/bitnami/common/templates/_resources.tpl#L15).
+However, in production workloads using `resourcesPreset` is discouraged as it may not fully adapt to your specific
+needs. Find more information on container resource management in
+the [official Kubernetes documentation](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/).
 
 ### [Rolling vs Immutable tags](https://techdocs.broadcom.com/us/en/vmware-tanzu/application-catalog/tanzu-application-catalog/services/tac-doc/apps-tutorials-understand-rolling-tags-containers-index.html)
 
-It is strongly recommended to use immutable tags in a production environment. This ensures your deployment does not change automatically if the same tag is updated with a different image.
+It is strongly recommended to use immutable tags in a production environment. This ensures your deployment does not
+change automatically if the same tag is updated with a different image.
 
-Bitnami will release a new chart updating its containers if a new version of the main container, significant changes, or critical vulnerabilities exist.
+Bitnami will release a new chart updating its containers if a new version of the main container, significant changes, or
+critical vulnerabilities exist.
 
 ### Enable RBAC security
 
@@ -61,24 +78,32 @@ In order to enable Role-Based Access Control (RBAC) for Metrics Server, use the 
 
 ### Configure certificates
 
-If you are providing your own certificates for the API Service, set `insecureSkipTLSVerify` to `"false"`, and provide a `caBundle` consisting of the base64-encoded certificate chain.
+If you are providing your own certificates for the API Service, set `insecureSkipTLSVerify` to `"false"`, and provide a
+`caBundle` consisting of the base64-encoded certificate chain.
 
 ### Set Pod affinity
 
-This chart allows you to set custom Pod affinity using the `affinity` parameter. Find more information about Pod affinity in the [Kubernetes documentation](https://kubernetes.io/docs/concepts/configuration/assign-pod-node/#affinity-and-anti-affinity).
+This chart allows you to set custom Pod affinity using the `affinity` parameter. Find more information about Pod
+affinity in
+the [Kubernetes documentation](https://kubernetes.io/docs/concepts/configuration/assign-pod-node/#affinity-and-anti-affinity).
 
-As an alternative, you can use one of the preset configurations for pod affinity, pod anti-affinity, and node affinity available at the [bitnami/common](https://github.com/bitnami/charts/tree/main/bitnami/common#affinities) chart. To do so, set the `podAffinityPreset`, `podAntiAffinityPreset`, or `nodeAffinityPreset` parameters.
+As an alternative, you can use one of the preset configurations for pod affinity, pod anti-affinity, and node affinity
+available at the [bitnami/common](https://github.com/bitnami/charts/tree/main/bitnami/common#affinities) chart. To do
+so, set the `podAffinityPreset`, `podAntiAffinityPreset`, or `nodeAffinityPreset` parameters.
 
 ### Backup and restore
 
-To back up and restore Helm chart deployments on Kubernetes, you need to back up the persistent volumes from the source deployment and attach them to a new deployment using [Velero](https://velero.io/), a Kubernetes backup/restore tool. Find the instructions for using Velero in [this guide](https://techdocs.broadcom.com/us/en/vmware-tanzu/application-catalog/tanzu-application-catalog/services/tac-doc/apps-tutorials-backup-restore-deployments-velero-index.html).
+To back up and restore Helm chart deployments on Kubernetes, you need to back up the persistent volumes from the source
+deployment and attach them to a new deployment using [Velero](https://velero.io/), a Kubernetes backup/restore tool.
+Find the instructions for using Velero
+in [this guide](https://techdocs.broadcom.com/us/en/vmware-tanzu/application-catalog/tanzu-application-catalog/services/tac-doc/apps-tutorials-backup-restore-deployments-velero-index.html).
 
 ## Parameters
 
 ### Global parameters
 
 | Name                                                  | Description                                                                                                                                                                                                                                                                                                                                                         | Value   |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+|-------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------|
 | `global.imageRegistry`                                | Global Docker image registry                                                                                                                                                                                                                                                                                                                                        | `""`    |
 | `global.imagePullSecrets`                             | Global Docker registry secret names as an array                                                                                                                                                                                                                                                                                                                     | `[]`    |
 | `global.security.allowInsecureImages`                 | Allows skipping image verification                                                                                                                                                                                                                                                                                                                                  | `false` |
@@ -87,7 +112,7 @@ To back up and restore Helm chart deployments on Kubernetes, you need to back up
 ### Common parameters
 
 | Name                     | Description                                                                                  | Value          |
-| ------------------------ | -------------------------------------------------------------------------------------------- | -------------- |
+|--------------------------|----------------------------------------------------------------------------------------------|----------------|
 | `kubeVersion`            | Force target Kubernetes version (using Helm capabilities if not set)                         | `""`           |
 | `apiVersions`            | Override Kubernetes API versions reported by .Capabilities                                   | `[]`           |
 | `nameOverride`           | String to partially override common.names.fullname template (will maintain the release name) | `""`           |
@@ -103,7 +128,7 @@ To back up and restore Helm chart deployments on Kubernetes, you need to back up
 ### Metrics Server parameters
 
 | Name                                                | Description                                                                                                                                                                                                       | Value                            |
-| --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+|-----------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------|
 | `image.registry`                                    | Metrics Server image registry                                                                                                                                                                                     | `REGISTRY_NAME`                  |
 | `image.repository`                                  | Metrics Server image repository                                                                                                                                                                                   | `REPOSITORY_NAME/metrics-server` |
 | `image.digest`                                      | Metrics Server image digest in the way sha256:aa.... Please note this parameter, if set, will override the tag                                                                                                    | `""`                             |
@@ -218,28 +243,37 @@ helm install my-release \
   --set rbac.create=true oci://REGISTRY_NAME/REPOSITORY_NAME/metrics-server
 ```
 
-> Note: You need to substitute the placeholders `REGISTRY_NAME` and `REPOSITORY_NAME` with a reference to your Helm chart registry and repository. For example, in the case of Bitnami, you need to use `REGISTRY_NAME=registry-1.docker.io` and `REPOSITORY_NAME=bitnamicharts`.
+> Note: You need to substitute the placeholders `REGISTRY_NAME` and `REPOSITORY_NAME` with a reference to your Helm
+> chart registry and repository. For example, in the case of Bitnami, you need to use `REGISTRY_NAME=registry-1.docker.io`
+> and `REPOSITORY_NAME=bitnamicharts`.
 
 The above command enables RBAC authentication.
 
-Alternatively, a YAML file that specifies the values for the parameters can be provided while installing the chart. For example,
+Alternatively, a YAML fileMgmt that specifies the values for the parameters can be provided while installing the chart.
+For example,
 
 ```console
 helm install my-release -f values.yaml oci://REGISTRY_NAME/REPOSITORY_NAME/metrics-server
 ```
 
-> Note: You need to substitute the placeholders `REGISTRY_NAME` and `REPOSITORY_NAME` with a reference to your Helm chart registry and repository. For example, in the case of Bitnami, you need to use `REGISTRY_NAME=registry-1.docker.io` and `REPOSITORY_NAME=bitnamicharts`.
-> **Tip**: You can use the default [values.yaml](https://github.com/bitnami/charts/tree/main/bitnami/metrics-server/values.yaml)
+> Note: You need to substitute the placeholders `REGISTRY_NAME` and `REPOSITORY_NAME` with a reference to your Helm
+> chart registry and repository. For example, in the case of Bitnami, you need to use `REGISTRY_NAME=registry-1.docker.io`
+> and `REPOSITORY_NAME=bitnamicharts`.
+> **Tip**: You can use the
+> default [values.yaml](https://github.com/bitnami/charts/tree/main/bitnami/metrics-server/values.yaml)
 
 ## Troubleshooting
 
-Find more information about how to deal with common errors related to Bitnami's Helm charts in [this troubleshooting guide](https://docs.bitnami.com/general/how-to/troubleshoot-helm-chart-issues).
+Find more information about how to deal with common errors related to Bitnami's Helm charts
+in [this troubleshooting guide](https://docs.bitnami.com/general/how-to/troubleshoot-helm-chart-issues).
 
 ## Upgrading
 
 ### To 7.3.0
 
-This version introduces image verification for security purposes. To disable it, set `global.security.allowInsecureImages` to `true`. More details at [GitHub issue](https://github.com/bitnami/charts/issues/30850).
+This version introduces image verification for security purposes. To disable it, set
+`global.security.allowInsecureImages` to `true`. More details
+at [GitHub issue](https://github.com/bitnami/charts/issues/30850).
 
 ### To 7.0.0
 
@@ -247,14 +281,17 @@ This major bump changes the following security defaults:
 
 - `runAsGroup` is changed from `0` to `1001`
 - `readOnlyRootFilesystem` is set to `true`
-- `resourcesPreset` is changed from `none` to the minimum size working in our test suites (NOTE: `resourcesPreset` is not meant for production usage, but `resources` adapted to your use case).
+- `resourcesPreset` is changed from `none` to the minimum size working in our test suites (NOTE: `resourcesPreset` is
+  not meant for production usage, but `resources` adapted to your use case).
 - `global.compatibility.openshift.adaptSecurityContext` is changed from `disabled` to `auto`.
 
-This could potentially break any customization or init scripts used in your deployment. If this is the case, change the default values to the previous ones.
+This could potentially break any customization or init scripts used in your deployment. If this is the case, change the
+default values to the previous ones.
 
 ### To 6.0.0
 
-This major release renames several values in this chart and adds missing features, in order to be aligned with the rest of the assets in the Bitnami charts repository.
+This major release renames several values in this chart and adds missing features, in order to be aligned with the rest
+of the assets in the Bitnami charts repository.
 
 Affected values:
 
@@ -264,28 +301,37 @@ Affected values:
 
 ### To 5.2.0
 
-This version introduces `bitnami/common`, a [library chart](https://helm.sh/docs/topics/library_charts/#helm) as a dependency. More documentation about this new utility could be found [here](https://github.com/bitnami/charts/tree/main/bitnami/common#bitnami-common-library-chart). Please, make sure that you have updated the chart dependencies before executing any upgrade.
+This version introduces `bitnami/common`, a [library chart](https://helm.sh/docs/topics/library_charts/#helm) as a
+dependency. More documentation about this new utility could be
+found [here](https://github.com/bitnami/charts/tree/main/bitnami/common#bitnami-common-library-chart). Please, make sure
+that you have updated the chart dependencies before executing any upgrade.
 
 ### To 5.0.0
 
-[On November 13, 2020, Helm v2 support formally ended](https://github.com/helm/charts#status-of-the-project). This major version is the result of the required changes applied to the Helm Chart to be able to incorporate the different features added in Helm v3 and to be consistent with the Helm project itself regarding the Helm v2 EOL.
+[On November 13, 2020, Helm v2 support formally ended](https://github.com/helm/charts#status-of-the-project). This major
+version is the result of the required changes applied to the Helm Chart to be able to incorporate the different features
+added in Helm v3 and to be consistent with the Helm project itself regarding the Helm v2 EOL.
 
 ### To 4.0.0
 
 Backwards compatibility is not guaranteed unless you modify the labels used on the chart's deployments.
-Use the workaround below to upgrade from versions previous to 4.0.0. The following example assumes that the release name is metrics-server:
+Use the workaround below to upgrade from versions previous to 4.0.0. The following example assumes that the release name
+is metrics-server:
 
 ```console
 kubectl delete deployment metrics-server --cascade=false
 helm upgrade metrics-server oci://REGISTRY_NAME/REPOSITORY_NAME/metrics-server
 ```
 
-> Note: You need to substitute the placeholders `REGISTRY_NAME` and `REPOSITORY_NAME` with a reference to your Helm chart registry and repository. For example, in the case of Bitnami, you need to use `REGISTRY_NAME=registry-1.docker.io` and `REPOSITORY_NAME=bitnamicharts`.
+> Note: You need to substitute the placeholders `REGISTRY_NAME` and `REPOSITORY_NAME` with a reference to your Helm
+> chart registry and repository. For example, in the case of Bitnami, you need to use `REGISTRY_NAME=registry-1.docker.io`
+> and `REPOSITORY_NAME=bitnamicharts`.
 
 ### To 2.0.0
 
 Backwards compatibility is not guaranteed unless you modify the labels used on the chart's deployments.
-Use the workaround below to upgrade from versions previous to 2.0.0. The following example assumes that the release name is metrics-server:
+Use the workaround below to upgrade from versions previous to 2.0.0. The following example assumes that the release name
+is metrics-server:
 
 ```console
 kubectl patch deployment metrics-server --type=json -p='[{"op": "remove", "path": "/spec/selector/matchLabels/chart"}]'
@@ -296,7 +342,7 @@ kubectl patch deployment metrics-server --type=json -p='[{"op": "remove", "path"
 Copyright &copy; 2025 Broadcom. The term "Broadcom" refers to Broadcom Inc. and/or its subsidiaries.
 
 Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
+you may not use this fileMgmt except in compliance with the License.
 You may obtain a copy of the License at
 
 <http://www.apache.org/licenses/LICENSE-2.0>

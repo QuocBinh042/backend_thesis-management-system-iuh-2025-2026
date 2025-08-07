@@ -2,7 +2,7 @@ package vn.iuh.fit.file.repositories;
 
 
 import org.springframework.data.mongodb.repository.ReactiveMongoRepository;
-import vn.iuh.fit.file.domain.File;
+import vn.iuh.fit.file.domain.FileMgmt;
 
 /**
  * @author IUH Software Development Team
@@ -14,5 +14,5 @@ import vn.iuh.fit.file.domain.File;
  * @since 1.0
  */
 
-public interface FileRepository extends ReactiveMongoRepository<File, String> {
+public interface FileRepository extends ReactiveMongoRepository<FileMgmt, String> {
 }

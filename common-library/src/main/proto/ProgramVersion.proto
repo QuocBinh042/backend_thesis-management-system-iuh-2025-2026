@@ -1,0 +1,30 @@
+syntax = "proto3";
+
+option java_package = "vn.iuh.grpc";
+option java_multiple_files = true;
+service ProgramVersionService {
+  rpc findProgramVersionById (ProgramVersionByIdRequest) returns (ProgramVersionByIdResponse);
+}
+
+message ProgramVersionByIdRequest {
+  string id = 1;
+}
+message ProgramVersionByIdResponse {
+  string id = 1;
+  string programId = 2;
+  string name = 3;
+  MasterTrack track = 4;
+  DegreeLevel degreeLevel = 5;
+  bool active = 6;
+}
+
+enum MasterTrack {
+  RESEARCH = 0;
+  APPLICATION = 1;
+}
+
+enum DegreeLevel {
+  MASTER = 0;
+  DOCTORAL = 1;
+}
+

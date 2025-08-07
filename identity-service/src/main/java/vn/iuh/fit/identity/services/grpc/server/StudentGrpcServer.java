@@ -1,0 +1,199 @@
+package vn.iuh.fit.identity.services.grpc.server;
+
+import io.grpc.Status;
+import io.grpc.stub.StreamObserver;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import net.devh.boot.grpc.server.service.GrpcService;
+import reactor.core.publisher.Mono;
+import vn.iuh.fit.identity.constants.AcademicDegree;
+import vn.iuh.fit.identity.domain.request.ReqCreateUserDto;
+import vn.iuh.fit.identity.domain.response.ResUserByIdDTO;
+import vn.iuh.fit.identity.services.UserService;
+import vn.iuh.fit.identity.services.grpc.UserGrpcMapper;
+import vn.iuh.grpc.*;
+
+import java.time.LocalDate;
+import java.util.List;
+
+/**
+ * @author IUH Software Development Team
+ * @version 1.0
+ * @file StudentGrpcServer.java
+ * @date 6/17/2025 12:11 AM
+ * @project Thesis Management System
+ * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
+ * @since 1.0
+ */
+
+@RequiredArgsConstructor
+@Slf4j
+@GrpcService
+public class StudentGrpcServer extends StudentServiceGrpc.StudentServiceImplBase {
+    private final UserService userService;
+    private final UserGrpcMapper mapper;
+
+    @Override
+    public void saveStudent(StudentRequest request, StreamObserver<StudentResponse> responseObserver) {
+
+        ReqCreateUserDto reqDto = ReqCreateUserDto.builder()
+                .username(request.getUsername())
+                .fullName(request.getFullName())
+                .email(request.getEmail())
+                .dateOfBirth(LocalDate.parse(request.getDateOfBirth()))
+                .gender(request.getGender())
+                .build();
+
+        userService.saveStudent(reqDto)
+                .map(resCreateUserDto -> StudentResponse.newBuilder()
+                        .setId(resCreateUserDto.getId())
+                        .setUsername(resCreateUserDto.getUsername())
+                        .setFullName(resCreateUserDto.getFullName())
+                        .setEmail(resCreateUserDto.getEmail())
+                        .setDateOfBirth(resCreateUserDto.getDateOfBirth().toString())
+//                        .setGender("Nam".equalsIgnoreCase(resCreateUserDto.getGender()))
+//                        .setProgram(resCreateUserDto.getProgram().name())
+                        .build())
+                .doOnNext(response -> {
+                    log.info("Sending response: {}", response);
+                    responseObserver.onNext(response);
+                })
+                .doOnError(e -> {
+                    log.error("Error saving student", e);
+                    responseObserver.onError(Status.INTERNAL
+                            .withDescription("Failed to save student")
+                            .withCause(e)
+                            .asRuntimeException());
+                })
+                .doOnTerminate(responseObserver::onCompleted)
+                .subscribe();
+    }
+
+    @Override
+    public void checkUsersExist(CheckUsersExistRequest request, StreamObserver<CheckUsersExistResponse> responseObserver) {
+        List<String> userIds = request.getUserIdsList();
+        log.info("Received gRPC request to check {} user IDs", userIds.size());
+
+        userService.findExistingUserIds(userIds)
+                .map(existingIds -> {
+                    log.info("Found {} existing user IDs", existingIds.size());
+                    return CheckUsersExistResponse.newBuilder()
+                            .addAllExistingUserIds(existingIds)
+                            .build();
+                })
+                .subscribe(
+                        response -> {
+                            responseObserver.onNext(response);
+                            responseObserver.onCompleted();
+                        },
+                        error -> {
+                            log.error("Error checking user existence", error);
+                            responseObserver.onError(Status.INTERNAL
+                                    .withDescription("Failed to check user existence")
+                                    .withCause(error)
+                                    .asRuntimeException());
+                        }
+                );
+    }
+
+    @Override
+    public void getUserById(GetUserByIdRequest request, StreamObserver<GetUserByIdResponse> responseObserver) {
+        userService.findById(request.getUserId())
+                .map(u -> {
+                    GetUserByIdResponse.Builder builder = GetUserByIdResponse.newBuilder()
+                            .setId(u.getId())
+                            .setUsername(u.getUsername())
+                            .setFullName(u.getFullName())
+                            .setEmail(u.getEmail())
+                            .setOrganization(u.getOrganization() != null ? u.getOrganization() : "")
+                            .setPosition(u.getPosition() != null ? u.getPosition() : "")
+                            .setFacultyName(u.getFacultyName() != null ? u.getFacultyName() : "")
+                            .setFacultyCode(u.getFacultyCode() != null ? u.getFacultyCode() : "")
+                            .setIsInternal(Boolean.TRUE.equals(u.getIsInternal()));
+
+
+                    if (u.getDegrees() != null) {
+                        builder.addAllDegrees(
+                                u.getDegrees().stream()
+                                        .map(Enum::name)
+                                        .toList()
+                        );
+                    }
+
+                    return builder.build();
+                })
+                .doOnNext(responseObserver::onNext)
+                .doOnNext(r -> responseObserver.onCompleted())
+                .doOnError(e -> responseObserver.onError(
+                        Status.NOT_FOUND
+                                .withDescription("User not found: " + e.getMessage())
+                                .asRuntimeException()
+                ))
+                .subscribe();
+    }
+
+    @Override
+    public void getUserByIdAnyRole(GetUserByIdRequest request, StreamObserver<FetcherUserByIdResponse> responseObserver) {
+        userService.findByIdAnyRole(request.getUserId())
+                .map(u -> {
+                    FetcherUserByIdResponse.Builder builder = FetcherUserByIdResponse.newBuilder()
+                            .setId(u.getId())
+                            .setUsername(u.getUsername())
+                            .setFullName(u.getFullName())
+                            .setClassGroupId(u.getClassGroupId() != null ? u.getClassGroupId() : "")
+                            .setGender(u.getGender() != null ? u.getGender() : false)
+                            .setDateOfBirth(u.getDateOfBirth() != null ? u.getDateOfBirth().toString() : "")
+                            .setEmail(u.getEmail() != null ? u.getEmail() : "")
+                            .setOrganization(u.getOrganization() != null ? u.getOrganization() : "")
+                            .setPosition(u.getPosition() != null ? u.getPosition() : "")
+                            .setFacultyName(u.getFacultyName() != null ? u.getFacultyName() : "")
+                            .setMajorId(u.getMajorId() != null ? u.getMajorId() : "")
+                            .setIsInternal(u.getIsInternal() != null ? u.getIsInternal() : false);
+
+                    if (u.getDegrees() != null) {
+                        builder.addAllDegrees(
+                                u.getDegrees().stream()
+                                        .map(Enum::name)
+                                        .toList()
+                        );
+                    }
+                    return builder.build();
+                })
+                .doOnNext(responseObserver::onNext)
+                .doOnNext(r -> responseObserver.onCompleted())
+                .doOnError(e -> responseObserver.onError(
+                        Status.NOT_FOUND
+                                .withDescription("User not found: " + e.getMessage())
+                                .asRuntimeException()
+                ))
+                .subscribe();
+    }
+
+    @Override
+    public void fetcherUserById(FetcherUserByIdRequest request, StreamObserver<FetcherUserByIdResponse> responseObserver) {
+        String id = request.getId();
+
+        userService.getUserById(id)
+                .map(mapper::toGrpcUserByIdResponse)
+                .subscribe(
+                        responseObserver::onNext,
+                        error -> {
+                            log.error("Lỗi khi gọi getUserById qua gRPC", error);
+                            responseObserver.onError(Status.INTERNAL.withDescription(error.getMessage()).asRuntimeException());
+                        },
+                        responseObserver::onCompleted
+                );
+    }
+
+    @Override
+    public void incrementSupervisorStudentCount(IncrementSupervisorStudentCountRequest request, StreamObserver<IncrementSupervisorStudentCountResponse> responseObserver) {
+        userService.incrementSupervisorStudentCount(request.getSupervisorId(), request.getAddValue(), request.getIsDoctoral())
+                .subscribe(success -> {
+                    responseObserver.onNext(IncrementSupervisorStudentCountResponse.newBuilder().setSuccess(success).build());
+                    responseObserver.onCompleted();
+                }, error -> {
+                    responseObserver.onNext(IncrementSupervisorStudentCountResponse.newBuilder().setSuccess(false).build());
+                    responseObserver.onCompleted();
+                });
+    }
+}

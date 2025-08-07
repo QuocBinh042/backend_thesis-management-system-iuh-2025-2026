@@ -1,61 +1,49 @@
-import com.google.protobuf.gradle.id
 plugins {
     id("java")
     id("io.spring.dependency-management") version "1.1.7"
-    id("com.google.protobuf") version "0.9.4"
     id("org.springframework.boot") version "3.4.5"
-
+    id("com.google.protobuf") version "0.9.4"
+    `java-library`
 }
 
-group = "vn.iuh.fit"
-version = "1.0-SNAPSHOT"
+group = "com.github.Hoangle1072003"
+version = "1.0.0"
 
 repositories {
     mavenCentral()
 }
-extra["springGrpcVersion"] = "0.8.0"
 
 dependencies {
     testImplementation(platform("org.junit:junit-bom:5.10.0"))
     testImplementation("org.junit.jupiter:junit-jupiter")
-    implementation("io.grpc:grpc-services:1.70.0")
-    implementation("org.springframework.grpc:spring-grpc-spring-boot-starter")
-    testImplementation("org.springframework.grpc:spring-grpc-test")
     compileOnly("org.projectlombok:lombok")
     annotationProcessor("org.projectlombok:lombok")
-    developmentOnly("org.springframework.boot:spring-boot-devtools")
+    implementation("net.devh:grpc-spring-boot-starter:2.15.0.RELEASE")
+    implementation("javax.annotation:javax.annotation-api:1.3.2")
 }
-dependencyManagement {
-    imports {
-        mavenBom("org.springframework.grpc:spring-grpc-dependencies:${property("springGrpcVersion")}")
-    }
-}
+
+
 
 protobuf {
     protoc {
-        artifact = "com.google.protobuf:protoc"
+        artifact = "com.google.protobuf:protoc:3.25.1"
     }
     plugins {
-        id("grpc") {
-            artifact = "io.grpc:protoc-gen-grpc-java"
+        create("grpc") {
+            artifact = "io.grpc:protoc-gen-grpc-java:1.62.2"
         }
     }
     generateProtoTasks {
         all().forEach {
             it.plugins {
-                id("grpc") {
-                    option("jakarta_omit")
-                    option("@generated=omit")
-                }
+                create("grpc")
             }
         }
     }
 }
 
 
-tasks.register("prepareKotlinBuildScriptModel") {
 
-}
 tasks.withType<Test> {
     useJUnitPlatform()
 }

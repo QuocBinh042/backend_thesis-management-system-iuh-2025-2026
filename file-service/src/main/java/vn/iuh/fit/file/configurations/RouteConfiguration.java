@@ -31,8 +31,7 @@ public class RouteConfiguration {
                 path("/api/v1/file"),
                 RouterFunctions
                         .route(GET(""), fileHandler::sayHello)
-                        .andRoute(POST("/save"), fileHandler::saveFile)
-
-        );
+                        .andRoute(POST("/media/upload"), fileHandler::putObject)
+                        .andRoute(GET("/media/download"), fileHandler::download));
     }
 }

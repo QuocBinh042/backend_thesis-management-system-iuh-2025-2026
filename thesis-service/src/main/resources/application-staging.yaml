@@ -1,0 +1,41 @@
+spring:
+  config:
+    activate:
+      on-profile: ${SPRING_PROFILES_ACTIVE:staging}
+  #  data:
+  #    mongodb:
+  #      uri: ${SPRING_DATA_MONGODB_URI}
+  #      database: thesis_db
+  data:
+    mongodb:
+      database: "thesis_db_staging"
+      uri: ${MONOGO_URL}
+
+#  cloud:
+#    kubernetes:
+#      discovery:
+#        discovery-server-url: ${SPRING_CLOUD_KUBERNETES_DISCOVERY_DISCOVERY_SERVER_URL}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+eureka:
+  client:
+    service-url:
+      defaultZone: ${MS_SERVICE_REGISTRY_URL}
+logging:
+  level:
+    root: info
+server:
+  port: ${MS_THESIS_SERVICE_REST_PORT}
+  servlet:
+    context-path: /api/v1/thesis
+
+grpc:
+  server:
+    port: ${MS_THESIS_SERVICE_GRPC_PORT:9999}
+  client:
+    identity-service:
+      address: "static://ms-identity-service:9998"
+      negotiationType: plaintext

@@ -1,0 +1,76 @@
+package vn.iuh.fit.identity.services;
+
+import org.springframework.data.domain.Sort;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
+import vn.iuh.fit.identity.domain.User;
+import vn.iuh.fit.identity.domain.request.ReqCreateAccountDepartmentDTO;
+import vn.iuh.fit.identity.domain.request.ReqCreateUserDto;
+import vn.iuh.fit.identity.domain.request.ReqSaveInstructorsDTO;
+import vn.iuh.fit.identity.domain.request.ReqSaveStudentsDTO;
+import vn.iuh.fit.identity.domain.response.*;
+
+import java.util.List;
+import java.util.Map;
+
+/**
+ * @author IUH Software Development Team
+ * @version 1.0
+ * @file UserService.java
+ * @date 6/4/2025 2:17 AM
+ * @project Thesis Management System
+ * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
+ * @since 1.0
+ */
+
+public interface UserService {
+    Mono<User> getUserByUsernameReactive(String username);
+
+    Mono<ResCreateUserDto> saveStudent(ReqCreateUserDto reqCreateUserDto);
+
+    Mono<Boolean> saveStudents(List<ReqSaveStudentsDTO> reqSaveStudentsDTOList);
+
+    Flux<ResStudentDTO> getAllStudents(String sortBy, Sort.Direction direction);
+
+    Mono<PaginationResponse<ResStudentDTO>> filterUsers(
+            Map<String, String> filters,
+            String sortBy,
+            Sort.Direction direction,
+            int page,
+            int size
+    );
+
+    Mono<Boolean> saveInstructors(List<ReqSaveInstructorsDTO> reqSaveInstructorsDTOS);
+
+    Flux<ResGetAllInstructorsDTO> getAllInstructors(
+            String sortBy,
+            Sort.Direction direction,
+            String facultyId
+    );
+
+    Mono<PaginationResponse<ResGetAllInstructorsDTO>> filterInstructors(
+            Map<String, String> filters,
+            String sortBy,
+            Sort.Direction direction,
+            int page,
+            int size
+    );
+
+    Mono<List<String>> findExistingUserIds(List<String> ids);
+
+    Flux<ResGetAllInstructorsDTO> getAllInstructorsRegistrationPeriod(String facultyId);
+
+    Mono<ResUserFindByIdDTO> findById(String id);
+
+    Mono<ResUserByIdDTO> getUserById(String id);
+
+    Mono<ResUserByIdDTO> findByIdAnyRole(String id);
+
+    Flux<ResCreateAccountDepartmentDTO> createAccountDepartment(
+            ReqCreateAccountDepartmentDTO reqCreateAccountDepartmentDTOList
+    );
+
+    Mono<ResStudentFindByIdDTO> getStudentById(String id);
+
+    Mono<Boolean> incrementSupervisorStudentCount(String supervisorId, double addValue, boolean isDoctoral);
+}

@@ -1,0 +1,37 @@
+syntax = "proto3";
+
+option java_package = "vn.iuh.grpc";
+option java_multiple_files = true;
+
+service CohortService {
+  rpc FindByName (CohortRequest) returns (CohortResponse);
+  rpc FindById (CohortFindByIdRequest) returns (CohortFindByIdResponse);
+}
+
+message CohortRequest {
+  string name = 1;
+}
+
+message CohortResponse {
+  string id = 1;
+  string name = 2;
+  int32 intakeYear = 3;
+  int32 graduationYear = 4;
+}
+
+message CohortFindByIdRequest{
+  string id = 1;
+}
+message CohortFindByIdResponse {
+  string id = 1;
+  string name = 2;
+  int32 intakeYear = 3;
+  int32 graduationYear = 4;
+  CohortStatus status = 5;
+  string programVersionId = 6;
+}
+enum CohortStatus{
+  OPEN = 0;
+  IN_PROGRESS = 1;
+  CLOSED = 2;
+}

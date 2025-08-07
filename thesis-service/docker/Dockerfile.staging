@@ -1,0 +1,19 @@
+FROM gradle:8.10.2-jdk17 AS build
+LABEL authors="IUH Development Team"
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y protobuf-compiler
+
+COPY . .
+
+RUN gradle :thesis-service:bootJar --no-daemon
+
+FROM eclipse-temurin:17.0.8_7-jre-alpine
+RUN addgroup -S appgroup && adduser -S appuser -G appgroup
+WORKDIR /app
+
+COPY --from=build --chown=appuser:appgroup /app/thesis-service/build/libs/thesis-service.jar /app/thesis-service.jar
+
+USER appuser
+EXPOSE 8083
+ENTRYPOINT ["java", "-jar", "/app/thesis-service.jar"]

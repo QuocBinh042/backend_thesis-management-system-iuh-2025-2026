@@ -1,0 +1,43 @@
+spring:
+  config:
+    activate:
+      on-profile: ${SPRING_PROFILES_ACTIVE:staging}
+  cloud:
+    gateway:
+      httpclient:
+        connect-timeout: 5000
+        response-timeout: 10s
+#    kubernetes:
+#      discovery:
+#        enabled: true
+#        all-namespaces: true
+#        discovery-server-url: ${SPRING_CLOUD_KUBERNETES_DISCOVERY_DISCOVERY_SERVER_URL}
+info:
+  app:
+    name: api-gateway
+    description: API Gateway for microservices
+    version: 1.0.0
+eureka:
+  client:
+    registry-fetch-interval-seconds: 5
+    service-url:
+      defaultZone: ${MS_SERVICE_REGISTRY_URL}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    gateway:
+      access: unrestricted
+logging:
+  level:
+    root: info
+auth:
+  introspect-url: http://ms-identity-service:8081/api/v1/auth/introspect
+redis:
+  host: ${REDIS_HOST}
+  port: ${REDIS_PORT}
+  password: ${REDIS_PASSWORD}
+server:
+  port: ${MS_API_GATEWAY_PORT}

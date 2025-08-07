@@ -27,4 +27,13 @@ public class GlobalExceptionHandler {
         problemDetail.setProperty("errors", List.of("UNEXPECTED_ERROR"));
         return problemDetail;
     }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    protected ProblemDetail handleIllegalArgument(IllegalArgumentException ex) {
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
+        problemDetail.setTitle("Invalid Excel Format");
+        problemDetail.setProperty("errors", List.of("INVALID_EXCEL_FORMAT"));
+        return problemDetail;
+    }
+
 }

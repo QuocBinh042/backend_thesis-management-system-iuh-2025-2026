@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+option java_package = "vn.iuh.grpc";
+option java_multiple_files = true;
+
+service ProgramService {
+  rpc findProgramById (ProgramByIdRequest) returns (ProgramByIdResponse);
+}
+message ProgramByIdRequest {
+  string id = 1;
+}
+
+message ProgramByIdResponse {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+}

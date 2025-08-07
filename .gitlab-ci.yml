@@ -1,0 +1,29 @@
+stages:
+  - deploy
+
+deploy:
+  stage: deploy
+  image: alpine:latest
+  before_script:
+    - apk add --no-cache openssh git
+    - mkdir -p ~/.ssh
+    - echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
+    - chmod 600 ~/.ssh/id_rsa
+    - ssh-keyscan -H $SERVER_IP >> ~/.ssh/known_hosts
+  script:
+    - |
+      echo "SSH vào VPS để deploy..."
+      ssh root@$SERVER_IP <<EOF
+        echo "🧹 Xoá thư mục cũ..."
+        rm -rf /app
+
+        echo "Clone repo từ GitLab SSH..."
+       git clone -b dev https://$GITLAB_USERNAME:$GITLAB_TOKEN@gitlab.com/thesis-management-system-iuh-2025-2026/01-backend-eureka.git /app
+
+        echo " Build & run docker compose..."
+        cd /app/docker-compose/staging
+        docker compose -f compose.infrastructure.yaml -f compose.staging.yaml build
+        docker compose -f compose.infrastructure.yaml -f compose.staging.yaml up -d
+      EOF
+  only:
+    - staging

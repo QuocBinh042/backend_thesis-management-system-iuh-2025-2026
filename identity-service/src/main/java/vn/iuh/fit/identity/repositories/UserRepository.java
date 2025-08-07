@@ -1,9 +1,12 @@
 package vn.iuh.fit.identity.repositories;
 
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.mongodb.repository.ReactiveMongoRepository;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 import vn.iuh.fit.identity.domain.User;
 
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -16,6 +19,19 @@ import java.util.UUID;
  * @since 1.0
  */
 
-@Repository
-public interface UserRepository extends JpaRepository<User, UUID> {
+public interface UserRepository extends ReactiveMongoRepository<User, String> {
+    Mono<User> findByUsername(String username);
+
+    Mono<User> findById(String id);
+
+    Flux<User> findAllByRoles(String role, Sort sort);
+
+    Flux<User> findAllByRolesAndFacultyId(String role, String facultyId, Sort sort);
+
+    Flux<User> findAllByRolesContains(String role);
+
+    Flux<User> findAllByRolesContaining(String role);
+
+    Flux<User> findAllByRolesContainingAndFacultyId(String role, String facultyId);
+
 }

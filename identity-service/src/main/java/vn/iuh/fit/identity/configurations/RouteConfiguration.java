@@ -1,15 +1,18 @@
 package vn.iuh.fit.identity.configurations;
 
 import lombok.RequiredArgsConstructor;
+import lombok.SneakyThrows;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.reactive.function.server.RouterFunction;
 import org.springframework.web.reactive.function.server.RouterFunctions;
 import org.springframework.web.reactive.function.server.ServerResponse;
 import vn.iuh.fit.identity.handlers.AuthHandler;
+import vn.iuh.fit.identity.handlers.PermissionHanler;
+import vn.iuh.fit.identity.handlers.RoleHandle;
+import vn.iuh.fit.identity.handlers.UserHandler;
 
-import static org.springframework.web.reactive.function.server.RequestPredicates.GET;
-import static org.springframework.web.reactive.function.server.RequestPredicates.path;
+import static org.springframework.web.reactive.function.server.RequestPredicates.*;
 
 /**
  * @author IUH Software Development Team
@@ -25,15 +28,65 @@ import static org.springframework.web.reactive.function.server.RequestPredicates
 @RequiredArgsConstructor
 public class RouteConfiguration {
     private final AuthHandler authHandler;
+    private final PermissionHanler permissionHanler;
+    private final RoleHandle roleHandle;
+    private final UserHandler userHandler;
 
+    @SneakyThrows
     @Bean
     public RouterFunction<ServerResponse> userRoutes() {
         return RouterFunctions.nest(
                 path("/api/v1/auth"),
                 RouterFunctions
-                        .route(GET("/send-text-to-file-service"), authHandler::sendTextToFileService)
-                        .andRoute(GET(""), authHandler::homeController)
+                        .route(GET(""), authHandler::homeController)
+                        .andRoute(POST("/signIn"), authHandler::signIn)
+                        .andRoute(POST("/introspect"), authHandler::introspect)
+                        .andRoute(GET("/account"), authHandler::getAccount)
+                        .andRoute(POST("/signOut"), authHandler::signOut)
+                        .andRoute(POST("/refresh"), authHandler::refreshToken)
+                        .andRoute(GET("/roles-to-permissions"), authHandler::getRolesToPermissions)
         );
     }
 
+    @SneakyThrows
+    @Bean
+    public RouterFunction<ServerResponse> permissionRoutes() {
+        return RouterFunctions.nest(
+                path("/api/v1/permissions"),
+                RouterFunctions
+                        .route(GET(""), permissionHanler::getPermissions)
+                        .andRoute(GET("/all-permissions-roles"), permissionHanler::getAllPermissionsAndRoles)
+        );
+    }
+
+    @SneakyThrows
+    @Bean
+    public RouterFunction<ServerResponse> rolesRoutes() {
+        return RouterFunctions.nest(
+                path("/api/v1/roles"),
+                RouterFunctions
+                        .route(POST("/assignable"), roleHandle::assignPermissions)
+        );
+    }
+
+
+    @SneakyThrows
+    @Bean
+    public RouterFunction<ServerResponse> fileRoutes() {
+        return RouterFunctions.nest(
+                path("/api/v1/user"),
+                RouterFunctions
+                        .route(POST(""), userHandler::saveStudent)
+                        .andRoute(POST("/saveStudents"), userHandler::saveStudents)
+                        .andRoute(GET("/getAllStudent"), userHandler::getAllStudents)
+                        .andRoute(GET("/filter"), userHandler::filterUsers)
+                        .andRoute(POST("/saveInstructors"), userHandler::saveInstructors)
+                        .andRoute(GET("/getAllInstructors"), userHandler::getAllInstructors)
+                        .andRoute(GET("/filter-instructors"), userHandler::filterInstructors)
+                        .andRoute(GET("/getAllInstructorsRegistrationPeriod"), userHandler::getAllInstructorsRegistrationPeriod)
+                        .andRoute(POST("/create-account-departments"), userHandler::createAccountDepartments)
+                        .andRoute(GET("/student/{id}"), userHandler::getStudentById)
+                        .andRoute(GET("/{id}"), userHandler::getUserById)
+        );
+    }
 }

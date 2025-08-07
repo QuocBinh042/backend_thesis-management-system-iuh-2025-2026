@@ -1,21 +1,21 @@
 dependencies:
 - name: common-config
-  repository: file://../../common-config
+  repository: fileMgmt://../../common-config
   version: 0.1.0
 - name: ms-api-gateway
-  repository: file://../../ms-services/ms-api-gateway
+  repository: fileMgmt://../../ms-services/ms-api-gateway
   version: 0.1.0
 - name: ms-identity-service
-  repository: file://../../ms-services/ms-identity-service
+  repository: fileMgmt://../../ms-services/ms-identity-service
   version: 0.1.0
-- name: ms-file-service
-  repository: file://../../ms-services/ms-file-service
+- name: ms-fileMgmt-service
+  repository: fileMgmt://../../ms-services/ms-fileMgmt-service
   version: 0.1.0
 - name: ms-thesis-service
-  repository: file://../../ms-services/ms-thesis-service
+  repository: fileMgmt://../../ms-services/ms-thesis-service
   version: 0.1.0
 - name: ms-notification-service
-  repository: file://../../ms-services/ms-notification-service
+  repository: fileMgmt://../../ms-services/ms-notification-service
   version: 0.1.0
 digest: sha256:35bf1d7e609f7a208d6d9c9761e8a4948eb11bb0f39899f2fcac937780eec921
 generated: "2025-05-30T02:50:50.0742467+07:00"

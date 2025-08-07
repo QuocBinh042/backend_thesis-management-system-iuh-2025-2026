@@ -1,0 +1,119 @@
+syntax = "proto3";
+
+option java_package = "vn.iuh.grpc";
+option java_multiple_files = true;
+
+service StudentService {
+  rpc SaveStudent (StudentRequest) returns (StudentResponse);
+  rpc CheckUsersExist (CheckUsersExistRequest) returns (CheckUsersExistResponse);
+  rpc GetUserById  (GetUserByIdRequest) returns (GetUserByIdResponse);
+  rpc FetcherUserById (FetcherUserByIdRequest) returns (FetcherUserByIdResponse);
+  rpc getUserByIdAnyRole (GetUserByIdRequest) returns (FetcherUserByIdResponse);
+  rpc IncrementSupervisorStudentCount (IncrementSupervisorStudentCountRequest) returns (IncrementSupervisorStudentCountResponse);
+}
+
+message StudentRequest {
+  string username = 1;
+  string fullName = 2;
+  string email = 3;
+  string dateOfBirth = 4;
+  bool gender = 5;
+  string program = 6;
+  string facultyName = 7;
+  string cohort = 8;
+  string className = 9;
+}
+message StudentResponse {
+  string id = 1;
+  string username = 2;
+  string fullName = 3;
+  string email = 4;
+  string dateOfBirth = 5;
+  bool gender = 6;
+  string program = 7;
+  string facultyName = 8;
+  string cohort = 9;
+  string className = 10;
+}
+message CheckUsersExistRequest {
+  repeated string userIds = 1;
+}
+
+message CheckUsersExistResponse {
+  repeated string existingUserIds = 1;
+}
+
+message GetUserByIdRequest {
+  string userId = 1;
+}
+message GetUserByIdResponse {
+  string id = 1;
+  string username = 2;
+  string fullName = 3;
+  string email = 4;
+  string organization = 5;
+  string position = 6;
+  string facultyName = 7;
+  repeated string degrees = 8;
+  bool isInternal = 9;
+  string facultyCode = 10;
+}
+
+message FetcherUserByIdRequest{
+  string id = 1;
+}
+message FetcherUserByIdResponse {
+  string id = 1;
+  string username = 2;
+  string fullName = 3;
+  string email = 4;
+  string dateOfBirth = 5;
+  bool gender = 6;
+  string facultyId = 7;
+  string facultyName = 8;
+  bool enabled = 9;
+  repeated string roles = 10;
+  repeated string permissions = 11;
+
+  string programId = 12;
+  string cohortId = 13;
+  string cohortName = 14;
+  int64 cohortGraduationYear = 15;
+  int64 cohortIntakeYear = 16;
+  string majorId = 17;
+  string majorName = 18;
+  string classGroupId = 19;
+  string className = 20;
+  repeated string milestones = 21;
+  string registeredTopicId = 22;
+  string topicTitle = 23;
+  string proposalId = 24;
+  string thesisId = 25;
+
+  string organization = 26;
+  string position = 27;
+  repeated string degrees = 28;
+  string phoneNumber = 29;
+  bool isInternal = 30;
+  bool isApproved = 31;
+  double masterStudentCount = 32;
+  double doctoralStudentCount = 33;
+
+  repeated AcademicRecord academicHistory = 34;
+}
+
+message AcademicRecord {
+  string effectiveDate = 1;
+  string organization = 2;
+  string position = 3;
+  repeated string degrees = 4;
+}
+message IncrementSupervisorStudentCountRequest {
+  string supervisorId = 1;
+  double addValue = 2;
+  bool isDoctoral = 3;
+}
+
+message IncrementSupervisorStudentCountResponse {
+  bool success = 1;
+}
