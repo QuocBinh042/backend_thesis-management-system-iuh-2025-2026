@@ -40,4 +40,7 @@ public interface StudentRegistrationRepository extends MongoRepository<StudentRe
 
     Page<StudentRegistration> findByRegistrationPeriodId(String periodId, Pageable pageable);
 
+    @Query("{ 'registrationPeriodId': ?0 }")
+    List<StudentRegistration> findByRegistrationPeriodId(String periodId);
+
 }

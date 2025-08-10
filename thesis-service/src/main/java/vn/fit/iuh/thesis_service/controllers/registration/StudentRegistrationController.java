@@ -89,4 +89,16 @@ public class StudentRegistrationController {
         log.info("Finding student registrations for period: {}, page: {}, pageSize: {}", periodId, page, pageSize);
         return ResponseEntity.ok(studentRegistrationService.getStudentRegistrationByPeriod(periodId, page, pageSize));
     }
+
+    @GetMapping("/period/{periodId}/filtered")
+    public ResponseEntity<PaginationResponse<StudentRegistrationByPeriodResponse>> getStudentRegistrationByPeriodWithFilters(
+            @PathVariable String periodId,
+            @RequestParam(required = false) String studentRole,
+            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
+        log.info("Finding filtered student registrations for period: {}, studentRole: {}, page: {}, pageSize: {}",
+                periodId, studentRole, page, pageSize);
+        return ResponseEntity.ok(studentRegistrationService.getStudentRegistrationByPeriodWithFilters(
+                periodId, studentRole, page, pageSize));
+    }
 }

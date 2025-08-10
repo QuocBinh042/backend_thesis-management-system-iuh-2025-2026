@@ -38,4 +38,9 @@ public interface StudentRegistrationService {
 
     PaginationResponse<StudentRegistrationByPeriodResponse> getStudentRegistrationByPeriod(String periodId, int page, int pageSize);
 
+    PaginationResponse<StudentRegistrationByPeriodResponse> getStudentRegistrationByPeriodWithFilters(
+            String periodId,
+            String studentRole,
+            int page,
+            int pageSize);
 }

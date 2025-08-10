@@ -566,7 +566,6 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
         );
         req.setEndedDate(updateRequest.getEndedDate());
         req.setUpdatedBy(updateRequest.getUpdatedBy());
-        // Nếu bị từ chối do không đủ slot, set note tiếng Việt rõ ràng
         if (!canApprove) {
             String reason = approvalResult.getReason();
             if (reason == null || reason.isBlank()) {
