@@ -113,7 +113,7 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
         AssignmentHistory history = new AssignmentHistory();
         history.setAction(ActionType.CREATE);
         history.setActorId(request.getStudentId());
-        history.setNote("ĐK mới");
+        history.setNote("Đăng ký mới");
         history.setCreatedAt(Instant.now());
 
         SupervisorAssignment assignment = new SupervisorAssignment();
