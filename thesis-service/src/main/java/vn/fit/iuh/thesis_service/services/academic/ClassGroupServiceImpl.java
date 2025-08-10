@@ -3,22 +3,27 @@ package vn.fit.iuh.thesis_service.services.academic;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import vn.fit.iuh.thesis_service.domain.academic.ClassGroup;
-import vn.fit.iuh.thesis_service.dtos.request.academic.ClassGroupFindByCodeRequest;
-import vn.fit.iuh.thesis_service.dtos.request.academic.ClassGroupFindByCohortIdAndMajorIdRequest;
-import vn.fit.iuh.thesis_service.dtos.request.academic.ClassGroupFindByCohortIdRequest;
-import vn.fit.iuh.thesis_service.dtos.request.academic.ClassGroupRequest;
+import vn.fit.iuh.thesis_service.domain.academic.Cohort;
+import vn.fit.iuh.thesis_service.domain.academic.Major;
+import vn.fit.iuh.thesis_service.domain.academic.ProgramVersion;
+import vn.fit.iuh.thesis_service.dtos.request.academic.*;
 import vn.fit.iuh.thesis_service.dtos.response.academic.*;
 import vn.fit.iuh.thesis_service.exceptions.DuplicateResourceException;
 import vn.fit.iuh.thesis_service.exceptions.NotFoundException;
 import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;
 import vn.fit.iuh.thesis_service.mappers.academic.ClassGroupMapper;
 import vn.fit.iuh.thesis_service.repositories.academic.ClassGroupRepository;
+import vn.fit.iuh.thesis_service.repositories.academic.CohortRepository;
+import vn.fit.iuh.thesis_service.repositories.academic.MajorRepository;
+import vn.fit.iuh.thesis_service.repositories.academic.ProgramVersionRepository;
 import vn.fit.iuh.thesis_service.services.PaginationService;
 
-import java.util.List;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -36,13 +41,15 @@ import java.util.stream.Collectors;
 public class ClassGroupServiceImpl implements ClassGroupService {
     private final ClassGroupRepository classGroupRepository;
     private final ClassGroupMapper classGroupMapper;
+    private final MajorRepository majorRepository;
+    private final CohortRepository cohortRepository;
+    private final ProgramVersionRepository programVersionRepository;
     private final PaginationService paginationService;
 
     @Override
     public ClassGroupResponse create(ClassGroupRequest request) {
         log.info("Creating new class group with code: {}", request.getCode());
 
-        // Check if class group with code already exists
         if (classGroupRepository.findByCode(request.getCode()) != null) {
             throw new DuplicateResourceException("ClassGroup", "code", request.getCode());
         }
@@ -60,7 +67,6 @@ public class ClassGroupServiceImpl implements ClassGroupService {
         ClassGroup classGroup = classGroupRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("ClassGroup", "id", id));
 
-        // Check if new code is already taken by another class group
         ClassGroup existingWithCode = classGroupRepository.findByCode(request.getCode());
         if (existingWithCode != null && !existingWithCode.getId().equals(id)) {
             throw new DuplicateResourceException("ClassGroup", "code", request.getCode());
@@ -133,7 +139,7 @@ public class ClassGroupServiceImpl implements ClassGroupService {
     public PaginationResponse<ClassGroupResponse> findByIsActive(Boolean isActive, int page, int pageSize) {
         log.info("Finding class groups with isActive: {} with page: {}, size: {}", isActive, page, pageSize);
         Pageable pageable = paginationService.createPageable(page, pageSize);
-        Page<ClassGroup> classGroups = classGroupRepository.findByIsActive(isActive, pageable);
+        Page<ClassGroup> classGroups = classGroupRepository.findByActive(isActive, pageable);
         return paginationService.paginate(classGroups.map(classGroupMapper::toResponse));
     }
 
@@ -154,7 +160,7 @@ public class ClassGroupServiceImpl implements ClassGroupService {
 
     @Override
     public List<ClassGroupFindByMajorIdResponse> findAllByMajorId(String majorId) {
-        List<ClassGroup> classGroupList = classGroupRepository.findAllByMajorIdAndIsActive(majorId, true);
+        List<ClassGroup> classGroupList = classGroupRepository.findAllByMajorIdAndActive(majorId, true);
         if (classGroupList.isEmpty()) {
             throw new ResourceNotFoundException("ClassGroup", "majorId", majorId);
         }
@@ -179,7 +185,7 @@ public class ClassGroupServiceImpl implements ClassGroupService {
                         .name(classGroup.getName())
                         .cohortId(classGroup.getCohortId())
                         .majorId(classGroup.getMajorId())
-                        .isActive(classGroup.isActive())
+                        .active(classGroup.getActive())
                         .build())
                 .collect(Collectors.toList());
     }
@@ -196,6 +202,96 @@ public class ClassGroupServiceImpl implements ClassGroupService {
             throw new NotFoundException("Không tìm thấy nhóm lớp nào cho khóa học và chuyên ngành đã chọn");
         }
         return classGroupMapper.toFindByCohortIdAndMajorIdResponses(classGroups);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PaginationResponse<ClassGroupDetailResponse> findByFilter(ClassGroupFilterRequest request, int page, int pageSize) {
+        log.info("[FIND-CLASS-GROUPS-BY-FILTER] facultyId={}, degreeLevel={}, page={}, pageSize={}",
+                request.getFacultyId(), request.getDegreeLevel(), page, pageSize);
+
+        try {
+            List<ClassGroup> allClassGroups = classGroupRepository.findAll();
+
+            final Set<String> validMajorIds;
+            if (request.getFacultyId() != null) {
+                List<Major> majorsInFaculty = majorRepository.findAllByFacultyId(request.getFacultyId());
+                validMajorIds = majorsInFaculty.stream().map(Major::getId).collect(Collectors.toSet());
+            } else {
+                validMajorIds = new HashSet<>();
+            }
+
+            final Set<String> validCohortIds;
+            if (request.getDegreeLevel() != null) {
+                List<ProgramVersion> programVersions = programVersionRepository.findByDegreeLevel(request.getDegreeLevel());
+                Set<String> programVersionIds = programVersions.stream().map(ProgramVersion::getId).collect(Collectors.toSet());
+
+                if (!programVersionIds.isEmpty()) {
+                    List<Cohort> cohortsWithDegree = cohortRepository.findByProgramVersionIdIn(new ArrayList<>(programVersionIds));
+                    validCohortIds = cohortsWithDegree.stream().map(Cohort::getId).collect(Collectors.toSet());
+                } else {
+                    validCohortIds = new HashSet<>();
+                }
+            } else {
+                validCohortIds = new HashSet<>();
+            }
+
+            List<ClassGroup> filteredClassGroups = allClassGroups.stream()
+                    .filter(cg -> request.getFacultyId() == null || validMajorIds.contains(cg.getMajorId()))
+                    .filter(cg -> request.getDegreeLevel() == null || validCohortIds.contains(cg.getCohortId()))
+                    .collect(Collectors.toList());
+
+            if (filteredClassGroups.isEmpty()) {
+                log.info("[FIND-CLASS-GROUPS-BY-FILTER] No class groups found for filters");
+                return new PaginationResponse<>(Collections.emptyList(), 0, 0, 1, pageSize);
+            }
+
+            log.info("[FIND-CLASS-GROUPS-BY-FILTER] Filtered {} class groups from {} total",
+                    filteredClassGroups.size(), allClassGroups.size());
+
+            List<ClassGroup> pageContent;
+            if (pageSize <= 0) {
+                pageContent = filteredClassGroups;
+            } else {
+                int start = Math.max(0, (page - 1) * pageSize);
+                int end = Math.min(start + pageSize, filteredClassGroups.size());
+                pageContent = filteredClassGroups.subList(start, end);
+            }
+
+            Set<String> cohortIds = pageContent.stream()
+                    .map(ClassGroup::getCohortId).collect(Collectors.toSet());
+            Set<String> majorIds = pageContent.stream()
+                    .map(ClassGroup::getMajorId).collect(Collectors.toSet());
+
+            List<Cohort> cohorts = cohortRepository.findAllById(cohortIds);
+            List<Major> majors = majorRepository.findAllById(majorIds);
+
+            List<ClassGroupDetailResponse> mappedContent = pageContent.stream()
+                    .map(classGroup -> {
+                        Cohort cohort = cohorts.stream()
+                                .filter(c -> c.getId().equals(classGroup.getCohortId()))
+                                .findFirst()
+                                .orElse(null);
+                        Major major = majors.stream()
+                                .filter(m -> m.getId().equals(classGroup.getMajorId()))
+                                .findFirst()
+                                .orElse(null);
+                        return classGroupMapper.toDetailResponseWithFaculty(classGroup, cohort, major);
+                    })
+                    .collect(Collectors.toList());
+
+            PaginationResponse<ClassGroupDetailResponse> response =
+                    paginationService.paginate(mappedContent, page, pageSize);
+
+            log.info("[FIND-CLASS-GROUPS-BY-FILTER] Successfully retrieved filtered class groups, totalElements={}, totalPages={}, currentPage={}",
+                    response.getTotalElements(), response.getTotalPages(), response.getCurrentPage());
+
+            return response;
+
+        } catch (Exception e) {
+            log.error("[FIND-CLASS-GROUPS-BY-FILTER] Failed to retrieve filtered class groups, error={}", e.getMessage());
+            throw new RuntimeException("Không thể lấy danh sách nhóm lớp theo bộ lọc", e);
+        }
     }
 
 }

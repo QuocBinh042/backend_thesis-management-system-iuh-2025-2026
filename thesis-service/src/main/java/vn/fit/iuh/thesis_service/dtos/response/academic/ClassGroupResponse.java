@@ -3,6 +3,7 @@ package vn.fit.iuh.thesis_service.dtos.response.academic;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import vn.fit.iuh.thesis_service.domain.Auditable;
 
 import java.time.Instant;
 
@@ -19,17 +20,12 @@ import java.time.Instant;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class ClassGroupResponse {
+public class ClassGroupResponse extends Auditable {
     private String id;
     private String code;
     private String name;
     private String cohortId;
     private String majorId;
-    private Boolean isActive;
-    
-    // Audit fields
-    private Instant createdAt;
-    private String createdBy;
-    private Instant updatedAt;
-    private String updatedBy;
+    private Boolean active;
+
 } 

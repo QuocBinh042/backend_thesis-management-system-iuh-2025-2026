@@ -3,6 +3,7 @@ package vn.fit.iuh.thesis_service.repositories.academic;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.mongodb.repository.MongoRepository;
+import org.springframework.data.mongodb.repository.Query;
 import vn.fit.iuh.thesis_service.constants.enums.CohortStatus;
 import vn.fit.iuh.thesis_service.domain.academic.Cohort;
 
@@ -24,4 +25,7 @@ public interface CohortRepository extends MongoRepository<Cohort, String> {
     List<Cohort> findAllByStatusNot(CohortStatus status);
 
     List<Cohort> findCohortByName(String name);
+
+    @Query("{'program_version_id': {$in: ?0}}")
+    List<Cohort> findByProgramVersionIdIn(List<String> programVersionIds);
 }

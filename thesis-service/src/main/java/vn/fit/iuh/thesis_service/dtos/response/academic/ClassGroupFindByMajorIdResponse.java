@@ -28,5 +28,5 @@ public class ClassGroupFindByMajorIdResponse {
 
     private String majorId;
 
-    private boolean isActive;
+    private Boolean active;
 }

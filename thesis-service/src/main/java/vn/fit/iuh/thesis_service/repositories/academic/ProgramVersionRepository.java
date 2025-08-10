@@ -3,6 +3,7 @@ package vn.fit.iuh.thesis_service.repositories.academic;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.mongodb.repository.MongoRepository;
+import org.springframework.data.mongodb.repository.Query;
 import org.springframework.stereotype.Repository;
 import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
 import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
@@ -40,4 +41,6 @@ public interface ProgramVersionRepository extends MongoRepository<ProgramVersion
             DegreeLevel degreeLevel
     );
 
+    @Query("{'degree_level': ?0}")
+    List<ProgramVersion> findByDegreeLevel(DegreeLevel degreeLevel);
 }
