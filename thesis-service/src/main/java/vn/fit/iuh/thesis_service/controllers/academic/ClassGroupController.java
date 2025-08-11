@@ -131,14 +131,15 @@ public class ClassGroupController {
 
     @GetMapping("/filter")
     public ResponseEntity<PaginationResponse<ClassGroupDetailResponse>> findByFilter(
+            @RequestParam(required = false) String keyword,
             @RequestParam(required = false) String facultyId,
             @RequestParam(required = false) DegreeLevel degreeLevel,
             @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
             @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
-        log.info("[FIND-CLASS-GROUPS-BY-FILTER-ENDPOINT] facultyId={}, degreeLevel={}, page={}, pageSize={}",
-                facultyId, degreeLevel, page, pageSize);
+        log.info("[FIND-CLASS-GROUPS-BY-FILTER-ENDPOINT] keyword={} facultyId={}, degreeLevel={}, page={}, pageSize={}",
+                keyword, facultyId, degreeLevel, page, pageSize);
 
-        ClassGroupFilterRequest request = new ClassGroupFilterRequest(facultyId, degreeLevel);
+        ClassGroupFilterRequest request = new ClassGroupFilterRequest(facultyId, degreeLevel,keyword);
         return ResponseEntity.ok(classGroupService.findByFilter(request, page, pageSize));
     }
 }

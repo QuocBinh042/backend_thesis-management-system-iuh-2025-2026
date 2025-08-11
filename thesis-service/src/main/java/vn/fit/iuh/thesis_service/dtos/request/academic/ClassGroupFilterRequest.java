@@ -20,4 +20,5 @@ import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
 public class ClassGroupFilterRequest {
     private String facultyId;
     private DegreeLevel degreeLevel;
+    private String keyword;
 }

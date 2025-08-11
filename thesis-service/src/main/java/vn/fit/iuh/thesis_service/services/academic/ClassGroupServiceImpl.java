@@ -22,6 +22,7 @@ import vn.fit.iuh.thesis_service.repositories.academic.CohortRepository;
 import vn.fit.iuh.thesis_service.repositories.academic.MajorRepository;
 import vn.fit.iuh.thesis_service.repositories.academic.ProgramVersionRepository;
 import vn.fit.iuh.thesis_service.services.PaginationService;
+import vn.fit.iuh.thesis_service.utils.UserContextUtil;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -45,7 +46,7 @@ public class ClassGroupServiceImpl implements ClassGroupService {
     private final CohortRepository cohortRepository;
     private final ProgramVersionRepository programVersionRepository;
     private final PaginationService paginationService;
-
+    private final UserContextUtil userContextUtil;
     @Override
     public ClassGroupResponse create(ClassGroupRequest request) {
         log.info("Creating new class group with code: {}", request.getCode());
@@ -207,81 +208,91 @@ public class ClassGroupServiceImpl implements ClassGroupService {
     @Override
     @Transactional(readOnly = true)
     public PaginationResponse<ClassGroupDetailResponse> findByFilter(ClassGroupFilterRequest request, int page, int pageSize) {
-        log.info("[FIND-CLASS-GROUPS-BY-FILTER] facultyId={}, degreeLevel={}, page={}, pageSize={}",
-                request.getFacultyId(), request.getDegreeLevel(), page, pageSize);
+
 
         try {
-            List<ClassGroup> allClassGroups = classGroupRepository.findAll();
+            List<String> validMajorIds = null;
+            List<String> validCohortIds = null;
+            String effectiveFacultyId = userContextUtil.getCurrentUserFacultyId();
 
-            final Set<String> validMajorIds;
-            if (request.getFacultyId() != null) {
-                List<Major> majorsInFaculty = majorRepository.findAllByFacultyId(request.getFacultyId());
-                validMajorIds = majorsInFaculty.stream().map(Major::getId).collect(Collectors.toSet());
-            } else {
-                validMajorIds = new HashSet<>();
+            log.info("[FIND-CLASS-GROUPS-BY-FILTER] effectiveFacultyId={} facultyId={}, degreeLevel={}, keyword={}, page={}, pageSize={}",
+                    effectiveFacultyId, request.getFacultyId(), request.getDegreeLevel(), request.getKeyword(), page, pageSize);
+
+            if (effectiveFacultyId != null) {
+                List<Major> majorsInFaculty = majorRepository.findAllByFacultyId(effectiveFacultyId);
+                validMajorIds = majorsInFaculty.stream().map(Major::getId).collect(Collectors.toList());
+                if (validMajorIds.isEmpty()) {
+                    return new PaginationResponse<>(Collections.emptyList(), 0, 0, Math.max(1, page), pageSize);
+                }
             }
 
-            final Set<String> validCohortIds;
+            if (request.getFacultyId() != null) {
+                List<Major> majorsInFaculty = majorRepository.findAllByFacultyId(request.getFacultyId());
+                validMajorIds = majorsInFaculty.stream().map(Major::getId).collect(Collectors.toList());
+                if (validMajorIds.isEmpty()) {
+                    return new PaginationResponse<>(Collections.emptyList(), 0, 0, Math.max(1, page), pageSize);
+                }
+            }
+
             if (request.getDegreeLevel() != null) {
                 List<ProgramVersion> programVersions = programVersionRepository.findByDegreeLevel(request.getDegreeLevel());
                 Set<String> programVersionIds = programVersions.stream().map(ProgramVersion::getId).collect(Collectors.toSet());
 
                 if (!programVersionIds.isEmpty()) {
                     List<Cohort> cohortsWithDegree = cohortRepository.findByProgramVersionIdIn(new ArrayList<>(programVersionIds));
-                    validCohortIds = cohortsWithDegree.stream().map(Cohort::getId).collect(Collectors.toSet());
+                    validCohortIds = cohortsWithDegree.stream().map(Cohort::getId).collect(Collectors.toList());
                 } else {
-                    validCohortIds = new HashSet<>();
+                    validCohortIds = Collections.emptyList();
                 }
-            } else {
-                validCohortIds = new HashSet<>();
+
+                if (validCohortIds.isEmpty()) {
+                    return new PaginationResponse<>(Collections.emptyList(), 0, 0, Math.max(1, page), pageSize);
+                }
             }
 
-            List<ClassGroup> filteredClassGroups = allClassGroups.stream()
-                    .filter(cg -> request.getFacultyId() == null || validMajorIds.contains(cg.getMajorId()))
-                    .filter(cg -> request.getDegreeLevel() == null || validCohortIds.contains(cg.getCohortId()))
-                    .collect(Collectors.toList());
+            List<ClassGroup> filteredClassGroups = getFilteredClassGroups(validMajorIds, validCohortIds, request.getKeyword());
 
             if (filteredClassGroups.isEmpty()) {
                 log.info("[FIND-CLASS-GROUPS-BY-FILTER] No class groups found for filters");
-                return new PaginationResponse<>(Collections.emptyList(), 0, 0, 1, pageSize);
+                return new PaginationResponse<>(Collections.emptyList(), 0, 0, Math.max(1, page), pageSize);
             }
 
-            log.info("[FIND-CLASS-GROUPS-BY-FILTER] Filtered {} class groups from {} total",
-                    filteredClassGroups.size(), allClassGroups.size());
+            log.info("[FIND-CLASS-GROUPS-BY-FILTER] Found {} class groups matching filters", filteredClassGroups.size());
+
+            int totalElements = filteredClassGroups.size();
+            int totalPages = (pageSize > 0) ? (int) Math.ceil((double) totalElements / pageSize) : 1;
+            int currentPage = Math.max(1, page);
 
             List<ClassGroup> pageContent;
             if (pageSize <= 0) {
                 pageContent = filteredClassGroups;
             } else {
-                int start = Math.max(0, (page - 1) * pageSize);
+                int start = Math.max(0, (currentPage - 1) * pageSize);
                 int end = Math.min(start + pageSize, filteredClassGroups.size());
-                pageContent = filteredClassGroups.subList(start, end);
+                pageContent = (start < filteredClassGroups.size()) ?
+                        filteredClassGroups.subList(start, end) :
+                        Collections.emptyList();
             }
 
             Set<String> cohortIds = pageContent.stream()
-                    .map(ClassGroup::getCohortId).collect(Collectors.toSet());
+                    .map(ClassGroup::getCohortId)
+                    .collect(Collectors.toSet());
             Set<String> majorIds = pageContent.stream()
-                    .map(ClassGroup::getMajorId).collect(Collectors.toSet());
+                    .map(ClassGroup::getMajorId)
+                    .collect(Collectors.toSet());
 
-            List<Cohort> cohorts = cohortRepository.findAllById(cohortIds);
-            List<Major> majors = majorRepository.findAllById(majorIds);
+            List<Cohort> cohorts = cohortIds.isEmpty() ? Collections.emptyList() : cohortRepository.findAllById(cohortIds);
+            List<Major> majors = majorIds.isEmpty() ? Collections.emptyList() : majorRepository.findAllById(majorIds);
 
-            List<ClassGroupDetailResponse> mappedContent = pageContent.stream()
-                    .map(classGroup -> {
-                        Cohort cohort = cohorts.stream()
-                                .filter(c -> c.getId().equals(classGroup.getCohortId()))
-                                .findFirst()
-                                .orElse(null);
-                        Major major = majors.stream()
-                                .filter(m -> m.getId().equals(classGroup.getMajorId()))
-                                .findFirst()
-                                .orElse(null);
-                        return classGroupMapper.toDetailResponseWithFaculty(classGroup, cohort, major);
-                    })
-                    .collect(Collectors.toList());
+            List<ClassGroupDetailResponse> mappedContent = classGroupMapper.toDetailResponsesWithFaculty(pageContent, cohorts, majors);
 
-            PaginationResponse<ClassGroupDetailResponse> response =
-                    paginationService.paginate(mappedContent, page, pageSize);
+            PaginationResponse<ClassGroupDetailResponse> response = new PaginationResponse<>(
+                    mappedContent,
+                    totalElements,
+                    totalPages,
+                    currentPage,
+                    pageSize
+            );
 
             log.info("[FIND-CLASS-GROUPS-BY-FILTER] Successfully retrieved filtered class groups, totalElements={}, totalPages={}, currentPage={}",
                     response.getTotalElements(), response.getTotalPages(), response.getCurrentPage());
@@ -292,6 +303,47 @@ public class ClassGroupServiceImpl implements ClassGroupService {
             log.error("[FIND-CLASS-GROUPS-BY-FILTER] Failed to retrieve filtered class groups, error={}", e.getMessage());
             throw new RuntimeException("Không thể lấy danh sách nhóm lớp theo bộ lọc", e);
         }
+    }
+
+    private List<ClassGroup> getFilteredClassGroups(List<String> validMajorIds, List<String> validCohortIds, String keyword) {
+        boolean hasFacultyFilter = validMajorIds != null;
+        boolean hasDegreeLevelFilter = validCohortIds != null;
+        boolean hasKeywordFilter = keyword != null && !keyword.trim().isEmpty();
+
+        if (!hasFacultyFilter && !hasDegreeLevelFilter && !hasKeywordFilter) {
+            return classGroupRepository.findAll();
+        }
+
+        if (hasFacultyFilter && hasDegreeLevelFilter && hasKeywordFilter) {
+            return classGroupRepository.findByMajorIdInAndCohortIdInAndKeyword(validMajorIds, validCohortIds, keyword.trim());
+        }
+
+        if (hasFacultyFilter && hasDegreeLevelFilter) {
+            return classGroupRepository.findByMajorIdInAndCohortIdIn(validMajorIds, validCohortIds);
+        }
+
+        if (hasFacultyFilter && hasKeywordFilter) {
+            return classGroupRepository.findByMajorIdInAndKeyword(validMajorIds, keyword.trim());
+        }
+
+        if (hasDegreeLevelFilter && hasKeywordFilter) {
+            return classGroupRepository.findByCohortIdInAndKeyword(validCohortIds, keyword.trim());
+        }
+
+        if (hasFacultyFilter) {
+            return classGroupRepository.findByMajorIdIn(validMajorIds);
+        }
+
+        if (hasDegreeLevelFilter) {
+            return classGroupRepository.findByCohortIdIn(validCohortIds);
+        }
+
+        if (hasKeywordFilter) {
+            Pageable pageable = Pageable.unpaged();
+            return classGroupRepository.search(keyword.trim(), pageable).getContent();
+        }
+
+        return classGroupRepository.findAll();
     }
 
 }

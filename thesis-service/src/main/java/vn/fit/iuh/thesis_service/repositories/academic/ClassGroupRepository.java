@@ -41,4 +41,39 @@ public interface ClassGroupRepository extends MongoRepository<ClassGroup, String
     List<ClassGroup> findAllByCohortId(String cohortId);
 
     List<ClassGroup> findAllByCohortIdAndMajorId(String cohortId, String majorId);
+
+    @Query("{'$and': [" +
+            "{'$or': [" +
+            "{'facultyId': {$exists: false}}, " +
+            "{'facultyId': ?0}" +
+            "]}, " +
+            "{'$or': [" +
+            "{'degreeLevel': {$exists: false}}, " +
+            "{'degreeLevel': ?1}" +
+            "]}, " +
+            "{'$or': [" +
+            "{'keyword': {$exists: false}}, " +
+            "{'code': {$regex: ?2, $options: 'i'}}, " +
+            "{'name': {$regex: ?2, $options: 'i'}}" +
+            "]}" +
+            "]}")
+    Page<ClassGroup> findByFilterWithKeyword(String facultyId, String degreeLevel, String keyword, Pageable pageable);
+
+    @Query("{'majorId': {$in: ?0}}")
+    List<ClassGroup> findByMajorIdIn(List<String> majorIds);
+
+    @Query("{'cohortId': {$in: ?0}}")
+    List<ClassGroup> findByCohortIdIn(List<String> cohortIds);
+
+    @Query("{'majorId': {$in: ?0}, 'cohortId': {$in: ?1}}")
+    List<ClassGroup> findByMajorIdInAndCohortIdIn(List<String> majorIds, List<String> cohortIds);
+
+    @Query("{'majorId': {$in: ?0}, '$or': [{'code': {$regex: ?1, $options: 'i'}}, {'name': {$regex: ?1, $options: 'i'}}]}")
+    List<ClassGroup> findByMajorIdInAndKeyword(List<String> majorIds, String keyword);
+
+    @Query("{'cohortId': {$in: ?0}, '$or': [{'code': {$regex: ?1, $options: 'i'}}, {'name': {$regex: ?1, $options: 'i'}}]}")
+    List<ClassGroup> findByCohortIdInAndKeyword(List<String> cohortIds, String keyword);
+
+    @Query("{'majorId': {$in: ?0}, 'cohortId': {$in: ?1}, '$or': [{'code': {$regex: ?2, $options: 'i'}}, {'name': {$regex: ?2, $options: 'i'}}]}")
+    List<ClassGroup> findByMajorIdInAndCohortIdInAndKeyword(List<String> majorIds, List<String> cohortIds, String keyword);
 }
