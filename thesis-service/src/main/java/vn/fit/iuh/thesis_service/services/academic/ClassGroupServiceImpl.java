@@ -209,25 +209,23 @@ public class ClassGroupServiceImpl implements ClassGroupService {
     @Transactional(readOnly = true)
     public PaginationResponse<ClassGroupDetailResponse> findByFilter(ClassGroupFilterRequest request, int page, int pageSize) {
 
-
         try {
             List<String> validMajorIds = null;
             List<String> validCohortIds = null;
+
             String effectiveFacultyId = userContextUtil.getCurrentUserFacultyId();
 
             log.info("[FIND-CLASS-GROUPS-BY-FILTER] effectiveFacultyId={} facultyId={}, degreeLevel={}, keyword={}, page={}, pageSize={}",
                     effectiveFacultyId, request.getFacultyId(), request.getDegreeLevel(), request.getKeyword(), page, pageSize);
 
-            if (effectiveFacultyId != null) {
-                List<Major> majorsInFaculty = majorRepository.findAllByFacultyId(effectiveFacultyId);
-                validMajorIds = majorsInFaculty.stream().map(Major::getId).collect(Collectors.toList());
-                if (validMajorIds.isEmpty()) {
-                    return new PaginationResponse<>(Collections.emptyList(), 0, 0, Math.max(1, page), pageSize);
-                }
+            String facultyIdToFilter = null;
+            if (request.getFacultyId() != null && !request.getFacultyId().trim().isEmpty()) {
+                facultyIdToFilter = request.getFacultyId();
+            } else if (effectiveFacultyId != null && !effectiveFacultyId.trim().isEmpty()) {
+                facultyIdToFilter = effectiveFacultyId;
             }
-
-            if (request.getFacultyId() != null) {
-                List<Major> majorsInFaculty = majorRepository.findAllByFacultyId(request.getFacultyId());
+            if (facultyIdToFilter != null) {
+                List<Major> majorsInFaculty = majorRepository.findAllByFacultyId(facultyIdToFilter);
                 validMajorIds = majorsInFaculty.stream().map(Major::getId).collect(Collectors.toList());
                 if (validMajorIds.isEmpty()) {
                     return new PaginationResponse<>(Collections.emptyList(), 0, 0, Math.max(1, page), pageSize);
