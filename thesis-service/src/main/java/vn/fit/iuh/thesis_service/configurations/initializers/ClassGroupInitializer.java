@@ -46,270 +46,243 @@ public class ClassGroupInitializer {
 
         log.info("Thạc sĩ cohortId = {}, Tiến sĩ cohortId = {}", cohortAppId, cohortDocId);
         List<ClassGroup> groups = List.of(
-                // Thạc sĩ - Quản lý tài nguyên và môi trường
                 ClassGroup.builder()
                         .code("CHQLTM25A")
                         .name("Quản lý tài nguyên và môi trường K25A")
                         .cohortId(cohortAppId)
                         .majorId(getMajorIdByCodeAndFaculty("8850101", facultyCodeToId.get("ENV_MGMT")))
-                        .isActive(true)
+                        .active(true)
                         .build(),
                 ClassGroup.builder()
                         .code("CHQLTM25B")
                         .name("Quản lý tài nguyên và môi trường K25B")
                         .cohortId(cohortResId)
                         .majorId(getMajorIdByCodeAndFaculty("8850101", facultyCodeToId.get("ENV_MGMT")))
-                        .isActive(true)
+                        .active(true)
                         .build(),
-
-                // Thạc sĩ - Kỹ thuật môi trường
                 ClassGroup.builder()
                         .code("CHKTM25A")
                         .name("Kỹ thuật môi trường K25A")
                         .cohortId(cohortAppId)
                         .majorId(getMajorIdByCodeAndFaculty("8520320", facultyCodeToId.get("ENV_MGMT")))
-                        .isActive(true)
+                        .active(true)
                         .build(),
                 ClassGroup.builder()
                         .code("CHKTM25B")
                         .name("Kỹ thuật môi trường K25B")
                         .cohortId(cohortResId)
                         .majorId(getMajorIdByCodeAndFaculty("8520320", facultyCodeToId.get("ENV_MGMT")))
-                        .isActive(true)
+                        .active(true)
                         .build(),
-
-                // Thạc sĩ - Kỹ thuật cơ khí
                 ClassGroup.builder()
                         .code("CHKT25A")
                         .name("Kỹ thuật cơ khí K25A")
                         .cohortId(cohortAppId)
                         .majorId(getMajorIdByCodeAndFaculty("8520103", facultyCodeToId.get("MECH")))
-                        .isActive(true)
+                        .active(true)
                         .build(),
-
-                // Thạc sĩ - Kỹ thuật hóa học
                 ClassGroup.builder()
                         .code("CHHH25A")
                         .name("Kỹ thuật hóa học K25A")
                         .cohortId(cohortAppId)
                         .majorId(getMajorIdByCodeAndFaculty("8520301", facultyCodeToId.get("CHEM")))
-                        .isActive(true)
+                        .active(true)
                         .build(),
                 ClassGroup.builder()
                         .code("CHHH25B")
                         .name("Kỹ thuật hóa học K25B")
                         .cohortId(cohortResId)
                         .majorId(getMajorIdByCodeAndFaculty("8520301", facultyCodeToId.get("CHEM")))
-                        .isActive(true)
+                        .active(true)
                         .build(),
-
-                // Thạc sĩ - Hóa phân tích
                 ClassGroup.builder()
                         .code("CHHP25A")
                         .name("Hóa phân tích K25A")
                         .cohortId(cohortAppId)
                         .majorId(getMajorIdByCodeAndFaculty("8440118", facultyCodeToId.get("CHEM")))
-                        .isActive(true)
+                        .active(true)
                         .build(),
                 ClassGroup.builder()
                         .code("CHHP25B")
                         .name("Hóa phân tích K25B")
                         .cohortId(cohortResId)
                         .majorId(getMajorIdByCodeAndFaculty("8440118", facultyCodeToId.get("CHEM")))
-                        .isActive(true)
+                        .active(true)
                         .build(),
-
-                // Thạc sĩ - Kỹ thuật điện
                 ClassGroup.builder()
                         .code("CHKD25A")
                         .name("Kỹ thuật điện K25A")
                         .cohortId(cohortAppId)
                         .majorId(getMajorIdByCodeAndFaculty("8520201", facultyCodeToId.get("ELEC")))
-                        .isActive(true)
+                        .active(true)
                         .build(),
                 ClassGroup.builder()
                         .code("CHKD25B")
                         .name("Kỹ thuật điện K25B")
                         .cohortId(cohortResId)
                         .majorId(getMajorIdByCodeAndFaculty("8520201", facultyCodeToId.get("ELEC")))
-                        .isActive(true)
+                        .active(true)
                         .build(),
-
-                // Thạc sĩ - Kỹ thuật điện tử
                 ClassGroup.builder()
                         .code("CHKTĐ25A")
                         .name("Kỹ thuật điện tử K25A")
                         .cohortId(cohortAppId)
                         .majorId(getMajorIdByCodeAndFaculty("8520203", facultyCodeToId.get("ELECTRONICS")))
-                        .isActive(true)
+                        .active(true)
                         .build(),
                 ClassGroup.builder()
                         .code("CHKTĐ25B")
                         .name("Kỹ thuật điện tử K25B")
                         .cohortId(cohortResId)
                         .majorId(getMajorIdByCodeAndFaculty("8520203", facultyCodeToId.get("ELECTRONICS")))
-                        .isActive(true)
+                        .active(true)
                         .build(),
-
-                // Thạc sĩ - Khoa học máy tính
                 ClassGroup.builder()
                         .code("CHKHMT25A")
                         .name("Khoa học máy tính K25A")
                         .cohortId(cohortAppId)
                         .majorId(getMajorIdByCodeAndFaculty("8480101", facultyCodeToId.get("IT")))
-                        .isActive(true)
+                        .active(true)
                         .build(),
                 ClassGroup.builder()
                         .code("CHKHMT25B")
                         .name("Khoa học máy tính K25B")
                         .cohortId(cohortResId)
                         .majorId(getMajorIdByCodeAndFaculty("8480101", facultyCodeToId.get("IT")))
-                        .isActive(true)
+                        .active(true)
                         .build(),
-
-                // Thạc sĩ - Công nghệ thực phẩm
                 ClassGroup.builder()
                         .code("CHCNTP25A")
                         .name("Công nghệ thực phẩm K25A")
                         .cohortId(cohortAppId)
                         .majorId(getMajorIdByCodeAndFaculty("8540101", facultyCodeToId.get("BIO_FOOD")))
-                        .isActive(true)
+                        .active(true)
                         .build(),
                 ClassGroup.builder()
                         .code("CHCNTP25B")
                         .name("Công nghệ thực phẩm K25B")
                         .cohortId(cohortResId)
                         .majorId(getMajorIdByCodeAndFaculty("8540101", facultyCodeToId.get("BIO_FOOD")))
-                        .isActive(true)
+                        .active(true)
                         .build(),
-
-                // Thạc sĩ - Kế toán
                 ClassGroup.builder()
                         .code("CHKTOA25A")
                         .name("Kế toán K25A")
                         .cohortId(cohortAppId)
                         .majorId(getMajorIdByCodeAndFaculty("8340301", facultyCodeToId.get("FIN_ACC")))
-                        .isActive(true)
+                        .active(true)
                         .build(),
                 ClassGroup.builder()
                         .code("CHKTOA25B")
                         .name("Kế toán K25B")
                         .cohortId(cohortResId)
                         .majorId(getMajorIdByCodeAndFaculty("8340301", facultyCodeToId.get("FIN_ACC")))
-                        .isActive(true)
+                        .active(true)
                         .build(),
-
-                // Thạc sĩ - Quản trị kinh doanh
                 ClassGroup.builder()
                         .code("CHQTKD25A")
                         .name("Quản trị kinh doanh K25A")
                         .cohortId(cohortAppId)
                         .majorId(getMajorIdByCodeAndFaculty("8340101", facultyCodeToId.get("BUSINESS")))
-                        .isActive(true)
+                        .active(true)
                         .build(),
                 ClassGroup.builder()
                         .code("CHQTKD25B")
                         .name("Quản trị kinh doanh K25B")
                         .cohortId(cohortResId)
                         .majorId(getMajorIdByCodeAndFaculty("8340101", facultyCodeToId.get("BUSINESS")))
-                        .isActive(true)
+                        .active(true)
                         .build(),
-
-                // Thạc sĩ - Thương mại điện tử
                 ClassGroup.builder()
                         .code("CHTMĐT25A")
                         .name("Chuyên ngành Thương mại điện tử K25A")
                         .cohortId(cohortAppId)
                         .majorId(getMajorIdByCodeAndFaculty("8340101", facultyCodeToId.get("COMMERCE")))
-                        .isActive(true)
+                        .active(true)
                         .build(),
                 ClassGroup.builder()
                         .code("CHTMĐT25B")
                         .name("Chuyên ngành Thương mại điện tử K25B")
                         .cohortId(cohortResId)
                         .majorId(getMajorIdByCodeAndFaculty("8340101", facultyCodeToId.get("COMMERCE")))
-                        .isActive(true)
+                        .active(true)
                         .build(),
-
-                // Thạc sĩ - Ngôn ngữ Anh
                 ClassGroup.builder()
                         .code("CHNNAN25A")
                         .name("Ngôn ngữ Anh K25A")
                         .cohortId(cohortAppId)
                         .majorId(getMajorIdByCodeAndFaculty("8220201", facultyCodeToId.get("LANG")))
-                        .isActive(true)
+                        .active(true)
                         .build(),
-
-                // Tiến sĩ cohorts
                 ClassGroup.builder()
-                        .code("NCSQLTM25A")
-                        .name("Nghiên cứu sinh Quản lý tài nguyên và môi trường K25A")
+                        .code("NCSQLTM7A")
+                        .name("Nghiên cứu sinh Quản lý tài nguyên và môi trường K7A")
                         .cohortId(cohortDocId)
                         .majorId(getMajorIdByCodeAndFaculty("8850101", facultyCodeToId.get("ENV_MGMT")))
-                        .isActive(true)
+                        .active(true)
                         .build(),
                 ClassGroup.builder()
-                        .code("NCSKT25A")
-                        .name("Nghiên cứu sinh Kỹ thuật cơ khí K25A")
+                        .code("NCSKT7A")
+                        .name("Nghiên cứu sinh Kỹ thuật cơ khí K7A")
                         .cohortId(cohortDocId)
                         .majorId(getMajorIdByCodeAndFaculty("8520103", facultyCodeToId.get("MECH")))
-                        .isActive(true)
+                        .active(true)
                         .build(),
                 ClassGroup.builder()
-                        .code("NCSHH25A")
-                        .name("Nghiên cứu sinh Kỹ thuật hóa học K25A")
+                        .code("NCSHH7A")
+                        .name("Nghiên cứu sinh Kỹ thuật hóa học K7A")
                         .cohortId(cohortDocId)
                         .majorId(getMajorIdByCodeAndFaculty("8520301", facultyCodeToId.get("CHEM")))
-                        .isActive(true)
+                        .active(true)
                         .build(),
                 ClassGroup.builder()
-                        .code("NCSHP25A")
-                        .name("Nghiên cứu sinh Hóa phân tích K25A")
+                        .code("NCSHP7A")
+                        .name("Nghiên cứu sinh Hóa phân tích K7A")
                         .cohortId(cohortDocId)
                         .majorId(getMajorIdByCodeAndFaculty("8440118", facultyCodeToId.get("CHEM")))
-                        .isActive(true)
+                        .active(true)
                         .build(),
                 ClassGroup.builder()
-                        .code("NCSKD25A")
-                        .name("Nghiên cứu sinh Kỹ thuật điện K25A")
+                        .code("NCSKD7A")
+                        .name("Nghiên cứu sinh Kỹ thuật điện K7A")
                         .cohortId(cohortDocId)
                         .majorId(getMajorIdByCodeAndFaculty("8520201", facultyCodeToId.get("ELEC")))
-                        .isActive(true)
+                        .active(true)
                         .build(),
                 ClassGroup.builder()
-                        .code("NCSKTĐ25A")
-                        .name("Nghiên cứu sinh Kỹ thuật điện tử K25A")
+                        .code("NCSKTĐ7A")
+                        .name("Nghiên cứu sinh Kỹ thuật điện tử K7A")
                         .cohortId(cohortDocId)
                         .majorId(getMajorIdByCodeAndFaculty("8520203", facultyCodeToId.get("ELECTRONICS")))
-                        .isActive(true)
+                        .active(true)
                         .build(),
                 ClassGroup.builder()
-                        .code("NCSKHMT25A")
-                        .name("Nghiên cứu sinh Khoa học máy tính K25A")
+                        .code("NCSKHMT7A")
+                        .name("Nghiên cứu sinh Khoa học máy tính K7A")
                         .cohortId(cohortDocId)
                         .majorId(getMajorIdByCodeAndFaculty("8480101", facultyCodeToId.get("IT")))
-                        .isActive(true)
+                        .active(true)
                         .build(),
                 ClassGroup.builder()
-                        .code("NCSCNTP25A")
-                        .name("Nghiên cứu sinh Công nghệ thực phẩm K25A")
+                        .code("NCSCNTP7A")
+                        .name("Nghiên cứu sinh Công nghệ thực phẩm K7A")
                         .cohortId(cohortDocId)
                         .majorId(getMajorIdByCodeAndFaculty("8540101", facultyCodeToId.get("BIO_FOOD")))
-                        .isActive(true)
+                        .active(true)
                         .build(),
                 ClassGroup.builder()
-                        .code("NCSKT25A-ACC")
-                        .name("Nghiên cứu sinh Kế toán K25A")
+                        .code("NCSKT7A-ACC")
+                        .name("Nghiên cứu sinh Kế toán K7A")
                         .cohortId(cohortDocId)
                         .majorId(getMajorIdByCodeAndFaculty("8340301", facultyCodeToId.get("FIN_ACC")))
-                        .isActive(true)
+                        .active(true)
                         .build(),
                 ClassGroup.builder()
-                        .code("NCSQTKD25A")
-                        .name("Nghiên cứu sinh Quản trị kinh doanh K25A")
+                        .code("NCSQTKD7A")
+                        .name("Nghiên cứu sinh Quản trị kinh doanh K7A")
                         .cohortId(cohortDocId)
                         .majorId(getMajorIdByCodeAndFaculty("8340101", facultyCodeToId.get("BUSINESS")))
-                        .isActive(true)
+                        .active(true)
                         .build()
         );
 

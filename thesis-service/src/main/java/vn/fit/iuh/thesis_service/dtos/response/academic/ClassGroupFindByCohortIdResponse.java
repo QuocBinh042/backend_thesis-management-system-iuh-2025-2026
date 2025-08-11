@@ -28,5 +28,5 @@ public class ClassGroupFindByCohortIdResponse {
 
     private String majorId;
 
-    private boolean isActive;
+    private Boolean active;
 }
