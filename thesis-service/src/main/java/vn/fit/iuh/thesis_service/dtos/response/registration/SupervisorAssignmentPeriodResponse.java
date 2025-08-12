@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import vn.fit.iuh.thesis_service.constants.enums.AcademicDegree;
+import vn.fit.iuh.thesis_service.domain.Auditable;
 
 import java.time.Instant;
 import java.util.List;
@@ -22,26 +23,23 @@ import java.util.List;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-public class SupervisorAssignmentPeriodResponse {
+public class SupervisorAssignmentPeriodResponse extends Auditable {
     private String id;
     private String registrationName;
     private Instant startDate;
     private Instant endDate;
     private String description;
     private List<String> programIds;
-    private List<InstructorInfo> instructors;
+    private List<SupervisorInfo> supervisorInfos;
     private boolean enabled;
-    private Instant createdAt;
-    private Instant updatedAt;
-    private String createdBy;
-    private String updatedBy;
 
     @Getter
     @Setter
     @AllArgsConstructor
     @NoArgsConstructor
-    public static class InstructorInfo {
+    public static class SupervisorInfo {
         private String id;
+        private String personCode;
         private String fullName;
         private String email;
         private String organization;

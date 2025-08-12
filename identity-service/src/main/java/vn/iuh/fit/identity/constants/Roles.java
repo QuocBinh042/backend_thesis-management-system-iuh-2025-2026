@@ -18,8 +18,8 @@ public enum Roles {
     SUPER_ADMIN,
     INSTRUCTOR,
     DEPARTMENT_STAFF,
-    LECTURER_ADVISOR;
-
+    LECTURER_ADVISOR,
+    POSTGRADUATE_STAFF;
     @Override
     public String toString() {
         return name().toUpperCase();

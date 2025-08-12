@@ -23,5 +23,5 @@ public class ClassGroupFindByCodeResponse {
     private String name;
     private String cohortId;
     private String majorId;
-    private boolean isActive;
+    private Boolean active;
 }

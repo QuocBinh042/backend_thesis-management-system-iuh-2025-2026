@@ -142,8 +142,8 @@ public class SupervisorRegistrationPeriodController {
     @GetMapping("/{id}/supervisors")
     public ResponseEntity<PaginationResponse<SupervisorSummaryResponse>> getSupervisorsWithStudentCountsByPeriod(
             @PathVariable("id") String periodId,
-            @RequestParam(defaultValue = "1") int page,
-            @RequestParam(defaultValue = "10") int size
+            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int size
     ) {
         return ResponseEntity.ok(
                 supervisorRegistrationPeriodService.getSupervisorsWithStudentCountsByPeriod(periodId, page, size)

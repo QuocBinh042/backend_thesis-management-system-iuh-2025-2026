@@ -267,7 +267,7 @@ public class SupervisorRegistrationPeriodServiceImpl implements SupervisorRegist
         log.info("[GET-LATEST-ACTIVE-PERIOD] Found active registration period, periodId={}, facultyId={}, instructorCount={}",
                 entity.getId(), effectiveFacultyId, entity.getInstructorIds().size());
 
-        List<SupervisorAssignmentPeriodResponse.InstructorInfo> instructorInfos = entity.getInstructorIds().stream()
+        List<SupervisorAssignmentPeriodResponse.SupervisorInfo> supervisorInfos = entity.getInstructorIds().stream()
                 .map(instrId -> {
                     GetUserByIdResponse userResponse = studentServiceBlockingStub.getUserById(
                             GetUserByIdRequest.newBuilder().setUserId(instrId).build()
@@ -275,8 +275,9 @@ public class SupervisorRegistrationPeriodServiceImpl implements SupervisorRegist
                     List<AcademicDegree> degrees = userResponse.getDegreesList().stream()
                             .map(AcademicDegree::valueOf)
                             .toList();
-                    return new SupervisorAssignmentPeriodResponse.InstructorInfo(
+                    return new SupervisorAssignmentPeriodResponse.SupervisorInfo(
                             userResponse.getId(),
+                            userResponse.getUsername(),
                             userResponse.getFullName(),
                             userResponse.getEmail(),
                             userResponse.getOrganization(),
@@ -289,10 +290,10 @@ public class SupervisorRegistrationPeriodServiceImpl implements SupervisorRegist
                 .toList();
 
         SupervisorAssignmentPeriodResponse response = supervisorRegistrationPeriodMapper.toAssignmentPeriodResponse(entity);
-        response.setInstructors(instructorInfos);
+        response.setSupervisorInfos(supervisorInfos);
 
         log.info("[GET-LATEST-ACTIVE-PERIOD] Returning active period with instructors, periodId={}, instructorCount={}",
-                entity.getId(), instructorInfos.size());
+                entity.getId(), supervisorInfos.size());
         return response;
     }
 
