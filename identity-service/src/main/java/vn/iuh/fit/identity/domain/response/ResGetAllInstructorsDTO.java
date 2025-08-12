@@ -1,12 +1,9 @@
 package vn.iuh.fit.identity.domain.response;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
-import org.springframework.data.annotation.Id;
-import org.springframework.data.mongodb.core.mapping.Field;
 import vn.iuh.fit.identity.constants.AcademicDegree;
 import vn.iuh.fit.identity.domain.Auditable;
 
@@ -38,4 +35,6 @@ public class ResGetAllInstructorsDTO extends Auditable {
     private Boolean isInternal;
     private String facultyName;
     private boolean enabled;
+    private Double masterStudentCount;
+    private Double doctoralStudentCount;
 }

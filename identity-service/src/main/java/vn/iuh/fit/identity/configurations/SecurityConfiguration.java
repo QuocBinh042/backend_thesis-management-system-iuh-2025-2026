@@ -94,7 +94,7 @@ public class SecurityConfiguration {
                         .pathMatchers(whiteList).permitAll()
                         .pathMatchers("/api/v1/user/student/**").hasAnyRole("STUDENT")
                         .pathMatchers("/api/v1/auth").hasAnyRole("LECTURER_ADVISOR")
-                        .pathMatchers("/api/v1/user/**").hasAnyRole("SUPER_ADMIN", "LECTURER_ADVISOR")
+                        .pathMatchers("/api/v1/user/**").hasAnyRole("SUPER_ADMIN", "LECTURER_ADVISOR","DEPARTMENT_STAFF","POSTGRADUATE_STAFF")
                         .anyExchange().authenticated()
                 )
                 .addFilterAt(jwtFilter, SecurityWebFiltersOrder.AUTHENTICATION)
