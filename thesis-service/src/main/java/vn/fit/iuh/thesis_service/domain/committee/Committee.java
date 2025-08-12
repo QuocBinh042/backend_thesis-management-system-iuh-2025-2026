@@ -29,7 +29,14 @@ public class Committee extends Auditable {
     @Id
     private String id;
 
+    @Field (name = "period_id")
     private String period;
+
+    @Field (name = "degree_level")
+    private DegreeLevel degreeLevel;
+
+    @Field (name = "master_track")
+    private MasterTrack masterTrack;
 
     private CommitteeType type;
 

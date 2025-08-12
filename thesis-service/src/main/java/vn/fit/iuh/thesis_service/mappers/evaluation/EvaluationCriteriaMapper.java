@@ -18,7 +18,6 @@ import vn.fit.iuh.thesis_service.dtos.response.evaluation.EvaluationCriteriaResp
 @Mapper(componentModel = "spring")
 public interface EvaluationCriteriaMapper {
 
-    @Mapping(target = "id", ignore = true)
     EvaluationCriteria toEntity(EvaluationCriteriaRequest request);
 
     EvaluationCriteriaResponse toResponse(EvaluationCriteria entity);

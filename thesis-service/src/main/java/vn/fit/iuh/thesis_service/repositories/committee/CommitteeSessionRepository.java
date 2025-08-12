@@ -1,13 +1,13 @@
-package vn.fit.iuh.thesis_service.repositories.comittee;
+package vn.fit.iuh.thesis_service.repositories.committee;
 
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.mongodb.repository.MongoRepository;
+import org.springframework.stereotype.Repository;
 import vn.fit.iuh.thesis_service.constants.enums.SessionStatus;
 import vn.fit.iuh.thesis_service.domain.committee.CommitteeSession;
 
-import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -19,13 +19,16 @@ import java.util.List;
  * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
  * @since 1.0
  */
+@Repository
 public interface CommitteeSessionRepository extends MongoRepository<CommitteeSession, String> {
 
     List<CommitteeSession> findByCommitteeId(String committeeId);
 
-    Page<CommitteeSession> findByStatus(SessionStatus status, Pageable pageable);
+    List<CommitteeSession> findByCommitteeIdAndStatus(String committeeId, SessionStatus status);
 
-    List<CommitteeSession> findByScheduleInfoScheduledDate(LocalDate scheduledDate);
+    Page<CommitteeSession> findByCommitteeId(String committeeId, Pageable pageable);
 
-    Page<CommitteeSession> findByCommitteeIdAndStatus(String committeeId, SessionStatus status, Pageable pageable);
+    List<CommitteeSession> findByStatus(SessionStatus status);
+
+    List<CommitteeSession> findByCommitteeIdOrderBySessionNumberAsc(String committeeId);
 }

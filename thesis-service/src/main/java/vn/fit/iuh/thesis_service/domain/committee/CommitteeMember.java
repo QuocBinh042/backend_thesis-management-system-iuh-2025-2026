@@ -1,6 +1,7 @@
 package vn.fit.iuh.thesis_service.domain.committee;
 
 import lombok.*;
+import org.springframework.data.mongodb.core.mapping.Field;
 import vn.fit.iuh.thesis_service.constants.enums.CommitteeRole;
 import vn.fit.iuh.thesis_service.constants.enums.MemberStatus;
 
@@ -24,19 +25,25 @@ import java.util.List;
 @Builder
 public class CommitteeMember {
 
-//    private User member;
+    @Field(name = "member_id")
+    private String memberId;
 
     @Builder.Default
+    @Field(name = "available_roles")
     private List<CommitteeRole> availableRoles = new ArrayList<>();
 
     private MemberStatus status;
 
+    @Field(name = "invited_at")
     private LocalDateTime invitedAt;
 
+    @Field(name = "confirmed_at")
     private LocalDateTime confirmedAt;
 
+    @Field(name = "replacement_reason")
     private String replacementReason;
 
+    @Field(name = "replaced_by")
     private String replacedBy;
 
     private String notes;

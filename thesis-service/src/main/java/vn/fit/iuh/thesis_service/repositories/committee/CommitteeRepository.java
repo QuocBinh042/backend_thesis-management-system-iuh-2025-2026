@@ -1,4 +1,4 @@
-package vn.fit.iuh.thesis_service.repositories.comittee;
+package vn.fit.iuh.thesis_service.repositories.committee;
 
 
 import org.springframework.data.domain.Page;

@@ -2,7 +2,7 @@ package vn.fit.iuh.thesis_service.services.committee;
 
 import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeRequest;
 import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
-import vn.fit.iuh.thesis_service.dtos.response.comittee.CommitteeResponse;
+import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeResponse;
 
 /**
  * @author IUH Software Development Team

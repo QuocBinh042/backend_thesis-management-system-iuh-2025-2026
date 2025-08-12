@@ -1,4 +1,4 @@
-package vn.fit.iuh.thesis_service.dtos.response.comittee;
+package vn.fit.iuh.thesis_service.dtos.response.committee;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -6,6 +6,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import vn.fit.iuh.thesis_service.constants.enums.CommitteeStatus;
 import vn.fit.iuh.thesis_service.constants.enums.CommitteeType;
+import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
+import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
 import vn.fit.iuh.thesis_service.domain.committee.CommitteeMember;
 import vn.fit.iuh.thesis_service.domain.committee.DecisionInfo;
 
@@ -24,10 +26,11 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class CommitteeResponse {
-
     private String id;
     private String period;
     private CommitteeType type;
+    private DegreeLevel degreeLevel;
+    private MasterTrack masterTrack;
     private String facultyId;
     private List<String> studentIds;
     private List<CommitteeMember> members;

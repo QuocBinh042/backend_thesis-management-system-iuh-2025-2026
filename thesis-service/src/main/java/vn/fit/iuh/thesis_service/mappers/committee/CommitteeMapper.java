@@ -1,9 +1,9 @@
-package vn.fit.iuh.thesis_service.mappers.comittee;
+package vn.fit.iuh.thesis_service.mappers.committee;
 
 import org.mapstruct.*;
 import vn.fit.iuh.thesis_service.domain.committee.Committee;
 import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeRequest;
-import vn.fit.iuh.thesis_service.dtos.response.comittee.CommitteeResponse;
+import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeResponse;
 
 /**
  * @author IUH Software Development Team
