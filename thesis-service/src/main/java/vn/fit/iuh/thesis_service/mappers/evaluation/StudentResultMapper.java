@@ -1,9 +1,8 @@
 package vn.fit.iuh.thesis_service.mappers.evaluation;
 
-import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
+import org.mapstruct.*;
 import vn.fit.iuh.thesis_service.domain.evaluation.StudentResult;
-import vn.fit.iuh.thesis_service.dtos.request.evaluation.StudentResultRequest;
+import vn.fit.iuh.thesis_service.dtos.request.evaluation.StudentResultCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.response.evaluation.StudentResultResponse;
 
 /**
@@ -17,7 +16,12 @@ import vn.fit.iuh.thesis_service.dtos.response.evaluation.StudentResultResponse;
  */
 @Mapper(componentModel = "spring")
 public interface StudentResultMapper {
-    StudentResult toEntity(StudentResultRequest request);
+
+    StudentResult toEntity(StudentResultCreateRequest request);
 
     StudentResultResponse toResponse(StudentResult entity);
+
+    @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+    @Mapping(target = "id", ignore = true)
+    void updateEntity(@MappingTarget StudentResult entity, StudentResultCreateRequest request);
 }
