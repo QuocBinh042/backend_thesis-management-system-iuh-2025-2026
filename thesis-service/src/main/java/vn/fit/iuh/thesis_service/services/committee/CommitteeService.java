@@ -2,9 +2,11 @@ package vn.fit.iuh.thesis_service.services.committee;
 
 import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeFilterRequest;
 import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeRequest;
+import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeStatisticsRequest;
 import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeFilterResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeResponse;
+import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeStatisticsResponse;
 
 /**
  * @author IUH Software Development Team
@@ -32,4 +34,5 @@ public interface CommitteeService {
             int page,
             int pageSize
     );
+    CommitteeStatisticsResponse getStatistics(CommitteeStatisticsRequest request);
 }
