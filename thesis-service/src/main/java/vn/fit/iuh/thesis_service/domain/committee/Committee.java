@@ -40,6 +40,10 @@ public class Committee extends Auditable {
 
     private CommitteeType type;
 
+    private String name;
+
+    private String code;
+
     @Field(name = "faculty_id")
     private String facultyId;
 

@@ -337,7 +337,7 @@ public class StudentRegistrationServiceImpl implements StudentRegistrationServic
 
             List<String> studentIds = registrationPage.getContent().stream()
                     .map(StudentRegistration::getStudentId)
-                    .collect(Collectors.toList());
+                    .toList();
 
             Map<String, FetcherUserByIdResponse> studentMap = new HashMap<>();
             for (String studentId : studentIds) {

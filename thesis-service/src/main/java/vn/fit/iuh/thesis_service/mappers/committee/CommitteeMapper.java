@@ -2,8 +2,14 @@ package vn.fit.iuh.thesis_service.mappers.committee;
 
 import org.mapstruct.*;
 import vn.fit.iuh.thesis_service.domain.committee.Committee;
+import vn.fit.iuh.thesis_service.domain.committee.CommitteeMember;
 import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeRequest;
+import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeFilterResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeResponse;
+
+import java.util.Collections;
+import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * @author IUH Software Development Team
@@ -20,4 +26,16 @@ public interface CommitteeMapper {
     Committee toEntity(CommitteeRequest request);
 
     CommitteeResponse toResponse(Committee entity);
+
+    @Mapping(target = "memberIds", expression = "java(extractMemberIds(entity.getMembers()))")
+    CommitteeFilterResponse toFilterResponse(Committee entity);
+
+    default List<String> extractMemberIds(List<CommitteeMember> members) {
+        if (members == null) {
+            return Collections.emptyList();
+        }
+        return members.stream()
+                .map(CommitteeMember::getMemberId)
+                .collect(Collectors.toList());
+    }
 }

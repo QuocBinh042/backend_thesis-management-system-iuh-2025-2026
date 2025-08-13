@@ -28,9 +28,12 @@ import java.util.List;
 public class CommitteeResponse {
     private String id;
     private String period;
-    private CommitteeType type;
     private DegreeLevel degreeLevel;
     private MasterTrack masterTrack;
+    private CommitteeType type;
+    private String code;
+    private String name;
+
     private String facultyId;
     private List<String> studentIds;
     private List<CommitteeMember> members;

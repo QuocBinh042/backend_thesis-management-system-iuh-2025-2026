@@ -6,8 +6,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vn.fit.iuh.thesis_service.constants.AppConstants;
+import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeFilterRequest;
 import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeRequest;
 import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeFilterResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeResponse;
 import vn.fit.iuh.thesis_service.services.committee.CommitteeService;
 /**
@@ -61,5 +63,18 @@ public class CommitteeController {
             @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
         log.info("Finding all committees with page: {}, size: {}", page, pageSize);
         return ResponseEntity.ok(committeeService.findAll(page, pageSize));
+    }
+
+    @PostMapping("/filter")
+    public ResponseEntity<PaginationResponse<CommitteeFilterResponse>> findCommitteesWithFilters(
+            @RequestBody CommitteeFilterRequest filterRequest,
+            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
+
+        log.info("Finding committees with filters - filterRequest: {}, page: {}, size: {}",
+                filterRequest, page, pageSize);
+
+        return ResponseEntity.ok(committeeService.findCommitteesWithFilters(
+                filterRequest, page, pageSize));
     }
 }

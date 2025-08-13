@@ -37,6 +37,10 @@ public class CommitteeRequest {
 
     private MasterTrack masterTrack;
 
+    private String name;
+
+    private String code;
+
     @NotNull(message = "Faculty is required")
     private String facultyId;
 

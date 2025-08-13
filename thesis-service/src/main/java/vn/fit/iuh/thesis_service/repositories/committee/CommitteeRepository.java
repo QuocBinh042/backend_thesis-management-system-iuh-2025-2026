@@ -21,13 +21,5 @@ import java.util.List;
  */
 public interface CommitteeRepository extends MongoRepository<Committee, String> {
 
-    Page<Committee> findByStatus(CommitteeStatus status, Pageable pageable);
-
-    List<Committee> findByTypeAndFacultyId(CommitteeType type, String facultyId);
-
-    List<Committee> findByStudentIdsContaining(String studentId);
-
-    Page<Committee> findByPeriodAndType(String period, CommitteeType type, Pageable pageable);
-
-    List<Committee> findByFacultyId(String facultyId);
+    Page<Committee> findByPeriod(String period, Pageable pageable);
 }
