@@ -10,8 +10,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.fit.iuh.thesis_service.constants.enums.AcademicDegree;
 import vn.fit.iuh.thesis_service.constants.enums.AssignmentStatus;
-import vn.fit.iuh.thesis_service.constants.enums.TopicStatus;
 import vn.fit.iuh.thesis_service.domain.academic.ClassGroup;
+import vn.fit.iuh.thesis_service.domain.academic.Cohort;
 import vn.fit.iuh.thesis_service.domain.academic.Faculty;
 import vn.fit.iuh.thesis_service.domain.academic.Major;
 import vn.fit.iuh.thesis_service.domain.academic.Topic;
@@ -25,6 +25,7 @@ import vn.fit.iuh.thesis_service.exceptions.DuplicateResourceException;
 import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;
 import vn.fit.iuh.thesis_service.mappers.registration.StudentRegistrationMapper;
 import vn.fit.iuh.thesis_service.repositories.academic.ClassGroupRepository;
+import vn.fit.iuh.thesis_service.repositories.academic.CohortRepository;
 import vn.fit.iuh.thesis_service.repositories.academic.FacultyRepository;
 import vn.fit.iuh.thesis_service.repositories.academic.MajorRepository;
 import vn.fit.iuh.thesis_service.repositories.academic.TopicRepository;
@@ -40,15 +41,6 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
-/**
- * @author IUH Software Development Team
- * @version 1.0
- * @file StudentRegistrationServiceImpl.java
- * @date 8/4/2025 10:54 PM
- * @project Thesis Management System
- * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
- * @since 1.0
- */
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -60,15 +52,15 @@ public class StudentRegistrationServiceImpl implements StudentRegistrationServic
     private final ClassGroupRepository classGroupRepository;
     private final FacultyRepository facultyRepository;
     private final MajorRepository majorRepository;
+    private final CohortRepository cohortRepository;
     private final SupervisorAssignmentRepository supervisorAssignmentRepository;
     private final UserContextUtil userContextUtil;
-
-    @GrpcClient("identity-service")
-    private StudentServiceGrpc.StudentServiceBlockingStub userGrpcClientStudentServiceBlockingStub;
-
     private final Map<String, Faculty> facultyCache = new ConcurrentHashMap<>();
     private final Map<String, Major> majorCache = new ConcurrentHashMap<>();
     private final Map<String, ClassGroup> classGroupCache = new ConcurrentHashMap<>();
+    private final Map<String, Cohort> cohortCache = new ConcurrentHashMap<>();
+    @GrpcClient("identity-service")
+    private StudentServiceGrpc.StudentServiceBlockingStub userGrpcClientStudentServiceBlockingStub;
 
     @Override
     @Transactional(readOnly = true)
@@ -84,9 +76,12 @@ public class StudentRegistrationServiceImpl implements StudentRegistrationServic
             return Optional.empty();
         }
 
+        log.debug("[OVERVIEW] Found registration with id={} for studentId={}", reg.getId(), studentId);
+
         Topic topic = null;
         if (reg.getTopicId() != null) {
             topic = topicRepository.findById(reg.getTopicId()).orElse(null);
+            log.debug("[OVERVIEW] Retrieved topic info for topicId={}", reg.getTopicId());
         }
 
         StudentRegistrationOverviewResponse.TopicInfo topicInfo = null;
@@ -98,6 +93,9 @@ public class StudentRegistrationServiceImpl implements StudentRegistrationServic
                     .status(topic.getStatus())
                     .build();
         }
+
+        log.debug("[OVERVIEW] Processing supervisor assignments for registrationId={}, assignmentCount={}",
+                reg.getId(), reg.getSupervisorAssignmentIds() != null ? reg.getSupervisorAssignmentIds().size() : 0);
 
         List<StudentRegistrationOverviewResponse.SupervisorInfo> supervisors =
                 supervisorAssignmentRepository
@@ -111,6 +109,7 @@ public class StudentRegistrationServiceImpl implements StudentRegistrationServic
                                                         .setId(asg.getSupervisorId())
                                                         .build()
                                         );
+                                log.debug("[OVERVIEW] Successfully fetched supervisor data for supervisorId={}", asg.getSupervisorId());
                                 return StudentRegistrationOverviewResponse.SupervisorInfo.builder()
                                         .id(sup.getId())
                                         .fullName(sup.getFullName())
@@ -120,7 +119,8 @@ public class StudentRegistrationServiceImpl implements StudentRegistrationServic
                                         .status(asg.getStatus())
                                         .build();
                             } catch (Exception e) {
-                                log.warn("[OVERVIEW] Failed to fetch supervisor data for supervisorId={}", asg.getSupervisorId());
+                                log.warn("[OVERVIEW] Failed to fetch supervisor data for supervisorId={}, error={}",
+                                        asg.getSupervisorId(), e.getMessage());
                                 return null;
                             }
                         })
@@ -157,6 +157,7 @@ public class StudentRegistrationServiceImpl implements StudentRegistrationServic
         }
 
         try {
+            log.debug("[CREATE-STUDENT-REGISTRATION] Mapping request to entity for studentId={}", request.getStudentId());
             StudentRegistration entity = studentRegistrationMapper.toEntity(request);
             StudentRegistration savedEntity = studentRegistrationRepository.save(entity);
             StudentRegistrationResponse response = studentRegistrationMapper.toResponse(savedEntity);
@@ -184,6 +185,8 @@ public class StudentRegistrationServiceImpl implements StudentRegistrationServic
                     return new ResourceNotFoundException("Student Registration", "id", id);
                 });
 
+        log.debug("[UPDATE-STUDENT-REGISTRATION] Found existing registration, checking for duplicates");
+
         if (!entity.getStudentId().equals(request.getStudentId()) ||
                 !entity.getTopicId().equals(request.getTopicId())) {
 
@@ -200,6 +203,7 @@ public class StudentRegistrationServiceImpl implements StudentRegistrationServic
         }
 
         try {
+            log.debug("[UPDATE-STUDENT-REGISTRATION] Mapping request to entity for update");
             StudentRegistration updated = studentRegistrationMapper.toEntity(request);
             updated.setId(id);
             StudentRegistration savedEntity = studentRegistrationRepository.save(updated);
@@ -248,6 +252,7 @@ public class StudentRegistrationServiceImpl implements StudentRegistrationServic
                     return new ResourceNotFoundException("Student Registration", "id", id);
                 });
 
+        log.info("[FIND-STUDENT-REGISTRATION-BY-ID] Successfully found registration, registrationId={}", id);
         return response;
     }
 
@@ -277,12 +282,15 @@ public class StudentRegistrationServiceImpl implements StudentRegistrationServic
     @Override
     public List<StudentRegistrationResponse> findByStudentId(String studentId) {
         log.info("[FIND-BY-STUDENT-ID] Tìm đăng ký theo studentId={}", studentId);
+
         List<StudentRegistration> registrations = studentRegistrationRepository.findByStudentId(studentId);
 
         if (registrations.isEmpty()) {
             log.info("[FIND-BY-STUDENT-ID] Không tìm thấy đăng ký nào cho studentId={}", studentId);
             return Collections.emptyList();
         }
+
+        log.debug("[FIND-BY-STUDENT-ID] Found {} registrations, mapping to responses", registrations.size());
 
         List<StudentRegistrationResponse> responses = registrations.stream()
                 .map(studentRegistrationMapper::toResponse)
@@ -304,6 +312,8 @@ public class StudentRegistrationServiceImpl implements StudentRegistrationServic
 
             if (registrationPage.isEmpty()) {
                 log.info("[FIND-BY-TOPIC-ID] No registrations found for topic, topicId={}", topicId);
+            } else {
+                log.debug("[FIND-BY-TOPIC-ID] Found {} registrations for topic", registrationPage.getTotalElements());
             }
 
             Page<StudentRegistrationResponse> responsePage = registrationPage.map(studentRegistrationMapper::toResponse);
@@ -335,9 +345,14 @@ public class StudentRegistrationServiceImpl implements StudentRegistrationServic
                 return paginationService.paginate(Page.empty());
             }
 
+            log.debug("[GET-STUDENT-REGISTRATION-BY-PERIOD] Found {} registrations, fetching student data",
+                    registrationPage.getTotalElements());
+
             List<String> studentIds = registrationPage.getContent().stream()
                     .map(StudentRegistration::getStudentId)
                     .toList();
+
+            log.debug("[GET-STUDENT-REGISTRATION-BY-PERIOD] Fetching data for {} students", studentIds.size());
 
             Map<String, FetcherUserByIdResponse> studentMap = new HashMap<>();
             for (String studentId : studentIds) {
@@ -347,10 +362,15 @@ public class StudentRegistrationServiceImpl implements StudentRegistrationServic
                                     .setId(studentId)
                                     .build());
                     studentMap.put(studentId, student);
+                    log.debug("[GET-STUDENT-REGISTRATION-BY-PERIOD] Successfully fetched data for studentId={}", studentId);
                 } catch (Exception e) {
-                    log.warn("[GET-STUDENT-REGISTRATION-BY-PERIOD] Failed to fetch student data for studentId={}", studentId);
+                    log.warn("[GET-STUDENT-REGISTRATION-BY-PERIOD] Failed to fetch student data for studentId={}, error={}",
+                            studentId, e.getMessage());
                 }
             }
+
+            log.debug("[GET-STUDENT-REGISTRATION-BY-PERIOD] Successfully fetched data for {} out of {} students",
+                    studentMap.size(), studentIds.size());
 
             Page<StudentRegistrationByPeriodResponse> responsePage = registrationPage.map(registration ->
                     transformToRegistrationResponse(registration, studentMap));
@@ -373,31 +393,41 @@ public class StudentRegistrationServiceImpl implements StudentRegistrationServic
     public PaginationResponse<StudentRegistrationByPeriodResponse> getStudentRegistrationByPeriodWithFilters(
             String periodId,
             String studentRole,
+            String facultyId,
             int page,
             int pageSize) {
 
-        String effectiveFacultyId = userContextUtil.getCurrentUserFacultyId();
-
-        log.info("[GET-STUDENT-REGISTRATION-BY-PERIOD-FILTERED] Finding registrations by period with filters, periodId={}, effectiveFacultyId={}, studentRole={}, page={}, pageSize={}",
-                periodId, effectiveFacultyId, studentRole, page, pageSize);
+        log.info("[GET-STUDENT-REGISTRATION-BY-PERIOD-WITH-FILTERS] Finding registrations with filters, periodId={}, studentRole={}, facultyId={}, page={}, pageSize={}",
+                periodId, studentRole, facultyId, page, pageSize);
 
         try {
             Pageable pageable = paginationService.createPageable(page, pageSize);
 
+            final String effectiveFacultyId = (facultyId != null && !facultyId.isBlank())
+                    ? facultyId
+                    : userContextUtil.getCurrentUserFacultyId();
+
+            log.debug("[GET-STUDENT-REGISTRATION-BY-PERIOD-WITH-FILTERS] Using effective facultyId={}", effectiveFacultyId);
+
             if (effectiveFacultyId == null && studentRole == null) {
+                log.info("[GET-STUDENT-REGISTRATION-BY-PERIOD-WITH-FILTERS] No filters applied, falling back to basic method");
                 return getStudentRegistrationByPeriod(periodId, page, pageSize);
             }
 
             List<StudentRegistration> allRegistrations = studentRegistrationRepository.findByRegistrationPeriodId(periodId);
 
             if (allRegistrations.isEmpty()) {
-                log.info("[GET-STUDENT-REGISTRATION-BY-PERIOD-FILTERED] No registrations found for period, periodId={}", periodId);
+                log.info("[GET-STUDENT-REGISTRATION-BY-PERIOD-WITH-FILTERS] No registrations found for period, periodId={}", periodId);
                 return paginationService.paginate(Page.empty());
             }
+
+            log.debug("[GET-STUDENT-REGISTRATION-BY-PERIOD-WITH-FILTERS] Found {} total registrations for period", allRegistrations.size());
 
             List<String> allStudentIds = allRegistrations.stream()
                     .map(StudentRegistration::getStudentId)
                     .toList();
+
+            log.debug("[GET-STUDENT-REGISTRATION-BY-PERIOD-WITH-FILTERS] Fetching student data for {} students", allStudentIds.size());
 
             Map<String, FetcherUserByIdResponse> studentMap = new HashMap<>();
             for (String studentId : allStudentIds) {
@@ -408,9 +438,11 @@ public class StudentRegistrationServiceImpl implements StudentRegistrationServic
                                     .build());
                     studentMap.put(studentId, student);
                 } catch (Exception e) {
-                    log.warn("[GET-STUDENT-REGISTRATION-BY-PERIOD-FILTERED] Failed to fetch student data for studentId={}", studentId);
+                    log.warn("[GET-STUDENT-REGISTRATION-BY-PERIOD-WITH-FILTERS] Failed to fetch student data for studentId={}", studentId);
                 }
             }
+
+            log.debug("[GET-STUDENT-REGISTRATION-BY-PERIOD-WITH-FILTERS] Successfully fetched data for {} students", studentMap.size());
 
             List<StudentRegistration> filteredRegistrations = allRegistrations.stream()
                     .filter(registration -> {
@@ -427,32 +459,26 @@ public class StudentRegistrationServiceImpl implements StudentRegistrationServic
 
                         if (studentRole != null && !studentRole.isBlank()) {
                             List<String> studentRoles = student.getRolesList();
-                            switch (studentRole.toUpperCase()) {
-                                case "STUDENT_MASTER":
-                                    if (!studentRoles.contains("STUDENT_MASTER")) {
-                                        return false;
-                                    }
-                                    break;
-                                case "STUDENT_DOCTORAL":
-                                    if (!studentRoles.contains("STUDENT_DOCTORAL")) {
-                                        return false;
-                                    }
-                                    break;
-                                default:
-                                    log.warn("[GET-STUDENT-REGISTRATION-BY-PERIOD-FILTERED] Unknown student role filter: {}", studentRole);
-                            }
+                            return switch (studentRole.toUpperCase()) {
+                                case "STUDENT_MASTER" -> studentRoles.contains("STUDENT_MASTER");
+                                case "STUDENT_DOCTORAL" -> studentRoles.contains("STUDENT_DOCTORAL");
+                                default -> true;
+                            };
                         }
 
                         return true;
                     })
                     .collect(Collectors.toList());
 
-            log.info("[GET-STUDENT-REGISTRATION-BY-PERIOD-FILTERED] Filtered {} registrations from {} total",
-                    filteredRegistrations.size(), allRegistrations.size());
+            log.debug("[GET-STUDENT-REGISTRATION-BY-PERIOD-WITH-FILTERS] After filtering: {} registrations remain",
+                    filteredRegistrations.size());
 
             int start = (int) pageable.getOffset();
             int end = Math.min(start + pageable.getPageSize(), filteredRegistrations.size());
             List<StudentRegistration> pageContent = filteredRegistrations.subList(start, end);
+
+            log.debug("[GET-STUDENT-REGISTRATION-BY-PERIOD-WITH-FILTERS] Page content: {} registrations (start={}, end={})",
+                    pageContent.size(), start, end);
 
             Page<StudentRegistration> artificialPage = new PageImpl<>(pageContent, pageable, filteredRegistrations.size());
             Page<StudentRegistrationByPeriodResponse> responsePage = artificialPage.map(registration ->
@@ -460,13 +486,13 @@ public class StudentRegistrationServiceImpl implements StudentRegistrationServic
 
             PaginationResponse<StudentRegistrationByPeriodResponse> response = paginationService.paginate(responsePage);
 
-            log.info("[GET-STUDENT-REGISTRATION-BY-PERIOD-FILTERED] Successfully retrieved filtered registrations, periodId={}, totalElements={}, totalPages={}, currentPage={}",
-                    periodId, response.getTotalElements(), response.getTotalPages(), response.getCurrentPage());
+            log.info("[GET-STUDENT-REGISTRATION-BY-PERIOD-WITH-FILTERS] Successfully retrieved filtered registrations, totalElements={}, totalPages={}, currentPage={}",
+                    response.getTotalElements(), response.getTotalPages(), response.getCurrentPage());
 
             return response;
 
         } catch (Exception e) {
-            log.error("[GET-STUDENT-REGISTRATION-BY-PERIOD-FILTERED] Failed to retrieve filtered registrations, periodId={}, error={}",
+            log.error("[GET-STUDENT-REGISTRATION-BY-PERIOD-WITH-FILTERS] Failed to retrieve registrations with filters, periodId={}, error={}",
                     periodId, e.getMessage());
             throw new RuntimeException("Không thể lấy danh sách đăng ký theo kỳ với bộ lọc", e);
         }
@@ -475,28 +501,52 @@ public class StudentRegistrationServiceImpl implements StudentRegistrationServic
     private StudentRegistrationByPeriodResponse transformToRegistrationResponse(
             StudentRegistration registration, Map<String, FetcherUserByIdResponse> studentMap) {
 
+        log.info("[TRANSFORM] Transforming registration with id={} for studentId={}",
+                registration.getId(), registration.getStudentId());
+
         FetcherUserByIdResponse student = studentMap.get(registration.getStudentId());
         if (student == null) {
+            log.error("[TRANSFORM] Student data not found for registration: {}", registration.getId());
             throw new RuntimeException("Student data not found for registration: " + registration.getId());
         }
 
-        log.info("Processing student - Faculty ID: {}, Class Group ID: {}, Major ID: {}",
-                student.getFacultyId(), student.getClassGroupId(), student.getMajorId());
+        log.info("[TRANSFORM] Processing student - Faculty ID: {}, Class Group ID: {}, Major ID: {}, Cohort ID: {}",
+                student.getFacultyId(), student.getClassGroupId(), student.getMajorId(), student.getCohortId());
 
         String facultyName = facultyCache.computeIfAbsent(student.getFacultyId(),
-                id -> facultyRepository.findById(id).orElse(null)) != null
+                id -> {
+                    log.info("[TRANSFORM] Fetching faculty data from repository for facultyId={}", id);
+                    return facultyRepository.findById(id).orElse(null);
+                }) != null
                 ? facultyCache.get(student.getFacultyId()).getName()
                 : "Unknown Faculty";
 
         String classGroupCode = classGroupCache.computeIfAbsent(student.getClassGroupId(),
-                id -> classGroupRepository.findById(id).orElse(null)) != null
+                id -> {
+                    log.info("[TRANSFORM] Fetching class group data from repository for classGroupId={}", id);
+                    return classGroupRepository.findById(id).orElse(null);
+                }) != null
                 ? classGroupCache.get(student.getClassGroupId()).getCode()
                 : "Unknown Class Group";
 
         String majorName = majorCache.computeIfAbsent(student.getMajorId(),
-                id -> majorRepository.findById(id).orElse(null)) != null
+                id -> {
+                    log.info("[TRANSFORM] Fetching major data from repository for majorId={}", id);
+                    return majorRepository.findById(id).orElse(null);
+                }) != null
                 ? majorCache.get(student.getMajorId()).getName()
                 : "Unknown Major";
+
+        String cohortName = cohortCache.computeIfAbsent(student.getCohortId(),
+                id -> {
+                    log.info("[TRANSFORM] Fetching cohort data from repository for cohortId={}", id);
+                    return cohortRepository.findById(id).orElse(null);
+                }) != null
+                ? cohortCache.get(student.getCohortId()).getName()
+                : "Unknown Cohort";
+
+        log.debug("[TRANSFORM] Resolved academic info - Faculty: {}, ClassGroup: {}, Major: {}, Cohort: {}",
+                facultyName, classGroupCode, majorName, cohortName);
 
         StudentRegistrationByPeriodResponse.StudentInfo studentInfo =
                 StudentRegistrationByPeriodResponse.StudentInfo.builder()
@@ -510,10 +560,12 @@ public class StudentRegistrationServiceImpl implements StudentRegistrationServic
                         .facultyId(student.getFacultyId())
                         .facultyName(facultyName)
                         .majorName(majorName)
+                        .cohortName(cohortName)
                         .build();
 
         StudentRegistrationByPeriodResponse.TopicInfo topicInfo = null;
         if (registration.getTopicId() != null) {
+            log.debug("[TRANSFORM] Fetching topic data for topicId={}", registration.getTopicId());
             Topic topic = topicRepository.findById(registration.getTopicId()).orElse(null);
             if (topic != null) {
                 topicInfo = StudentRegistrationByPeriodResponse.TopicInfo.builder()
@@ -522,19 +574,27 @@ public class StudentRegistrationServiceImpl implements StudentRegistrationServic
                         .titleEn(topic.getTitleEn())
                         .status(topic.getStatus() != null ? AssignmentStatus.valueOf(topic.getStatus().name()) : null)
                         .build();
+                log.debug("[TRANSFORM] Successfully created topic info for topicId={}", topic.getId());
+            } else {
+                log.warn("[TRANSFORM] Topic not found for topicId={}", registration.getTopicId());
             }
         }
 
         List<StudentRegistrationByPeriodResponse.SupervisorInfo> supervisors = Collections.emptyList();
         if (registration.getSupervisorAssignmentIds() != null && !registration.getSupervisorAssignmentIds().isEmpty()) {
+            log.debug("[TRANSFORM] Processing {} supervisor assignments", registration.getSupervisorAssignmentIds().size());
+
             supervisors = supervisorAssignmentRepository.findAllById(registration.getSupervisorAssignmentIds())
                     .stream()
                     .map(assignment -> {
                         try {
+                            log.debug("[TRANSFORM] Fetching supervisor data for supervisorId={}", assignment.getSupervisorId());
                             FetcherUserByIdResponse supervisor = userGrpcClientStudentServiceBlockingStub
                                     .fetcherUserById(FetcherUserByIdRequest.newBuilder()
                                             .setId(assignment.getSupervisorId())
                                             .build());
+
+                            log.debug("[TRANSFORM] Successfully fetched supervisor data for supervisorId={}", assignment.getSupervisorId());
 
                             return StudentRegistrationByPeriodResponse.SupervisorInfo.builder()
                                     .id(supervisor.getId())
@@ -552,15 +612,19 @@ public class StudentRegistrationServiceImpl implements StudentRegistrationServic
                                             .collect(Collectors.toList()))
                                     .build();
                         } catch (Exception e) {
-                            log.warn("[TRANSFORM] Failed to fetch supervisor data for supervisorId={}", assignment.getSupervisorId());
+                            log.warn("[TRANSFORM] Failed to fetch supervisor data for supervisorId={}, error={}",
+                                    assignment.getSupervisorId(), e.getMessage());
                             return null;
                         }
                     })
                     .filter(Objects::nonNull)
                     .collect(Collectors.toList());
+
+            log.debug("[TRANSFORM] Successfully processed {} supervisors out of {} assignments",
+                    supervisors.size(), registration.getSupervisorAssignmentIds().size());
         }
 
-        return StudentRegistrationByPeriodResponse.builder()
+        StudentRegistrationByPeriodResponse response = StudentRegistrationByPeriodResponse.builder()
                 .id(registration.getId())
                 .registrationStatus(registration.getRegistrationStatus())
                 .assignedDate(registration.getAssignedDate())
@@ -569,5 +633,8 @@ public class StudentRegistrationServiceImpl implements StudentRegistrationServic
                 .topic(topicInfo)
                 .supervisors(supervisors)
                 .build();
+
+        log.debug("[TRANSFORM] Successfully transformed registration with id={}", registration.getId());
+        return response;
     }
 }
