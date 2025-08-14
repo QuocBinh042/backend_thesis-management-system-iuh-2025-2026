@@ -1,9 +1,7 @@
 package vn.fit.iuh.thesis_service.services.academic;
 
 import vn.fit.iuh.thesis_service.dtos.request.academic.MajorRequest;
-import vn.fit.iuh.thesis_service.dtos.response.academic.MajorFindByFacultyIdResponse;
-import vn.fit.iuh.thesis_service.dtos.response.academic.MajorResponse;
-import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.academic.*;
 
 import java.util.List;
 
@@ -42,5 +40,7 @@ public interface MajorService {
     PaginationResponse<MajorResponse> search(Boolean isActive, String keyword, String facultyId, String facultyCode, int page, int pageSize);
 
     List<MajorResponse> findByCodeOrName(String keyword);
+
+    List<MajorSelectOptionsResponse> findSelectOptions();
 
 }

@@ -11,10 +11,7 @@ import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Service;
 import vn.fit.iuh.thesis_service.domain.academic.Major;
 import vn.fit.iuh.thesis_service.dtos.request.academic.MajorRequest;
-import vn.fit.iuh.thesis_service.dtos.response.academic.MajorFindByFacultyIdResponse;
-import vn.fit.iuh.thesis_service.dtos.response.academic.FacultyResponse;
-import vn.fit.iuh.thesis_service.dtos.response.academic.MajorResponse;
-import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.academic.*;
 import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;
 import vn.fit.iuh.thesis_service.mappers.academic.MajorMapper;
 import vn.fit.iuh.thesis_service.repositories.academic.MajorRepository;
@@ -194,14 +191,14 @@ public class MajorServiceImpl implements MajorService {
 
     @Override
     public List<MajorFindByFacultyIdResponse> findByFacultyId(String majorFindByFacultyIdRequest) {
-    List<Major> majors = majorRepository.findByFacultyIdAndActive(majorFindByFacultyIdRequest, true);
-    if (majors.isEmpty()) {
-        throw new ResourceNotFoundException("Major", "facultyId", majorFindByFacultyIdRequest);
-    }
-   majors.forEach(major -> System.out.println(major.getName()));
-    return majors.stream()
-            .map(majorMapper::toFindByFacultyIdResponse)
-            .collect(Collectors.toList());
+        List<Major> majors = majorRepository.findByFacultyIdAndActive(majorFindByFacultyIdRequest, true);
+        if (majors.isEmpty()) {
+            throw new ResourceNotFoundException("Major", "facultyId", majorFindByFacultyIdRequest);
+        }
+        majors.forEach(major -> System.out.println(major.getName()));
+        return majors.stream()
+                .map(majorMapper::toFindByFacultyIdResponse)
+                .collect(Collectors.toList());
     }
 
     @Override
@@ -228,5 +225,15 @@ public class MajorServiceImpl implements MajorService {
         return majors.stream()
                 .map(majorMapper::toResponse)
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<MajorSelectOptionsResponse> findSelectOptions() {
+        List<Major> majors = majorRepository.findAll();
+        List<MajorSelectOptionsResponse> items = majors.stream()
+                .map(majorMapper::toSelectOptionsResponse)
+                .collect(Collectors.toList());
+        log.info("Listed all majors, total={}", items.size());
+        return items;
     }
 }
