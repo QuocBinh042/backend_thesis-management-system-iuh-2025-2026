@@ -8,6 +8,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.fit.iuh.thesis_service.constants.enums.CommitteeStatus;
+import vn.fit.iuh.thesis_service.constants.enums.CommitteeType;
+import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
 import vn.fit.iuh.thesis_service.domain.committee.Committee;
 import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeFilterRequest;
 import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeRequest;
@@ -118,90 +120,50 @@ public class CommitteeServiceImpl implements CommitteeService {
     @Override
     @Transactional(readOnly = true)
     public PaginationResponse<CommitteeFilterResponse> findCommitteesWithFilters(
-            CommitteeFilterRequest filterRequest,
-            int page,
-            int pageSize) {
+            CommitteeFilterRequest request, int page, int pageSize) {
 
-        String effectiveFacultyId = userContextUtil.getCurrentUserFacultyId();
+        String facultyId = (request.getFacultyId() != null && !request.getFacultyId().isBlank())
+                ? request.getFacultyId()
+                : userContextUtil.getCurrentUserFacultyId();
 
-        log.info("[FIND-COMMITTEES-WITH-FILTERS] Finding committees with filters, filterRequest={}, effectiveFacultyId={}, page={}, pageSize={}",
-                filterRequest.getType(), effectiveFacultyId, page, pageSize);
-
-        try {
-            Pageable pageable = paginationService.createPageable(page, pageSize);
-
-            List<Committee> allCommittees;
-            if (filterRequest.getPeriod() != null && !filterRequest.getPeriod().isBlank()) {
-                allCommittees = committeeRepository.findByPeriod(filterRequest.getPeriod(), Pageable.unpaged()).getContent();
-            } else {
-                allCommittees = committeeRepository.findAll();
-            }
-
-            if (allCommittees.isEmpty()) {
-                log.info("[FIND-COMMITTEES-WITH-FILTERS] No committees found");
-                return paginationService.paginate(Page.empty());
-            }
-
-            List<Committee> filteredCommittees = allCommittees.stream()
-                    .filter(committee -> {
-                        if (effectiveFacultyId != null && !effectiveFacultyId.isBlank()) {
-                            if (!effectiveFacultyId.equals(committee.getFacultyId())) {
-                                return false;
-                            }
-                        }
-
-                        if (filterRequest.getFacultyId() != null && !filterRequest.getFacultyId().isBlank()) {
-                            if (!filterRequest.getFacultyId().equals(committee.getFacultyId())) {
-                                return false;
-                            }
-                        }
-
-                        if (filterRequest.getDegreeLevel() != null && !filterRequest.getDegreeLevel().isBlank()) {
-                            if (committee.getDegreeLevel() == null ||
-                                    !filterRequest.getDegreeLevel().equalsIgnoreCase(committee.getDegreeLevel().name())) {
-                                return false;
-                            }
-                        }
-
-                        if (filterRequest.getStatus() != null && !filterRequest.getStatus().isBlank()) {
-                            if (committee.getStatus() == null ||
-                                    !filterRequest.getStatus().equalsIgnoreCase(committee.getStatus().name())) {
-                                return false;
-                            }
-                        }
-
-                        if (filterRequest.getType() != null && !filterRequest.getType().isBlank()) {
-                            return committee.getType() != null &&
-                                    filterRequest.getType().equalsIgnoreCase(committee.getType().name());
-                        }
-
-                        return true;
-                    })
-                    .collect(Collectors.toList());
-
-            log.info("[FIND-COMMITTEES-WITH-FILTERS] Filtered {} committees from {} total",
-                    filteredCommittees.size(), allCommittees.size());
-
-            int start = (int) pageable.getOffset();
-            int end = Math.min(start + pageable.getPageSize(), filteredCommittees.size());
-            List<Committee> pageContent = filteredCommittees.subList(start, end);
-
-            Page<Committee> artificialPage = new PageImpl<>(pageContent, pageable, filteredCommittees.size());
-            Page<CommitteeFilterResponse> responsePage = artificialPage.map(committeeMapper::toFilterResponse);
-
-            PaginationResponse<CommitteeFilterResponse> response = paginationService.paginate(responsePage);
-
-            log.info("[FIND-COMMITTEES-WITH-FILTERS] Successfully retrieved filtered committees, totalElements={}, totalPages={}, currentPage={}",
-                    response.getTotalElements(), response.getTotalPages(), response.getCurrentPage());
-
-            return response;
-
-        } catch (Exception e) {
-            log.error("[FIND-COMMITTEES-WITH-FILTERS] Failed to retrieve filtered committees, error={}",
-                    e.getMessage());
-            throw new RuntimeException("Không thể lấy danh sách hội đồng với bộ lọc", e);
+        if (facultyId == null || facultyId.isBlank()) {
+            return paginationService.paginate(Page.empty());
         }
+
+        DegreeLevel degreeLevelEnum = DegreeLevel.valueOf(request.getDegreeLevel().toUpperCase());
+        CommitteeType typeEnum = CommitteeType.valueOf(request.getType().toUpperCase());
+
+        Pageable pageable = paginationService.createPageable(page, pageSize);
+
+        List<Committee> committees = committeeRepository
+                .findByFacultyIdAndPeriodAndDegreeLevelAndType(
+                        facultyId,
+                        request.getPeriod(),
+                        degreeLevelEnum,
+                        typeEnum
+                );
+
+        if (request.getStatus() != null && !request.getStatus().isBlank()) {
+            CommitteeStatus statusEnum = CommitteeStatus.valueOf(request.getStatus().toUpperCase());
+            committees = committees.stream()
+                    .filter(c -> c.getStatus() == statusEnum)
+                    .collect(java.util.stream.Collectors.toList());
+        }
+
+        int start = (int) pageable.getOffset();
+        if (start >= committees.size()) {
+            return paginationService.paginate(new PageImpl<>(java.util.List.of(), pageable, committees.size()));
+        }
+        int end = Math.min(start + pageable.getPageSize(), committees.size());
+        List<Committee> pageContent = committees.subList(start, end);
+
+        Page<CommitteeFilterResponse> resultPage =
+                new PageImpl<>(pageContent, pageable, committees.size())
+                        .map(committeeMapper::toFilterResponse);
+
+        return paginationService.paginate(resultPage);
     }
+
     @Override
     @Transactional(readOnly = true)
     public CommitteeStatisticsResponse getStatistics(CommitteeStatisticsRequest request) {
