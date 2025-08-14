@@ -5,6 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import net.devh.boot.grpc.client.inject.GrpcClient;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -397,37 +398,29 @@ public class StudentRegistrationServiceImpl implements StudentRegistrationServic
             int page,
             int pageSize) {
 
-        log.info("[GET-STUDENT-REGISTRATION-BY-PERIOD-WITH-FILTERS] Finding registrations with filters, periodId={}, studentRole={}, facultyId={}, page={}, pageSize={}",
-                periodId, studentRole, facultyId, page, pageSize);
-
         try {
-            Pageable pageable = paginationService.createPageable(page, pageSize);
-
             final String effectiveFacultyId = (facultyId != null && !facultyId.isBlank())
                     ? facultyId
                     : userContextUtil.getCurrentUserFacultyId();
 
-            log.debug("[GET-STUDENT-REGISTRATION-BY-PERIOD-WITH-FILTERS] Using effective facultyId={}", effectiveFacultyId);
-
-            if (effectiveFacultyId == null && studentRole == null) {
-                log.info("[GET-STUDENT-REGISTRATION-BY-PERIOD-WITH-FILTERS] No filters applied, falling back to basic method");
+            if (effectiveFacultyId == null && studentRole == null && (periodId == null || periodId.isBlank())) {
                 return getStudentRegistrationByPeriod(periodId, page, pageSize);
             }
 
-            List<StudentRegistration> allRegistrations = studentRegistrationRepository.findByRegistrationPeriodId(periodId);
-
-            if (allRegistrations.isEmpty()) {
-                log.info("[GET-STUDENT-REGISTRATION-BY-PERIOD-WITH-FILTERS] No registrations found for period, periodId={}", periodId);
-                return paginationService.paginate(Page.empty());
+            List<StudentRegistration> allRegistrations;
+            if (periodId == null || periodId.isBlank()) {
+                allRegistrations = studentRegistrationRepository.findAll();
+            } else {
+                allRegistrations = studentRegistrationRepository.findByRegistrationPeriodId(periodId);
             }
 
-            log.debug("[GET-STUDENT-REGISTRATION-BY-PERIOD-WITH-FILTERS] Found {} total registrations for period", allRegistrations.size());
+            if (allRegistrations.isEmpty()) {
+                return paginationService.paginate(Collections.emptyList(), page, pageSize);
+            }
 
             List<String> allStudentIds = allRegistrations.stream()
                     .map(StudentRegistration::getStudentId)
                     .toList();
-
-            log.debug("[GET-STUDENT-REGISTRATION-BY-PERIOD-WITH-FILTERS] Fetching student data for {} students", allStudentIds.size());
 
             Map<String, FetcherUserByIdResponse> studentMap = new HashMap<>();
             for (String studentId : allStudentIds) {
@@ -438,11 +431,8 @@ public class StudentRegistrationServiceImpl implements StudentRegistrationServic
                                     .build());
                     studentMap.put(studentId, student);
                 } catch (Exception e) {
-                    log.warn("[GET-STUDENT-REGISTRATION-BY-PERIOD-WITH-FILTERS] Failed to fetch student data for studentId={}", studentId);
                 }
             }
-
-            log.debug("[GET-STUDENT-REGISTRATION-BY-PERIOD-WITH-FILTERS] Successfully fetched data for {} students", studentMap.size());
 
             List<StudentRegistration> filteredRegistrations = allRegistrations.stream()
                     .filter(registration -> {
@@ -470,30 +460,13 @@ public class StudentRegistrationServiceImpl implements StudentRegistrationServic
                     })
                     .collect(Collectors.toList());
 
-            log.debug("[GET-STUDENT-REGISTRATION-BY-PERIOD-WITH-FILTERS] After filtering: {} registrations remain",
-                    filteredRegistrations.size());
+            List<StudentRegistrationByPeriodResponse> transformedRegistrations = filteredRegistrations.stream()
+                    .map(registration -> transformToRegistrationResponse(registration, studentMap))
+                    .collect(Collectors.toList());
 
-            int start = (int) pageable.getOffset();
-            int end = Math.min(start + pageable.getPageSize(), filteredRegistrations.size());
-            List<StudentRegistration> pageContent = filteredRegistrations.subList(start, end);
-
-            log.debug("[GET-STUDENT-REGISTRATION-BY-PERIOD-WITH-FILTERS] Page content: {} registrations (start={}, end={})",
-                    pageContent.size(), start, end);
-
-            Page<StudentRegistration> artificialPage = new PageImpl<>(pageContent, pageable, filteredRegistrations.size());
-            Page<StudentRegistrationByPeriodResponse> responsePage = artificialPage.map(registration ->
-                    transformToRegistrationResponse(registration, studentMap));
-
-            PaginationResponse<StudentRegistrationByPeriodResponse> response = paginationService.paginate(responsePage);
-
-            log.info("[GET-STUDENT-REGISTRATION-BY-PERIOD-WITH-FILTERS] Successfully retrieved filtered registrations, totalElements={}, totalPages={}, currentPage={}",
-                    response.getTotalElements(), response.getTotalPages(), response.getCurrentPage());
-
-            return response;
+            return paginationService.paginate(transformedRegistrations, page, pageSize);
 
         } catch (Exception e) {
-            log.error("[GET-STUDENT-REGISTRATION-BY-PERIOD-WITH-FILTERS] Failed to retrieve registrations with filters, periodId={}, error={}",
-                    periodId, e.getMessage());
             throw new RuntimeException("Không thể lấy danh sách đăng ký theo kỳ với bộ lọc", e);
         }
     }
@@ -545,7 +518,7 @@ public class StudentRegistrationServiceImpl implements StudentRegistrationServic
                 ? cohortCache.get(student.getCohortId()).getName()
                 : "Unknown Cohort";
 
-        log.debug("[TRANSFORM] Resolved academic info - Faculty: {}, ClassGroup: {}, Major: {}, Cohort: {}",
+        log.info("[TRANSFORM] Resolved academic info - Faculty: {}, ClassGroup: {}, Major: {}, Cohort: {}",
                 facultyName, classGroupCode, majorName, cohortName);
 
         StudentRegistrationByPeriodResponse.StudentInfo studentInfo =
