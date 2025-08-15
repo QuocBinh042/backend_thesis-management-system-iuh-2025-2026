@@ -16,6 +16,7 @@ import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;
 import vn.fit.iuh.thesis_service.mappers.academic.MajorMapper;
 import vn.fit.iuh.thesis_service.repositories.academic.MajorRepository;
 import vn.fit.iuh.thesis_service.services.PaginationService;
+import vn.fit.iuh.thesis_service.utils.UserContextUtil;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -40,6 +41,7 @@ public class MajorServiceImpl implements MajorService {
     private final PaginationService paginationService;
     private final FacultyService facultyService;
     private final MongoTemplate mongo;
+    private final UserContextUtil userContextUtil;
 
     @Override
     public MajorResponse create(MajorRequest request) {
@@ -123,12 +125,26 @@ public class MajorServiceImpl implements MajorService {
     }
 
     @Override
-    public PaginationResponse<MajorResponse> findByFacultyId(String facultyId, int page, int pageSize) {
+    public PaginationResponse<MajorResponse> findByFaculty(String facultyId, int page, int pageSize) {
         Pageable pageable = paginationService.createPageable(page, pageSize);
-        Page<Major> majors = majorRepository.findByFacultyId(facultyId, pageable);
-        PaginationResponse<MajorResponse> response = paginationService.paginate(majors.map(majorMapper::toResponse));
-        log.info("Listed majors by facultyId={} with total={}", facultyId, response.getTotalElements());
-        return response;
+
+        String effectiveFacultyId = (facultyId != null && !facultyId.isBlank())
+                ? facultyId
+                : userContextUtil.getCurrentUserFacultyId();
+
+        Page<Major> majors;
+
+        if (effectiveFacultyId == null || effectiveFacultyId.isBlank()) {
+            majors = majorRepository.findAll(pageable);
+            log.info("Listed all majors with total={}", majors.getTotalElements());
+        } else {
+            majors = majorRepository.findByFacultyId(effectiveFacultyId, pageable);
+            log.info("Listed majors by facultyId={} with total={}", effectiveFacultyId, majors.getTotalElements());
+        }
+
+        return paginationService.paginate(
+                majors.map(majorMapper::toResponse)
+        );
     }
 
     @Override

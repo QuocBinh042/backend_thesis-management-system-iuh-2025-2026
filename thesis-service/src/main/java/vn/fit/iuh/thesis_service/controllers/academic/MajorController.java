@@ -34,6 +34,16 @@ public class MajorController {
         return ResponseEntity.ok(majorService.create(request));
     }
 
+    @GetMapping("/faculty")
+    public ResponseEntity<PaginationResponse<MajorResponse>> findByFaculty(
+            @RequestParam(value = "facultyId", required = false) String facultyId,
+            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
+
+        log.info("Finding majors for faculty: {}", facultyId);
+        return ResponseEntity.ok(majorService.findByFaculty(facultyId, page, pageSize));
+    }
+
     @PutMapping("/{id}")
     public ResponseEntity<MajorResponse> update(
             @PathVariable String id,
@@ -69,14 +79,6 @@ public class MajorController {
         return ResponseEntity.ok(majorService.findAll(page, pageSize));
     }
 
-    @GetMapping("/faculty/{facultyId}")
-    public ResponseEntity<PaginationResponse<MajorResponse>> findByFacultyId(
-            @PathVariable("facultyId") String facultyId,
-            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
-            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
-        log.info("Finding majors for faculty: {}", facultyId);
-        return ResponseEntity.ok(majorService.findByFacultyId(facultyId, page, pageSize));
-    }
 
     @GetMapping("/active/{isActive}")
     public ResponseEntity<PaginationResponse<MajorResponse>> findByIsActive(
@@ -85,19 +87,6 @@ public class MajorController {
             @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
         log.info("Finding majors with isActive: {}", isActive);
         return ResponseEntity.ok(majorService.findByIsActive(isActive, page, pageSize));
-    }
-
-    @GetMapping("/search")
-    public ResponseEntity<PaginationResponse<MajorResponse>> search(
-            @RequestParam(name = "isActive", required = false) Boolean isActive,
-            @RequestParam(name = "keyword", required = false) String keyword,
-            @RequestParam(name = "facultyId", required = false) String facultyId,
-            @RequestParam(name = "facultyCode", required = false) String facultyCode,
-            @RequestParam(name = "page", defaultValue = AppConstants.PAGE_NUMBER) int page,
-            @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
-        log.info("Searching majors with isActive: {}, keyword: {}, facultyId: {}, facultyCode: {}, page: {}, size: {}",
-                isActive, keyword, facultyId, facultyCode, page, pageSize);
-        return ResponseEntity.ok(majorService.search(isActive, keyword, facultyId, facultyCode, page, pageSize));
     }
 
     @GetMapping("/select-options/faculty/{facultyId}")

@@ -27,7 +27,7 @@ public interface MajorService {
     
     PaginationResponse<MajorResponse> findAll(int page, int pageSize);
     
-    PaginationResponse<MajorResponse> findByFacultyId(String facultyId, int page, int pageSize);
+    PaginationResponse<MajorResponse> findByFaculty(String facultyId, int page, int pageSize);
     
     PaginationResponse<MajorResponse> findByIsActive(Boolean isActive, int page, int pageSize);
 
