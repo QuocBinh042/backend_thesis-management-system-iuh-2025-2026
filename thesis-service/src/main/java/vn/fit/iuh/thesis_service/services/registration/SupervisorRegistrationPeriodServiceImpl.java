@@ -33,6 +33,7 @@ import vn.fit.iuh.thesis_service.utils.UserContextUtil;
 import vn.iuh.grpc.*;
 import vn.fit.iuh.thesis_service.dtos.response.registration.SupervisorSummaryResponse;
 import vn.fit.iuh.thesis_service.services.PaginationService;
+import vn.fit.iuh.thesis_service.services.registration.StudentRegistrationTransformationService;
 
 import java.time.Instant;
 import java.util.*;
@@ -57,6 +58,7 @@ public class SupervisorRegistrationPeriodServiceImpl implements SupervisorRegist
     private final ProgramRepository programRepository;
     private final FacultyRepository facultyRepository;
     private final SupervisorRegistrationPeriodMapper supervisorRegistrationPeriodMapper;
+    private final StudentRegistrationTransformationService transformationService;
     @GrpcClient("identity-service")
     private StudentServiceGrpc.StudentServiceBlockingStub studentServiceBlockingStub;
     private final UserContextUtil userContextUtil;
@@ -268,25 +270,7 @@ public class SupervisorRegistrationPeriodServiceImpl implements SupervisorRegist
                 entity.getId(), effectiveFacultyId, entity.getInstructorIds().size());
 
         List<SupervisorAssignmentPeriodResponse.SupervisorInfo> supervisorInfos = entity.getInstructorIds().stream()
-                .map(instrId -> {
-                    GetUserByIdResponse userResponse = studentServiceBlockingStub.getUserById(
-                            GetUserByIdRequest.newBuilder().setUserId(instrId).build()
-                    );
-                    List<AcademicDegree> degrees = userResponse.getDegreesList().stream()
-                            .map(AcademicDegree::valueOf)
-                            .toList();
-                    return new SupervisorAssignmentPeriodResponse.SupervisorInfo(
-                            userResponse.getId(),
-                            userResponse.getUsername(),
-                            userResponse.getFullName(),
-                            userResponse.getEmail(),
-                            userResponse.getOrganization(),
-                            userResponse.getPosition(),
-                            degrees,
-                            userResponse.getIsInternal(),
-                            userResponse.getFacultyName()
-                    );
-                })
+                .map(transformationService::buildSupervisorInfoForAssignmentPeriod)
                 .toList();
 
         SupervisorAssignmentPeriodResponse response = supervisorRegistrationPeriodMapper.toAssignmentPeriodResponse(entity);
@@ -417,30 +401,9 @@ public class SupervisorRegistrationPeriodServiceImpl implements SupervisorRegist
         List<String> instructorIds = period.getInstructorIds();
         PaginationResponse<String> pagedIds = paginationService.paginate(instructorIds, page, pageSize);
 
-        List<SupervisorSummaryResponse> items = pagedIds.getItems().stream().map(instrId -> {
-            var userResponse = studentServiceBlockingStub.fetcherUserById(
-                    FetcherUserByIdRequest.newBuilder().setId(instrId).build()
-            );
-            List<String> degrees = userResponse.getDegreesList().stream().toList();
-
-            String facultyName = facultyRepository.findById(userResponse.getFacultyId())
-                    .map(Faculty::getName)
-                    .orElse("Unknown Faculty");
-
-            return SupervisorSummaryResponse.builder()
-                    .id(userResponse.getId())
-                    .personCode(userResponse.getUsername())
-                    .fullName(userResponse.getFullName())
-                    .email(userResponse.getEmail())
-                    .organization(userResponse.getOrganization())
-                    .position(userResponse.getPosition())
-                    .degrees(degrees)
-                    .isInternal(userResponse.getIsInternal())
-                    .facultyName(facultyName)
-                    .masterCount(userResponse.getMasterStudentCount())
-                    .doctoralCount(userResponse.getDoctoralStudentCount())
-                    .build();
-        }).toList();
+        List<SupervisorSummaryResponse> items = pagedIds.getItems().stream()
+                .map(transformationService::buildSupervisorSummary)
+                .toList();
 
         log.info("[GET-SUPERVISORS-WITH-COUNTS] Retrieved supervisors with counts, periodId={}, totalSupervisors={}, returnedCount={}, currentPage={}, totalPages={}",
                 periodId, pagedIds.getTotalElements(), items.size(), pagedIds.getCurrentPage(), pagedIds.getTotalPages());

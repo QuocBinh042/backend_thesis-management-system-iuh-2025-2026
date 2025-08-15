@@ -14,6 +14,8 @@ import vn.fit.iuh.thesis_service.domain.academic.Topic;
 import vn.fit.iuh.thesis_service.domain.registration.StudentRegistration;
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationByPeriodResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationSimpleResponse;
+import vn.fit.iuh.thesis_service.dtos.response.registration.SupervisorAssignmentPeriodResponse;
+import vn.fit.iuh.thesis_service.dtos.response.registration.SupervisorSummaryResponse;
 import vn.fit.iuh.thesis_service.repositories.academic.ClassGroupRepository;
 import vn.fit.iuh.thesis_service.repositories.academic.CohortRepository;
 import vn.fit.iuh.thesis_service.repositories.academic.FacultyRepository;
@@ -23,6 +25,8 @@ import vn.fit.iuh.thesis_service.repositories.registration.SupervisorAssignmentR
 import vn.iuh.grpc.FetcherUserByIdRequest;
 import vn.iuh.grpc.FetcherUserByIdResponse;
 import vn.iuh.grpc.StudentServiceGrpc;
+import vn.iuh.grpc.GetUserByIdRequest;
+import vn.iuh.grpc.GetUserByIdResponse;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -199,5 +203,50 @@ public class StudentRegistrationTransformationService {
         if (cohortId == null) return "Unknown Cohort";
         Cohort cached = cohortCache.computeIfAbsent(cohortId, id -> cohortRepository.findById(id).orElse(null));
         return cached != null ? cached.getName() : "Unknown Cohort";
+    }
+
+    public SupervisorAssignmentPeriodResponse.SupervisorInfo buildSupervisorInfoForAssignmentPeriod(String instructorId) {
+        GetUserByIdResponse userResponse = userGrpcClientStudentServiceBlockingStub.getUserById(
+                GetUserByIdRequest.newBuilder().setUserId(instructorId).build()
+        );
+        List<AcademicDegree> degrees = userResponse.getDegreesList().stream()
+                .map(AcademicDegree::valueOf)
+                .toList();
+
+        return new SupervisorAssignmentPeriodResponse.SupervisorInfo(
+                userResponse.getId(),
+                userResponse.getUsername(),
+                userResponse.getFullName(),
+                userResponse.getEmail(),
+                userResponse.getOrganization(),
+                userResponse.getPosition(),
+                degrees,
+                userResponse.getIsInternal(),
+                userResponse.getFacultyName()
+        );
+    }
+
+    public SupervisorSummaryResponse buildSupervisorSummary(String instructorId) {
+        FetcherUserByIdResponse userResponse = userGrpcClientStudentServiceBlockingStub.fetcherUserById(
+                FetcherUserByIdRequest.newBuilder().setId(instructorId).build()
+        );
+        String facultyName = facultyRepository.findById(userResponse.getFacultyId())
+                .map(Faculty::getName)
+                .orElse("Unknown Faculty");
+        List<String> degrees = userResponse.getDegreesList().stream().toList();
+
+        return SupervisorSummaryResponse.builder()
+                .id(userResponse.getId())
+                .personCode(userResponse.getUsername())
+                .fullName(userResponse.getFullName())
+                .email(userResponse.getEmail())
+                .organization(userResponse.getOrganization())
+                .position(userResponse.getPosition())
+                .degrees(degrees)
+                .isInternal(userResponse.getIsInternal())
+                .facultyName(facultyName)
+                .masterCount(userResponse.getMasterStudentCount())
+                .doctoralCount(userResponse.getDoctoralStudentCount())
+                .build();
     }
 }
