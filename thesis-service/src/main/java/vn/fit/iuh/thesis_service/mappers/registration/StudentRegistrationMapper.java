@@ -1,7 +1,6 @@
 package vn.fit.iuh.thesis_service.mappers.registration;
 
 import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
 import vn.fit.iuh.thesis_service.domain.registration.StudentRegistration;
 import vn.fit.iuh.thesis_service.dtos.request.registration.StudentRegistrationRequest;
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationResponse;

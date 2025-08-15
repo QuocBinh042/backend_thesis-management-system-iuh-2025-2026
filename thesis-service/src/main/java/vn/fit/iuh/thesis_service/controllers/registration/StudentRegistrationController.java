@@ -11,6 +11,7 @@ import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationByPeriodResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationOverviewResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationSimpleResponse;
 import vn.fit.iuh.thesis_service.services.registration.StudentRegistrationService;
 
 import java.util.List;
@@ -102,5 +103,35 @@ public class StudentRegistrationController {
                 request.getFacultyId(),
                 page,
                 pageSize));
+    }
+
+    @GetMapping("/simple/period/{periodId}")
+    public ResponseEntity<PaginationResponse<StudentRegistrationSimpleResponse>> getStudentRegistrationSimpleByPeriodWithFilters(
+            @PathVariable(required = false) String periodId,
+            @RequestParam(required = false) String studentRole,
+            @RequestParam(required = false) String facultyId,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "10") int pageSize) {
+
+        PaginationResponse<StudentRegistrationSimpleResponse> response =
+                studentRegistrationService.getStudentRegistrationSimpleByPeriodWithFilters(
+                        periodId, studentRole, facultyId, page, pageSize);
+
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/simple")
+    public ResponseEntity<PaginationResponse<StudentRegistrationSimpleResponse>> getStudentRegistrationSimpleWithFilters(
+            @RequestParam(required = false) String periodId,
+            @RequestParam(required = false) String studentRole,
+            @RequestParam(required = false) String facultyId,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "10") int pageSize) {
+
+        PaginationResponse<StudentRegistrationSimpleResponse> response =
+                studentRegistrationService.getStudentRegistrationSimpleByPeriodWithFilters(
+                        periodId, studentRole, facultyId, page, pageSize);
+
+        return ResponseEntity.ok(response);
     }
 }
