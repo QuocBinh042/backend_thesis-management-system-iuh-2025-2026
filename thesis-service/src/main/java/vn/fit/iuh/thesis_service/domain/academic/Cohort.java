@@ -53,11 +53,4 @@ public class Cohort extends Auditable {
     @Field(name = "stage_timings")
     private Map<String, StageTiming> stageTimings;
 
-    @AssertTrue(message = "Năm tốt nghiệp phải lớn hơn năm tuyển sinh")
-    public boolean isGraduationAfterIntake() {
-        if (intakeYear == null || graduationYear == null) {
-            return true;
-        }
-        return graduationYear > intakeYear;
-    }
 }

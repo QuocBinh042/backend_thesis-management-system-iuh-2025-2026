@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import vn.fit.iuh.thesis_service.constants.enums.CohortStatus;
 import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
+import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
 
 /**
  * @author IUH Software Development Team
@@ -20,7 +21,6 @@ import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
 @NoArgsConstructor
 @AllArgsConstructor
 public class CohortCreateRequest {
-
    @NotBlank(message = "Tên niên khóa không được để trống")
    private String name;
 
@@ -29,19 +29,13 @@ public class CohortCreateRequest {
    private Integer intakeYear;
 
    @NotNull(message = "Năm tốt nghiệp không được để trống")
-   @Min(value = 1900, message = "Năm tốt nghiệp không hợp lệ")
    private Integer graduationYear;
 
    @NotNull(message = "Bậc học không được để trống")
    private DegreeLevel degreeLevel;
 
-   private CohortStatus status;
+   @NotNull(message = "Định hướng không được để trống")
+   private MasterTrack masterTrack;
 
-   @AssertTrue(message = "Năm tốt nghiệp phải lớn hơn năm tuyển sinh")
-   public boolean isYearRangeValid() {
-      if (intakeYear == null || graduationYear == null) {
-         return true;
-      }
-      return graduationYear > intakeYear;
-   }
+   private CohortStatus status;
 }
