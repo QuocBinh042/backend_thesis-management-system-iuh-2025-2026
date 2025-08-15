@@ -30,11 +30,11 @@ public class ReqCreateUserDto {
     @Email(message = "Email không hợp lệ")
     private String email;
     @NotNull(message = "Ngày sinh không được để trống")
+    private Boolean gender;
+    private String role;
     private LocalDate dateOfBirth;
     private String classGroupId;
     private String cohortId;
-    private Boolean gender;
     private String facultyId;
     private String majorId;
-    private String programId;
 }

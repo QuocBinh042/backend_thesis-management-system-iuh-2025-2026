@@ -42,7 +42,6 @@ public class StudentGrpcServer extends StudentServiceGrpc.StudentServiceImplBase
                 .email(request.getEmail())
                 .dateOfBirth(LocalDate.parse(request.getDateOfBirth()))
                 .gender(request.getGender())
-                .programId(request.getProgram())
                 .build();
 
         userService.saveStudent(reqDto)

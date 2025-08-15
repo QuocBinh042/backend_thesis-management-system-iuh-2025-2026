@@ -31,11 +31,11 @@ public class ReqSaveStudentsDTO {
     @Email(message = "email không hợp lệ")
     private String email;
     @NotNull(message = "dateOfBirth không được để trống")
+    private String role;
+    private String gender;
     private LocalDate dateOfBirth;
     private String classGroupId;
     private String cohortId;
-    private String gender;
     private String facultyId;
     private String majorId;
-    private String programId;
 }

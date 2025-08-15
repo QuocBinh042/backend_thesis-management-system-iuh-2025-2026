@@ -3,9 +3,9 @@ package vn.fit.iuh.thesis_service.services.grpc;
 import io.grpc.stub.StreamObserver;
 import lombok.RequiredArgsConstructor;
 import net.devh.boot.grpc.server.service.GrpcService;
-import vn.fit.iuh.thesis_service.dtos.request.ClassGroupFindByCodeRequest;
-import vn.fit.iuh.thesis_service.dtos.response.ClassGroupFindByCodeResponse;
-import vn.fit.iuh.thesis_service.services.ClassGroupService;
+import vn.fit.iuh.thesis_service.dtos.request.academic.ClassGroupFindByCodeRequest;
+import vn.fit.iuh.thesis_service.dtos.response.academic.ClassGroupFindByCodeResponse;
+import vn.fit.iuh.thesis_service.services.academic.ClassGroupService;
 import vn.iuh.grpc.*;
 
 /**
@@ -68,7 +68,7 @@ public class ClassGroupGrpcServer extends ClassGroupServiceGrpc.ClassGroupServic
         try {
             String classGroupId = request.getId();
 
-            vn.fit.iuh.thesis_service.dtos.response.ClassGroupResponse resDto = classGroupService.findById(classGroupId);
+            vn.fit.iuh.thesis_service.dtos.response.academic.ClassGroupResponse resDto = classGroupService.findById(classGroupId);
 
             if (resDto == null) {
                 responseObserver.onError(
