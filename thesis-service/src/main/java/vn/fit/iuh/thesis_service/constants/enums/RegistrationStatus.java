@@ -10,9 +10,8 @@ package vn.fit.iuh.thesis_service.constants.enums;
  * @since 1.0
  */
 public enum RegistrationStatus {
-    SUBMITTED,
-    ASSIGNED,
     ACTIVE,
+    ASSIGNED,
     COMPLETED,
     FAILED
 }

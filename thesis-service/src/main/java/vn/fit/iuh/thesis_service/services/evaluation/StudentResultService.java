@@ -1,9 +1,11 @@
 package vn.fit.iuh.thesis_service.services.evaluation;
 
-import vn.fit.iuh.thesis_service.dtos.request.evaluation.StudentResultRequest;
-import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.request.evaluation.StudentResultCreateRequest;
+import vn.fit.iuh.thesis_service.dtos.request.evaluation.StudentResultUpdateRequest;
 import vn.fit.iuh.thesis_service.dtos.response.evaluation.StudentResultResponse;
+import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
 
+import java.util.List;
 /**
  * @author IUH Software Development Team
  * @version 1.0
@@ -15,13 +17,19 @@ import vn.fit.iuh.thesis_service.dtos.response.evaluation.StudentResultResponse;
  */
 public interface StudentResultService {
 
-    StudentResultResponse create(StudentResultRequest request);
+    StudentResultResponse create(StudentResultCreateRequest request);
 
-    StudentResultResponse update(String id, StudentResultRequest request);
+    StudentResultResponse update(String id, StudentResultUpdateRequest request);
 
     void delete(String id);
 
     StudentResultResponse findById(String id);
 
+    StudentResultResponse findByStudentId(String studentId);
+
     PaginationResponse<StudentResultResponse> findAll(int page, int pageSize);
+
+    List<StudentResultResponse> findByFinalResult(String finalResult);
+
+    List<StudentResultResponse> findByScoreRange(Double minScore, Double maxScore);
 }

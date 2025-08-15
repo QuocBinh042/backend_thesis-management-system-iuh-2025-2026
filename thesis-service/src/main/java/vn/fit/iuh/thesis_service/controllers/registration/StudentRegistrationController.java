@@ -5,12 +5,13 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vn.fit.iuh.thesis_service.constants.AppConstants;
+import vn.fit.iuh.thesis_service.dtos.request.registration.StudentRegistrationFilterRequest;
 import vn.fit.iuh.thesis_service.dtos.request.registration.StudentRegistrationRequest;
 import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationByPeriodResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationOverviewResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationResponse;
-import vn.fit.iuh.thesis_service.dtos.response.registration.SupervisorAssignmentInfoResponse;
+import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationSimpleResponse;
 import vn.fit.iuh.thesis_service.services.registration.StudentRegistrationService;
 
 import java.util.List;
@@ -90,15 +91,47 @@ public class StudentRegistrationController {
         return ResponseEntity.ok(studentRegistrationService.getStudentRegistrationByPeriod(periodId, page, pageSize));
     }
 
-    @GetMapping("/period/{periodId}/filtered")
-    public ResponseEntity<PaginationResponse<StudentRegistrationByPeriodResponse>> getStudentRegistrationByPeriodWithFilters(
-            @PathVariable String periodId,
-            @RequestParam(required = false) String studentRole,
+    @PostMapping("/filtered")
+    public ResponseEntity<PaginationResponse<StudentRegistrationByPeriodResponse>> getStudentRegistrationsWithFilters(
+            @RequestBody StudentRegistrationFilterRequest request,
             @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
             @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
-        log.info("Finding filtered student registrations for period: {}, studentRole: {}, page: {}, pageSize: {}",
-                periodId, studentRole, page, pageSize);
+        log.info("Finding filtered student registrations with request: {}, page: {}, pageSize: {}", request, page, pageSize);
         return ResponseEntity.ok(studentRegistrationService.getStudentRegistrationByPeriodWithFilters(
-                periodId, studentRole, page, pageSize));
+                request.getPeriodId(),
+                request.getStudentRole(),
+                request.getFacultyId(),
+                page,
+                pageSize));
+    }
+
+    @GetMapping("/simple/period/{periodId}")
+    public ResponseEntity<PaginationResponse<StudentRegistrationSimpleResponse>> getStudentRegistrationSimpleByPeriodWithFilters(
+            @PathVariable(required = false) String periodId,
+            @RequestParam(required = false) String studentRole,
+            @RequestParam(required = false) String facultyId,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "10") int pageSize) {
+
+        PaginationResponse<StudentRegistrationSimpleResponse> response =
+                studentRegistrationService.getStudentRegistrationSimpleByPeriodWithFilters(
+                        periodId, studentRole, facultyId, page, pageSize);
+
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/simple")
+    public ResponseEntity<PaginationResponse<StudentRegistrationSimpleResponse>> getStudentRegistrationSimpleWithFilters(
+            @RequestParam(required = false) String periodId,
+            @RequestParam(required = false) String studentRole,
+            @RequestParam(required = false) String facultyId,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "10") int pageSize) {
+
+        PaginationResponse<StudentRegistrationSimpleResponse> response =
+                studentRegistrationService.getStudentRegistrationSimpleByPeriodWithFilters(
+                        periodId, studentRole, facultyId, page, pageSize);
+
+        return ResponseEntity.ok(response);
     }
 }

@@ -47,6 +47,7 @@ public class StudentRegistrationByPeriodResponse {
         private String facultyId;
         private String facultyName;
         private String majorName;
+        private String cohortName;
     }
 
     @Data

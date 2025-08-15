@@ -1,4 +1,4 @@
-package vn.fit.iuh.thesis_service.repositories.comittee;
+package vn.fit.iuh.thesis_service.repositories.committee;
 
 
 import org.springframework.data.domain.Page;
@@ -6,6 +6,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.mongodb.repository.MongoRepository;
 import vn.fit.iuh.thesis_service.constants.enums.CommitteeStatus;
 import vn.fit.iuh.thesis_service.constants.enums.CommitteeType;
+import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
 import vn.fit.iuh.thesis_service.domain.committee.Committee;
 
 import java.util.List;
@@ -30,4 +31,8 @@ public interface CommitteeRepository extends MongoRepository<Committee, String> 
     Page<Committee> findByPeriodAndType(String period, CommitteeType type, Pageable pageable);
 
     List<Committee> findByFacultyId(String facultyId);
+
+    Page<Committee> findByPeriod(String period, Pageable pageable);
+
+    List<Committee> findByFacultyIdAndPeriodAndDegreeLevelAndType(String facultyId, String period, DegreeLevel degreeLevel, CommitteeType type);
 }

@@ -22,7 +22,7 @@ import java.util.List;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class StudentResultRequest {
+public class StudentResultCreateRequest {
 
     @NotBlank(message = "Student ID is required")
     private String studentId;
