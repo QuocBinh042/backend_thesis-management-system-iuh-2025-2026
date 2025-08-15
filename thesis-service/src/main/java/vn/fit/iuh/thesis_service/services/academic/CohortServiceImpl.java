@@ -9,6 +9,7 @@ import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import vn.fit.iuh.thesis_service.constants.enums.CohortStatus;
 import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
 import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
@@ -21,7 +22,15 @@ import vn.fit.iuh.thesis_service.dtos.request.academic.CohortCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.request.academic.CohortFindByNameRequest;
 import vn.fit.iuh.thesis_service.dtos.request.academic.CohortRequest;
 import vn.fit.iuh.thesis_service.dtos.request.academic.UpdateStageTimingRequest;
-import vn.fit.iuh.thesis_service.dtos.response.academic.*;
+import vn.fit.iuh.thesis_service.dtos.response.academic.CohortCreateResponse;
+import vn.fit.iuh.thesis_service.dtos.response.academic.CohortFindByNameResponse;
+import vn.fit.iuh.thesis_service.dtos.response.academic.CohortResponse;
+import vn.fit.iuh.thesis_service.dtos.response.academic.CohortSelectAllOptionResponse;
+import vn.fit.iuh.thesis_service.dtos.response.academic.CohortStageTimingsResponse;
+import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.academic.ProgramFindByCohortResponse;
+import vn.fit.iuh.thesis_service.dtos.response.academic.CohortFindByDegreeLevelResponse;
+import vn.fit.iuh.thesis_service.dtos.response.academic.StageTimingResponse;
 import vn.fit.iuh.thesis_service.exceptions.DuplicateResourceException;
 import vn.fit.iuh.thesis_service.exceptions.NotFoundException;
 import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;
@@ -57,180 +66,329 @@ public class CohortServiceImpl implements CohortService {
     private final ProgramVersionRepository programVersionRepository;
     private final ProgramRepository programRepository;
     private final MongoTemplate mongo;
-    private final ClassGroupRepository classGroupRepository;
 
     @Override
-    public CohortResponse create(CohortCreateRequest request) {
-        List<ProgramVersion> versions =
-                programVersionRepository.findProgramVersionByDegreeLevelAndActive(request.getDegreeLevel(), true);
+    @Transactional
+    public CohortCreateResponse create(CohortCreateRequest request) {
+        log.info("[CREATE-COHORT] Creating new cohort, name={}, degreeLevel={}, masterTrack={}, intakeYear={}, graduationYear={}",
+                request.getName(), request.getDegreeLevel(), request.getMasterTrack(), request.getIntakeYear(), request.getGraduationYear());
 
-        Map<MasterTrack, ProgramVersion> latestByTrack = versions.stream()
-                .collect(Collectors.toMap(
-                        ProgramVersion::getTrack,
-                        Function.identity(),
-                        (v1, v2) -> v1.getCreatedAt().isAfter(v2.getCreatedAt()) ? v1 : v2
-                ));
+        try {
+            Optional<ProgramVersion> versionOpt;
 
-        List<String> newVersionIds = latestByTrack.values().stream()
-                .map(ProgramVersion::getId)
-                .sorted()
-                .toList();
-
-        // 2. Kiểm tra trùng lặp trên name + programVersionId
-        List<Cohort> existingList = cohortRepository.findCohortByName(request.getName());
-        for (Cohort existing : existingList) {
-            if (existing.getProgramVersionId().equals(newVersionIds.get(0))) {
-                throw new DuplicateResourceException(
-                        "Cohort",
-                        "name and programVersionId",
-                        request.getName() + " | " + newVersionIds.get(0)
-                );
+            if (request.getMasterTrack() != null) {
+                versionOpt = programVersionRepository.findFirstByActiveTrueAndDegreeLevelAndTrackOrderByCreatedAtDesc(
+                        request.getDegreeLevel(), request.getMasterTrack());
+            } else {
+                versionOpt = programVersionRepository.findFirstByActiveTrueAndDegreeLevelAndTrackIsNullOrderByCreatedAtDesc(
+                        request.getDegreeLevel());
             }
-        }
 
-        // 3. Build entity và stageTimings
-        Cohort cohort = cohortMapper.toEntity(request);
-        if (cohort.getStatus() == null) {
-            cohort.setStatus(CohortStatus.IN_PROGRESS);
-        }
-        
-        // Sử dụng version đầu tiên làm programVersionId mặc định
-        ProgramVersion selectedVersion = latestByTrack.values().iterator().next();
-        cohort.setProgramVersionId(selectedVersion.getId());
-        
-        // Tạo stageTimings từ stageMeta của ProgramVersion
-        Map<String, StageTiming> timings = new LinkedHashMap<>();
-        selectedVersion.getStageMeta().forEach((stageKey, meta) -> {
-            timings.put(stageKey, StageTiming.builder()
-                    .label(meta.getLabel())
-                    .startDate(null)
-                    .endDate(null)
-                    .status(MilestoneStatus.NOT_STARTED)
-                    .note(null)
-                    .build());
-        });
-        cohort.setStageTimings(timings);
+            if (versionOpt.isEmpty()) {
+                log.error("[CREATE-COHORT] No active program version found, degreeLevel={}, masterTrack={}",
+                        request.getDegreeLevel(), request.getMasterTrack());
+                throw new ResourceNotFoundException("Active Program Version",
+                        "degreeLevel and masterTrack",
+                        request.getDegreeLevel() + " | " + request.getMasterTrack());
+            }
 
-        // 4. Lưu và trả về
-        Cohort saved = cohortRepository.save(cohort);
-        CohortResponse response = cohortMapper.toResponse(saved);
-        log.info("Created cohort id={}, name={}", response.getId(), response.getName());
-        return response;
+            ProgramVersion selectedVersion = versionOpt.get();
+            log.debug("[CREATE-COHORT] Found active program version, id={}", selectedVersion.getId());
+
+            List<Cohort> existingList = cohortRepository.findCohortByName(request.getName());
+            for (Cohort existing : existingList) {
+                if (existing.getProgramVersionId().equals(selectedVersion.getId())) {
+                    log.warn("[CREATE-COHORT] Duplicate cohort found, name={}, programVersionId={}",
+                            request.getName(), selectedVersion.getId());
+                    throw new DuplicateResourceException(
+                            "Cohort",
+                            "name and programVersionId",
+                            request.getName() + " | " + selectedVersion.getId()
+                    );
+                }
+            }
+
+            Cohort cohort = cohortMapper.toEntity(request);
+            if (cohort.getStatus() == null) {
+                cohort.setStatus(CohortStatus.IN_PROGRESS);
+            }
+
+            cohort.setProgramVersionId(selectedVersion.getId());
+
+            log.debug("[CREATE-COHORT] Building stage timings from program version stage meta");
+
+            Map<String, StageTiming> timings = new LinkedHashMap<>();
+            selectedVersion.getStageMeta().forEach((stageKey, meta) -> {
+                timings.put(stageKey, StageTiming.builder()
+                        .label(meta.getLabel())
+                        .startDate(null)
+                        .endDate(null)
+                        .status(MilestoneStatus.NOT_STARTED)
+                        .note(null)
+                        .build());
+            });
+            cohort.setStageTimings(timings);
+
+            Cohort saved = cohortRepository.save(cohort);
+            CohortCreateResponse response = cohortMapper.toCohortCreateResponse(saved);
+
+            log.info("[CREATE-COHORT] Successfully created cohort, id={}, name={}", response.getId(), response.getName());
+            return response;
+
+        } catch (DuplicateResourceException | ResourceNotFoundException e) {
+            throw e;
+        } catch (Exception e) {
+            log.error("[CREATE-COHORT] Failed to create cohort, name={}, error={}", request.getName(), e.getMessage());
+            throw new RuntimeException("Không thể tạo niên khóa", e);
+        }
     }
 
     @Override
-    public CohortResponse updateStageTiming(String cohortId, String stageKey, UpdateStageTimingRequest timingRequest) {
-        log.info("Updating stage timing for cohortId={}, stageKey={}", cohortId, stageKey);
-        Cohort cohort = cohortRepository.findById(cohortId)
-                .orElseThrow(() -> {
-                    log.warn("Cohort not found with id: {}", cohortId);
-                    return new ResourceNotFoundException("Cohort", "id", cohortId);
-                });
+    @Transactional
+    public CohortStageTimingsResponse updateStageTiming(String cohortId, String stageKey, UpdateStageTimingRequest timingRequest) {
+        log.info("[UPDATE-STAGE-TIMING] Updating stage timing, cohortId={}, stageKey={}", cohortId, stageKey);
 
-        StageTiming timing = cohort.getStageTimings().get(stageKey);
-        if (timing == null) {
-            log.warn("Stage key not found: {} in cohortId: {}", stageKey, cohortId);
-            throw new ResourceNotFoundException("StageTiming", "stageKey", stageKey);
+        try {
+            Cohort cohort = cohortRepository.findById(cohortId)
+                    .orElseThrow(() -> {
+                        log.error("[UPDATE-STAGE-TIMING] Cohort not found, cohortId={}", cohortId);
+                        return new ResourceNotFoundException("Cohort", "id", cohortId);
+                    });
+
+            StageTiming timing = cohort.getStageTimings().get(stageKey);
+            if (timing == null) {
+                log.error("[UPDATE-STAGE-TIMING] Stage key not found, stageKey={}, cohortId={}", stageKey, cohortId);
+                throw new ResourceNotFoundException("StageTiming", "stageKey", stageKey);
+            }
+
+            log.debug("[UPDATE-STAGE-TIMING] Updating timing dates, startDate={}, endDate={}",
+                    timingRequest.getStartDate(), timingRequest.getEndDate());
+
+            timing.setStartDate(timingRequest.getStartDate());
+            timing.setEndDate(timingRequest.getEndDate());
+            cohortRepository.save(cohort);
+
+            log.info("[UPDATE-STAGE-TIMING] Successfully updated stage timing, cohortId={}, stageKey={}", cohortId, stageKey);
+            
+            // Build response similar to getStageTimings method
+            CohortStageTimingsResponse response = new CohortStageTimingsResponse();
+            response.setCohortId(cohort.getId());
+            response.setCohortName(cohort.getName());
+            
+            if (cohort.getStageTimings() != null) {
+                LinkedHashMap<String, StageTimingResponse> stageTimingResponses = new LinkedHashMap<>();
+                
+                for (Map.Entry<String, StageTiming> entry : cohort.getStageTimings().entrySet()) {
+                    StageTiming stageTiming = entry.getValue();
+                    StageTimingResponse stageTimingResponse = new StageTimingResponse();
+                    stageTimingResponse.setLabel(stageTiming.getLabel());
+                    stageTimingResponse.setStartDate(stageTiming.getStartDate());
+                    stageTimingResponse.setEndDate(stageTiming.getEndDate());
+                    stageTimingResponse.setStatus(stageTiming.getStatus());
+                    stageTimingResponse.setNote(stageTiming.getNote());
+                    
+                    stageTimingResponses.put(entry.getKey(), stageTimingResponse);
+                }
+                
+                response.setStageTimings(stageTimingResponses);
+            }
+
+            return response;
+
+        } catch (ResourceNotFoundException e) {
+            throw e;
+        } catch (Exception e) {
+            log.error("[UPDATE-STAGE-TIMING] Failed to update stage timing, cohortId={}, stageKey={}, error={}",
+                    cohortId, stageKey, e.getMessage());
+            throw new RuntimeException("Không thể cập nhật thời gian giai đoạn", e);
         }
-        timing.setStartDate(timingRequest.getStartDate());
-        timing.setEndDate(timingRequest.getEndDate());
-        cohortRepository.save(cohort);
-        log.info("Updated stage timing for cohortId={}, stageKey={}", cohortId, stageKey);
-        return cohortMapper.toResponse(cohort);
     }
 
-
     @Override
+    @Transactional
     public CohortResponse update(String id, CohortRequest request) {
-        Cohort entity = cohortRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Cohort not found"));
-        Cohort updated = cohortMapper.toEntity(request);
-        updated.setId(id);
-        Cohort saved = cohortRepository.save(updated);
-        CohortResponse response = cohortMapper.toResponse(saved);
-        log.info("Updated cohort with id: {}, name: {}", response.getId(), response.getName());
-        return response;
+        log.info("[UPDATE-COHORT] Updating cohort, id={}", id);
+
+        try {
+            Cohort entity = cohortRepository.findById(id)
+                    .orElseThrow(() -> {
+                        log.error("[UPDATE-COHORT] Cohort not found, id={}", id);
+                        return new ResourceNotFoundException("Cohort", "id", id);
+                    });
+
+            log.debug("[UPDATE-COHORT] Found existing cohort, mapping request to entity");
+
+            Cohort updated = cohortMapper.toEntity(request);
+            updated.setId(id);
+            Cohort saved = cohortRepository.save(updated);
+            CohortResponse response = cohortMapper.toResponse(saved);
+
+            log.info("[UPDATE-COHORT] Successfully updated cohort, id={}, name={}", response.getId(), response.getName());
+            return response;
+
+        } catch (ResourceNotFoundException e) {
+            throw e;
+        } catch (Exception e) {
+            log.error("[UPDATE-COHORT] Failed to update cohort, id={}, error={}", id, e.getMessage());
+            throw new RuntimeException("Không thể cập nhật niên khóa", e);
+        }
     }
 
     @Override
+    @Transactional
     public void delete(String id) {
-        cohortRepository.deleteById(id);
-        log.info("Deleted cohort with id: {}", id);
+        log.info("[DELETE-COHORT] Deleting cohort, id={}", id);
+
+        try {
+            if (!cohortRepository.existsById(id)) {
+                log.error("[DELETE-COHORT] Cohort not found for deletion, id={}", id);
+                throw new ResourceNotFoundException("Cohort", "id", id);
+            }
+
+            cohortRepository.deleteById(id);
+            log.info("[DELETE-COHORT] Successfully deleted cohort, id={}", id);
+
+        } catch (ResourceNotFoundException e) {
+            throw e;
+        } catch (Exception e) {
+            log.error("[DELETE-COHORT] Failed to delete cohort, id={}, error={}", id, e.getMessage());
+            throw new RuntimeException("Không thể xóa niên khóa", e);
+        }
     }
 
     @Override
+    @Transactional(readOnly = true)
     public CohortResponse findById(String id) {
-        Cohort cohort = cohortRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Cohort not found"));
-        CohortResponse response = cohortMapper.toResponse(cohort);
-        log.info("Found cohort with id: {}, name: {}", response.getId(), response.getName());
-        return response;
+        log.info("[FIND-COHORT-BY-ID] Finding cohort by id, id={}", id);
+
+        try {
+            CohortResponse response = cohortRepository.findById(id)
+                    .map(cohortMapper::toResponse)
+                    .orElseThrow(() -> {
+                        log.error("[FIND-COHORT-BY-ID] Cohort not found, id={}", id);
+                        return new ResourceNotFoundException("Cohort", "id", id);
+                    });
+
+            log.info("[FIND-COHORT-BY-ID] Successfully found cohort, id={}, name={}", response.getId(), response.getName());
+            return response;
+
+        } catch (ResourceNotFoundException e) {
+            throw e;
+        } catch (Exception e) {
+            log.error("[FIND-COHORT-BY-ID] Failed to find cohort, id={}, error={}", id, e.getMessage());
+            throw new RuntimeException("Không thể tìm niên khóa", e);
+        }
     }
 
     @Override
+    @Transactional(readOnly = true)
     public PaginationResponse<CohortResponse> findAll(int page, int pageSize) {
-        Pageable pageable = paginationService.createPageable(page, pageSize);
-        Page<CohortResponse> cohortPage = cohortRepository.findAll(pageable)
-                .map(cohortMapper::toResponse);
-        log.info("Fetched {} cohorts (page {}, size {})", cohortPage.getTotalElements(), page, pageSize);
-        return paginationService.paginate(cohortPage);
+        log.info("[FIND-ALL-COHORTS] Finding all cohorts, page={}, pageSize={}", page, pageSize);
+
+        try {
+            Pageable pageable = paginationService.createPageable(page, pageSize);
+            Page<CohortResponse> cohortPage = cohortRepository.findAll(pageable)
+                    .map(cohortMapper::toResponse);
+            PaginationResponse<CohortResponse> response = paginationService.paginate(cohortPage);
+
+            log.info("[FIND-ALL-COHORTS] Successfully retrieved all cohorts, totalElements={}, totalPages={}, currentPage={}",
+                    response.getTotalElements(), response.getTotalPages(), response.getCurrentPage());
+            return response;
+
+        } catch (Exception e) {
+            log.error("[FIND-ALL-COHORTS] Failed to retrieve all cohorts, page={}, pageSize={}, error={}",
+                    page, pageSize, e.getMessage());
+            throw new RuntimeException("Không thể lấy danh sách niên khóa", e);
+        }
     }
 
     @Override
-    public PaginationResponse<CohortResponse> findByIntakeYear(Integer intakeYear, int page, int pageSize) {
-        Pageable pageable = paginationService.createPageable(page, pageSize);
-        Page<CohortResponse> cohortPage = cohortRepository.findByIntakeYear(intakeYear, pageable)
-                .map(cohortMapper::toResponse);
-        log.info("Found {} cohorts with intakeYear: {}", cohortPage.getTotalElements(), intakeYear);
-        return paginationService.paginate(cohortPage);
-    }
-
-    @Override
+    @Transactional(readOnly = true)
     public List<CohortFindByNameResponse> findByName(CohortFindByNameRequest request) {
-        List<Cohort> cohorts = cohortRepository.findCohortByName(request.getName());
-        if (cohorts.isEmpty()) {
-            throw new RuntimeException("Cohort not found with name: " + request.getName());
+        log.info("[FIND-BY-NAME] Finding cohorts by name, name={}", request.getName());
+
+        try {
+            List<Cohort> cohorts = cohortRepository.findCohortByName(request.getName());
+
+            if (cohorts.isEmpty()) {
+                log.info("[FIND-BY-NAME] No cohorts found with name, name={}", request.getName());
+                throw new ResourceNotFoundException("Cohort", "name", request.getName());
+            }
+
+            log.debug("[FIND-BY-NAME] Found {} cohorts, mapping to responses", cohorts.size());
+
+            List<CohortFindByNameResponse> responses = cohorts.stream()
+                    .map(cohortMapper::toResponseFindByName)
+                    .toList();
+
+            log.info("[FIND-BY-NAME] Successfully retrieved cohorts by name, name={}, totalElements={}",
+                    request.getName(), responses.size());
+            return responses;
+
+        } catch (ResourceNotFoundException e) {
+            throw e;
+        } catch (Exception e) {
+            log.error("[FIND-BY-NAME] Failed to find cohorts by name, name={}, error={}", request.getName(), e.getMessage());
+            throw new RuntimeException("Không thể tìm niên khóa theo tên", e);
         }
-        List<CohortFindByNameResponse> responses = cohorts.stream()
-                .map(cohortMapper::toResponseFindByName)
-                .toList();
-        log.info("Found {} cohorts with name: {}", responses.size(), request.getName());
-        return responses;
     }
 
-
     @Override
+    @Transactional(readOnly = true)
     public ProgramFindByCohortResponse findByProgramByCohortId(String cohortId) {
-        Cohort cohort = cohortRepository.findById(cohortId)
-                .orElseThrow(() -> new RuntimeException("Cohort not found with id: " + cohortId));
+        log.info("[FIND-PROGRAM-BY-COHORT] Finding program by cohort id, cohortId={}", cohortId);
 
-        String programVersionId = cohort.getProgramVersionId();
+        try {
+            Cohort cohort = cohortRepository.findById(cohortId)
+                    .orElseThrow(() -> {
+                        log.error("[FIND-PROGRAM-BY-COHORT] Cohort not found, cohortId={}", cohortId);
+                        return new ResourceNotFoundException("Cohort", "id", cohortId);
+                    });
 
-        ProgramVersion programVersion = programVersionRepository.findById(programVersionId)
-                .orElseThrow(() -> new RuntimeException("ProgramVersion not found with id: " + programVersionId));
+            String programVersionId = cohort.getProgramVersionId();
+            log.debug("[FIND-PROGRAM-BY-COHORT] Found cohort, retrieving program version, programVersionId={}", programVersionId);
 
-        if (!programVersion.isActive()) {
-            throw new RuntimeException("Program version is not active: " + programVersionId);
+            ProgramVersion programVersion = programVersionRepository.findById(programVersionId)
+                    .orElseThrow(() -> {
+                        log.error("[FIND-PROGRAM-BY-COHORT] Program version not found, programVersionId={}", programVersionId);
+                        return new ResourceNotFoundException("ProgramVersion", "id", programVersionId);
+                    });
+
+            if (!programVersion.isActive()) {
+                log.error("[FIND-PROGRAM-BY-COHORT] Program version is not active, programVersionId={}", programVersionId);
+                throw new RuntimeException("Program version is not active: " + programVersionId);
+            }
+
+            log.debug("[FIND-PROGRAM-BY-COHORT] Found active program version, retrieving program, programId={}", programVersion.getProgramId());
+
+            Program program = programRepository.findById(programVersion.getProgramId())
+                    .orElseThrow(() -> {
+                        log.error("[FIND-PROGRAM-BY-COHORT] Program not found, programId={}", programVersion.getProgramId());
+                        return new ResourceNotFoundException("Program", "id", programVersion.getProgramId());
+                    });
+
+            ProgramFindByCohortResponse response = ProgramFindByCohortResponse.builder()
+                    .id(program.getId())
+                    .name(program.getName())
+                    .degreeLevel(program.getDegreeLevel())
+                    .track(program.getTrack())
+                    .intakeYear(cohort.getIntakeYear())
+                    .graduationYear(cohort.getGraduationYear())
+                    .build();
+
+            log.info("[FIND-PROGRAM-BY-COHORT] Successfully retrieved program by cohort, cohortId={}, programId={}", cohortId, program.getId());
+            return response;
+
+        } catch (ResourceNotFoundException e) {
+            throw e;
+        } catch (Exception e) {
+            log.error("[FIND-PROGRAM-BY-COHORT] Failed to find program by cohort, cohortId={}, error={}", cohortId, e.getMessage());
+            throw new RuntimeException("Không thể tìm chương trình theo niên khóa", e);
         }
-
-        Program program = programRepository.findById(programVersion.getProgramId())
-                .orElseThrow(() -> new RuntimeException("Program not found with id: " + programVersion.getProgramId()));
-        log.info("Program found with id: {}", program.getId());
-
-        ProgramFindByCohortResponse response = ProgramFindByCohortResponse.builder()
-                .id(program.getId())
-                .name(program.getName())
-                .degreeLevel(program.getDegreeLevel())
-                .track(program.getTrack())
-                .intakeYear(cohort.getIntakeYear())
-                .graduationYear(cohort.getGraduationYear())
-                .build();
-        log.info("ProgramFindByCohortResponse ready for cohortId: {}", cohortId);
-
-        return response;
     }
 
     @Override
+    @Transactional(readOnly = true)
     public PaginationResponse<CohortResponse> search(
             Integer intakeFrom,
             Integer intakeTo,
@@ -239,67 +397,205 @@ public class CohortServiceImpl implements CohortService {
             int page,
             int pageSize
     ) {
-        List<Criteria> crits = new ArrayList<>();
+        log.info("[SEARCH-COHORTS] Searching cohorts, intakeFrom={}, intakeTo={}, degreeLevel={}, status={}, page={}, pageSize={}",
+                intakeFrom, intakeTo, degreeLevel, status, page, pageSize);
 
-        if (intakeFrom != null) {
-            crits.add(Criteria.where("intake_year").gte(intakeFrom));
-        }
-        if (intakeTo != null) {
-            crits.add(Criteria.where("intake_year").lte(intakeTo));
-        }
+        try {
+            List<Criteria> crits = new ArrayList<>();
 
-        if (degreeLevel != null) {
-            List<ProgramVersion> programVersionByDegreeLevel =
-                    programVersionRepository.findProgramVersionByDegreeLevel(degreeLevel);
-            log.info("Found versions for {}: {}", degreeLevel, programVersionByDegreeLevel);
-
-            List<String> versionIds = programVersionByDegreeLevel.stream()
-                    .map(ProgramVersion::getId)
-                    .toList();
-
-            if (!versionIds.isEmpty()) {
-                crits.add(
-                        Criteria.where("program_version_id")
-                                .in(versionIds)
-                );
+            if (intakeFrom != null) {
+                crits.add(Criteria.where("intake_year").gte(intakeFrom));
             }
+            if (intakeTo != null) {
+                crits.add(Criteria.where("intake_year").lte(intakeTo));
+            }
+
+            if (degreeLevel != null) {
+                List<ProgramVersion> programVersionByDegreeLevel =
+                        programVersionRepository.findProgramVersionByDegreeLevel(degreeLevel);
+                log.debug("[SEARCH-COHORTS] Found {} program versions for degree level", programVersionByDegreeLevel.size());
+
+                List<String> versionIds = programVersionByDegreeLevel.stream()
+                        .map(ProgramVersion::getId)
+                        .toList();
+
+                if (!versionIds.isEmpty()) {
+                    crits.add(Criteria.where("program_version_id").in(versionIds));
+                }
+            }
+
+            if (status != null) {
+                crits.add(Criteria.where("status").is(status));
+            }
+
+            Query q = new Query();
+            if (!crits.isEmpty()) {
+                q.addCriteria(new Criteria().andOperator(crits.toArray(new Criteria[0])));
+            }
+
+            long total = mongo.count(q, Cohort.class);
+            log.debug("[SEARCH-COHORTS] Total matching cohorts: {}", total);
+
+            Pageable pageable = paginationService.createPageable(page, pageSize);
+            q.with(pageable);
+
+            List<Cohort> list = mongo.find(q, Cohort.class);
+            Page<Cohort> pageCohorts = new PageImpl<>(list, pageable, total);
+
+            PaginationResponse<CohortResponse> resp = paginationService.paginate(
+                    pageCohorts.map(cohortMapper::toResponse)
+            );
+
+            log.info("[SEARCH-COHORTS] Successfully searched cohorts, totalElements={}, totalPages={}, currentPage={}",
+                    resp.getTotalElements(), resp.getTotalPages(), resp.getCurrentPage());
+            return resp;
+
+        } catch (Exception e) {
+            log.error("[SEARCH-COHORTS] Failed to search cohorts, error={}", e.getMessage());
+            throw new RuntimeException("Không thể tìm kiếm niên khóa", e);
         }
-
-        if (status != null) {
-            crits.add(Criteria.where("status").is(status));
-        }
-
-        Query q = new Query();
-        if (!crits.isEmpty()) {
-            q.addCriteria(new Criteria().andOperator(crits.toArray(new Criteria[0])));
-        }
-
-        long total = mongo.count(q, Cohort.class);
-
-        Pageable pageable = paginationService.createPageable(page, pageSize);
-        q.with(pageable);
-
-        List<Cohort> list = mongo.find(q, Cohort.class);
-        Page<Cohort> pageCohorts = new PageImpl<>(list, pageable, total);
-
-        PaginationResponse<CohortResponse> resp = paginationService.paginate(
-                pageCohorts.map(cohortMapper::toResponse)
-        );
-
-        log.info("Search cohorts result: total={}, page={}, size={}", total, page, pageSize);
-        return resp;
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<CohortSelectAllOptionResponse> selectAllOptions() {
-        List<Cohort> cohorts = cohortRepository.findAllByStatusNot(CohortStatus.CLOSED);
-        if (cohorts.isEmpty()) {
-            log.warn("No cohorts found for select options");
-            throw new NotFoundException("Không tìm thấy nhóm nào để chọn");
-        }
+        log.info("[SELECT-ALL-OPTIONS] Fetching all cohort select options");
 
-        return cohortMapper.toSelectAllOptionResponse(cohorts);
+        try {
+            List<Cohort> cohorts = cohortRepository.findAllByStatusNot(CohortStatus.CLOSED);
+
+            if (cohorts.isEmpty()) {
+                log.info("[SELECT-ALL-OPTIONS] No cohorts found for select options");
+                throw new NotFoundException("Không tìm thấy nhóm nào để chọn");
+            }
+
+            log.debug("[SELECT-ALL-OPTIONS] Found {} cohorts for select options", cohorts.size());
+
+            List<CohortSelectAllOptionResponse> responses = cohortMapper.toSelectAllOptionResponse(cohorts);
+
+            log.info("[SELECT-ALL-OPTIONS] Successfully retrieved cohort select options, totalElements={}", responses.size());
+            return responses;
+
+        } catch (NotFoundException e) {
+            throw e;
+        } catch (Exception e) {
+            log.error("[SELECT-ALL-OPTIONS] Failed to fetch cohort select options, error={}", e.getMessage());
+            throw new RuntimeException("Không thể lấy danh sách tùy chọn niên khóa", e);
+        }
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public PaginationResponse<CohortFindByDegreeLevelResponse> findByDegreeLevel(DegreeLevel degreeLevel, int page, int pageSize) {
+        log.info("[FIND-BY-DEGREE-LEVEL] Finding cohorts by degree level, degreeLevel={}, page={}, pageSize={}",
+                degreeLevel, page, pageSize);
 
-} 
+        try {
+            List<ProgramVersion> programVersions = programVersionRepository.findProgramVersionByDegreeLevel(degreeLevel);
+
+            if (programVersions.isEmpty()) {
+                log.info("[FIND-BY-DEGREE-LEVEL] No program versions found for degree level, degreeLevel={}", degreeLevel);
+                return paginationService.paginate(Page.empty());
+            }
+
+            log.info("[FIND-BY-DEGREE-LEVEL] Found {} program versions, building criteria", programVersions.size());
+
+            List<String> programVersionIds = programVersions.stream()
+                    .map(ProgramVersion::getId)
+                    .toList();
+
+            Criteria criteria = Criteria.where("program_version_id").in(programVersionIds);
+            Query query = new Query(criteria);
+
+            long total = mongo.count(query, Cohort.class);
+            log.info("[FIND-BY-DEGREE-LEVEL] Total matching cohorts: {}", total);
+
+            Pageable pageable = paginationService.createPageable(page, pageSize);
+            query.with(pageable);
+
+            List<Cohort> cohorts = mongo.find(query, Cohort.class);
+
+            if (cohorts.isEmpty()) {
+                log.info("[FIND-BY-DEGREE-LEVEL] No cohorts found for degree level, degreeLevel={}", degreeLevel);
+                return paginationService.paginate(Page.empty());
+            }
+
+            log.info("[FIND-BY-DEGREE-LEVEL] Found {} cohorts, mapping to responses", cohorts.size());
+
+            Map<String, ProgramVersion> versionMap = programVersions.stream()
+                    .collect(Collectors.toMap(ProgramVersion::getId, Function.identity()));
+
+            List<CohortFindByDegreeLevelResponse> responses = cohorts.stream()
+                    .map(cohort -> {
+                        ProgramVersion version = versionMap.get(cohort.getProgramVersionId());
+                        CohortFindByDegreeLevelResponse response = cohortMapper.toCohortFindByDegreeLevelResponse(cohort);
+                        if (version != null) {
+                            response.setDegreeLevel(version.getDegreeLevel());
+                            response.setMasterTrack(version.getTrack());
+                        }
+                        return response;
+                    })
+                    .toList();
+
+            Page<CohortFindByDegreeLevelResponse> responsePage = new PageImpl<>(responses, pageable, total);
+            PaginationResponse<CohortFindByDegreeLevelResponse> result = paginationService.paginate(responsePage);
+
+            log.info("[FIND-BY-DEGREE-LEVEL] Successfully retrieved cohorts by degree level, degreeLevel={}, totalElements={}, totalPages={}, currentPage={}",
+                    degreeLevel, result.getTotalElements(), result.getTotalPages(), result.getCurrentPage());
+            return result;
+
+        } catch (Exception e) {
+            log.error("[FIND-BY-DEGREE-LEVEL] Failed to retrieve cohorts by degree level, degreeLevel={}, error={}",
+                    degreeLevel, e.getMessage());
+            throw new RuntimeException("Không thể lấy danh sách niên khóa theo bậc học", e);
+        }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public CohortStageTimingsResponse getStageTimings(String cohortId) {
+        log.info("[GET-STAGE-TIMINGS] Getting stage timings for cohort, cohortId={}", cohortId);
+
+        try {
+            Cohort cohort = cohortRepository.findById(cohortId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Cohort", "id", cohortId));
+
+            log.debug("[GET-STAGE-TIMINGS] Found cohort, name={}", cohort.getName());
+
+            CohortStageTimingsResponse response = new CohortStageTimingsResponse();
+            response.setCohortId(cohort.getId());
+            response.setCohortName(cohort.getName());
+
+            if (cohort.getStageTimings() != null) {
+                LinkedHashMap<String, StageTimingResponse> stageTimingResponses = new LinkedHashMap<>();
+
+                cohort.getStageTimings().entrySet().stream()
+                        .sorted(Map.Entry.comparingByKey())
+                        .forEach(entry -> {
+                            StageTiming stageTiming = entry.getValue();
+                            StageTimingResponse stageTimingResponse = new StageTimingResponse();
+                            stageTimingResponse.setLabel(stageTiming.getLabel());
+                            stageTimingResponse.setStartDate(stageTiming.getStartDate());
+                            stageTimingResponse.setEndDate(stageTiming.getEndDate());
+                            stageTimingResponse.setStatus(stageTiming.getStatus());
+                            stageTimingResponse.setNote(stageTiming.getNote());
+
+                            stageTimingResponses.put(entry.getKey(), stageTimingResponse);
+                        });
+
+                response.setStageTimings(stageTimingResponses);
+            }
+
+            log.info("[GET-STAGE-TIMINGS] Successfully retrieved stage timings for cohort, cohortId={}, stageCount={}",
+                    cohortId, response.getStageTimings() != null ? response.getStageTimings().size() : 0);
+            return response;
+
+        } catch (ResourceNotFoundException e) {
+            throw e;
+        } catch (Exception e) {
+            log.error("[GET-STAGE-TIMINGS] Failed to get stage timings for cohort, cohortId={}, error={}",
+                    cohortId, e.getMessage());
+            throw new RuntimeException("Không thể lấy thông tin thời gian các giai đoạn", e);
+        }
+    }
+}
