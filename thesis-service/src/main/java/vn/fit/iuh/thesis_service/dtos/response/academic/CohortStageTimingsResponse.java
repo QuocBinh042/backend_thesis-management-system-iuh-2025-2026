@@ -22,5 +22,5 @@ import java.util.Map;
 public class CohortStageTimingsResponse {
     private String cohortId;
     private String cohortName;
-    private LinkedHashMap<String, StageTimingResponse> stageTimings;
+    private Map<String, StageTimingResponse> stageTimings = new LinkedHashMap<>();
 }
