@@ -23,6 +23,5 @@ public class StageTimingResponse {
     private String label;
     private LocalDate startDate;
     private LocalDate endDate;
-    private MilestoneStatus status;
     private String note;
 }
