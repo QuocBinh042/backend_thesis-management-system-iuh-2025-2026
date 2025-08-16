@@ -9,6 +9,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 import vn.fit.iuh.thesis_service.constants.enums.CohortStatus;
 import vn.fit.iuh.thesis_service.domain.Auditable;
 
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
@@ -51,6 +52,6 @@ public class Cohort extends Auditable {
 
     @Valid
     @Field(name = "stage_timings")
-    private Map<String, StageTiming> stageTimings;
+    private Map<String, StageTiming> stageTimings = new LinkedHashMap<>();
 
 }

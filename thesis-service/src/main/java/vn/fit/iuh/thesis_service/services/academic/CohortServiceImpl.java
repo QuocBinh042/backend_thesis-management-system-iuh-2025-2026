@@ -12,8 +12,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.fit.iuh.thesis_service.constants.enums.CohortStatus;
 import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
-import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
-import vn.fit.iuh.thesis_service.constants.enums.MilestoneStatus;
 import vn.fit.iuh.thesis_service.domain.academic.Cohort;
 import vn.fit.iuh.thesis_service.domain.academic.Program;
 import vn.fit.iuh.thesis_service.domain.academic.ProgramVersion;
@@ -123,7 +121,6 @@ public class CohortServiceImpl implements CohortService {
                         .label(meta.getLabel())
                         .startDate(null)
                         .endDate(null)
-                        .status(MilestoneStatus.NOT_STARTED)
                         .note(null)
                         .build());
             });
@@ -184,7 +181,6 @@ public class CohortServiceImpl implements CohortService {
                     stageTimingResponse.setLabel(stageTiming.getLabel());
                     stageTimingResponse.setStartDate(stageTiming.getStartDate());
                     stageTimingResponse.setEndDate(stageTiming.getEndDate());
-                    stageTimingResponse.setStatus(stageTiming.getStatus());
                     stageTimingResponse.setNote(stageTiming.getNote());
                     
                     stageTimingResponses.put(entry.getKey(), stageTimingResponse);
@@ -569,19 +565,16 @@ public class CohortServiceImpl implements CohortService {
             if (cohort.getStageTimings() != null) {
                 LinkedHashMap<String, StageTimingResponse> stageTimingResponses = new LinkedHashMap<>();
 
-                cohort.getStageTimings().entrySet().stream()
-                        .sorted(Map.Entry.comparingByKey())
-                        .forEach(entry -> {
-                            StageTiming stageTiming = entry.getValue();
-                            StageTimingResponse stageTimingResponse = new StageTimingResponse();
-                            stageTimingResponse.setLabel(stageTiming.getLabel());
-                            stageTimingResponse.setStartDate(stageTiming.getStartDate());
-                            stageTimingResponse.setEndDate(stageTiming.getEndDate());
-                            stageTimingResponse.setStatus(stageTiming.getStatus());
-                            stageTimingResponse.setNote(stageTiming.getNote());
+                for (Map.Entry<String, StageTiming> entry : cohort.getStageTimings().entrySet()) {
+                    StageTiming stageTiming = entry.getValue();
+                    StageTimingResponse stageTimingResponse = new StageTimingResponse();
+                    stageTimingResponse.setLabel(stageTiming.getLabel());
+                    stageTimingResponse.setStartDate(stageTiming.getStartDate());
+                    stageTimingResponse.setEndDate(stageTiming.getEndDate());
+                    stageTimingResponse.setNote(stageTiming.getNote());
 
-                            stageTimingResponses.put(entry.getKey(), stageTimingResponse);
-                        });
+                    stageTimingResponses.put(entry.getKey(), stageTimingResponse);
+                }
 
                 response.setStageTimings(stageTimingResponses);
             }
