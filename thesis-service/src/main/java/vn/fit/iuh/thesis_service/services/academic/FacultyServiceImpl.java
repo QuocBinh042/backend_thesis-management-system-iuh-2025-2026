@@ -18,11 +18,9 @@ import vn.fit.iuh.thesis_service.exceptions.ValidationException;
 import vn.fit.iuh.thesis_service.mappers.academic.FacultyMapper;
 import vn.fit.iuh.thesis_service.repositories.academic.FacultyRepository;
 import vn.fit.iuh.thesis_service.services.PaginationService;
+import vn.fit.iuh.thesis_service.utils.UserContextUtil;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * @author IUH Software Development Team
@@ -40,6 +38,8 @@ import java.util.Map;
 public class FacultyServiceImpl implements FacultyService {
     private final FacultyRepository facultyRepository;
     private final FacultyMapper facultyMapper;
+    private final UserContextUtil userContextUtil;
+
     private final PaginationService paginationService;
 
     @Override
@@ -134,10 +134,23 @@ public class FacultyServiceImpl implements FacultyService {
     @Override
     public List<FacultySelectOptionsResponse> findSelectOptions() {
         log.info("Finding faculty select options");
-        List<Faculty> faculties = facultyRepository.findAll();
-        if (faculties.isEmpty()) {
-            throw new ResourceNotFoundException("Faculty", "select options", "No faculties found");
+
+        String effectiveFacultyId = userContextUtil.getCurrentUserFacultyId();
+
+        log.info("effectiveFacultyId: {}",effectiveFacultyId);
+
+        if (!effectiveFacultyId.isEmpty()) {
+            return Collections.emptyList();
         }
+
+        List<Faculty> faculties = facultyRepository.findAll();
+
+        if (faculties.isEmpty()) {
+            log.warn("No faculties found in database");
+            return Collections.emptyList();
+        }
+
+        log.info("Found {} faculties for select options", faculties.size());
         return facultyMapper.toSelectOptionsResponse(faculties);
     }
 
