@@ -32,5 +32,5 @@ public class ClassGroupRequest {
     private String majorId;
 
     @NotNull(message = "Active status is required")
-    private Boolean isActive;
+    private Boolean active;
 } 

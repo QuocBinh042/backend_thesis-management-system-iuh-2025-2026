@@ -1,8 +1,13 @@
 package vn.fit.iuh.thesis_service.services.evaluation;
 
+import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
+import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
 import vn.fit.iuh.thesis_service.dtos.request.evaluation.EvaluationCriteriaRequest;
+import vn.fit.iuh.thesis_service.dtos.request.evaluation.EvaluationCriteriaSearchRequest;
 import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.evaluation.EvaluationCriteriaResponse;
+
+import java.util.List;
 
 /**
  * @author IUH Software Development Team
@@ -24,4 +29,8 @@ public interface EvaluationCriteriaService {
     EvaluationCriteriaResponse findById(String id);
 
     PaginationResponse<EvaluationCriteriaResponse> findAll(int page, int pageSize);
+    
+    List<EvaluationCriteriaResponse> findByDegreeLevel(DegreeLevel degreeLevel);
+
+    List<EvaluationCriteriaResponse> search(EvaluationCriteriaSearchRequest searchRequest);
 }

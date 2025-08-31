@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 import vn.fit.iuh.thesis_service.constants.enums.CommitteeType;
 import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
 import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
-import vn.fit.iuh.thesis_service.domain.evaluation.CriteriaTemplateItem;
+import vn.fit.iuh.thesis_service.domain.evaluation.CriteriaItem;
 
 import java.util.List;
 /**
@@ -25,25 +25,15 @@ import java.util.List;
 @AllArgsConstructor
 public class EvaluationCriteriaRequest {
 
-    @NotBlank(message = "Name is required")
     private String name;
 
-    @NotBlank(message = "Faculty ID is required")
-    private String facultyId;
+    private CommitteeType type;
 
-    @NotNull(message = "Degree level is required")
     private DegreeLevel degreeLevel;
 
     private MasterTrack track;
 
-    @NotNull(message = "Committee type is required")
-    private CommitteeType committeeType;
-
-    private Boolean defaultCriteria = false;
-
     private Boolean active = true;
 
-    private List<CriteriaTemplateItem> criteriaList;
-
-    private Double total;
+    private List<CriteriaItem> criteriaList;
 }
