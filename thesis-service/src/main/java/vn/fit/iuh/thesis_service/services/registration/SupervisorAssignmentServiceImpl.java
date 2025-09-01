@@ -70,7 +70,6 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
                 supervisorAssignmentRepository.findByStudentIdAndSupervisorId(
                         request.getStudentId(), request.getSupervisorId());
 
-        // Check if there's any active assignment
         boolean hasActiveAssignment = existingAssignments.stream()
                 .anyMatch(assignment -> ACTIVE_STATUSES.contains(assignment.getStatus()));
 

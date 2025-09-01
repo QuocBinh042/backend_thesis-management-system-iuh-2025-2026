@@ -245,7 +245,13 @@ public class MajorServiceImpl implements MajorService {
 
     @Override
     public List<MajorSelectOptionsResponse> findSelectOptions() {
-        List<Major> majors = majorRepository.findAll();
+        String effectiveFacultyId = userContextUtil.getCurrentUserFacultyId();
+        List<Major> majors;
+        if (effectiveFacultyId == null || effectiveFacultyId.isEmpty()) {
+            majors = majorRepository.findAll();
+        }
+        else
+            majors = majorRepository.findByFacultyId(effectiveFacultyId);
         List<MajorSelectOptionsResponse> items = majors.stream()
                 .map(majorMapper::toSelectOptionsResponse)
                 .collect(Collectors.toList());

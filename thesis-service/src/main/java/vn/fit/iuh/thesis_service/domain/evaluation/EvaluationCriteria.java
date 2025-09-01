@@ -32,27 +32,23 @@ public class EvaluationCriteria extends Auditable {
 
     private String name;
 
-    @Field(name = "faculty_id")
-    private String facultyId;
+    private CommitteeType type;
 
     @Field(name = "degree_level")
     private DegreeLevel degreeLevel;
 
     private MasterTrack track;
 
-    @Field(name = "committee_type")
-    private CommitteeType committeeType;
+    @Field(name = "major_id")
+    private String majorId;
 
-    @Field(name = "default_criteria")
-    @Builder.Default
-    private Boolean defaultCriteria = false;
+    private String version;
 
     @Builder.Default
     private Boolean active = true;
 
     @Field(name = "criteria_list")
     @Builder.Default
-    private List<CriteriaTemplateItem> criteriaList = new ArrayList<>();
+    private List<CriteriaItem> criteriaList = new ArrayList<>();
 
-    private Double total;
 }
