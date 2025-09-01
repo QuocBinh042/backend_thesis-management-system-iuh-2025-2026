@@ -33,7 +33,10 @@ public class EvaluationCriteriaRequest {
 
     private MasterTrack track;
 
-    private Boolean active = true;
+    private Boolean active;
+
+    private String version;
 
     private List<CriteriaItem> criteriaList;
+
 }

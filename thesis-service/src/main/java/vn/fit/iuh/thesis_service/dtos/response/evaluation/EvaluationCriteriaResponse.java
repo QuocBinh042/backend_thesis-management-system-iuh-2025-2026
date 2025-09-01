@@ -32,5 +32,6 @@ public class EvaluationCriteriaResponse extends Auditable {
     private MasterTrack track;
     private String majorId;
     private Boolean active;
+    private String version;
     private List<CriteriaItem> criteriaList;
 }

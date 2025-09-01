@@ -42,6 +42,8 @@ public class EvaluationCriteria extends Auditable {
     @Field(name = "major_id")
     private String majorId;
 
+    private String version;
+
     @Builder.Default
     private Boolean active = true;
 

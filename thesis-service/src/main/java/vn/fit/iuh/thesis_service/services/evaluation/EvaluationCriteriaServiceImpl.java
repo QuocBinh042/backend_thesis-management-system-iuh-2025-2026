@@ -141,14 +141,12 @@ public class EvaluationCriteriaServiceImpl implements EvaluationCriteriaService 
 
         List<EvaluationCriteria> results = evaluationCriteriaRepository.findAll().stream()
                 .filter(criteria -> {
-                    // Filter by degree level
-                    if (searchRequest.getDegreeLevel() != null && 
+                    if (searchRequest.getDegreeLevel() != null &&
                         !searchRequest.getDegreeLevel().equals(criteria.getDegreeLevel())) {
                         return false;
                     }
                     
-                    // Filter by track
-                    if (searchRequest.getTrack() != null && 
+                    if (searchRequest.getTrack() != null &&
                         !searchRequest.getTrack().equals(criteria.getTrack())) {
                         return false;
                     }
@@ -158,19 +156,18 @@ public class EvaluationCriteriaServiceImpl implements EvaluationCriteriaService 
                         return false;
                     }
                     
-                    // Filter by major ID
-                    if (searchRequest.getMajorId() != null && !searchRequest.getMajorId().isBlank() && 
+                    if (searchRequest.getMajorId() != null && !searchRequest.getMajorId().isBlank() &&
                         !searchRequest.getMajorId().equals(criteria.getMajorId())) {
                         return false;
                     }
                     
-                    // Filter by active status
-                    if (searchRequest.getActive() != null && 
+                    if (searchRequest.getActive() != null &&
                         !searchRequest.getActive().equals(criteria.getActive())) {
                         return false;
                     }
-                    
-                    return true;
+
+                    return searchRequest.getVersion() == null ||
+                            searchRequest.getVersion().equals(criteria.getVersion());
                 })
                 .toList();
 

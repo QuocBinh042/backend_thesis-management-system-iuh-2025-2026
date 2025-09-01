@@ -30,4 +30,7 @@ public class EvaluationCriteriaSearchRequest {
     private String majorId;
     
     private Boolean active;
+
+    private String version;
+
 }
