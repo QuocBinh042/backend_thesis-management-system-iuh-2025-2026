@@ -30,7 +30,13 @@ public class RoleHandle {
                 .collectList()
                 .flatMap(roleService::handleAssignableRoles)
                 .flatMap(result -> ServerResponse.ok().bodyValue(result));
+    }
 
+    public Mono<ServerResponse> finById(ServerRequest request) {
+        String roleId = request.pathVariable("id");
+        return roleService.findById(roleId)
+                .flatMap(role -> ServerResponse.ok().bodyValue(role))
+                .switchIfEmpty(ServerResponse.notFound().build());
     }
 
 }

@@ -30,14 +30,13 @@ public class HomeController {
     private final ReactiveRedisTemplate<String, String> reactiveRedisTemplate;
 
 
-    @GetMapping("/hello")
+    
+
+   @GetMapping("/hello")
     public Mono<String> home() {
-        return reactiveRedisTemplate.opsForValue()
-                .set("hello", "world")
-                .doOnSuccess(ok -> System.out.println("Đã ghi hello=world vào Redis"))
-                .then(reactiveRedisTemplate.opsForValue().get("hello"))
-                .doOnNext(value -> System.out.println("Giá trị đọc được từ Redis: " + value));
+        return Mono.just("hello world");
     }
+
 
     @GetMapping("/hello-redis")
     public Mono<String> helloRedis() {

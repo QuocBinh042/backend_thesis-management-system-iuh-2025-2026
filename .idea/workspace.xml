@@ -1,0 +1,413 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="2428407e-c4c5-4154-a94d-321f87273d65" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/domain/response/ResRoleByIdDTO.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/configurations/RouteConfiguration.java" beforeDir="false" afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/configurations/RouteConfiguration.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/handlers/RoleHandle.java" beforeDir="false" afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/handlers/RoleHandle.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/mappers/RoleMapper.java" beforeDir="false" afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/mappers/RoleMapper.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/mappers/UserMapper.java" beforeDir="false" afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/mappers/UserMapper.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/services/RoleService.java" beforeDir="false" afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/services/RoleService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/services/impl/RoleServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/services/impl/RoleServiceImpl.java" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="CompilerWorkspaceConfiguration">
+    <option name="MAKE_PROJECT_ON_SAVE" value="true" />
+  </component>
+  <component name="ExternalProjectsData">
+    <projectState path="$PROJECT_DIR$">
+      <ProjectState />
+    </projectState>
+  </component>
+  <component name="ExternalProjectsManager">
+    <system id="GRADLE">
+      <state>
+        <task path="$PROJECT_DIR$/common-library">
+          <activation />
+        </task>
+        <projects_view>
+          <tree_state>
+            <expand>
+              <path>
+                <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
+                <item name="01-backend-eureka" type="f1a62948:ProjectNode" />
+              </path>
+              <path>
+                <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
+                <item name="01-backend-eureka" type="f1a62948:ProjectNode" />
+                <item name="common-library" type="2d1252cf:ModuleNode" />
+              </path>
+              <path>
+                <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
+                <item name="01-backend-eureka" type="f1a62948:ProjectNode" />
+                <item name="common-library" type="2d1252cf:ModuleNode" />
+                <item name="Tasks" type="e4a08cd1:TasksNode" />
+              </path>
+              <path>
+                <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
+                <item name="01-backend-eureka" type="f1a62948:ProjectNode" />
+                <item name="common-library" type="2d1252cf:ModuleNode" />
+                <item name="Tasks" type="e4a08cd1:TasksNode" />
+                <item name="build" type="c8890929:TasksNode$1" />
+              </path>
+            </expand>
+            <select />
+          </tree_state>
+        </projects_view>
+      </state>
+    </system>
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="Dockerfile" />
+        <option value="Enum" />
+        <option value="Interface" />
+        <option value="Exception" />
+        <option value="Class" />
+      </list>
+    </option>
+  </component>
+  <component name="FormatOnSaveOptions">
+    <option name="myRunOnSave" value="true" />
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_BRANCH_BY_REPOSITORY">
+      <map>
+        <entry key="$PROJECT_DIR$" value="staging" />
+      </map>
+    </option>
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="JRebelWorkspace">
+    <option name="jrebelEnabledAutocompile" value="true" />
+  </component>
+  <component name="KubernetesApiPersistence">{}</component>
+  <component name="KubernetesApiProvider">{
+  &quot;isMigrated&quot;: true
+}</component>
+  <component name="ProjectColorInfo">{
+  &quot;customColor&quot;: &quot;&quot;,
+  &quot;associatedIndex&quot;: 5
+}</component>
+  <component name="ProjectId" id="2yuG45KZTOPsLujUJz8654uJDBB" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+    <option name="sortByType" value="true" />
+    <option name="sortKey" value="BY_TYPE" />
+  </component>
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;Docker.default/compose.yaml: Compose Deployment.executor&quot;: &quot;Run&quot;,
+    &quot;Docker.staging/compose.infrastructure.yaml.cache: Compose Deployment.executor&quot;: &quot;Run&quot;,
+    &quot;Docker.staging/compose.infrastructure.yaml: Compose Deployment.executor&quot;: &quot;Run&quot;,
+    &quot;Docker.staging/compose.staging.yaml.ms-api-gateway: Compose Deployment.executor&quot;: &quot;Run&quot;,
+    &quot;Docker.staging/compose.staging.yaml.ms-identity-service: Compose Deployment.executor&quot;: &quot;Run&quot;,
+    &quot;Docker.staging/compose.staging.yaml.ms-service-registry: Compose Deployment.executor&quot;: &quot;Run&quot;,
+    &quot;Docker.staging/compose.staging.yaml.ms-thesis-service: Compose Deployment.executor&quot;: &quot;Run&quot;,
+    &quot;Docker.staging/compose.staging.yaml: Compose Deployment.executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.01-backend-eureka:common-library [:common-library:Main.main()].executor&quot;: &quot;JRebel Executor&quot;,
+    &quot;Gradle.01-backend-eureka:common-library [bootRun].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.01-backend-eureka:common-library [buildDependents].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.01-backend-eureka:common-library [buildNeeded].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.01-backend-eureka:common-library [build].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.01-backend-eureka:common-library [classes].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.01-backend-eureka:common-library [clean].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.01-backend-eureka:common-library [wrapper].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.Build 01-backend-eureka.executor&quot;: &quot;Run&quot;,
+    &quot;RequestMappingsPanelOrder0&quot;: &quot;0&quot;,
+    &quot;RequestMappingsPanelOrder1&quot;: &quot;1&quot;,
+    &quot;RequestMappingsPanelWidth0&quot;: &quot;75&quot;,
+    &quot;RequestMappingsPanelWidth1&quot;: &quot;75&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;Spring Boot.ApiGatewayApplication.executor&quot;: &quot;JRebel Executor&quot;,
+    &quot;Spring Boot.FileServiceApplication.executor&quot;: &quot;JRebel Executor&quot;,
+    &quot;Spring Boot.IdentityServiceApplication.executor&quot;: &quot;JRebel Executor&quot;,
+    &quot;Spring Boot.ServiceRegistryApplication.executor&quot;: &quot;JRebel Executor&quot;,
+    &quot;Spring Boot.ThesisApplication.executor&quot;: &quot;JRebel Executor&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;dev&quot;,
+    &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
+    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;E:/demo/01_ecommerce_backend&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;project.structure.last.edited&quot;: &quot;Project&quot;,
+    &quot;project.structure.proportion&quot;: &quot;0.17&quot;,
+    &quot;project.structure.side.proportion&quot;: &quot;0.0&quot;,
+    &quot;run.configurations.included.in.services&quot;: &quot;true&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;project.propCompiler&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  }
+}</component>
+  <component name="RebelAgentSelection">
+    <selection>jr</selection>
+  </component>
+  <component name="RecentsManager">
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="E:\thesis-management-system-iuh-2025-2026\01-backend-eureka\identity-service\src\main\resources" />
+      <recent name="E:\thesis-management-system-iuh-2025-2026\01-backend-eureka\thesis-service\src\main\java\vn\fit\iuh\thesis_service\configurations\env" />
+      <recent name="E:\thesis-management-system-iuh-2025-2026\01-backend-eureka\file-service\src\main\java\vn\iuh\fit\file\configurations\env" />
+      <recent name="E:\thesis-management-system-iuh-2025-2026\01-backend-eureka\identity-service\src\main\java\vn\iuh\fit\identity\configurations\env" />
+      <recent name="E:\thesis-management-system-iuh-2025-2026\01-backend-eureka\notification-service\src\main\java\vn\iuh\fit\notification_service\configurations\env" />
+    </key>
+    <key name="MoveFile.RECENT_KEYS">
+      <recent name="E:\thesis-management-system-iuh-2025-2026\01-backend-eureka\api-gateway\docker" />
+    </key>
+    <key name="CopyClassDialog.RECENTS_KEY">
+      <recent name="vn.iuh.fit.api_gateway.configurations" />
+      <recent name="vn.iuh.fit.service_registry.config" />
+    </key>
+  </component>
+  <component name="RunAnythingCache">
+    <option name="myCommands">
+      <command value="gradle wrapper" />
+    </option>
+  </component>
+  <component name="RunDashboard">
+    <option name="configurationTypes">
+      <set>
+        <option value="SpringBootApplicationConfigurationType" />
+      </set>
+    </option>
+  </component>
+  <component name="RunManager" selected="Gradle.01-backend-eureka:common-library [classes]">
+    <configuration name="01-backend-eureka:common-library [classes]" type="GradleRunConfiguration" factoryName="Gradle" temporary="true">
+      <ExternalSystemSettings>
+        <option name="executionName" />
+        <option name="externalProjectPath" value="$PROJECT_DIR$/common-library" />
+        <option name="externalSystemIdString" value="GRADLE" />
+        <option name="scriptParameters" />
+        <option name="taskDescriptions">
+          <list />
+        </option>
+        <option name="taskNames">
+          <list>
+            <option value="classes" />
+          </list>
+        </option>
+        <option name="vmOptions" />
+      </ExternalSystemSettings>
+      <ExternalSystemDebugServerProcess>true</ExternalSystemDebugServerProcess>
+      <ExternalSystemReattachDebugProcess>true</ExternalSystemReattachDebugProcess>
+      <DebugAllEnabled>false</DebugAllEnabled>
+      <RunAsTest>false</RunAsTest>
+      <method v="2" />
+    </configuration>
+    <configuration name="01-backend-eureka:common-library [clean]" type="GradleRunConfiguration" factoryName="Gradle" temporary="true">
+      <ExternalSystemSettings>
+        <option name="executionName" />
+        <option name="externalProjectPath" value="$PROJECT_DIR$/common-library" />
+        <option name="externalSystemIdString" value="GRADLE" />
+        <option name="scriptParameters" />
+        <option name="taskDescriptions">
+          <list />
+        </option>
+        <option name="taskNames">
+          <list>
+            <option value="clean" />
+          </list>
+        </option>
+        <option name="vmOptions" />
+      </ExternalSystemSettings>
+      <ExternalSystemDebugServerProcess>true</ExternalSystemDebugServerProcess>
+      <ExternalSystemReattachDebugProcess>true</ExternalSystemReattachDebugProcess>
+      <DebugAllEnabled>false</DebugAllEnabled>
+      <RunAsTest>false</RunAsTest>
+      <method v="2" />
+    </configuration>
+    <configuration name="ApiGatewayApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
+      <option name="ACTIVE_PROFILES" value="dev" />
+      <option name="envFilePaths">
+        <option value="$PROJECT_DIR$/docker-compose/default/.env" />
+      </option>
+      <option name="FRAME_DEACTIVATION_UPDATE_POLICY" value="UpdateClassesAndResources" />
+      <module name="01-backend-eureka.api-gateway.main" />
+      <selectedOptions>
+        <option name="environmentVariables" />
+      </selectedOptions>
+      <option name="SPRING_BOOT_MAIN_CLASS" value="vn.iuh.fit.api_gateway.ApiGatewayApplication" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="FileServiceApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
+      <option name="FRAME_DEACTIVATION_UPDATE_POLICY" value="UpdateClassesAndResources" />
+      <module name="01-backend-eureka.file-service.main" />
+      <option name="SPRING_BOOT_MAIN_CLASS" value="vn.iuh.fit.file.FileServiceApplication" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="IdentityServiceApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
+      <option name="ACTIVE_PROFILES" value="dev" />
+      <option name="envFilePaths">
+        <option value="$PROJECT_DIR$/docker-compose/default/.env" />
+      </option>
+      <option name="FRAME_DEACTIVATION_UPDATE_POLICY" value="UpdateClassesAndResources" />
+      <module name="01-backend-eureka.identity-service.main" />
+      <selectedOptions>
+        <option name="environmentVariables" />
+      </selectedOptions>
+      <option name="SPRING_BOOT_MAIN_CLASS" value="vn.iuh.fit.identity.IdentityServiceApplication" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="NotificationApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
+      <module name="01-backend-eureka.notification-service.main" />
+      <option name="SPRING_BOOT_MAIN_CLASS" value="vn.iuh.fit.notification_service.NotificationApplication" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="ServiceRegistryApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
+      <option name="ACTIVE_PROFILES" value="dev" />
+      <module name="01-backend-eureka.service-registry.main" />
+      <option name="SPRING_BOOT_MAIN_CLASS" value="vn.iuh.fit.service_registry.ServiceRegistryApplication" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="ThesisApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
+      <option name="ACTIVE_PROFILES" value="dev" />
+      <option name="envFilePaths">
+        <option value="$PROJECT_DIR$/docker-compose/default/.env" />
+      </option>
+      <option name="FRAME_DEACTIVATION_UPDATE_POLICY" value="UpdateClassesAndResources" />
+      <module name="01-backend-eureka.thesis-service.main" />
+      <selectedOptions>
+        <option name="environmentVariables" />
+      </selectedOptions>
+      <option name="SPRING_BOOT_MAIN_CLASS" value="vn.fit.iuh.thesis_service.ThesisApplication" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration default="true" type="docker-deploy" factoryName="docker-compose.yml" temporary="true">
+      <deployment type="docker-compose.yml">
+        <settings />
+      </deployment>
+      <method v="2" />
+    </configuration>
+    <configuration name="default/compose.yaml: Compose Deployment" type="docker-deploy" factoryName="docker-compose.yml" temporary="true" server-name="Docker">
+      <deployment type="docker-compose.yml">
+        <settings>
+          <option name="sourceFilePath" value="docker-compose/default/compose.yaml" />
+        </settings>
+      </deployment>
+      <method v="2" />
+    </configuration>
+    <configuration name="staging/compose.staging.yaml: Compose Deployment" type="docker-deploy" factoryName="docker-compose.yml" temporary="true" server-name="Docker">
+      <deployment type="docker-compose.yml">
+        <settings>
+          <option name="sourceFilePath" value="docker-compose/staging/compose.staging.yaml" />
+        </settings>
+      </deployment>
+      <method v="2" />
+    </configuration>
+    <configuration name="staging/compose.staging.yaml.ms-thesis-service: Compose Deployment" type="docker-deploy" factoryName="docker-compose.yml" temporary="true" server-name="Docker">
+      <deployment type="docker-compose.yml">
+        <settings>
+          <option name="services">
+            <list>
+              <option value="ms-thesis-service" />
+            </list>
+          </option>
+          <option name="sourceFilePath" value="docker-compose/staging/compose.staging.yaml" />
+        </settings>
+      </deployment>
+      <method v="2" />
+    </configuration>
+    <list>
+      <item itemvalue="Docker.default/compose.yaml: Compose Deployment" />
+      <item itemvalue="Docker.staging/compose.staging.yaml.ms-thesis-service: Compose Deployment" />
+      <item itemvalue="Docker.staging/compose.staging.yaml: Compose Deployment" />
+      <item itemvalue="Gradle.01-backend-eureka:common-library [classes]" />
+      <item itemvalue="Gradle.01-backend-eureka:common-library [clean]" />
+      <item itemvalue="Spring Boot.ApiGatewayApplication" />
+      <item itemvalue="Spring Boot.FileServiceApplication" />
+      <item itemvalue="Spring Boot.IdentityServiceApplication" />
+      <item itemvalue="Spring Boot.NotificationApplication" />
+      <item itemvalue="Spring Boot.ServiceRegistryApplication" />
+      <item itemvalue="Spring Boot.ThesisApplication" />
+    </list>
+    <recent_temporary>
+      <list>
+        <item itemvalue="Gradle.01-backend-eureka:common-library [classes]" />
+        <item itemvalue="Gradle.01-backend-eureka:common-library [clean]" />
+        <item itemvalue="Docker.default/compose.yaml: Compose Deployment" />
+        <item itemvalue="Docker.staging/compose.staging.yaml.ms-thesis-service: Compose Deployment" />
+        <item itemvalue="Docker.staging/compose.staging.yaml: Compose Deployment" />
+      </list>
+    </recent_temporary>
+  </component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-jdk-9823dce3aa75-a94e463ab2e7-intellij.indexing.shared.core-IU-243.26053.27" />
+        <option value="bundled-js-predefined-d6986cc7102b-1632447f56bf-JavaScript-IU-243.26053.27" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="2428407e-c4c5-4154-a94d-321f87273d65" name="Changes" comment="" />
+      <created>1750676852432</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1750676852432</updated>
+      <workItem from="1750676854145" duration="12844000" />
+      <workItem from="1750750438212" duration="7917000" />
+      <workItem from="1750779162388" duration="5149000" />
+      <workItem from="1750836966331" duration="8306000" />
+      <workItem from="1750927141142" duration="1215000" />
+      <workItem from="1751011527044" duration="30717000" />
+      <workItem from="1751104898047" duration="7486000" />
+      <workItem from="1751180440010" duration="2071000" />
+      <workItem from="1751270840482" duration="12631000" />
+      <workItem from="1751359440632" duration="16792000" />
+      <workItem from="1751396442609" duration="12086000" />
+      <workItem from="1751446172647" duration="4406000" />
+      <workItem from="1751534437336" duration="25006000" />
+      <workItem from="1751613374108" duration="24208000" />
+      <workItem from="1751706840133" duration="16283000" />
+      <workItem from="1751791978055" duration="12046000" />
+      <workItem from="1751873946771" duration="25263000" />
+      <workItem from="1751954096521" duration="24237000" />
+      <workItem from="1752044204031" duration="6932000" />
+      <workItem from="1752396554260" duration="4908000" />
+      <workItem from="1752936603893" duration="916000" />
+      <workItem from="1752996700279" duration="687000" />
+      <workItem from="1753260262843" duration="35000" />
+      <workItem from="1755268597008" duration="2423000" />
+      <workItem from="1755359496569" duration="2180000" />
+      <workItem from="1755419237544" duration="768000" />
+      <workItem from="1755505392062" duration="3825000" />
+      <workItem from="1756025686617" duration="4344000" />
+      <workItem from="1756140627661" duration="38000" />
+      <workItem from="1756426365577" duration="4696000" />
+      <workItem from="1756956763906" duration="1013000" />
+    </task>
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+  <component name="XSLT-Support.FileAssociations.UIState">
+    <expand />
+    <select />
+  </component>
+</project>

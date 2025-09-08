@@ -66,6 +66,7 @@ public class RouteConfiguration {
                 path("/api/v1/roles"),
                 RouterFunctions
                         .route(POST("/assignable"), roleHandle::assignPermissions)
+                        .andRoute(GET("/{id}"), roleHandle::finById)
         );
     }
 

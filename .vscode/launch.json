@@ -1,0 +1,44 @@
+{
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Spring Boot-ServiceRegistryApplication<service-registry>",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "mainClass": "vn.iuh.fit.service_registry.ServiceRegistryApplication",
+      "projectName": "service-registry",
+      "args": "",
+      "envFile": "${workspaceFolder}/.env"
+    },
+    {
+      "type": "java",
+      "name": "Spring Boot-IdentityServiceApplication<identity-service>",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "mainClass": "vn.iuh.fit.identity.IdentityServiceApplication",
+      "projectName": "identity-service",
+      "args": "--spring.profiles.active=dev",
+      "envFile": "${workspaceFolder}/docker-compose/default/.env"
+    },
+    {
+      "type": "java",
+      "name": "Spring Boot-ApiGatewayApplication<api-gateway>",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "mainClass": "vn.iuh.fit.api_gateway.ApiGatewayApplication",
+      "projectName": "api-gateway",
+      "args": "--spring.profiles.active=dev",
+      "envFile": "${workspaceFolder}/docker-compose/default/.env"
+    },
+    {
+      "type": "java",
+      "name": "Spring Boot-ThesisApplication<thesis-service>",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "mainClass": "vn.fit.iuh.thesis_service.ThesisApplication",
+      "projectName": "thesis-service",
+      "args": "--spring.profiles.active=dev",
+      "envFile": "${workspaceFolder}/docker-compose/default/.env"
+    }
+  ]
+}
