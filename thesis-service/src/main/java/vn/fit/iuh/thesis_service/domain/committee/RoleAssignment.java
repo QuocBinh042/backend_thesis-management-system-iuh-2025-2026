@@ -1,4 +1,4 @@
-package vn.fit.iuh.thesis_service.domain.value;
+package vn.fit.iuh.thesis_service.domain.committee;
 
 import lombok.*;
 import org.springframework.data.mongodb.core.mapping.Field;

@@ -7,7 +7,7 @@ import org.springframework.data.mongodb.core.mapping.Field;
 import vn.fit.iuh.thesis_service.constants.enums.SessionResult;
 import vn.fit.iuh.thesis_service.domain.Auditable;
 import vn.fit.iuh.thesis_service.domain.committee.PresentationSchedule;
-import vn.fit.iuh.thesis_service.domain.value.RoleAssignment;
+import vn.fit.iuh.thesis_service.domain.committee.RoleAssignment;
 
 import java.util.ArrayList;
 import java.util.List;
