@@ -4,11 +4,13 @@ import lombok.*;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
+import vn.fit.iuh.thesis_service.constants.enums.CommitteeType;
 import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
-import vn.fit.iuh.thesis_service.constants.enums.StageKey;
+import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
 import vn.fit.iuh.thesis_service.domain.Auditable;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -20,25 +22,28 @@ import java.util.List;
  * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
  * @since 1.0
  */
-@Document(collection = "program_versions")
+@Document(collection = "committee_registration_periods")
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter
 @Setter
 @Builder
-public class RegistrationPeriod extends Auditable {
+public class CommitteeRegistrationPeriod extends Auditable {
     @Id
     private String id;
 
     private String name;
 
-    private StageKey type;
+    private CommitteeType type;
 
-    @Field(name = "cohort_ids")
-    private List<String> cohortIds;
+    @Field(name = "degree_level")
+    private DegreeLevel degreeLevel;
 
-    @Field(name = "faculty_id")
-    private String facultyId;
+    @Field(name = "track")
+    private MasterTrack  masterTrack;
+
+    @Field(name = "major_id")
+    private String majorId;
 
     @Field(name = "start_date")
     private Instant startDate;
@@ -46,5 +51,11 @@ public class RegistrationPeriod extends Auditable {
     @Field(name = "end_date")
     private Instant endDate;
 
-    private boolean enabled = true;
+    private String description;
+
+    private Boolean enabled = true;
+
+    @Field(name = "students")
+    private List<String> studentIds = new ArrayList<>();
+
 }
