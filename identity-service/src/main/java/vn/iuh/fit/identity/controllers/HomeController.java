@@ -34,7 +34,7 @@ public class HomeController {
 
    @GetMapping("/hello")
     public Mono<String> home() {
-        return Mono.just("hello world");
+        return Mono.just("hello world!");
     }
 
 
