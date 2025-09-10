@@ -8,6 +8,7 @@ import vn.iuh.fit.identity.domain.request.ReqCreateAccountDepartmentDTO;
 import vn.iuh.fit.identity.domain.request.ReqCreateUserDto;
 import vn.iuh.fit.identity.domain.request.ReqSaveInstructorsDTO;
 import vn.iuh.fit.identity.domain.request.ReqSaveStudentsDTO;
+import vn.iuh.fit.identity.domain.request.ReqUpdateUserDTO;
 import vn.iuh.fit.identity.domain.response.*;
 
 import java.util.List;
@@ -73,4 +74,10 @@ public interface UserService {
     Mono<ResStudentFindByIdDTO> getStudentById(String id);
 
     Mono<Boolean> incrementSupervisorStudentCount(String supervisorId, double addValue, boolean isDoctoral);
+
+    Flux<ResUserByIdDTO> getAllUsers(String sortBy, Sort.Direction direction);
+    
+    Mono<ResUserByIdDTO> updateUser(String userId, ReqUpdateUserDTO reqUpdateUserDTO);
+
+    Mono<User> removeRoleFromUser(String userId, String roleName);
 }

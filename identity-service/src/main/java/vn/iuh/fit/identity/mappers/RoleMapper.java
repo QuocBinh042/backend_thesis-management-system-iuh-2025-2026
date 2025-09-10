@@ -4,7 +4,9 @@ package vn.iuh.fit.identity.mappers;
 import org.mapstruct.Mapper;
 import org.springframework.stereotype.Component;
 import vn.iuh.fit.identity.domain.Role;
+import vn.iuh.fit.identity.domain.User;
 import vn.iuh.fit.identity.domain.response.ResGetAllPermissionAndRoleDTO;
+import vn.iuh.fit.identity.domain.response.ResRoleByIdDTO;
 
 /**
  * @author IUH Software Development Team
@@ -20,4 +22,5 @@ import vn.iuh.fit.identity.domain.response.ResGetAllPermissionAndRoleDTO;
 public interface RoleMapper {
     ResGetAllPermissionAndRoleDTO.RoleDTO toRoleDTO(Role role);
 
+    ResRoleByIdDTO toResRoleByIdDTO(Role role);
 }

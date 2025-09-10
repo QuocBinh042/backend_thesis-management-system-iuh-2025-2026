@@ -49,7 +49,6 @@ dependencies {
     implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310")
 
 
-
 //    if (project.findProject(":common-library") != null) {
     implementation(project(":common-library"))
 //    } else {

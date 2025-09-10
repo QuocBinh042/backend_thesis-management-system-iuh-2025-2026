@@ -17,8 +17,10 @@ import vn.iuh.fit.identity.configurations.RequestValidator;
 import vn.iuh.fit.identity.domain.User;
 import vn.iuh.fit.identity.domain.request.ReqCreateAccountDepartmentDTO;
 import vn.iuh.fit.identity.domain.request.ReqCreateUserDto;
+import vn.iuh.fit.identity.domain.request.ReqDeleteRoleByUserDTO;
 import vn.iuh.fit.identity.domain.request.ReqSaveInstructorsDTO;
 import vn.iuh.fit.identity.domain.request.ReqSaveStudentsDTO;
+import vn.iuh.fit.identity.domain.request.ReqUpdateUserDTO;
 import vn.iuh.fit.identity.domain.response.*;
 import vn.iuh.fit.identity.services.PaginationService;
 import vn.iuh.fit.identity.services.UserService;
@@ -220,4 +222,32 @@ public class UserHandler {
                 .flatMap(student -> ServerResponse.ok().bodyValue(student))
                 .switchIfEmpty(ServerResponse.status(HttpStatus.NOT_FOUND).build());
     }
+
+        public Mono<ServerResponse> getAllUsers(ServerRequest request) {
+                int page = Integer.parseInt(request.queryParam("page").orElse("1"));
+                int size = Integer.parseInt(request.queryParam("size").orElse("10"));
+                String sortBy = request.queryParam("sortBy").orElse("createdAt");
+                String dir = request.queryParam("dir").orElse("desc");
+                Sort.Direction direction = "asc".equalsIgnoreCase(dir) ? Sort.Direction.ASC : Sort.Direction.DESC;
+        
+                return userService.getAllUsers(sortBy, direction)
+                        .collectList()
+                        .map(list -> paginationService.paginate(list, page, size))
+                        .flatMap(res -> ServerResponse.ok().bodyValue(res));
+        }
+        public Mono<ServerResponse> updateUser(ServerRequest request) {
+                String userId = request.pathVariable("id");
+                return request.bodyToMono(ReqUpdateUserDTO.class)
+                        .flatMap(req -> userService.updateUser(userId, req))
+                        .flatMap(updatedUser -> ServerResponse.ok().bodyValue(updatedUser))
+                        .switchIfEmpty(ServerResponse.status(HttpStatus.NOT_FOUND).build());
+        }
+
+        public Mono<ServerResponse> deleteUser(ServerRequest request) {
+                String userId = request.pathVariable("id");
+                return request.bodyToMono(ReqDeleteRoleByUserDTO.class)
+                        .flatMap(req -> userService.removeRoleFromUser(userId, req.getRoleName()))
+                        .flatMap(updatedUser -> ServerResponse.ok().bodyValue(updatedUser))
+                        .switchIfEmpty(ServerResponse.status(HttpStatus.NOT_FOUND).build());
+        }
 }

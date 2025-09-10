@@ -7,6 +7,9 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.reactive.function.server.RouterFunction;
 import org.springframework.web.reactive.function.server.RouterFunctions;
 import org.springframework.web.reactive.function.server.ServerResponse;
+
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.PUT;
 import vn.iuh.fit.identity.handlers.AuthHandler;
 import vn.iuh.fit.identity.handlers.PermissionHanler;
 import vn.iuh.fit.identity.handlers.RoleHandle;
@@ -66,6 +69,7 @@ public class RouteConfiguration {
                 path("/api/v1/roles"),
                 RouterFunctions
                         .route(POST("/assignable"), roleHandle::assignPermissions)
+                        .andRoute(GET("/{id}"), roleHandle::finById)
         );
     }
 
@@ -77,6 +81,9 @@ public class RouteConfiguration {
                 path("/api/v1/user"),
                 RouterFunctions
                         .route(POST(""), userHandler::saveStudent)
+                        .andRoute(GET("/getAllUser"), userHandler::getAllUsers)
+                        .andRoute(DELETE("/deleteUser/{id}"), userHandler::deleteUser)
+                        .andRoute(PUT("/updateUser/{id}"), userHandler::updateUser)
                         .andRoute(POST("/saveStudents"), userHandler::saveStudents)
                         .andRoute(GET("/getAllStudent"), userHandler::getAllStudents)
                         .andRoute(GET("/filter"), userHandler::filterUsers)
