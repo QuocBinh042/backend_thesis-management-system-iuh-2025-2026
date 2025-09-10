@@ -5,6 +5,7 @@ import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
 import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
 import vn.fit.iuh.thesis_service.dtos.request.registration.CommitteeRegistrationPeriodCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteePeriodStudentResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistrationPeriodCreateResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistrationPeriodResponse;
 
@@ -33,5 +34,7 @@ public interface CommitteeRegistrationPeriodService {
     PaginationResponse<CommitteeRegistrationPeriodResponse> searchPeriods(
             int page, int pageSize, String sortBy, String sortDir,
             String majorId, DegreeLevel degreeLevel, CommitteeType type, MasterTrack masterTrack);
+
+    PaginationResponse<CommitteePeriodStudentResponse> getStudents(String periodId, int page, int pageSize, String search);
 
 }

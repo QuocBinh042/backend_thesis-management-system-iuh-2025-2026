@@ -29,7 +29,7 @@ import java.util.Map;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class ProgramVersionResponse extends Auditable {
+public class ProgramVersionResponse{
     private String id;
     private String programId;
     private String name;
@@ -43,4 +43,11 @@ public class ProgramVersionResponse extends Auditable {
     private SupervisorAssignmentRule supervisorAssignmentRule;
     private ReviewPolicy reviewPolicy;
     private Map<String, StageMeta> stageMeta;
+
+    private Instant createdAt;
+    private String updatedBy;
+    private String createdBy;
+
+    private Instant updatedAt;
+
 } 
