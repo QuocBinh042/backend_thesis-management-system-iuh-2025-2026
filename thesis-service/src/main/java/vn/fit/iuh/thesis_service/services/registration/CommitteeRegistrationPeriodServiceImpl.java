@@ -2,6 +2,7 @@ package vn.fit.iuh.thesis_service.services.registration;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import net.devh.boot.grpc.client.inject.GrpcClient;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -14,18 +15,25 @@ import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
 import vn.fit.iuh.thesis_service.domain.registration.CommitteeRegistrationPeriod;
 import vn.fit.iuh.thesis_service.dtos.request.registration.CommitteeRegistrationPeriodCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteePeriodStudentResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistrationPeriodCreateResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistrationPeriodResponse;
 import vn.fit.iuh.thesis_service.exceptions.ConflictException;
 import vn.fit.iuh.thesis_service.exceptions.NotFoundException;
+import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;
 import vn.fit.iuh.thesis_service.mappers.registration.CommitteeRegistrationPeriodMapper;
+import vn.fit.iuh.thesis_service.repositories.academic.ClassGroupRepository;
+import vn.fit.iuh.thesis_service.repositories.academic.FacultyRepository;
+import vn.fit.iuh.thesis_service.repositories.academic.MajorRepository;
 import vn.fit.iuh.thesis_service.repositories.registration.CommitteeRegistrationPeriodRepository;
 import vn.fit.iuh.thesis_service.services.PaginationService;
+import vn.iuh.grpc.FetcherUserByIdRequest;
+import vn.iuh.grpc.FetcherUserByIdResponse;
+import vn.iuh.grpc.StudentServiceGrpc;
 
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * @author IUH Software Development Team
@@ -43,6 +51,12 @@ public class CommitteeRegistrationPeriodServiceImpl implements CommitteeRegistra
     private final CommitteeRegistrationPeriodRepository committeeRegistrationPeriodRepository;
     private final CommitteeRegistrationPeriodMapper committeeRegistrationPeriodMapper;
     private final PaginationService paginationService;
+    private final MajorRepository majorRepository;
+    private final ClassGroupRepository classGroupRepository;
+    private final FacultyRepository facultyRepository;
+
+    @GrpcClient("identity-service")
+    private StudentServiceGrpc.StudentServiceBlockingStub userGrpcClientStudentServiceBlockingStub;
 
     @Override
     @Transactional
@@ -249,6 +263,84 @@ public class CommitteeRegistrationPeriodServiceImpl implements CommitteeRegistra
 
         Page<CommitteeRegistrationPeriodResponse> mapped = periodPage.map(committeeRegistrationPeriodMapper::toResponse);
         return paginationService.paginate(mapped);
+    }
+    @Override
+    @Transactional(readOnly = true)
+    public PaginationResponse<CommitteePeriodStudentResponse> getStudents(String periodId, int page, int pageSize, String search) {
+        log.info("[COMMITTEE-PERIOD-STUDENTS] periodId={}, page={}, pageSize={}, search={}", periodId, page, pageSize, search);
+
+        CommitteeRegistrationPeriod period = committeeRegistrationPeriodRepository.findById(periodId)
+                .orElseThrow(() -> new ResourceNotFoundException("Committee Registration Period", "id", periodId));
+
+        List<String> studentIds = Optional.ofNullable(period.getStudentIds()).orElseGet(ArrayList::new);
+        if (studentIds.isEmpty()) {
+            log.info("[COMMITTEE-PERIOD-STUDENTS] No students in period, periodId={}", periodId);
+            return paginationService.paginate(Collections.emptyList(), page, pageSize);
+        }
+
+        Map<String, FetcherUserByIdResponse> userById = new HashMap<>();
+        for (String sid : studentIds) {
+            try {
+                FetcherUserByIdResponse u = userGrpcClientStudentServiceBlockingStub.fetcherUserById(
+                        FetcherUserByIdRequest.newBuilder().setId(sid).build()
+                );
+                userById.put(sid, u);
+            } catch (Exception e) {
+                log.warn("[COMMITTEE-PERIOD-STUDENTS] Failed to fetch user via gRPC, studentId={}, error={}", sid, e.getMessage());
+            }
+        }
+        log.debug("[COMMITTEE-PERIOD-STUDENTS] gRPC fetched {}/{} users", userById.size(), studentIds.size());
+
+        Set<String> majorIds = userById.values().stream()
+                .map(FetcherUserByIdResponse::getMajorId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+
+        Set<String> classGroupIds = userById.values().stream()
+                .map(FetcherUserByIdResponse::getClassGroupId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+
+        Set<String> facultyIds = userById.values().stream()
+                .map(FetcherUserByIdResponse::getFacultyId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+
+        Map<String, String> majorNameById = majorRepository.findAllById(majorIds).stream()
+                .collect(Collectors.toMap(m -> m.getId(), m -> m.getName()));
+
+        Map<String, String> classGroupCodeById = classGroupRepository.findAllById(classGroupIds).stream()
+                .collect(Collectors.toMap(c -> c.getId(), c -> c.getCode()));
+
+        Map<String, String> facultyNameById = facultyRepository.findAllById(facultyIds).stream()
+                .collect(Collectors.toMap(f -> f.getId(), f -> f.getName()));
+
+        List<CommitteePeriodStudentResponse> enriched = studentIds.stream().map(id -> {
+            FetcherUserByIdResponse u = userById.get(id);
+            String majorName = (u == null || u.getMajorId() == null) ? null : majorNameById.get(u.getMajorId());
+            String classGroup = (u == null || u.getClassGroupId() == null) ? null : classGroupCodeById.get(u.getClassGroupId());
+            String facultyName = (u == null || u.getFacultyId() == null) ? null : facultyNameById.get(u.getFacultyId());
+            return CommitteePeriodStudentResponse.builder()
+                    .id(id)
+                    .personCode(u != null ? u.getUsername() : null)
+                    .fullName(u != null ? u.getFullName() : null)
+                    .email(u != null ? u.getEmail() : null)
+                    .facultyName(facultyName)
+                    .majorName(majorName)
+                    .classGroup(classGroup)
+                    .build();
+        }).collect(Collectors.toList());
+
+        if (search != null && !search.isBlank()) {
+            String q = search.trim().toLowerCase();
+            enriched = enriched.stream()
+                    .filter(s -> (s.getId() != null && s.getId().toLowerCase().contains(q))
+                            || (s.getPersonCode() != null && s.getPersonCode().toLowerCase().contains(q))
+                            || (s.getFullName() != null && s.getFullName().toLowerCase().contains(q)))
+                    .collect(Collectors.toList());
+        }
+
+        return paginationService.paginate(enriched, page, pageSize);
     }
 
 }
