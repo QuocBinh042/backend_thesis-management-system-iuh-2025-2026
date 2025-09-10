@@ -3,6 +3,7 @@ package vn.fit.iuh.thesis_service.controllers.registration;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vn.fit.iuh.thesis_service.constants.AppConstants;
 import vn.fit.iuh.thesis_service.constants.enums.CommitteeType;
@@ -10,6 +11,7 @@ import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
 import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
 import vn.fit.iuh.thesis_service.dtos.request.registration.CommitteeRegistrationPeriodCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteePeriodStudentResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistrationPeriodCreateResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistrationPeriodResponse;
 import vn.fit.iuh.thesis_service.services.registration.CommitteeRegistrationPeriodService;
@@ -91,4 +93,13 @@ public class CommitteeRegistrationPeriodController {
                 page, pageSize, sortBy, sortDir, majorId, degreeLevel, type, masterTrack);
     }
 
+    @GetMapping("/{id}/students")
+    public ResponseEntity<PaginationResponse<CommitteePeriodStudentResponse>> getStudents(
+            @PathVariable("id") String id,
+            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize,
+            @RequestParam(required = false) String search
+    ) {
+        return ResponseEntity.ok(committeeRegistrationPeriodService.getStudents(id, page, pageSize, search));
+    }
 }
