@@ -9,6 +9,7 @@ import lombok.extern.slf4j.Slf4j;
 import net.devh.boot.grpc.client.inject.GrpcClient;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.Sort.Direction;
 import org.springframework.data.mongodb.core.ReactiveMongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
@@ -27,6 +28,7 @@ import vn.iuh.fit.identity.domain.request.ReqCreateAccountDepartmentDTO;
 import vn.iuh.fit.identity.domain.request.ReqCreateUserDto;
 import vn.iuh.fit.identity.domain.request.ReqSaveInstructorsDTO;
 import vn.iuh.fit.identity.domain.request.ReqSaveStudentsDTO;
+import vn.iuh.fit.identity.domain.request.ReqUpdateUserDTO;
 import vn.iuh.fit.identity.domain.response.*;
 import vn.iuh.fit.identity.exceptions.BulkStudentSaveException;
 import vn.iuh.fit.identity.exceptions.UserNotFoundException;
@@ -50,6 +52,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+
+import javax.management.relation.RoleNotFoundException;
 
 /**
  * @author IUH Software Development Team
@@ -783,5 +787,89 @@ public class UserServiceImpl implements UserService {
                 });
     }
 
+    @Override
+    public Flux<ResUserByIdDTO> getAllUsers(String sortBy, Direction direction) {
+        return userRepository.findAll(Sort.by(direction, sortBy))
+                .flatMap(user -> {
+                    ResUserByIdDTO dto = userMapper.toResUserByIdDTO(user);
+                    return roleRepository.findAllByNameIn(dto.getRoles())
+                            .collectList()
+                            .map(roles -> {
+                                Set<String> permissionNames = roles.stream()
+                                        .flatMap(role -> role.getPermissions().stream())
+                                        .map(String::toUpperCase)
+                                        .collect(Collectors.toSet());
+
+                                Set<String> roleNames = dto.getRoles().stream()
+                                        .map(String::toUpperCase)
+                                        .collect(Collectors.toSet());
+
+                                dto.setPermissions(permissionNames);
+                                dto.setRoles(roleNames);
+                                return dto;
+                            });
+                });
+    }
+
+   @Override
+    public Mono<ResUserByIdDTO> updateUser(String userId, ReqUpdateUserDTO reqUpdateUserDTO) {
+        return userRepository.findById(userId)
+                .switchIfEmpty(Mono.error(new UserNotFoundException("Không tìm thấy người dùng với ID: " + userId)))
+                .flatMap(existingUser -> {
+                    if (reqUpdateUserDTO.getRoleName() != null && !reqUpdateUserDTO.getRoleName().isEmpty()) {
+                        Set<String> existingRoles = existingUser.getRoles();
+                        List<String> newRoles = reqUpdateUserDTO.getRoleName();
+
+                        List<String> duplicated = newRoles.stream()
+                                .filter(existingRoles::contains)
+                                .toList();
+
+                        if (!duplicated.isEmpty()) {
+                            return Mono.error(new IllegalArgumentException(
+                                    "Các role đã tồn tại: " + String.join(", ", duplicated)
+                            ));
+                        }
+
+                        existingRoles.addAll(newRoles);
+                        existingUser.setRoles(existingRoles);
+                    }
+
+                    return userRepository.save(existingUser);
+                })
+                .map(userMapper::toResUserByIdDTO)
+                .flatMap(dto -> roleRepository.findAllByNameIn(dto.getRoles())
+                        .collectList()
+                        .map(roles -> {
+                            Set<String> permissionNames = roles.stream()
+                                    .flatMap(role -> role.getPermissions().stream())
+                                    .map(String::toUpperCase)
+                                    .collect(Collectors.toSet());
+
+                            Set<String> roleNames = dto.getRoles().stream()
+                                    .map(String::toUpperCase)
+                                    .collect(Collectors.toSet());
+
+                            dto.setPermissions(permissionNames);
+                            dto.setRoles(roleNames);
+                            return dto;
+                        })
+                );
+    }
+
+   @Override
+    public Mono<User> removeRoleFromUser(String userId, String roleName) {
+        return userRepository.findById(userId)
+                .switchIfEmpty(Mono.error(new UserNotFoundException("Không tìm thấy người dùng với ID: " + userId)))
+                .flatMap(user -> {
+                    boolean removed = user.getRoles().removeIf(role -> role.equalsIgnoreCase(roleName));
+                    if (!removed) {
+                        return Mono.error(new RoleNotFoundException("User không có role: " + roleName));
+                    }
+                    return userRepository.save(user);
+                });
+    }
+
+
+  
 
 }

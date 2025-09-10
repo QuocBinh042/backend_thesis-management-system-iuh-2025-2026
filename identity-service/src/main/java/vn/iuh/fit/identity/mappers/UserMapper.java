@@ -46,7 +46,7 @@ public interface UserMapper {
 
     ResGetAllStudentDTO toResGetAllStudentDTO(User user);
 
-    ResStudentDTO  toResStudentDTO(User user);
+    ResStudentDTO toResStudentDTO(User user);
 
     ResFilterUserResponse toResFilterUserResponse(User user);
 
@@ -60,5 +60,7 @@ public interface UserMapper {
     ResUserByIdDTO toResUserByIdDTO(User user);
 
     ResStudentFindByIdDTO toResStudentFindByIdDTO(User user);
+
+
 }
 
