@@ -9,6 +9,7 @@ import org.springframework.web.reactive.function.server.RouterFunctions;
 import org.springframework.web.reactive.function.server.ServerResponse;
 
 import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
 import jakarta.ws.rs.PUT;
 import vn.iuh.fit.identity.handlers.AuthHandler;
 import vn.iuh.fit.identity.handlers.PermissionHanler;
@@ -23,7 +24,8 @@ import static org.springframework.web.reactive.function.server.RequestPredicates
  * @file RouteConfiguration.java
  * @date 5/7/2025 5:21 PM
  * @project Thesis Management System
- * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
+ * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City
+ *            (IUH). All rights reserved.
  * @since 1.0
  */
 
@@ -47,8 +49,7 @@ public class RouteConfiguration {
                         .andRoute(GET("/account"), authHandler::getAccount)
                         .andRoute(POST("/signOut"), authHandler::signOut)
                         .andRoute(POST("/refresh"), authHandler::refreshToken)
-                        .andRoute(GET("/roles-to-permissions"), authHandler::getRolesToPermissions)
-        );
+                        .andRoute(GET("/roles-to-permissions"), authHandler::getRolesToPermissions));
     }
 
     @SneakyThrows
@@ -58,8 +59,7 @@ public class RouteConfiguration {
                 path("/api/v1/permissions"),
                 RouterFunctions
                         .route(GET(""), permissionHanler::getPermissions)
-                        .andRoute(GET("/all-permissions-roles"), permissionHanler::getAllPermissionsAndRoles)
-        );
+                        .andRoute(GET("/all-permissions-roles"), permissionHanler::getAllPermissionsAndRoles));
     }
 
     @SneakyThrows
@@ -69,10 +69,8 @@ public class RouteConfiguration {
                 path("/api/v1/roles"),
                 RouterFunctions
                         .route(POST("/assignable"), roleHandle::assignPermissions)
-                        .andRoute(GET("/{id}"), roleHandle::finById)
-        );
+                        .andRoute(GET("/{id}"), roleHandle::finById));
     }
-
 
     @SneakyThrows
     @Bean
@@ -90,10 +88,11 @@ public class RouteConfiguration {
                         .andRoute(POST("/saveInstructors"), userHandler::saveInstructors)
                         .andRoute(GET("/getAllInstructors"), userHandler::getAllInstructors)
                         .andRoute(GET("/filter-instructors"), userHandler::filterInstructors)
-                        .andRoute(GET("/getAllInstructorsRegistrationPeriod"), userHandler::getAllInstructorsRegistrationPeriod)
+                        .andRoute(GET("/getAllInstructorsRegistrationPeriod"),
+                                userHandler::getAllInstructorsRegistrationPeriod)
                         .andRoute(POST("/create-account-departments"), userHandler::createAccountDepartments)
                         .andRoute(GET("/student/{id}"), userHandler::getStudentById)
-                        .andRoute(GET("/{id}"), userHandler::getUserById)
-        );
+                        .andRoute(POST("/create-instructor"), userHandler::createInstructor)
+                        .andRoute(GET("/{id}"), userHandler::getUserById));
     }
 }
