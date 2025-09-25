@@ -2,6 +2,10 @@ spring:
   config:
     activate:
       on-profile: dev
+logging:
+  level:
+    org:
+      springframework: DEBUG
 server:
   port: 8761
 eureka:

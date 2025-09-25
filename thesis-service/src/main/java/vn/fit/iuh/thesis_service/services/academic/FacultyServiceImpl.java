@@ -4,6 +4,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import vn.fit.iuh.thesis_service.domain.academic.Faculty;
 import vn.fit.iuh.thesis_service.dtos.request.academic.FacultyFindByNameRequest;
@@ -28,7 +30,8 @@ import java.util.*;
  * @file FacultyServiceImpl.java
  * @date 6/12/2025 3:11 PM
  * @project Thesis Management System
- * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
+ * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City
+ *            (IUH). All rights reserved.
  * @since 1.0
  */
 
@@ -54,7 +57,7 @@ public class FacultyServiceImpl implements FacultyService {
 
         Faculty entity = facultyMapper.toEntity(request);
         entity = facultyRepository.save(entity);
-        
+
         return facultyMapper.toResponse(entity);
     }
 
@@ -64,18 +67,18 @@ public class FacultyServiceImpl implements FacultyService {
                 .orElseThrow(() -> new ResourceNotFoundException("Faculty", "id", id));
 
         if (!entity.getCode().equals(request.getCode()) &&
-            facultyRepository.existsByCode(request.getCode())) {
+                facultyRepository.existsByCode(request.getCode())) {
             throw new DuplicateResourceException("Faculty", "code", request.getCode());
         }
 
         if (!entity.getName().equals(request.getName()) &&
-            facultyRepository.existsByName(request.getName())) {
+                facultyRepository.existsByName(request.getName())) {
             throw new DuplicateResourceException("Faculty", "name", request.getName());
         }
 
         facultyMapper.updateEntity(entity, request);
         entity = facultyRepository.save(entity);
-        
+
         return facultyMapper.toResponse(entity);
     }
 
@@ -113,13 +116,14 @@ public class FacultyServiceImpl implements FacultyService {
 
     @Override
     public PaginationResponse<FacultyResponse> search(Boolean isActive, String keyword, int page, int pageSize) {
-        log.info("Searching faculties with isActive: {}, keyword: {}, page: {}, size: {}", isActive, keyword, page, pageSize);
+        log.info("Searching faculties with isActive: {}, keyword: {}, page: {}, size: {}", isActive, keyword, page,
+                pageSize);
         Pageable pageable = paginationService.createPageable(page, pageSize);
-        
+
         Page<Faculty> facultyPage;
         if (isActive != null && keyword != null && !keyword.trim().isEmpty()) {
             facultyPage = facultyRepository.findByIsActiveAndCodeContainingIgnoreCaseOrNameContainingIgnoreCase(
-                isActive, keyword, keyword, pageable);
+                    isActive, keyword, keyword, pageable);
         } else if (isActive != null) {
             facultyPage = facultyRepository.findByIsActive(isActive, pageable);
         } else if (keyword != null && !keyword.trim().isEmpty()) {
@@ -127,7 +131,7 @@ public class FacultyServiceImpl implements FacultyService {
         } else {
             facultyPage = facultyRepository.findAll(pageable);
         }
-        
+
         return paginationService.paginate(facultyPage.map(facultyMapper::toResponse));
     }
 
@@ -135,9 +139,12 @@ public class FacultyServiceImpl implements FacultyService {
     public List<FacultySelectOptionsResponse> findSelectOptions() {
         log.info("Finding faculty select options");
 
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        log.info("Authentication: {}", auth);
+
         String effectiveFacultyId = userContextUtil.getCurrentUserFacultyId();
 
-        log.info("effectiveFacultyId: {}",effectiveFacultyId);
+        log.info("effectiveFacultyId: {}", effectiveFacultyId);
 
         if (!effectiveFacultyId.isEmpty()) {
             return Collections.emptyList();
