@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.AuthenticatedPrincipal;
 import org.springframework.web.bind.annotation.*;
 import vn.fit.iuh.thesis_service.constants.AppConstants;
 import vn.fit.iuh.thesis_service.dtos.request.academic.MajorRequest;
@@ -11,6 +12,8 @@ import vn.fit.iuh.thesis_service.dtos.response.academic.*;
 import vn.fit.iuh.thesis_service.services.academic.MajorService;
 
 import java.util.List;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 /**
  * @author IUH Software Development Team
@@ -18,7 +21,8 @@ import java.util.List;
  * @file MajorController.java
  * @date 6/11/2025 3:11 PM
  * @project Thesis Management System
- * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
+ * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City
+ *            (IUH). All rights reserved.
  * @since 1.0
  */
 @Slf4j
@@ -79,7 +83,6 @@ public class MajorController {
         return ResponseEntity.ok(majorService.findAll(page, pageSize));
     }
 
-
     @GetMapping("/active/{isActive}")
     public ResponseEntity<PaginationResponse<MajorResponse>> findByIsActive(
             @PathVariable("isActive") Boolean isActive,
@@ -96,7 +99,6 @@ public class MajorController {
         return ResponseEntity.ok(majorService.findByFacultyId(facultyId));
     }
 
-
     @GetMapping("/select-options/all/faculty/{facultyId}")
     public ResponseEntity<List<MajorFindByFacultyIdResponse>> findAllByFacultyId(
             @PathVariable String facultyId) {
@@ -106,8 +108,7 @@ public class MajorController {
 
     @GetMapping("/search/code-or-name")
     public ResponseEntity<List<MajorResponse>> findByCodeOrName(
-            @RequestParam("keyword") String keyword
-    ) {
+            @RequestParam("keyword") String keyword) {
         log.info("Searching majors by code or name, keyword: {}", keyword);
         return ResponseEntity.ok(majorService.findByCodeOrName(keyword));
     }
@@ -117,4 +118,11 @@ public class MajorController {
         log.info("Finding all majors");
         return ResponseEntity.ok(majorService.findSelectOptions());
     }
+
+    @GetMapping("/select-options/active")
+    public ResponseEntity<List<MajorSelectOptionsResponse>> findActiveSelectOptions() {
+        log.info("Finding all active majors");
+        return ResponseEntity.ok(majorService.findActiveSelectOptions());
+    }
+
 }

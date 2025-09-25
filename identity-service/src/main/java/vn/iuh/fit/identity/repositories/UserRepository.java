@@ -15,7 +15,8 @@ import java.util.UUID;
  * @file UserRepository.java
  * @date 5/7/2025 3:27 PM
  * @project Thesis Management System
- * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
+ * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City
+ *            (IUH). All rights reserved.
  * @since 1.0
  */
 
@@ -33,5 +34,7 @@ public interface UserRepository extends ReactiveMongoRepository<User, String> {
     Flux<User> findAllByRolesContaining(String role);
 
     Flux<User> findAllByRolesContainingAndFacultyId(String role, String facultyId);
+
+    Mono<User> findByEmail(String email);
 
 }
