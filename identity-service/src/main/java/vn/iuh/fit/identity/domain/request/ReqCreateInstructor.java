@@ -7,6 +7,7 @@ import org.springframework.data.mongodb.core.mapping.Field;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 
+import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -21,11 +22,12 @@ import vn.iuh.fit.identity.constants.AcademicDegree;
 @Builder
 public class ReqCreateInstructor {
     private String username;
+    private String fullName;
+    private String email;
     private String organization;
     private List<AcademicDegree> degrees;
-    private String majorId;
+    private String facultyId;
     private String phoneNumber;
     private Boolean isInternal;
-    private Boolean isApproved;
-    private String roleId;
+    private String position;
 }

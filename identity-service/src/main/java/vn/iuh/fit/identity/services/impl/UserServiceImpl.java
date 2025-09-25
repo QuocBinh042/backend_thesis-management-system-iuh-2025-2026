@@ -428,14 +428,13 @@ public class UserServiceImpl implements UserService {
             users = userRepository.findAllByRoles(Roles.LECTURER_ADVISOR.toString(), sort);
         }
 
-        return users.flatMap(user -> {
-            return facultyContextUtil.getFacultyName(user.getFacultyId(), "Unknown Faculty")
-                    .map(facultyName -> {
-                        ResGetAllInstructorsDTO dto = userMapper.toResGetAllInstructorsDTO(user);
-                        dto.setFacultyName(facultyName);
-                        return dto;
-                    });
-        });
+        return users.flatMapSequential(user -> facultyContextUtil.getFacultyName(user.getFacultyId(), "Unknown Faculty")
+                .map(facultyName -> {
+                    ResGetAllInstructorsDTO dto = userMapper.toResGetAllInstructorsDTO(user);
+                    dto.setFacultyName(facultyName);
+                    return dto;
+                }));
+
     }
 
     @Override
@@ -868,12 +867,22 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public Mono<User> createInstructor(ReqCreateInstructor reqCreateInstructor) {
-        return userRepository.findByUsername(reqCreateInstructor.getUsername())
-                .hasElement()
-                .flatMap(exists -> {
-                    if (Boolean.TRUE.equals(exists)) {
+        Mono<Boolean> usernameExists = userRepository.findByUsername(reqCreateInstructor.getUsername()).hasElement();
+        Mono<Boolean> emailExists = userRepository.findByEmail(reqCreateInstructor.getEmail()).hasElement();
+
+        return Mono.zip(usernameExists, emailExists)
+                .flatMap(tuple -> {
+                    boolean usernameTaken = tuple.getT1();
+                    boolean emailTaken = tuple.getT2();
+
+                    if (usernameTaken) {
                         return Mono.error(new UserNotFoundException(
                                 "Người dùng đã tồn tại với username: " + reqCreateInstructor.getUsername()));
+                    }
+
+                    if (emailTaken) {
+                        return Mono.error(new UserNotFoundException(
+                                "Người dùng đã tồn tại với email: " + reqCreateInstructor.getEmail()));
                     }
 
                     User user = userMapper.toUserCreateInstructor(reqCreateInstructor);
@@ -886,5 +895,4 @@ public class UserServiceImpl implements UserService {
                     return userRepository.save(user);
                 });
     }
-
 }
