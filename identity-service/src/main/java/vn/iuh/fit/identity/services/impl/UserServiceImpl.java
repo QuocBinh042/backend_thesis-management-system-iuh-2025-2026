@@ -25,6 +25,7 @@ import reactor.core.scheduler.Schedulers;
 import vn.iuh.fit.identity.constants.Roles;
 import vn.iuh.fit.identity.domain.User;
 import vn.iuh.fit.identity.domain.request.ReqCreateAccountDepartmentDTO;
+import vn.iuh.fit.identity.domain.request.ReqCreateInstructor;
 import vn.iuh.fit.identity.domain.request.ReqCreateUserDto;
 import vn.iuh.fit.identity.domain.request.ReqSaveInstructorsDTO;
 import vn.iuh.fit.identity.domain.request.ReqSaveStudentsDTO;
@@ -61,7 +62,8 @@ import javax.management.relation.RoleNotFoundException;
  * @file UserServiceImpl.java
  * @date 6/4/2025 2:17 AM
  * @project Thesis Management System
- * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
+ * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City
+ *            (IUH). All rights reserved.
  * @since 1.0
  */
 
@@ -97,11 +99,8 @@ public class UserServiceImpl implements UserService {
         User user = userMapper.toUser(reqCreateUserDto);
         String username = user.getUsername();
         return userRepository.findByUsername(username)
-                .flatMap(existingUser ->
-                        Mono.<ResCreateUserDto>error(
-                                new UserNotFoundException("Username already exists: " + username)
-                        )
-                )
+                .flatMap(existingUser -> Mono.<ResCreateUserDto>error(
+                        new UserNotFoundException("Username already exists: " + username)))
                 .switchIfEmpty(Mono.defer(() -> {
                     try {
                         String rawPassword = user.getDateOfBirth()
@@ -115,12 +114,10 @@ public class UserServiceImpl implements UserService {
                     } catch (Exception e) {
                         log.error("Error saving student: {}", e.getMessage());
                         return Mono.<ResCreateUserDto>error(
-                                new RuntimeException("Error saving student: " + e.getMessage())
-                        );
+                                new RuntimeException("Error saving student: " + e.getMessage()));
                     }
                 }));
     }
-
 
     @Override
     public Mono<Boolean> saveStudents(List<ReqSaveStudentsDTO> reqList) {
@@ -137,7 +134,6 @@ public class UserServiceImpl implements UserService {
                         .build());
             }
         }
-
 
         Map<String, Long> usernameCount = reqList.stream()
                 .collect(Collectors.groupingBy(ReqSaveStudentsDTO::getUsername, Collectors.counting()));
@@ -182,7 +178,8 @@ public class UserServiceImpl implements UserService {
                                 }
 
                                 try {
-                                    String rawPassword = user.getDateOfBirth().format(DateTimeFormatter.ofPattern("ddMMyyyy"));
+                                    String rawPassword = user.getDateOfBirth()
+                                            .format(DateTimeFormatter.ofPattern("ddMMyyyy"));
                                     user.setPassword(passwordEncoder.encode(rawPassword));
                                     return userRepository.save(user);
                                 } catch (Exception e) {
@@ -202,7 +199,6 @@ public class UserServiceImpl implements UserService {
                 }));
     }
 
-
     @Override
     public Flux<ResStudentDTO> getAllStudents(String sortBy, Sort.Direction direction) {
         return ReactiveSecurityContextHolder.getContext()
@@ -215,33 +211,35 @@ public class UserServiceImpl implements UserService {
 
                     Flux<User> users;
                     if (facultyId != null && !facultyId.isBlank()) {
-                        users = userRepository.findAllByRolesAndFacultyId(Roles.STUDENT.toString(), facultyId, Sort.by(direction, sortBy));
+                        users = userRepository.findAllByRolesAndFacultyId(Roles.STUDENT.toString(), facultyId,
+                                Sort.by(direction, sortBy));
                     } else {
                         users = userRepository.findAllByRoles(Roles.STUDENT.toString(), Sort.by(direction, sortBy));
                     }
 
                     return users.flatMap(user -> {
-                                ClassGroupFIndByIdRequest classGroupRequest = ClassGroupFIndByIdRequest.newBuilder()
-                                        .setId(user.getClassGroupId())
-                                        .build();
+                        ClassGroupFIndByIdRequest classGroupRequest = ClassGroupFIndByIdRequest.newBuilder()
+                                .setId(user.getClassGroupId())
+                                .build();
 
-                                Mono<ClassGroupFindByIdResponse> classGroupMono =
-                                        Mono.fromCallable(() -> classGroupServiceStub.findById(classGroupRequest));
+                        Mono<ClassGroupFindByIdResponse> classGroupMono = Mono
+                                .fromCallable(() -> classGroupServiceStub.findById(classGroupRequest));
 
-                                Mono<MajorByIdResponse> majorMono = majorGrpcClientService.findMajorById(user.getMajorId());
+                        Mono<MajorByIdResponse> majorMono = majorGrpcClientService.findMajorById(user.getMajorId());
 
-                                Mono<String> facultyNameMono = facultyContextUtil.getFacultyName(user.getFacultyId(), "Unknown Faculty");
+                        Mono<String> facultyNameMono = facultyContextUtil.getFacultyName(user.getFacultyId(),
+                                "Unknown Faculty");
 
-                                return Mono.zip(classGroupMono, majorMono, facultyNameMono)
-                                        .map(tuple -> {
-                                            ClassGroupFindByIdResponse classGroup = tuple.getT1();
-                                            MajorByIdResponse major = tuple.getT2();
+                        return Mono.zip(classGroupMono, majorMono, facultyNameMono)
+                                .map(tuple -> {
+                                    ClassGroupFindByIdResponse classGroup = tuple.getT1();
+                                    MajorByIdResponse major = tuple.getT2();
 
-                                            user.setClassName(classGroup.getCode());
-                                            user.setMajorName(major.getName());
-                                            return user;
-                                        });
-                            })
+                                    user.setClassName(classGroup.getCode());
+                                    user.setMajorName(major.getName());
+                                    return user;
+                                });
+                    })
                             .map(userMapper::toResStudentDTO);
                 });
     }
@@ -252,12 +250,10 @@ public class UserServiceImpl implements UserService {
             String sortBy,
             Sort.Direction direction,
             int page,
-            int size
-    ) {
+            int size) {
         Set<String> allowedKeys = Set.of(
                 "facultyId", "programId", "majorId",
-                "cohortId", "classGroupId", "status", "keyword", "role"
-        );
+                "cohortId", "classGroupId", "status", "keyword", "role");
         Set<String> allowedSortFields = Set.of("username", "email", "fullName", "createdAt");
 
         String role = filters.getOrDefault("role", Roles.STUDENT_MASTER.toString());
@@ -290,8 +286,7 @@ public class UserServiceImpl implements UserService {
                             q.addCriteria(new Criteria().orOperator(
                                     Criteria.where("username").regex(keyword, "i"),
                                     Criteria.where("email").regex(keyword, "i"),
-                                    Criteria.where("fullName").regex(keyword, "i")
-                            ));
+                                    Criteria.where("fullName").regex(keyword, "i")));
                         }
 
                         q.addCriteria(Criteria.where("roles").is(role));
@@ -316,12 +311,13 @@ public class UserServiceImpl implements UserService {
                                 ClassGroupFIndByIdRequest grpReq = ClassGroupFIndByIdRequest.newBuilder()
                                         .setId(user.getClassGroupId())
                                         .build();
-                                Mono<ClassGroupFindByIdResponse> grpMono =
-                                        Mono.fromCallable(() -> classGroupServiceStub.findById(grpReq));
-                                Mono<MajorByIdResponse> majorMono =
-                                        majorGrpcClientService.findMajorById(user.getMajorId());
+                                Mono<ClassGroupFindByIdResponse> grpMono = Mono
+                                        .fromCallable(() -> classGroupServiceStub.findById(grpReq));
+                                Mono<MajorByIdResponse> majorMono = majorGrpcClientService
+                                        .findMajorById(user.getMajorId());
 
-                                Mono<String> facultyNameMono = facultyContextUtil.getFacultyName(user.getFacultyId(), "Unknown Faculty");
+                                Mono<String> facultyNameMono = facultyContextUtil.getFacultyName(user.getFacultyId(),
+                                        "Unknown Faculty");
 
                                 return Mono.zip(grpMono, majorMono, facultyNameMono)
                                         .map(tuple -> {
@@ -342,12 +338,10 @@ public class UserServiceImpl implements UserService {
                                     tuple.getT1(),
                                     page,
                                     size,
-                                    tuple.getT2()
-                            ));
+                                    tuple.getT2()));
                 })
                 .switchIfEmpty(Mono.error(new UserNotFoundException("Không tìm thấy người dùng hiện tại")));
     }
-
 
     @Override
     public Mono<Boolean> saveInstructors(List<ReqSaveInstructorsDTO> reqSaveInstructorsDTOS) {
@@ -399,7 +393,8 @@ public class UserServiceImpl implements UserService {
                                     FacultyFindByIdRequest facultyRequest = FacultyFindByIdRequest.newBuilder()
                                             .setId(user.getFacultyId())
                                             .build();
-                                    FacultyFindByIdResponse facultyFindByIdResponse = facultyServiceStub.findById(facultyRequest);
+                                    FacultyFindByIdResponse facultyFindByIdResponse = facultyServiceStub
+                                            .findById(facultyRequest);
                                     String facultyCode = facultyFindByIdResponse.getCode();
                                     int currentYear = Year.now().getValue();
                                     String password = "Iuh@" + facultyCode.toUpperCase() + currentYear;
@@ -422,7 +417,8 @@ public class UserServiceImpl implements UserService {
                 }));
     }
 
-    public Flux<ResGetAllInstructorsDTO> getAllInstructors(String sortBy, Sort.Direction direction, @Nullable String facultyId) {
+    public Flux<ResGetAllInstructorsDTO> getAllInstructors(String sortBy, Sort.Direction direction,
+            @Nullable String facultyId) {
         Sort sort = Sort.by(direction, sortBy).and(Sort.by(direction, "id"));
 
         Flux<User> users;
@@ -432,16 +428,14 @@ public class UserServiceImpl implements UserService {
             users = userRepository.findAllByRoles(Roles.LECTURER_ADVISOR.toString(), sort);
         }
 
-        return users.flatMap(user -> {
-            return facultyContextUtil.getFacultyName(user.getFacultyId(), "Unknown Faculty")
-                    .map(facultyName -> {
-                        ResGetAllInstructorsDTO dto = userMapper.toResGetAllInstructorsDTO(user);
-                        dto.setFacultyName(facultyName);
-                        return dto;
-                    });
-        });
-    }
+        return users.flatMapSequential(user -> facultyContextUtil.getFacultyName(user.getFacultyId(), "Unknown Faculty")
+                .map(facultyName -> {
+                    ResGetAllInstructorsDTO dto = userMapper.toResGetAllInstructorsDTO(user);
+                    dto.setFacultyName(facultyName);
+                    return dto;
+                }));
 
+    }
 
     @Override
     public Mono<PaginationResponse<ResGetAllInstructorsDTO>> filterInstructors(
@@ -454,8 +448,7 @@ public class UserServiceImpl implements UserService {
         Set<String> allowedKeys = Set.of(
                 "facultyId", "programId", "majorId",
                 "cohortId", "classGroupId", "status", "keyword",
-                "isInternal"
-        );
+                "isInternal");
         Set<String> allowedSortFields = Set.of("username", "email", "fullName", "createdAt");
 
         return ReactiveSecurityContextHolder.getContext()
@@ -468,8 +461,7 @@ public class UserServiceImpl implements UserService {
 
                             if (currentUser.getFacultyId() != null && !currentUser.getFacultyId().isBlank()) {
                                 facultyIdToFilter = currentUser.getFacultyId();
-                            }
-                            else if (filters.get("facultyId") != null && !filters.get("facultyId").isBlank()) {
+                            } else if (filters.get("facultyId") != null && !filters.get("facultyId").isBlank()) {
                                 facultyIdToFilter = filters.get("facultyId");
                             }
 
@@ -499,8 +491,7 @@ public class UserServiceImpl implements UserService {
                                     q.addCriteria(new Criteria().orOperator(
                                             Criteria.where("username").regex(keyword, "i"),
                                             Criteria.where("email").regex(keyword, "i"),
-                                            Criteria.where("fullName").regex(keyword, "i")
-                                    ));
+                                            Criteria.where("fullName").regex(keyword, "i")));
                                 }
 
                                 q.addCriteria(Criteria.where("roles").is(Roles.LECTURER_ADVISOR.toString()));
@@ -521,25 +512,23 @@ public class UserServiceImpl implements UserService {
                             Mono<Long> totalMono = reactiveMongoTemplate.count(countQuery, User.class);
 
                             Flux<ResGetAllInstructorsDTO> pageFlux = reactiveMongoTemplate.find(pagedQuery, User.class)
-                                    .flatMap(user ->
-                                            facultyContextUtil.getFacultyName(user.getFacultyId(), "Unknown Faculty")
-                                                    .map(facultyName -> {
-                                                        ResGetAllInstructorsDTO dto = userMapper.toResGetAllInstructorsDTO(user);
-                                                        dto.setFacultyName(facultyName);
-                                                        return dto;
-                                                    })
-                                    );
+                                    .flatMap(user -> facultyContextUtil
+                                            .getFacultyName(user.getFacultyId(), "Unknown Faculty")
+                                            .map(facultyName -> {
+                                                ResGetAllInstructorsDTO dto = userMapper
+                                                        .toResGetAllInstructorsDTO(user);
+                                                dto.setFacultyName(facultyName);
+                                                return dto;
+                                            }));
 
                             return totalMono.zipWith(pageFlux.collectList())
                                     .map(tuple -> new PaginationResponse<>(
                                             tuple.getT1(),
                                             page,
                                             size,
-                                            tuple.getT2()
-                                    ));
+                                            tuple.getT2()));
                         })
-                        .switchIfEmpty(Mono.error(new UserNotFoundException("Không tìm thấy người dùng hiện tại")))
-                );
+                        .switchIfEmpty(Mono.error(new UserNotFoundException("Không tìm thấy người dùng hiện tại"))));
     }
 
     public Mono<List<String>> findExistingUserIds(List<String> ids) {
@@ -573,7 +562,6 @@ public class UserServiceImpl implements UserService {
         });
     }
 
-
     @Override
     public Mono<ResUserFindByIdDTO> findById(String id) {
         return userRepository.findById(id)
@@ -591,30 +579,31 @@ public class UserServiceImpl implements UserService {
                 });
     }
 
-    //    public Mono<ResUserByIdDTO> getUserById(String id) {
-//        log.info("Fetching user by ID: {}", id);
-//        return userRepository.findById(id)
-//                .switchIfEmpty(Mono.error(new UserNotFoundException("Không tìm thấy người dùng với ID: " + id)))
-//                .map(userMapper::toResUserByIdDTO)
-//                .flatMap(dto -> {
-//                    return roleRepository.findAllByNameIn(dto.getRoles())
-//                            .collectList()
-//                            .map(roles -> {
-//                                Set<String> permissionNames = roles.stream()
-//                                        .flatMap(role -> role.getPermissions().stream())
-//                                        .map(String::toUpperCase)
-//                                        .collect(Collectors.toSet());
-//
-//                                Set<String> roleNames = dto.getRoles().stream()
-//                                        .map(String::toUpperCase)
-//                                        .collect(Collectors.toSet());
-//
-//                                dto.setPermissions(permissionNames);
-//                                dto.setRoles(roleNames);
-//                                return dto;
-//                            });
-//                });
-//    }
+    // public Mono<ResUserByIdDTO> getUserById(String id) {
+    // log.info("Fetching user by ID: {}", id);
+    // return userRepository.findById(id)
+    // .switchIfEmpty(Mono.error(new UserNotFoundException("Không tìm thấy người
+    // dùng với ID: " + id)))
+    // .map(userMapper::toResUserByIdDTO)
+    // .flatMap(dto -> {
+    // return roleRepository.findAllByNameIn(dto.getRoles())
+    // .collectList()
+    // .map(roles -> {
+    // Set<String> permissionNames = roles.stream()
+    // .flatMap(role -> role.getPermissions().stream())
+    // .map(String::toUpperCase)
+    // .collect(Collectors.toSet());
+    //
+    // Set<String> roleNames = dto.getRoles().stream()
+    // .map(String::toUpperCase)
+    // .collect(Collectors.toSet());
+    //
+    // dto.setPermissions(permissionNames);
+    // dto.setRoles(roleNames);
+    // return dto;
+    // });
+    // });
+    // }
     @Override
     public Mono<ResUserByIdDTO> getUserById(String id) {
         log.info("Fetching user by ID: {}", id);
@@ -647,10 +636,8 @@ public class UserServiceImpl implements UserService {
                             redisTemplate.opsForValue().set(redisKey, dto);
 
                             return dto;
-                        })
-                );
+                        }));
     }
-
 
     @Override
     public Mono<ResUserByIdDTO> findByIdAnyRole(String id) {
@@ -668,7 +655,8 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public Flux<ResCreateAccountDepartmentDTO> createAccountDepartment(ReqCreateAccountDepartmentDTO reqCreateAccountDepartmentDTOList) {
+    public Flux<ResCreateAccountDepartmentDTO> createAccountDepartment(
+            ReqCreateAccountDepartmentDTO reqCreateAccountDepartmentDTOList) {
         String yy = String.valueOf(Year.now().getValue()).substring(2);
         int hash = Math.abs(reqCreateAccountDepartmentDTOList.getFacultyId().hashCode()) % 100;
 
@@ -709,7 +697,8 @@ public class UserServiceImpl implements UserService {
                             .flatMap(exists -> {
                                 if (exists) {
                                     log.warn("Username already exists: {}", user.getUsername());
-                                    return Mono.error(new UserNotFoundException("Người dùng đã tồn tại với username: " + user.getUsername()));
+                                    return Mono.error(new UserNotFoundException(
+                                            "Người dùng đã tồn tại với username: " + user.getUsername()));
                                 }
                                 return userRepository.save(user).thenReturn(account);
                             });
@@ -748,7 +737,8 @@ public class UserServiceImpl implements UserService {
                     }
 
                     return cohortGrpcClientService.findCohortById(user.getCohortId())
-                            .switchIfEmpty(Mono.error(new UserNotFoundException("Không tìm thấy khóa học với ID: " + user.getCohortId())))
+                            .switchIfEmpty(Mono.error(
+                                    new UserNotFoundException("Không tìm thấy khóa học với ID: " + user.getCohortId())))
                             .flatMap(cohortResponse -> {
                                 CohortFindByIdResponse cohort = CohortFindByIdResponse.newBuilder()
                                         .setId(cohortResponse.getId())
@@ -759,15 +749,23 @@ public class UserServiceImpl implements UserService {
                                         .setProgramVersionId(cohortResponse.getProgramVersionId())
                                         .build();
 
-
-                                return programVersionGrpcClientService.findProgramVersionById(cohort.getProgramVersionId())
-                                        .switchIfEmpty(Mono.error(new UserNotFoundException("Không tìm thấy phiên bản chương trình với ID: " + cohort.getProgramVersionId())))
+                                return programVersionGrpcClientService
+                                        .findProgramVersionById(cohort.getProgramVersionId())
+                                        .switchIfEmpty(Mono.error(new UserNotFoundException(
+                                                "Không tìm thấy phiên bản chương trình với ID: "
+                                                        + cohort.getProgramVersionId())))
                                         .flatMap(programVersionResponse -> {
-                                            Mono<ProgramByIdResponse> programMono = programGrpcClientService.findProgramById(programVersionResponse.getProgramId())
-                                                    .switchIfEmpty(Mono.error(new UserNotFoundException("Không tìm thấy chương trình với ID: " + programVersionResponse.getProgramId())));
+                                            Mono<ProgramByIdResponse> programMono = programGrpcClientService
+                                                    .findProgramById(programVersionResponse.getProgramId())
+                                                    .switchIfEmpty(Mono.error(new UserNotFoundException(
+                                                            "Không tìm thấy chương trình với ID: "
+                                                                    + programVersionResponse.getProgramId())));
 
-                                            Mono<MajorByIdResponse> majorMono = majorGrpcClientService.findMajorById(user.getMajorId())
-                                                    .switchIfEmpty(Mono.error(new UserNotFoundException("Không tìm thấy chuyên ngành với ID: " + user.getMajorId())));
+                                            Mono<MajorByIdResponse> majorMono = majorGrpcClientService
+                                                    .findMajorById(user.getMajorId())
+                                                    .switchIfEmpty(Mono.error(new UserNotFoundException(
+                                                            "Không tìm thấy chuyên ngành với ID: "
+                                                                    + user.getMajorId())));
                                             return Mono.zip(programMono, majorMono)
                                                     .map(tuple -> {
                                                         ProgramByIdResponse program = tuple.getT1();
@@ -811,7 +809,7 @@ public class UserServiceImpl implements UserService {
                 });
     }
 
-   @Override
+    @Override
     public Mono<ResUserByIdDTO> updateUser(String userId, ReqUpdateUserDTO reqUpdateUserDTO) {
         return userRepository.findById(userId)
                 .switchIfEmpty(Mono.error(new UserNotFoundException("Không tìm thấy người dùng với ID: " + userId)))
@@ -826,8 +824,7 @@ public class UserServiceImpl implements UserService {
 
                         if (!duplicated.isEmpty()) {
                             return Mono.error(new IllegalArgumentException(
-                                    "Các role đã tồn tại: " + String.join(", ", duplicated)
-                            ));
+                                    "Các role đã tồn tại: " + String.join(", ", duplicated)));
                         }
 
                         existingRoles.addAll(newRoles);
@@ -852,11 +849,10 @@ public class UserServiceImpl implements UserService {
                             dto.setPermissions(permissionNames);
                             dto.setRoles(roleNames);
                             return dto;
-                        })
-                );
+                        }));
     }
 
-   @Override
+    @Override
     public Mono<User> removeRoleFromUser(String userId, String roleName) {
         return userRepository.findById(userId)
                 .switchIfEmpty(Mono.error(new UserNotFoundException("Không tìm thấy người dùng với ID: " + userId)))
@@ -869,7 +865,34 @@ public class UserServiceImpl implements UserService {
                 });
     }
 
+    @Override
+    public Mono<User> createInstructor(ReqCreateInstructor reqCreateInstructor) {
+        Mono<Boolean> usernameExists = userRepository.findByUsername(reqCreateInstructor.getUsername()).hasElement();
+        Mono<Boolean> emailExists = userRepository.findByEmail(reqCreateInstructor.getEmail()).hasElement();
 
-  
+        return Mono.zip(usernameExists, emailExists)
+                .flatMap(tuple -> {
+                    boolean usernameTaken = tuple.getT1();
+                    boolean emailTaken = tuple.getT2();
 
+                    if (usernameTaken) {
+                        return Mono.error(new UserNotFoundException(
+                                "Người dùng đã tồn tại với username: " + reqCreateInstructor.getUsername()));
+                    }
+
+                    if (emailTaken) {
+                        return Mono.error(new UserNotFoundException(
+                                "Người dùng đã tồn tại với email: " + reqCreateInstructor.getEmail()));
+                    }
+
+                    User user = userMapper.toUserCreateInstructor(reqCreateInstructor);
+                    user.setRoles(Set.of(Roles.LECTURER_ADVISOR.toString()));
+                    user.setEnabled(true);
+
+                    String rawPassword = "Iuh@" + reqCreateInstructor.getUsername() + Year.now().getValue();
+                    user.setPassword(passwordEncoder.encode(rawPassword));
+
+                    return userRepository.save(user);
+                });
+    }
 }

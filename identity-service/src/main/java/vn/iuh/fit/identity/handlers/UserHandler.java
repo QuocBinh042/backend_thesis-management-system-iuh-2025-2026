@@ -16,6 +16,7 @@ import reactor.core.publisher.Mono;
 import vn.iuh.fit.identity.configurations.RequestValidator;
 import vn.iuh.fit.identity.domain.User;
 import vn.iuh.fit.identity.domain.request.ReqCreateAccountDepartmentDTO;
+import vn.iuh.fit.identity.domain.request.ReqCreateInstructor;
 import vn.iuh.fit.identity.domain.request.ReqCreateUserDto;
 import vn.iuh.fit.identity.domain.request.ReqDeleteRoleByUserDTO;
 import vn.iuh.fit.identity.domain.request.ReqSaveInstructorsDTO;
@@ -36,7 +37,8 @@ import java.util.Optional;
  * @file UserHandler.java
  * @date 6/4/2025 2:10 AM
  * @project Thesis Management System
- * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
+ * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City
+ *            (IUH). All rights reserved.
  * @since 1.0
  */
 
@@ -44,184 +46,182 @@ import java.util.Optional;
 @Component
 @RequiredArgsConstructor
 public class UserHandler {
-    private final UserService userService;
-    private final RequestValidator validator;
-    private final PaginationService  paginationService;
-    private final FacultyContextUtil facultyContextUtil;
+        private final UserService userService;
+        private final RequestValidator validator;
+        private final PaginationService paginationService;
+        private final FacultyContextUtil facultyContextUtil;
 
-    public Mono<ServerResponse> saveStudent(ServerRequest request) {
-        return request.bodyToMono(ReqCreateUserDto.class)
-                .flatMap(validator::validate)
-                .flatMap(userService::saveStudent)
-                .flatMap(savedUser -> ServerResponse.ok().bodyValue(savedUser));
-    }
+        public Mono<ServerResponse> saveStudent(ServerRequest request) {
+                return request.bodyToMono(ReqCreateUserDto.class)
+                                .flatMap(validator::validate)
+                                .flatMap(userService::saveStudent)
+                                .flatMap(savedUser -> ServerResponse.ok().bodyValue(savedUser));
+        }
 
-    public Mono<ServerResponse> saveStudents(ServerRequest request) {
-        log.info("aaaaaaaaaaaaaaaaaaaaaaaaa");
-        return request.bodyToFlux(ReqSaveStudentsDTO.class)
-                .collectList()
-                .flatMap(validator::validateAll)
-                .flatMap(userService::saveStudents)
-                .flatMap(savedUsers -> ServerResponse.ok().bodyValue(savedUsers));
-    }
+        public Mono<ServerResponse> saveStudents(ServerRequest request) {
+                log.info("aaaaaaaaaaaaaaaaaaaaaaaaa");
+                return request.bodyToFlux(ReqSaveStudentsDTO.class)
+                                .collectList()
+                                .flatMap(validator::validateAll)
+                                .flatMap(userService::saveStudents)
+                                .flatMap(savedUsers -> ServerResponse.ok().bodyValue(savedUsers));
+        }
 
-    public Mono<ServerResponse> getAllStudents(ServerRequest request) {
-        int page = Integer.parseInt(request.queryParam("page").orElse("1"));
-        int size = Integer.parseInt(request.queryParam("size").orElse("10"));
-        String sortBy = request.queryParam("sortBy").orElse("createdAt");
-        String dir = request.queryParam("dir").orElse("desc");
-        Sort.Direction direction = "asc".equalsIgnoreCase(dir) ? Sort.Direction.ASC : Sort.Direction.DESC;
+        public Mono<ServerResponse> getAllStudents(ServerRequest request) {
+                int page = Integer.parseInt(request.queryParam("page").orElse("1"));
+                int size = Integer.parseInt(request.queryParam("size").orElse("10"));
+                String sortBy = request.queryParam("sortBy").orElse("createdAt");
+                String dir = request.queryParam("dir").orElse("desc");
+                Sort.Direction direction = "asc".equalsIgnoreCase(dir) ? Sort.Direction.ASC : Sort.Direction.DESC;
 
-        return userService.getAllStudents(sortBy, direction)
-                .collectList()
-                .map(list -> paginationService.paginate(list, page, size))
-                .flatMap(res -> ServerResponse.ok().bodyValue(res));
-    }
+                return userService.getAllStudents(sortBy, direction)
+                                .collectList()
+                                .map(list -> paginationService.paginate(list, page, size))
+                                .flatMap(res -> ServerResponse.ok().bodyValue(res));
+        }
 
-
-    public Mono<ServerResponse> filterUsers(ServerRequest request) {
-        Map<String, String> filters = new HashMap<>();
-        request.queryParams().forEach((key, values) -> {
-            if (!values.isEmpty()) {
-                filters.put(key, values.get(0));
-            }
-        });
-
-        String sortBy = request.queryParam("sortBy").orElse(null);
-        Sort.Direction direction = Sort.Direction.fromOptionalString(
-                request.queryParam("dir").orElse(null)
-        ).orElse(null);
-
-        int page = request.queryParam("page").map(Integer::parseInt).orElse(1);
-        int size = request.queryParam("size").map(Integer::parseInt).orElse(10);
-
-        Mono<PaginationResponse<ResStudentDTO>> result =
-                userService.filterUsers(filters, sortBy, direction, page, size);
-
-        return ServerResponse.ok()
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(result, PaginationResponse.class);
-    }
-
-    public Mono<ServerResponse> saveInstructors(ServerRequest request) {
-        return request.bodyToFlux(ReqSaveInstructorsDTO.class)
-                .collectList()
-                .flatMap(validator::validateAll)
-                .flatMap(userService::saveInstructors)
-                .flatMap(savedUsers -> ServerResponse.ok().bodyValue(savedUsers));
-    }
-
-    public Mono<ServerResponse> getAllInstructors(ServerRequest request) {
-        int page = request.queryParam("page").map(Integer::parseInt).orElse(1);
-        int size = request.queryParam("size").map(Integer::parseInt).orElse(10);
-        String sortBy = request.queryParam("sortBy").orElse("createdAt");
-        String dir = request.queryParam("dir").orElse("desc");
-
-        long skip = (long) (page - 1) * size;
-        Sort.Direction direction = "asc".equalsIgnoreCase(dir) ? Sort.Direction.ASC : Sort.Direction.DESC;
-
-        return request.principal()
-                .cast(JwtAuthenticationToken.class)
-                .flatMap(token -> {
-                    String userId = token.getToken().getSubject();
-
-                    return userService.getUserById(userId)
-                            .flatMap(userDto -> {
-                                String facultyId = userDto.getFacultyId();
-
-                                Flux<ResGetAllInstructorsDTO> instructorPage = userService
-                                        .getAllInstructors(sortBy, direction, facultyId)
-                                        .skip(skip)
-                                        .take(size);
-
-                                Mono<Long> total = userService
-                                        .getAllInstructors(sortBy, direction, facultyId)
-                                        .count();
-
-                                return Mono.zip(total, instructorPage.collectList())
-                                        .flatMap(tuple -> {
-                                            PaginationResponse<ResGetAllInstructorsDTO> response = PaginationResponse.<ResGetAllInstructorsDTO>builder()
-                                                    .total(tuple.getT1())
-                                                    .page(page)
-                                                    .size(size)
-                                                    .content(tuple.getT2())
-                                                    .build();
-                                            return ServerResponse.ok().bodyValue(response);
-                                        });
-                            });
+        public Mono<ServerResponse> filterUsers(ServerRequest request) {
+                Map<String, String> filters = new HashMap<>();
+                request.queryParams().forEach((key, values) -> {
+                        if (!values.isEmpty()) {
+                                filters.put(key, values.get(0));
+                        }
                 });
-    }
 
+                String sortBy = request.queryParam("sortBy").orElse(null);
+                Sort.Direction direction = Sort.Direction.fromOptionalString(
+                                request.queryParam("dir").orElse(null)).orElse(null);
 
-    public Mono<ServerResponse> filterInstructors(ServerRequest request) {
-        Map<String, String> filters = new HashMap<>();
-        request.queryParams().forEach((key, values) -> {
-            if (!values.isEmpty()) {
-                filters.put(key, values.get(0));
-            }
-        });
+                int page = request.queryParam("page").map(Integer::parseInt).orElse(1);
+                int size = request.queryParam("size").map(Integer::parseInt).orElse(10);
 
-        String sortBy = request.queryParam("sortBy").orElse(null);
-        Sort.Direction direction = Sort.Direction.fromOptionalString(
-                request.queryParam("dir").orElse(null)
-        ).orElse(null);
+                Mono<PaginationResponse<ResStudentDTO>> result = userService.filterUsers(filters, sortBy, direction,
+                                page, size);
 
-        int page = request.queryParam("page").map(Integer::parseInt).orElse(1);
-        int size = request.queryParam("size").map(Integer::parseInt).orElse(10);
+                return ServerResponse.ok()
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .body(result, PaginationResponse.class);
+        }
 
-        Mono<PaginationResponse<ResGetAllInstructorsDTO>> result =
-                userService.filterInstructors(filters, sortBy, direction, page, size);
+        public Mono<ServerResponse> saveInstructors(ServerRequest request) {
+                return request.bodyToFlux(ReqSaveInstructorsDTO.class)
+                                .collectList()
+                                .flatMap(validator::validateAll)
+                                .flatMap(userService::saveInstructors)
+                                .flatMap(savedUsers -> ServerResponse.ok().bodyValue(savedUsers));
+        }
 
-        return ServerResponse.ok()
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(result, PaginationResponse.class);
-    }
+        public Mono<ServerResponse> getAllInstructors(ServerRequest request) {
+                int page = request.queryParam("page").map(Integer::parseInt).orElse(1);
+                int size = request.queryParam("size").map(Integer::parseInt).orElse(10);
+                String sortBy = request.queryParam("sortBy").orElse("createdAt");
+                String dir = request.queryParam("dir").orElse("desc");
 
+                long skip = (long) (page - 1) * size;
+                Sort.Direction direction = "asc".equalsIgnoreCase(dir) ? Sort.Direction.ASC : Sort.Direction.DESC;
 
-    public Mono<ServerResponse> getAllInstructorsRegistrationPeriod(ServerRequest request) {
-        return request.principal()
-                .cast(JwtAuthenticationToken.class)
-                .flatMap(token -> {
-                    Jwt jwt = token.getToken();
-                    String userId = jwt.getSubject();
+                return request.principal()
+                                .cast(JwtAuthenticationToken.class)
+                                .flatMap(token -> {
+                                        String userId = token.getToken().getSubject();
 
-                    return userService.getUserById(userId)
-                            .flatMap(user -> {
-                                String facultyId = user.getFacultyId();
-                                Flux<ResGetAllInstructorsDTO> result =
-                                        userService.getAllInstructorsRegistrationPeriod(facultyId);
+                                        return userService.getUserById(userId)
+                                                        .flatMap(userDto -> {
+                                                                String facultyId = userDto.getFacultyId();
 
-                                return ServerResponse.ok()
-                                        .contentType(MediaType.APPLICATION_JSON)
-                                        .body(result, ResGetAllInstructorsDTO.class);
-                            });
+                                                                Flux<ResGetAllInstructorsDTO> instructorPage = userService
+                                                                                .getAllInstructors(sortBy, direction,
+                                                                                                facultyId)
+                                                                                .skip(skip)
+                                                                                .take(size);
+
+                                                                Mono<Long> total = userService
+                                                                                .getAllInstructors(sortBy, direction,
+                                                                                                facultyId)
+                                                                                .count();
+
+                                                                return Mono.zip(total, instructorPage.collectList())
+                                                                                .flatMap(tuple -> {
+                                                                                        PaginationResponse<ResGetAllInstructorsDTO> response = PaginationResponse
+                                                                                                        .<ResGetAllInstructorsDTO>builder()
+                                                                                                        .total(tuple.getT1())
+                                                                                                        .page(page)
+                                                                                                        .size(size)
+                                                                                                        .content(tuple.getT2())
+                                                                                                        .build();
+                                                                                        return ServerResponse.ok()
+                                                                                                        .bodyValue(response);
+                                                                                });
+                                                        });
+                                });
+        }
+
+        public Mono<ServerResponse> filterInstructors(ServerRequest request) {
+                Map<String, String> filters = new HashMap<>();
+                request.queryParams().forEach((key, values) -> {
+                        if (!values.isEmpty()) {
+                                filters.put(key, values.get(0));
+                        }
                 });
-    }
 
+                String sortBy = request.queryParam("sortBy").orElse(null);
+                Sort.Direction direction = Sort.Direction.fromOptionalString(
+                                request.queryParam("dir").orElse(null)).orElse(null);
 
-    public Mono<ServerResponse> getUserById(ServerRequest request) {
-        String userId = request.pathVariable("id");
-        return userService.getUserById(userId)
-                .flatMap(user -> ServerResponse.ok().bodyValue(user))
-                .switchIfEmpty(ServerResponse.status(HttpStatus.NOT_FOUND).build());
-    }
+                int page = request.queryParam("page").map(Integer::parseInt).orElse(1);
+                int size = request.queryParam("size").map(Integer::parseInt).orElse(10);
 
-    public Mono<ServerResponse> createAccountDepartments(ServerRequest request) {
-        return request.bodyToMono(ReqCreateAccountDepartmentDTO.class)
-                .flatMap(validator::validate)
-                .flatMapMany(userService::createAccountDepartment)
-                .collectList()
-                .flatMap(results -> ServerResponse.ok().bodyValue(results))
-                .switchIfEmpty(ServerResponse.badRequest().build());
-    }
+                Mono<PaginationResponse<ResGetAllInstructorsDTO>> result = userService.filterInstructors(filters,
+                                sortBy, direction, page, size);
 
+                return ServerResponse.ok()
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .body(result, PaginationResponse.class);
+        }
 
-    public Mono<ServerResponse> getStudentById(ServerRequest request) {
-        String studentId = request.pathVariable("id");
-        return userService.getStudentById(studentId)
-                .flatMap(student -> ServerResponse.ok().bodyValue(student))
-                .switchIfEmpty(ServerResponse.status(HttpStatus.NOT_FOUND).build());
-    }
+        public Mono<ServerResponse> getAllInstructorsRegistrationPeriod(ServerRequest request) {
+                return request.principal()
+                                .cast(JwtAuthenticationToken.class)
+                                .flatMap(token -> {
+                                        Jwt jwt = token.getToken();
+                                        String userId = jwt.getSubject();
+
+                                        return userService.getUserById(userId)
+                                                        .flatMap(user -> {
+                                                                String facultyId = user.getFacultyId();
+                                                                Flux<ResGetAllInstructorsDTO> result = userService
+                                                                                .getAllInstructorsRegistrationPeriod(
+                                                                                                facultyId);
+
+                                                                return ServerResponse.ok()
+                                                                                .contentType(MediaType.APPLICATION_JSON)
+                                                                                .body(result, ResGetAllInstructorsDTO.class);
+                                                        });
+                                });
+        }
+
+        public Mono<ServerResponse> getUserById(ServerRequest request) {
+                String userId = request.pathVariable("id");
+                return userService.getUserById(userId)
+                                .flatMap(user -> ServerResponse.ok().bodyValue(user))
+                                .switchIfEmpty(ServerResponse.status(HttpStatus.NOT_FOUND).build());
+        }
+
+        public Mono<ServerResponse> createAccountDepartments(ServerRequest request) {
+                return request.bodyToMono(ReqCreateAccountDepartmentDTO.class)
+                                .flatMap(validator::validate)
+                                .flatMapMany(userService::createAccountDepartment)
+                                .collectList()
+                                .flatMap(results -> ServerResponse.ok().bodyValue(results))
+                                .switchIfEmpty(ServerResponse.badRequest().build());
+        }
+
+        public Mono<ServerResponse> getStudentById(ServerRequest request) {
+                String studentId = request.pathVariable("id");
+                return userService.getStudentById(studentId)
+                                .flatMap(student -> ServerResponse.ok().bodyValue(student))
+                                .switchIfEmpty(ServerResponse.status(HttpStatus.NOT_FOUND).build());
+        }
 
         public Mono<ServerResponse> getAllUsers(ServerRequest request) {
                 int page = Integer.parseInt(request.queryParam("page").orElse("1"));
@@ -229,25 +229,34 @@ public class UserHandler {
                 String sortBy = request.queryParam("sortBy").orElse("createdAt");
                 String dir = request.queryParam("dir").orElse("desc");
                 Sort.Direction direction = "asc".equalsIgnoreCase(dir) ? Sort.Direction.ASC : Sort.Direction.DESC;
-        
+
                 return userService.getAllUsers(sortBy, direction)
-                        .collectList()
-                        .map(list -> paginationService.paginate(list, page, size))
-                        .flatMap(res -> ServerResponse.ok().bodyValue(res));
+                                .collectList()
+                                .map(list -> paginationService.paginate(list, page, size))
+                                .flatMap(res -> ServerResponse.ok().bodyValue(res));
         }
+
         public Mono<ServerResponse> updateUser(ServerRequest request) {
                 String userId = request.pathVariable("id");
                 return request.bodyToMono(ReqUpdateUserDTO.class)
-                        .flatMap(req -> userService.updateUser(userId, req))
-                        .flatMap(updatedUser -> ServerResponse.ok().bodyValue(updatedUser))
-                        .switchIfEmpty(ServerResponse.status(HttpStatus.NOT_FOUND).build());
+                                .flatMap(req -> userService.updateUser(userId, req))
+                                .flatMap(updatedUser -> ServerResponse.ok().bodyValue(updatedUser))
+                                .switchIfEmpty(ServerResponse.status(HttpStatus.NOT_FOUND).build());
         }
 
         public Mono<ServerResponse> deleteUser(ServerRequest request) {
                 String userId = request.pathVariable("id");
                 return request.bodyToMono(ReqDeleteRoleByUserDTO.class)
-                        .flatMap(req -> userService.removeRoleFromUser(userId, req.getRoleName()))
-                        .flatMap(updatedUser -> ServerResponse.ok().bodyValue(updatedUser))
-                        .switchIfEmpty(ServerResponse.status(HttpStatus.NOT_FOUND).build());
+                                .flatMap(req -> userService.removeRoleFromUser(userId, req.getRoleName()))
+                                .flatMap(updatedUser -> ServerResponse.ok().bodyValue(updatedUser))
+                                .switchIfEmpty(ServerResponse.status(HttpStatus.NOT_FOUND).build());
+        }
+
+        public Mono<ServerResponse> createInstructor(ServerRequest request) {
+                return request.bodyToMono(ReqCreateInstructor.class)
+                                .flatMap(validator::validate)
+                                .flatMap(userService::createInstructor)
+                                .flatMap(savedUser -> ServerResponse.ok().bodyValue(savedUser));
+
         }
 }
