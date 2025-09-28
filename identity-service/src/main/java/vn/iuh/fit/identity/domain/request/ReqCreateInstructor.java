@@ -22,13 +22,20 @@ import vn.iuh.fit.identity.constants.AcademicDegree;
 @Setter
 @Builder
 public class ReqCreateInstructor {
+    @NotBlank(message = "Username is required")
     private String username;
+    @NotBlank(message = "Full name is required")
     private String fullName;
+    @Email(message = "Email should be valid")
+    @NotBlank(message = "Email is required")
     private String email;
+    @NotBlank(message = "Organization is required")
     private String organization;
     private List<AcademicDegree> degrees;
     private String facultyId;
+    @NotBlank(message = "Faculty name is required")
     private String phoneNumber;
     private Boolean isInternal;
+    @NotBlank(message = "Position is required")
     private String position;
 }

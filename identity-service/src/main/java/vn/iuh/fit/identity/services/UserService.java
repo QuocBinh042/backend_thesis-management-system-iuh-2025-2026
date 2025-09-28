@@ -9,9 +9,12 @@ import vn.iuh.fit.identity.domain.request.ReqCreateInstructor;
 import vn.iuh.fit.identity.domain.request.ReqCreateUserDto;
 import vn.iuh.fit.identity.domain.request.ReqSaveInstructorsDTO;
 import vn.iuh.fit.identity.domain.request.ReqSaveStudentsDTO;
+import vn.iuh.fit.identity.domain.request.ReqUpdateDegreesInstructorDTO;
+import vn.iuh.fit.identity.domain.request.ReqUpdateDetailsInstructorDTO;
 import vn.iuh.fit.identity.domain.request.ReqUpdateUserDTO;
 import vn.iuh.fit.identity.domain.response.*;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 
@@ -80,4 +83,13 @@ public interface UserService {
         Mono<User> removeRoleFromUser(String userId, String roleName);
 
         Mono<User> createInstructor(ReqCreateInstructor reqCreateInstructor);
+
+        Mono<ResInstructorByIdDTO> getInstructorById(String instructorId);
+
+        Mono<ResInstructorByIdDTO> updateInstructor(String instructorId,
+                        ReqUpdateDetailsInstructorDTO reqUpdateDetailsInstructorDTO);
+
+        Mono<ResInstructorByIdDTO> updateDegreesInstructor(String instructorId,
+                        ReqUpdateDegreesInstructorDTO reqUpdateDegreesInstructorDTO);
+
 }

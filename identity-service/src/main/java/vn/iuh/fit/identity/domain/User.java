@@ -90,7 +90,6 @@ public class User extends Auditable {
     @Field(name = "degrees")
     @JsonFormat(shape = JsonFormat.Shape.STRING)
     private List<AcademicDegree> degrees;
-
     @Field(name = "phone_number")
     private String phoneNumber;
     @Field(name = "is_internal")
@@ -101,24 +100,7 @@ public class User extends Auditable {
     private Double masterStudentCount;
     @Field(name = "doctoral_student_count")
     private Double doctoralStudentCount;
+    @Field(name = "is_council_member")
+    private Boolean isCouncilMember;
 
-    // @Field(name = "academic_history")
-    // private List<AcademicRecord> academicHistory = new ArrayList<>();
-    // @Data
-    // @Builder
-    // @NoArgsConstructor
-    // @AllArgsConstructor
-    // public static class AcademicRecord {
-    // @Field(name = "effective_date")
-    // private LocalDateTime effectiveDate;
-
-    // @Field(name = "organization")
-    // private String organization;
-
-    // @Field(name = "position")
-    // private String position;
-
-    // @Field(name = "degrees")
-    // private List<AcademicDegree> degrees;
-    // }
 }

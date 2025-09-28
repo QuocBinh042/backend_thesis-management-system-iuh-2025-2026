@@ -21,12 +21,15 @@ import vn.iuh.fit.identity.domain.request.ReqCreateUserDto;
 import vn.iuh.fit.identity.domain.request.ReqDeleteRoleByUserDTO;
 import vn.iuh.fit.identity.domain.request.ReqSaveInstructorsDTO;
 import vn.iuh.fit.identity.domain.request.ReqSaveStudentsDTO;
+import vn.iuh.fit.identity.domain.request.ReqUpdateDegreesInstructorDTO;
+import vn.iuh.fit.identity.domain.request.ReqUpdateDetailsInstructorDTO;
 import vn.iuh.fit.identity.domain.request.ReqUpdateUserDTO;
 import vn.iuh.fit.identity.domain.response.*;
 import vn.iuh.fit.identity.services.PaginationService;
 import vn.iuh.fit.identity.services.UserService;
 import vn.iuh.fit.identity.utils.FacultyContextUtil;
 
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -225,7 +228,7 @@ public class UserHandler {
 
         public Mono<ServerResponse> getAllUsers(ServerRequest request) {
                 int page = Integer.parseInt(request.queryParam("page").orElse("1"));
-                int size = Integer.parseInt(request.queryParam("size").orElse("10"));
+                int size = Integer.parseInt(request.queryParam("size").orElse("50"));
                 String sortBy = request.queryParam("sortBy").orElse("createdAt");
                 String dir = request.queryParam("dir").orElse("desc");
                 Sort.Direction direction = "asc".equalsIgnoreCase(dir) ? Sort.Direction.ASC : Sort.Direction.DESC;
@@ -259,4 +262,28 @@ public class UserHandler {
                                 .flatMap(savedUser -> ServerResponse.ok().bodyValue(savedUser));
 
         }
+
+        public Mono<ServerResponse> getInstructorById(ServerRequest request) {
+                String instructorId = request.pathVariable("id");
+                return userService.getInstructorById(instructorId)
+                                .flatMap(instructor -> ServerResponse.ok().bodyValue(instructor))
+                                .switchIfEmpty(ServerResponse.status(HttpStatus.NOT_FOUND).build());
+        }
+
+        public Mono<ServerResponse> updateInstructor(ServerRequest request) {
+                String instructorId = request.pathVariable("id");
+                return request.bodyToMono(ReqUpdateDetailsInstructorDTO.class)
+                                .flatMap(req -> userService.updateInstructor(instructorId, req))
+                                .flatMap(updatedInstructor -> ServerResponse.ok().bodyValue(updatedInstructor))
+                                .switchIfEmpty(ServerResponse.status(HttpStatus.NOT_FOUND).build());
+        }
+
+        public Mono<ServerResponse> updateDegreesInstructor(ServerRequest request) {
+                String instructorId = request.pathVariable("id");
+                return request.bodyToMono(ReqUpdateDegreesInstructorDTO.class)
+                                .flatMap(req -> userService.updateDegreesInstructor(instructorId, req))
+                                .flatMap(updatedInstructor -> ServerResponse.ok().bodyValue(updatedInstructor))
+                                .switchIfEmpty(ServerResponse.status(HttpStatus.NOT_FOUND).build());
+        }
+
 }

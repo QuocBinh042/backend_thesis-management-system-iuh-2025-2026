@@ -4,9 +4,12 @@ import com.mongodb.lang.Nullable;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
+import jakarta.ws.rs.NotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.devh.boot.grpc.client.inject.GrpcClient;
+
+import org.checkerframework.checker.units.qual.N;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.domain.Sort.Direction;
@@ -29,6 +32,8 @@ import vn.iuh.fit.identity.domain.request.ReqCreateInstructor;
 import vn.iuh.fit.identity.domain.request.ReqCreateUserDto;
 import vn.iuh.fit.identity.domain.request.ReqSaveInstructorsDTO;
 import vn.iuh.fit.identity.domain.request.ReqSaveStudentsDTO;
+import vn.iuh.fit.identity.domain.request.ReqUpdateDegreesInstructorDTO;
+import vn.iuh.fit.identity.domain.request.ReqUpdateDetailsInstructorDTO;
 import vn.iuh.fit.identity.domain.request.ReqUpdateUserDTO;
 import vn.iuh.fit.identity.domain.response.*;
 import vn.iuh.fit.identity.exceptions.BulkStudentSaveException;
@@ -789,26 +794,26 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public Flux<ResUserByIdDTO> getAllUsers(String sortBy, Direction direction) {
-        return userRepository.findAll(Sort.by(direction, sortBy))
-                .flatMap(user -> {
-                    ResUserByIdDTO dto = userMapper.toResUserByIdDTO(user);
-                    return roleRepository.findAllByNameIn(dto.getRoles())
-                            .collectList()
-                            .map(roles -> {
-                                Set<String> permissionNames = roles.stream()
-                                        .flatMap(role -> role.getPermissions().stream())
-                                        .map(String::toUpperCase)
-                                        .collect(Collectors.toSet());
+        return roleRepository.findAll()
+                .collectList()
+                .flatMapMany(allRoles -> userRepository.findAll(Sort.by(direction, sortBy))
+                        .map(user -> {
+                            ResUserByIdDTO dto = userMapper.toResUserByIdDTO(user);
 
-                                Set<String> roleNames = dto.getRoles().stream()
-                                        .map(String::toUpperCase)
-                                        .collect(Collectors.toSet());
+                            Set<String> permissionNames = allRoles.stream()
+                                    .filter(role -> dto.getRoles().contains(role.getName()))
+                                    .flatMap(role -> role.getPermissions().stream())
+                                    .map(String::toUpperCase)
+                                    .collect(Collectors.toSet());
 
-                                dto.setPermissions(permissionNames);
-                                dto.setRoles(roleNames);
-                                return dto;
-                            });
-                });
+                            Set<String> roleNames = dto.getRoles().stream()
+                                    .map(String::toUpperCase)
+                                    .collect(Collectors.toSet());
+
+                            dto.setPermissions(permissionNames);
+                            dto.setRoles(roleNames);
+                            return dto;
+                        }));
     }
 
     @Override
@@ -916,4 +921,139 @@ public class UserServiceImpl implements UserService {
                             });
                 });
     }
+
+    @Override
+    public Mono<ResInstructorByIdDTO> getInstructorById(String instructorId) {
+        return userRepository.findById(instructorId)
+                .filter(user -> user.getRoles().contains(Roles.LECTURER_ADVISOR.toString()))
+                .switchIfEmpty(
+                        Mono.error(new UserNotFoundException("Không tìm thấy giảng viên với ID: " + instructorId)))
+                .flatMap(user -> {
+                    ResInstructorByIdDTO dto = userMapper.toResInstructorByIdDTO(user);
+
+                    if (user.getFacultyId() == null || user.getFacultyId().isBlank()) {
+                        return Mono.just(dto);
+                    }
+
+                    FacultyFindByIdRequest facultyRequest = FacultyFindByIdRequest.newBuilder()
+                            .setId(user.getFacultyId())
+                            .build();
+                    FacultyFindByIdResponse facultyResponse = facultyServiceStub.findById(facultyRequest);
+                    dto.setFacultyName(facultyResponse.getName());
+                    dto.setFacultyCode(facultyResponse.getCode());
+                    return Mono.just(dto);
+                });
+    }
+
+    @Override
+    public Mono<ResInstructorByIdDTO> updateInstructor(String instructorId,
+            ReqUpdateDetailsInstructorDTO reqUpdateDetailsInstructorDTO) {
+
+        return userRepository.findById(instructorId)
+                .filter(user -> user.getRoles().contains(Roles.LECTURER_ADVISOR.toString()))
+                .switchIfEmpty(Mono.error(new UserNotFoundException(
+                        "Không tìm thấy giảng viên với ID: " + instructorId)))
+                .flatMap(existingUser -> {
+                    Mono<User> emailCheckMono;
+
+                    if (existingUser.getEmail() != null
+                            && !existingUser.getEmail().equals(reqUpdateDetailsInstructorDTO.getEmail())) {
+                        emailCheckMono = userRepository.findByEmail(reqUpdateDetailsInstructorDTO.getEmail())
+                                .hasElement()
+                                .flatMap(emailExists -> {
+                                    if (emailExists.booleanValue()) {
+                                        return Mono.error(new NotFoundException(
+                                                "Người dùng đã tồn tại với email: "
+                                                        + reqUpdateDetailsInstructorDTO.getEmail()));
+                                    }
+                                    return Mono.just(existingUser);
+                                });
+                    } else {
+                        emailCheckMono = Mono.just(existingUser);
+                    }
+
+                    return emailCheckMono.flatMap(user -> {
+                        user.setEmail(reqUpdateDetailsInstructorDTO.getEmail());
+                        user.setFullName(reqUpdateDetailsInstructorDTO.getFullName());
+                        user.setPhoneNumber(reqUpdateDetailsInstructorDTO.getPhoneNumber());
+                        user.setOrganization(reqUpdateDetailsInstructorDTO.getOrganization());
+                        user.setPosition(reqUpdateDetailsInstructorDTO.getPosition());
+                        user.setEnabled(reqUpdateDetailsInstructorDTO.getEnabled());
+                        user.setIsInternal(reqUpdateDetailsInstructorDTO.getIsInternal());
+                        user.setFacultyId(reqUpdateDetailsInstructorDTO.getFacultyId());
+
+                        boolean degreesChanged = reqUpdateDetailsInstructorDTO.getAcademicDegrees() != null
+                                && !reqUpdateDetailsInstructorDTO.getAcademicDegrees()
+                                        .equals(user.getDegrees());
+
+                        if (degreesChanged) {
+                            user.setDegrees(reqUpdateDetailsInstructorDTO.getAcademicDegrees());
+                        }
+
+                        return userRepository.save(user)
+                                .flatMap(savedUser -> {
+                                    if (degreesChanged) {
+                                        AcademicHistoryCreateRequest grpcRequest = AcademicHistoryCreateRequest
+                                                .newBuilder()
+                                                .setUserId(savedUser.getId())
+                                                .setOrganization(savedUser.getOrganization())
+                                                .setPosition(savedUser.getPosition())
+                                                .setEffectiveDate(Instant.now().toString())
+                                                .addAllDegrees(savedUser.getDegrees().stream().map(Enum::name).toList())
+                                                .build();
+
+                                        return academicGrpcClientService.createAcademicHistory(grpcRequest)
+                                                .doOnNext(response -> log.info(
+                                                        "Updated academic history with ID: {}", response.getId()))
+                                                .thenReturn(savedUser);
+                                    } else {
+                                        return Mono.just(savedUser);
+                                    }
+                                });
+                    });
+                })
+                .map(userMapper::toResInstructorByIdDTO)
+                .flatMap(dto -> {
+                    FacultyFindByIdRequest facultyRequest = FacultyFindByIdRequest.newBuilder()
+                            .setId(dto.getFacultyId())
+                            .build();
+                    FacultyFindByIdResponse facultyResponse = facultyServiceStub.findById(facultyRequest);
+                    dto.setFacultyName(facultyResponse.getName());
+                    dto.setFacultyCode(facultyResponse.getCode());
+                    return Mono.just(dto);
+                });
+    }
+
+    @Override
+    public Mono<ResInstructorByIdDTO> updateDegreesInstructor(String instructorId,
+            ReqUpdateDegreesInstructorDTO reqUpdateDegreesInstructorDTO) {
+        return userRepository.findById(instructorId)
+                .filter(user -> user.getRoles().contains(Roles.LECTURER_ADVISOR.toString()))
+                .flatMap(user -> {
+                    boolean degreesChanged = !user.getDegrees()
+                            .equals(reqUpdateDegreesInstructorDTO.getAcademicDegrees());
+                    if (!degreesChanged) {
+                        return Mono.error(new IllegalArgumentException("No changes in academic degrees"));
+                    }
+                    user.setDegrees(reqUpdateDegreesInstructorDTO.getAcademicDegrees());
+                    return userRepository.save(user)
+                            .map(userMapper::toResInstructorByIdDTO)
+                            .flatMap(resInstructorByIdDTO -> {
+                                AcademicHistoryCreateRequest grpcRequest = AcademicHistoryCreateRequest
+                                        .newBuilder()
+                                        .setUserId(user.getId())
+                                        .setOrganization(user.getOrganization())
+                                        .setPosition(user.getPosition())
+                                        .setEffectiveDate(Instant.now().toString())
+                                        .addAllDegrees(user.getDegrees().stream().map(Enum::name).toList())
+                                        .build();
+
+                                return academicGrpcClientService.createAcademicHistory(grpcRequest)
+                                        .doOnNext(response -> log.info(
+                                                "Updated academic history with ID: {}", response.getId()))
+                                        .thenReturn(resInstructorByIdDTO);
+                            });
+                });
+    }
+
 }
