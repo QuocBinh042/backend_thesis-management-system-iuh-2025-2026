@@ -29,7 +29,7 @@ eureka:
 logging:
   level:
     org:
-      springframework: DEBUG
+      springframework: info
 server:
   port: 8083
   compression:

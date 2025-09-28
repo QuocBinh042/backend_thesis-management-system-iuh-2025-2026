@@ -38,6 +38,7 @@ import vn.iuh.fit.identity.repositories.RoleRepository;
 import vn.iuh.fit.identity.repositories.UserRepository;
 import vn.iuh.fit.identity.services.PaginationService;
 import vn.iuh.fit.identity.services.UserService;
+import vn.iuh.fit.identity.services.grpc.client.AcademicGrpcClientService;
 import vn.iuh.fit.identity.services.grpc.client.CohortGrpcClientService;
 import vn.iuh.fit.identity.services.grpc.client.MajorGrpcClientService;
 import vn.iuh.fit.identity.services.grpc.client.ProgramGrpcClientService;
@@ -85,6 +86,7 @@ public class UserServiceImpl implements UserService {
     private final ProgramVersionGrpcClientService programVersionGrpcClientService;
     private final MajorGrpcClientService majorGrpcClientService;
     private final CohortGrpcClientService cohortGrpcClientService;
+    private final AcademicGrpcClientService academicGrpcClientService;
     private final PaginationService paginationService;
     private final FacultyContextUtil facultyContextUtil;
 
@@ -867,6 +869,9 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public Mono<User> createInstructor(ReqCreateInstructor reqCreateInstructor) {
+
+        log.info("createInstructor called with username: {}, email: {}",
+                reqCreateInstructor.getUsername(), reqCreateInstructor.getEmail());
         Mono<Boolean> usernameExists = userRepository.findByUsername(reqCreateInstructor.getUsername()).hasElement();
         Mono<Boolean> emailExists = userRepository.findByEmail(reqCreateInstructor.getEmail()).hasElement();
 
@@ -892,7 +897,23 @@ public class UserServiceImpl implements UserService {
                     String rawPassword = "Iuh@" + reqCreateInstructor.getUsername() + Year.now().getValue();
                     user.setPassword(passwordEncoder.encode(rawPassword));
 
-                    return userRepository.save(user);
+                    return userRepository.save(user)
+                            .flatMap(savedUser -> {
+                                AcademicHistoryCreateRequest grpcRequest = AcademicHistoryCreateRequest.newBuilder()
+                                        .setUserId(savedUser.getId())
+                                        .setOrganization(reqCreateInstructor.getOrganization())
+                                        .setPosition(reqCreateInstructor.getPosition())
+                                        .setEffectiveDate(Instant.now().toString())
+                                        .addAllDegrees(reqCreateInstructor.getDegrees().stream()
+                                                .map(Enum::name)
+                                                .toList())
+                                        .build();
+
+                                return academicGrpcClientService.createAcademicHistory(grpcRequest)
+                                        .doOnNext(response -> log.info("Created academic history with ID: {}",
+                                                response.getId()))
+                                        .thenReturn(savedUser);
+                            });
                 });
     }
 }

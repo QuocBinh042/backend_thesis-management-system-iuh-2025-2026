@@ -1,0 +1,32 @@
+package vn.fit.iuh.thesis_service.services.academic;
+
+import java.util.List;
+
+import org.checkerframework.checker.units.qual.A;
+import org.springframework.stereotype.Service;
+
+import lombok.RequiredArgsConstructor;
+import vn.fit.iuh.thesis_service.domain.academic.AcademicHistory;
+import vn.fit.iuh.thesis_service.dtos.request.academic.AcademicCreateRequest;
+import vn.fit.iuh.thesis_service.dtos.response.academic.AcademicCreateResponse;
+import vn.fit.iuh.thesis_service.mappers.academic.AcademicMapper;
+import vn.fit.iuh.thesis_service.repositories.academic.AcademicHistoryRepository;
+
+@Service
+@RequiredArgsConstructor
+public class AcademicHistoryServiceImpl implements AcademicHistoryService {
+    private final AcademicHistoryRepository academicHistoryRepository;
+    private final AcademicMapper academicMapper;
+
+    @Override
+    public List<AcademicCreateResponse> createAcademicHistory(AcademicCreateRequest request) {
+        AcademicHistory academicHistory = academicMapper.toEntity(request);
+
+        AcademicHistory saved = academicHistoryRepository.save(academicHistory);
+
+        AcademicCreateResponse response = academicMapper.toResponse(saved);
+
+        return List.of(response);
+    }
+
+}

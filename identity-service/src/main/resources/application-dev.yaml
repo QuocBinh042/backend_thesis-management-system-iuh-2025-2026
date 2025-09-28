@@ -45,7 +45,7 @@ eureka:
 logging:
   level:
     org:
-      springframework: DEBUG
+      springframework: info
 redis:
   host: ${REDIS_HOST}
   port: ${REDIS_PORT}

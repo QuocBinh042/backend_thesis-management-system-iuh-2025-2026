@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+option java_package = "vn.iuh.grpc";
+option java_multiple_files = true;
+
+service AcademicHistoryService {
+    rpc CreateAcademicHistory(AcademicHistoryCreateRequest) returns (AcademicHistoryCreateResponse);
+}
+
+message AcademicHistoryCreateRequest {
+  string userId = 1;
+  string effectiveDate = 2;
+  string organization = 3;
+  string position = 4;
+  repeated string degrees = 5;
+}
+
+message AcademicHistoryCreateResponse {
+  string id = 1;
+  string userId = 2;
+  string effectiveDate = 3;
+  string organization = 4;
+  string position = 5;
+  repeated string degrees = 6;
+}
