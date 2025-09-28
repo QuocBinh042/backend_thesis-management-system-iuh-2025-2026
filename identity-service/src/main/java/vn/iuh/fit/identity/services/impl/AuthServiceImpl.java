@@ -8,7 +8,6 @@ import org.springframework.security.authentication.ReactiveAuthenticationManager
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
-import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import vn.iuh.fit.identity.domain.Permission;
 import vn.iuh.fit.identity.domain.Role;
@@ -37,7 +36,8 @@ import java.util.stream.Collectors;
  * @file AuthServiceImpl.java
  * @date 6/4/2025 1:33 AM
  * @project Thesis Management System
- * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
+ * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City
+ *            (IUH). All rights reserved.
  * @since 1.0
  */
 
@@ -58,8 +58,8 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public Mono<ResSignInDTO> signIn(ReqSignInDTO reqSignInDTO) {
-        UsernamePasswordAuthenticationToken authenticationToken =
-                new UsernamePasswordAuthenticationToken(reqSignInDTO.getUsername(), reqSignInDTO.getPassword());
+        UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(
+                reqSignInDTO.getUsername(), reqSignInDTO.getPassword());
 
         return reactiveAuthenticationManager.authenticate(authenticationToken)
                 .flatMap(authentication -> userRepository.findByUsername(authentication.getName()))
@@ -87,7 +87,6 @@ public class AuthServiceImpl implements AuthService {
                         }));
     }
 
-
     public Mono<Jwt> introspect(String token) {
         log.info("Received introspection request with token: {}", token);
 
@@ -103,7 +102,6 @@ public class AuthServiceImpl implements AuthService {
                     return Mono.error(new RuntimeException("Token invalid"));
                 });
     }
-
 
     @Override
     public Mono<ResAccountDTO> getAccount(String username) {
@@ -173,7 +171,8 @@ public class AuthServiceImpl implements AuthService {
 
         return reactiveRedisTemplate.opsForValue()
                 .set("refresh_blacklist_" + sub + "_" + jti, "1", ttl)
-                .doOnSuccess(ok -> log.info("Blacklisted old refresh token for sub={} with jti={}, TTL={}", sub, jti, ttl))
+                .doOnSuccess(
+                        ok -> log.info("Blacklisted old refresh token for sub={} with jti={}, TTL={}", sub, jti, ttl))
                 .then(userRepository.findById(sub))
                 .flatMap(user -> {
                     if (user == null) {
@@ -212,9 +211,7 @@ public class AuthServiceImpl implements AuthService {
                 .map(map -> map.entrySet().stream()
                         .collect(Collectors.toMap(
                                 Map.Entry::getKey,
-                                e -> new HashSet<>(e.getValue())
-                        ))
-                );
+                                e -> new HashSet<>(e.getValue()))));
 
         Mono<Set<String>> rolesMono = roleRepository.findAll()
                 .map(Role::getName)
@@ -223,9 +220,7 @@ public class AuthServiceImpl implements AuthService {
         return Mono.zip(modulesMono, rolesMono)
                 .map(tuple -> new ResRolesToPermissionsDTO(
                         tuple.getT1(),
-                        tuple.getT2()
-                ));
+                        tuple.getT2()));
     }
-
 
 }
