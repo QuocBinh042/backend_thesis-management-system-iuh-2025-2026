@@ -110,27 +110,30 @@ public class AuthServiceImpl implements AuthService {
         return userRepository.findById(username)
                 .flatMap(user -> {
                     if (user == null) {
-                        log.warn("User not found for username: {}", username);
                         return Mono.error(new RuntimeException("User not found"));
                     }
 
                     return roleRepository.findAllByNameIn(user.getRoles())
                             .collectList()
-                            .map(roles -> {
+                            .flatMap(roles -> {
                                 if (roles.isEmpty()) {
-                                    log.warn("No roles found for user: {}", username);
-                                    return userMapper.toResAccountDTO(user, Set.of(), Set.of());
+                                    return Mono.just(userMapper.toResAccountDTO(user, Set.of(), Set.of(), Set.of()));
                                 }
 
                                 Set<String> roleNames = roles.stream()
                                         .map(Role::getName)
                                         .collect(Collectors.toSet());
 
+                                Set<String> descriptionRoles = roles.stream()
+                                        .map(Role::getDescription)
+                                        .collect(Collectors.toSet());
+
                                 Set<String> permissions = roles.stream()
                                         .flatMap(role -> role.getPermissions().stream())
                                         .collect(Collectors.toSet());
 
-                                return userMapper.toResAccountDTO(user, roleNames, permissions);
+                                return Mono.just(
+                                        userMapper.toResAccountDTO(user, roleNames, permissions, descriptionRoles));
                             });
                 })
                 .switchIfEmpty(Mono.error(new RuntimeException("User not found")));

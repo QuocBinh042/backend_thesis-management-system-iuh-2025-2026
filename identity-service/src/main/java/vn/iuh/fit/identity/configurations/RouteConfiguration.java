@@ -88,6 +88,9 @@ public class RouteConfiguration {
                                                 .andRoute(GET("/getAllStudent"), userHandler::getAllStudents)
                                                 .andRoute(GET("/filter"), userHandler::filterUsers)
                                                 .andRoute(POST("/saveInstructors"), userHandler::saveInstructors)
+                                                .andRoute(POST("/save-lecturers"), userHandler::saveLecturers)
+                                                .andRoute(PUT("/{id}/roles/instructors"),
+                                                                userHandler::assignInstructorRoleToLecturer)
                                                 .andRoute(GET("/getAllInstructors"), userHandler::getAllInstructors)
                                                 .andRoute(GET("/filter-instructors"), userHandler::filterInstructors)
                                                 .andRoute(GET("/getAllInstructorsRegistrationPeriod"),

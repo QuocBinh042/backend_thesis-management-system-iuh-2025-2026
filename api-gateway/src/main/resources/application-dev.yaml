@@ -41,6 +41,6 @@ redis:
 logging:
   level:
     org:
-      springframework: DEBUG
+      springframework: INFO
 server:
   port: 8080
