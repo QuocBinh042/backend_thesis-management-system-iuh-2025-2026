@@ -15,11 +15,13 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import vn.iuh.fit.identity.configurations.RequestValidator;
 import vn.iuh.fit.identity.domain.User;
+import vn.iuh.fit.identity.domain.request.ReqAssignInstructorRoleToLecturerDTO;
 import vn.iuh.fit.identity.domain.request.ReqCreateAccountDepartmentDTO;
 import vn.iuh.fit.identity.domain.request.ReqCreateInstructor;
 import vn.iuh.fit.identity.domain.request.ReqCreateUserDto;
 import vn.iuh.fit.identity.domain.request.ReqDeleteRoleByUserDTO;
 import vn.iuh.fit.identity.domain.request.ReqSaveInstructorsDTO;
+import vn.iuh.fit.identity.domain.request.ReqSaveLecturesDTO;
 import vn.iuh.fit.identity.domain.request.ReqSaveStudentsDTO;
 import vn.iuh.fit.identity.domain.request.ReqUpdateDegreesInstructorDTO;
 import vn.iuh.fit.identity.domain.request.ReqUpdateDetailsInstructorDTO;
@@ -111,6 +113,14 @@ public class UserHandler {
                                 .collectList()
                                 .flatMap(validator::validateAll)
                                 .flatMap(userService::saveInstructors)
+                                .flatMap(savedUsers -> ServerResponse.ok().bodyValue(savedUsers));
+        }
+
+        public Mono<ServerResponse> saveLecturers(ServerRequest request) {
+                return request.bodyToFlux(ReqSaveLecturesDTO.class)
+                                .collectList()
+                                .flatMap(validator::validateAll)
+                                .flatMap(userService::saveLecturers)
                                 .flatMap(savedUsers -> ServerResponse.ok().bodyValue(savedUsers));
         }
 
@@ -283,6 +293,14 @@ public class UserHandler {
                 return request.bodyToMono(ReqUpdateDegreesInstructorDTO.class)
                                 .flatMap(req -> userService.updateDegreesInstructor(instructorId, req))
                                 .flatMap(updatedInstructor -> ServerResponse.ok().bodyValue(updatedInstructor))
+                                .switchIfEmpty(ServerResponse.status(HttpStatus.NOT_FOUND).build());
+        }
+
+        public Mono<ServerResponse> assignInstructorRoleToLecturer(ServerRequest request) {
+                String id = request.pathVariable("id");
+
+                return userService.assignInstructorRoleToLecturer(id)
+                                .flatMap(updatedUser -> ServerResponse.ok().bodyValue(updatedUser))
                                 .switchIfEmpty(ServerResponse.status(HttpStatus.NOT_FOUND).build());
         }
 

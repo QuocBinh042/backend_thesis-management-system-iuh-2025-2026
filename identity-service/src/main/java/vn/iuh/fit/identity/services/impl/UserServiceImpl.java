@@ -27,10 +27,12 @@ import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 import vn.iuh.fit.identity.constants.Roles;
 import vn.iuh.fit.identity.domain.User;
+import vn.iuh.fit.identity.domain.request.ReqAssignInstructorRoleToLecturerDTO;
 import vn.iuh.fit.identity.domain.request.ReqCreateAccountDepartmentDTO;
 import vn.iuh.fit.identity.domain.request.ReqCreateInstructor;
 import vn.iuh.fit.identity.domain.request.ReqCreateUserDto;
 import vn.iuh.fit.identity.domain.request.ReqSaveInstructorsDTO;
+import vn.iuh.fit.identity.domain.request.ReqSaveLecturesDTO;
 import vn.iuh.fit.identity.domain.request.ReqSaveStudentsDTO;
 import vn.iuh.fit.identity.domain.request.ReqUpdateDegreesInstructorDTO;
 import vn.iuh.fit.identity.domain.request.ReqUpdateDetailsInstructorDTO;
@@ -1054,6 +1056,97 @@ public class UserServiceImpl implements UserService {
                                         .thenReturn(resInstructorByIdDTO);
                             });
                 });
+    }
+
+    @Override
+    public Mono<Boolean> saveLecturers(List<ReqSaveLecturesDTO> request) {
+        Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
+        List<ErrorResponse.ErrorDetail> errorDetails = new ArrayList<>();
+
+        for (ReqSaveLecturesDTO dto : request) {
+            Set<ConstraintViolation<ReqSaveLecturesDTO>> violations = validator.validate(dto);
+            for (ConstraintViolation<ReqSaveLecturesDTO> violation : violations) {
+                String field = violation.getPropertyPath().toString();
+                errorDetails.add(ErrorResponse.ErrorDetail.builder()
+                        .field(field)
+                        .message(violation.getMessage())
+                        .build());
+            }
+        }
+
+        Map<String, Long> usernameCount = request.stream()
+                .collect(Collectors.groupingBy(ReqSaveLecturesDTO::getUsername, Collectors.counting()));
+        usernameCount.forEach((username, count) -> {
+            if (count > 1) {
+                errorDetails.add(ErrorResponse.ErrorDetail.builder()
+                        .field("username")
+                        .message("[" + username + "] Username bị trùng trong danh sách import")
+                        .build());
+            }
+        });
+
+        if (!errorDetails.isEmpty()) {
+            return Mono.error(new BulkStudentSaveException("Import thất bại vì dữ liệu không hợp lệ", errorDetails));
+        }
+
+        return Flux.fromIterable(request)
+                .flatMap(req -> {
+                    User user = userMapper.toUserSaveLecturesDTO(req);
+                    user.setRoles(Set.of(Roles.LECTURER.toString()));
+                    return userRepository.findByUsername(user.getUsername())
+                            .hasElement()
+                            .flatMap(exists -> {
+                                if (exists) {
+                                    errorDetails.add(ErrorResponse.ErrorDetail.builder()
+                                            .field("username")
+                                            .message("[" + user.getUsername() + "] Username đã tồn tại trong hệ thống")
+                                            .build());
+                                    return Mono.empty();
+                                }
+
+                                try {
+                                    FacultyFindByIdRequest facultyRequest = FacultyFindByIdRequest.newBuilder()
+                                            .setId(user.getFacultyId())
+                                            .build();
+                                    FacultyFindByIdResponse facultyFindByIdResponse = facultyServiceStub
+                                            .findById(facultyRequest);
+                                    String facultyCode = facultyFindByIdResponse.getCode();
+                                    int currentYear = Year.now().getValue();
+                                    String password = "Iuh@" + facultyCode.toUpperCase() + currentYear;
+                                    user.setPassword(passwordEncoder.encode(password));
+                                    return userRepository.save(user);
+                                } catch (Exception e) {
+                                    errorDetails.add(ErrorResponse.ErrorDetail.builder()
+                                            .field("username")
+                                            .message("[" + user.getUsername() + "] Lỗi khi lưu: " + e.getMessage())
+                                            .build());
+                                    return Mono.empty();
+                                }
+                            });
+                })
+                .then(Mono.defer(() -> {
+                    if (!errorDetails.isEmpty()) {
+                        throw new BulkStudentSaveException("Import một số giảng viên thất bại", errorDetails);
+                    }
+                    return Mono.just(true);
+                }));
+    }
+
+    @Override
+    public Mono<ResAssignInstructorRoleToLecturerDTO> assignInstructorRoleToLecturer(String lecturerId) {
+
+        return userRepository.findById(lecturerId)
+                .switchIfEmpty(Mono.error(new UserNotFoundException("Không tìm thấy người dùng với ID: " + lecturerId)))
+                .flatMap(user -> {
+                    if (user.getRoles().contains(Roles.LECTURER_ADVISOR.toString())) {
+                        return Mono
+                                .error(new IllegalArgumentException("Người dùng đã có vai trò giảng viên hướng dẫn"));
+                    }
+                    user.getRoles().add(Roles.LECTURER_ADVISOR.toString());
+
+                    return userRepository.save(user);
+                })
+                .map(userMapper::toResAssignInstructorRoleToLecturerDTO);
     }
 
 }
