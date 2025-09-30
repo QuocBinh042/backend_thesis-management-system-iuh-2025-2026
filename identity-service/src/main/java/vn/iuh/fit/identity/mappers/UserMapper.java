@@ -7,6 +7,7 @@ import vn.iuh.fit.identity.domain.User;
 import vn.iuh.fit.identity.domain.request.ReqCreateInstructor;
 import vn.iuh.fit.identity.domain.request.ReqCreateUserDto;
 import vn.iuh.fit.identity.domain.request.ReqSaveInstructorsDTO;
+import vn.iuh.fit.identity.domain.request.ReqSaveLecturesDTO;
 import vn.iuh.fit.identity.domain.response.*;
 
 import java.util.List;
@@ -36,9 +37,11 @@ public interface UserMapper {
         @Mappings({
                         @Mapping(source = "user.id", target = "id"),
                         @Mapping(source = "roleNames", target = "roles"),
-                        @Mapping(source = "permissions", target = "permissions")
+                        @Mapping(source = "permissions", target = "permissions"),
+                        @Mapping(source = "descriptionRoles", target = "descriptionRoles")
         })
-        ResAccountDTO toResAccountDTO(User user, Set<String> roleNames, Set<String> permissions);
+        ResAccountDTO toResAccountDTO(User user, Set<String> roleNames, Set<String> permissions,
+                        Set<String> descriptionRoles);
 
         User toUser(ReqCreateUserDto dto);
 
@@ -68,4 +71,8 @@ public interface UserMapper {
         @Mapping(target = "updatedAt", source = "updatedAt")
         @Mapping(target = "updatedBy", source = "updatedBy")
         ResInstructorByIdDTO toResInstructorByIdDTO(User user);
+
+        User toUserSaveLecturesDTO(ReqSaveLecturesDTO dto);
+
+        ResAssignInstructorRoleToLecturerDTO toResAssignInstructorRoleToLecturerDTO(User user);
 }

@@ -4,10 +4,12 @@ import org.springframework.data.domain.Sort;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import vn.iuh.fit.identity.domain.User;
+import vn.iuh.fit.identity.domain.request.ReqAssignInstructorRoleToLecturerDTO;
 import vn.iuh.fit.identity.domain.request.ReqCreateAccountDepartmentDTO;
 import vn.iuh.fit.identity.domain.request.ReqCreateInstructor;
 import vn.iuh.fit.identity.domain.request.ReqCreateUserDto;
 import vn.iuh.fit.identity.domain.request.ReqSaveInstructorsDTO;
+import vn.iuh.fit.identity.domain.request.ReqSaveLecturesDTO;
 import vn.iuh.fit.identity.domain.request.ReqSaveStudentsDTO;
 import vn.iuh.fit.identity.domain.request.ReqUpdateDegreesInstructorDTO;
 import vn.iuh.fit.identity.domain.request.ReqUpdateDetailsInstructorDTO;
@@ -46,6 +48,8 @@ public interface UserService {
                         int size);
 
         Mono<Boolean> saveInstructors(List<ReqSaveInstructorsDTO> reqSaveInstructorsDTOS);
+
+        Mono<Boolean> saveLecturers(List<ReqSaveLecturesDTO> request);
 
         Flux<ResGetAllInstructorsDTO> getAllInstructors(
                         String sortBy,
@@ -91,5 +95,7 @@ public interface UserService {
 
         Mono<ResInstructorByIdDTO> updateDegreesInstructor(String instructorId,
                         ReqUpdateDegreesInstructorDTO reqUpdateDegreesInstructorDTO);
+
+        Mono<ResAssignInstructorRoleToLecturerDTO> assignInstructorRoleToLecturer(String lecturerId);
 
 }
