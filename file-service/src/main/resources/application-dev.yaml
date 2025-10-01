@@ -4,15 +4,19 @@ spring:
   config:
     activate:
       on-profile: ${SPRING_PROFILES_ACTIVE:dev}
-  #  data:
-  #    mongodb:
-  #      uri: ${SPRING_DATA_MONGODB_URI}
-  #      database: "file_storage_db"
+  r2dbc:
+    url: r2dbc:postgresql://documents_1i5b_user:dD68fMWUCWMn0Fl7JBxfKuwXzZuixw5O@dpg-d3eprpbipnbc73e1tk60-a.oregon-postgres.render.com/documents_1i5b
+    username: documents_1i5b_user
+    password: dD68fMWUCWMn0Fl7JBxfKuwXzZuixw5O
 
-  data:
-    mongodb:
-      database: "file_storage_db"
-      uri: mongodb://127.0.0.1:27017/file_storage_db?directConnection=true&serverSelectionTimeoutMS=2000&appName=mongosh+2.5.0
+  flyway:
+    enabled: true
+    locations: classpath:db/postgres/migration
+    baseline-on-migrate: true
+    url: jdbc:postgresql://dpg-d3eprpbipnbc73e1tk60-a.oregon-postgres.render.com:5432/documents_1i5b
+    user: documents_1i5b_user
+    password: dD68fMWUCWMn0Fl7JBxfKuwXzZuixw5O
+
 #  cloud:
 #    kubernetes:
 #      discovery:
@@ -38,9 +42,9 @@ eureka:
       defaultZone: http://localhost:8761/eureka
 minio:
   access:
-    name: admin
-    secret: sapassword
-    endpoint: http://localhost:9000
+    name: minioadmin
+    secret: minio12345
+    endpoint: https://minio-q0zj.onrender.com
   bucket: file-storage
 
 server:
