@@ -51,6 +51,7 @@ import vn.iuh.fit.identity.services.grpc.client.MajorGrpcClientService;
 import vn.iuh.fit.identity.services.grpc.client.ProgramGrpcClientService;
 import vn.iuh.fit.identity.services.grpc.client.ProgramVersionGrpcClientService;
 import vn.iuh.fit.identity.utils.FacultyContextUtil;
+import vn.iuh.fit.identity.utils.NameUtils;
 import vn.iuh.grpc.*;
 
 import java.time.*;
@@ -428,7 +429,7 @@ public class UserServiceImpl implements UserService {
 
     public Flux<ResGetAllInstructorsDTO> getAllInstructors(String sortBy, Sort.Direction direction,
             @Nullable String facultyId) {
-        Sort sort = Sort.by(direction, sortBy).and(Sort.by(direction, "id"));
+        Sort sort = Sort.by(Sort.Direction.ASC, "fullName");
 
         Flux<User> users;
         if (facultyId != null && !facultyId.isBlank()) {
@@ -442,8 +443,19 @@ public class UserServiceImpl implements UserService {
                     ResGetAllInstructorsDTO dto = userMapper.toResGetAllInstructorsDTO(user);
                     dto.setFacultyName(facultyName);
                     return dto;
-                }));
-
+                }))
+                .sort((a, b) -> {
+                    if ("firstName".equals(sortBy)) {
+                        String nameA = NameUtils.extractFirstName(a.getFullName());
+                        String nameB = NameUtils.extractFirstName(b.getFullName());
+                        return direction == Sort.Direction.ASC ? 
+                            nameA.compareToIgnoreCase(nameB) : 
+                            nameB.compareToIgnoreCase(nameA);
+                    }
+                    return direction == Sort.Direction.ASC ? 
+                        a.getFullName().compareToIgnoreCase(b.getFullName()) : 
+                        b.getFullName().compareToIgnoreCase(a.getFullName());
+                });
     }
 
     @Override
@@ -1148,5 +1160,63 @@ public class UserServiceImpl implements UserService {
                 })
                 .map(userMapper::toResAssignInstructorRoleToLecturerDTO);
     }
+
+    @Override
+    public Flux<ResGetAllInstructorsDTO> getByLecturer(String facultyId) {
+        return getByLecturer(facultyId, "fullName", Sort.Direction.ASC);
+    }
+
+    public Flux<ResGetAllInstructorsDTO> getByLecturer(String facultyId, String sortBy, Sort.Direction direction) {
+        Flux<User> users = userRepository.findAllByRolesAndFacultyId(Roles.LECTURER.toString(), facultyId, Sort.by(Sort.Direction.ASC, "fullName"));
+
+        return users.flatMapSequential(user -> facultyContextUtil.getFacultyName(user.getFacultyId(), "Unknown Faculty")
+                .map(facultyName -> {
+                    ResGetAllInstructorsDTO dto = userMapper.toResGetAllInstructorsDTO(user);
+                    dto.setFacultyName(facultyName);
+                    return dto;
+                }))
+                .sort((a, b) -> {
+                    if ("firstName".equals(sortBy)) {
+                        String nameA = NameUtils.extractFirstName(a.getFullName());
+                        String nameB = NameUtils.extractFirstName(b.getFullName());
+                        return direction == Sort.Direction.ASC ? 
+                            nameA.compareToIgnoreCase(nameB) : 
+                            nameB.compareToIgnoreCase(nameA);
+                    }
+                    return direction == Sort.Direction.ASC ? 
+                        a.getFullName().compareToIgnoreCase(b.getFullName()) : 
+                        b.getFullName().compareToIgnoreCase(a.getFullName());
+                });
+    }
+
+    @Override
+    public Flux<ResGetAllInstructorsDTO> getCommitteeMembers(String facultyId) {
+        return getCommitteeMembers(facultyId, "fullName", Sort.Direction.ASC);
+    }
+
+    public Flux<ResGetAllInstructorsDTO> getCommitteeMembers(String facultyId, String sortBy, Sort.Direction direction) {
+        Flux<User> users = userRepository.findAllByFacultyIdAndIsCommitteeMember(facultyId, true, Sort.by(Sort.Direction.ASC, "fullName"))
+                .filter(user -> user.getRoles().contains(Roles.LECTURER.toString()));
+
+        return users.flatMapSequential(user -> facultyContextUtil.getFacultyName(user.getFacultyId(), "Unknown Faculty")
+                .map(facultyName -> {
+                    ResGetAllInstructorsDTO dto = userMapper.toResGetAllInstructorsDTO(user);
+                    dto.setFacultyName(facultyName);
+                    return dto;
+                }))
+                .sort((a, b) -> {
+                    if ("firstName".equals(sortBy)) {
+                        String nameA = NameUtils.extractFirstName(a.getFullName());
+                        String nameB = NameUtils.extractFirstName(b.getFullName());
+                        return direction == Sort.Direction.ASC ? 
+                            nameA.compareToIgnoreCase(nameB) : 
+                            nameB.compareToIgnoreCase(nameA);
+                    }
+                    return direction == Sort.Direction.ASC ? 
+                        a.getFullName().compareToIgnoreCase(b.getFullName()) : 
+                        b.getFullName().compareToIgnoreCase(a.getFullName());
+                });
+    }
+
 
 }

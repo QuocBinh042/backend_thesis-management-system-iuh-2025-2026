@@ -82,6 +82,14 @@ public interface UserService {
 
         Flux<ResUserByIdDTO> getAllUsers(String sortBy, Sort.Direction direction);
 
+        Flux<ResGetAllInstructorsDTO> getByLecturer(String facultyId);
+        
+        Flux<ResGetAllInstructorsDTO> getByLecturer(String facultyId, String sortBy, Sort.Direction direction);
+
+        Flux<ResGetAllInstructorsDTO> getCommitteeMembers(String facultyId);
+        
+        Flux<ResGetAllInstructorsDTO> getCommitteeMembers(String facultyId, String sortBy, Sort.Direction direction);
+
         Mono<ResUserByIdDTO> updateUser(String userId, ReqUpdateUserDTO reqUpdateUserDTO);
 
         Mono<User> removeRoleFromUser(String userId, String roleName);
