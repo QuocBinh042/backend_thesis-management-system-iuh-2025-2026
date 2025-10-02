@@ -37,6 +37,7 @@ import vn.iuh.fit.identity.domain.request.ReqSaveStudentsDTO;
 import vn.iuh.fit.identity.domain.request.ReqUpdateDegreesInstructorDTO;
 import vn.iuh.fit.identity.domain.request.ReqUpdateDetailsInstructorDTO;
 import vn.iuh.fit.identity.domain.request.ReqUpdateUserDTO;
+import vn.iuh.fit.identity.domain.request.ReqUpdateCommitteeMemberDTO;
 import vn.iuh.fit.identity.domain.response.*;
 import vn.iuh.fit.identity.exceptions.BulkStudentSaveException;
 import vn.iuh.fit.identity.exceptions.UserNotFoundException;
@@ -1216,6 +1217,32 @@ public class UserServiceImpl implements UserService {
                         a.getFullName().compareToIgnoreCase(b.getFullName()) : 
                         b.getFullName().compareToIgnoreCase(a.getFullName());
                 });
+    }
+
+    @Override
+    public Mono<List<ResUserByIdDTO>> updateCommitteeMemberStatus(ReqUpdateCommitteeMemberDTO request) {
+        log.info("Updating committee member status for user IDs: {}", request.getUserIds());
+        
+        return Flux.fromIterable(request.getUserIds())
+                .flatMap(userId -> userRepository.findById(userId)
+                        .switchIfEmpty(Mono.error(new UserNotFoundException("User not found with ID: " + userId)))
+                        .flatMap(user -> {
+                            // Toggle isCommitteeMember status
+                            Boolean currentStatus = user.getIsCommitteeMember();
+                            Boolean newStatus = (currentStatus == null || !currentStatus) ? true : false;
+                            user.setIsCommitteeMember(newStatus);
+                            
+                            log.info("Updating user {} committee member status from {} to {}", 
+                                    userId, currentStatus, newStatus);
+                            
+                            return userRepository.save(user);
+                        }))
+                .map(userMapper::toResUserByIdDTO)
+                .collectList()
+                .doOnSuccess(updatedUsers -> 
+                        log.info("Successfully updated committee member status for {} users", updatedUsers.size()))
+                .doOnError(error -> 
+                        log.error("Error updating committee member status: {}", error.getMessage()));
     }
 
 

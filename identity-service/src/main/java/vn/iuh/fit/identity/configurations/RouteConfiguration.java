@@ -105,6 +105,8 @@ public class RouteConfiguration {
                                                 .andRoute(PUT("/update-instructor/{id}"), userHandler::updateInstructor)
                                                 .andRoute(PUT("/update-instructor/{id}/degrees"),
                                                                 userHandler::updateDegreesInstructor)
+                                                .andRoute(PUT("/committee-members/status"), 
+                                                                userHandler::updateCommitteeMemberStatus)
                                                 .andRoute(GET("/{id}"), userHandler::getUserById));
         }
 }
