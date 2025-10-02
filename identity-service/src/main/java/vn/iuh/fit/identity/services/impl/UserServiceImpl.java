@@ -1220,14 +1220,13 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public Mono<List<ResUserByIdDTO>> updateCommitteeMemberStatus(ReqUpdateCommitteeMemberDTO request) {
+    public Mono<Boolean> updateCommitteeMemberStatus(ReqUpdateCommitteeMemberDTO request) {
         log.info("Updating committee member status for user IDs: {}", request.getUserIds());
         
         return Flux.fromIterable(request.getUserIds())
                 .flatMap(userId -> userRepository.findById(userId)
                         .switchIfEmpty(Mono.error(new UserNotFoundException("User not found with ID: " + userId)))
                         .flatMap(user -> {
-                            // Toggle isCommitteeMember status
                             Boolean currentStatus = user.getIsCommitteeMember();
                             Boolean newStatus = (currentStatus == null || !currentStatus) ? true : false;
                             user.setIsCommitteeMember(newStatus);
@@ -1237,12 +1236,12 @@ public class UserServiceImpl implements UserService {
                             
                             return userRepository.save(user);
                         }))
-                .map(userMapper::toResUserByIdDTO)
-                .collectList()
-                .doOnSuccess(updatedUsers -> 
-                        log.info("Successfully updated committee member status for {} users", updatedUsers.size()))
+                .then(Mono.just(true))
+                .doOnSuccess(success -> 
+                        log.info("Successfully updated committee member status for {} users", request.getUserIds().size()))
                 .doOnError(error -> 
-                        log.error("Error updating committee member status: {}", error.getMessage()));
+                        log.error("Error updating committee member status: {}", error.getMessage()))
+                .onErrorReturn(false);
     }
 
 

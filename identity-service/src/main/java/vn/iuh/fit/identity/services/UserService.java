@@ -107,6 +107,6 @@ public interface UserService {
 
         Mono<ResAssignInstructorRoleToLecturerDTO> assignInstructorRoleToLecturer(String lecturerId);
 
-        Mono<List<ResUserByIdDTO>> updateCommitteeMemberStatus(ReqUpdateCommitteeMemberDTO request);
+        Mono<Boolean> updateCommitteeMemberStatus(ReqUpdateCommitteeMemberDTO request);
 
 }
