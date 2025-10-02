@@ -27,13 +27,21 @@ public interface UserRepository extends ReactiveMongoRepository<User, String> {
 
     Flux<User> findAllByRoles(String role, Sort sort);
 
+    Flux<User> findAllByRoles(String role);
+
     Flux<User> findAllByRolesAndFacultyId(String role, String facultyId, Sort sort);
+
+    Flux<User> findAllByRolesAndFacultyId(String role, String facultyId);
 
     Flux<User> findAllByRolesContains(String role);
 
     Flux<User> findAllByRolesContaining(String role);
 
     Flux<User> findAllByRolesContainingAndFacultyId(String role, String facultyId);
+
+    Flux<User> findAllByRolesAndFacultyIdAndIsCommitteeMember(String role, String facultyId, Boolean isCommitteeMember, Sort sort);
+
+    Flux<User> findAllByFacultyIdAndIsCommitteeMember(String facultyId, Boolean isCommitteeMember, Sort sort);
 
     Mono<User> findByEmail(String email);
 

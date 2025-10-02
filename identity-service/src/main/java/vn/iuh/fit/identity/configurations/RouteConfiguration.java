@@ -92,6 +92,8 @@ public class RouteConfiguration {
                                                 .andRoute(PUT("/{id}/roles/instructors"),
                                                                 userHandler::assignInstructorRoleToLecturer)
                                                 .andRoute(GET("/getAllInstructors"), userHandler::getAllInstructors)
+                                                .andRoute(GET("/lecturers"), userHandler::getByLecturer)
+                                                .andRoute(GET("/committee-members"), userHandler::getCommitteeMembers)
                                                 .andRoute(GET("/filter-instructors"), userHandler::filterInstructors)
                                                 .andRoute(GET("/getAllInstructorsRegistrationPeriod"),
                                                                 userHandler::getAllInstructorsRegistrationPeriod)
