@@ -323,7 +323,7 @@ public class UserHandler {
                 return request.bodyToMono(ReqUpdateCommitteeMemberDTO.class)
                                 .flatMap(validator::validate)
                                 .flatMap(userService::updateCommitteeMemberStatus)
-                                .flatMap(updatedUsers -> ServerResponse.ok().bodyValue(updatedUsers))
+                                .flatMap(success -> ServerResponse.ok().bodyValue(success))
                                 .switchIfEmpty(ServerResponse.badRequest().build());
         }
 
