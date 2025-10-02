@@ -14,6 +14,7 @@ import vn.iuh.fit.identity.domain.request.ReqSaveStudentsDTO;
 import vn.iuh.fit.identity.domain.request.ReqUpdateDegreesInstructorDTO;
 import vn.iuh.fit.identity.domain.request.ReqUpdateDetailsInstructorDTO;
 import vn.iuh.fit.identity.domain.request.ReqUpdateUserDTO;
+import vn.iuh.fit.identity.domain.request.ReqUpdateCommitteeMemberDTO;
 import vn.iuh.fit.identity.domain.response.*;
 
 import java.time.Instant;
@@ -105,5 +106,7 @@ public interface UserService {
                         ReqUpdateDegreesInstructorDTO reqUpdateDegreesInstructorDTO);
 
         Mono<ResAssignInstructorRoleToLecturerDTO> assignInstructorRoleToLecturer(String lecturerId);
+
+        Mono<List<ResUserByIdDTO>> updateCommitteeMemberStatus(ReqUpdateCommitteeMemberDTO request);
 
 }

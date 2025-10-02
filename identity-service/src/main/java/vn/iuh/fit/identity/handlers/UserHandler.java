@@ -26,6 +26,7 @@ import vn.iuh.fit.identity.domain.request.ReqSaveStudentsDTO;
 import vn.iuh.fit.identity.domain.request.ReqUpdateDegreesInstructorDTO;
 import vn.iuh.fit.identity.domain.request.ReqUpdateDetailsInstructorDTO;
 import vn.iuh.fit.identity.domain.request.ReqUpdateUserDTO;
+import vn.iuh.fit.identity.domain.request.ReqUpdateCommitteeMemberDTO;
 import vn.iuh.fit.identity.domain.response.*;
 import vn.iuh.fit.identity.services.PaginationService;
 import vn.iuh.fit.identity.services.UserService;
@@ -316,6 +317,14 @@ public class UserHandler {
                                                         .flatMap(mono -> mono);
                                 })
                                 .switchIfEmpty(ServerResponse.status(HttpStatus.UNAUTHORIZED).build());
+        }
+
+        public Mono<ServerResponse> updateCommitteeMemberStatus(ServerRequest request) {
+                return request.bodyToMono(ReqUpdateCommitteeMemberDTO.class)
+                                .flatMap(validator::validate)
+                                .flatMap(userService::updateCommitteeMemberStatus)
+                                .flatMap(updatedUsers -> ServerResponse.ok().bodyValue(updatedUsers))
+                                .switchIfEmpty(ServerResponse.badRequest().build());
         }
 
         private record PaginationParams(int page, int size, String facultyId, String sortBy, 
