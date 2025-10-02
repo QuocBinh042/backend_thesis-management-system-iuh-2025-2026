@@ -92,6 +92,8 @@ public class RouteConfiguration {
                                                 .andRoute(PUT("/{id}/roles/instructors"),
                                                                 userHandler::assignInstructorRoleToLecturer)
                                                 .andRoute(GET("/getAllInstructors"), userHandler::getAllInstructors)
+                                                .andRoute(GET("/lecturers"), userHandler::getByLecturer)
+                                                .andRoute(GET("/committee-members"), userHandler::getCommitteeMembers)
                                                 .andRoute(GET("/filter-instructors"), userHandler::filterInstructors)
                                                 .andRoute(GET("/getAllInstructorsRegistrationPeriod"),
                                                                 userHandler::getAllInstructorsRegistrationPeriod)
@@ -103,6 +105,8 @@ public class RouteConfiguration {
                                                 .andRoute(PUT("/update-instructor/{id}"), userHandler::updateInstructor)
                                                 .andRoute(PUT("/update-instructor/{id}/degrees"),
                                                                 userHandler::updateDegreesInstructor)
+                                                .andRoute(PUT("/committee-members/status"), 
+                                                                userHandler::updateCommitteeMemberStatus)
                                                 .andRoute(GET("/{id}"), userHandler::getUserById));
         }
 }

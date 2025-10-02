@@ -26,6 +26,7 @@ import vn.iuh.fit.identity.domain.request.ReqSaveStudentsDTO;
 import vn.iuh.fit.identity.domain.request.ReqUpdateDegreesInstructorDTO;
 import vn.iuh.fit.identity.domain.request.ReqUpdateDetailsInstructorDTO;
 import vn.iuh.fit.identity.domain.request.ReqUpdateUserDTO;
+import vn.iuh.fit.identity.domain.request.ReqUpdateCommitteeMemberDTO;
 import vn.iuh.fit.identity.domain.response.*;
 import vn.iuh.fit.identity.services.PaginationService;
 import vn.iuh.fit.identity.services.UserService;
@@ -79,9 +80,8 @@ public class UserHandler {
                 String dir = request.queryParam("dir").orElse("desc");
                 Sort.Direction direction = "asc".equalsIgnoreCase(dir) ? Sort.Direction.ASC : Sort.Direction.DESC;
 
-                return userService.getAllStudents(sortBy, direction)
-                                .collectList()
-                                .map(list -> paginationService.paginate(list, page, size))
+                return paginationService.paginateReactive(
+                                userService.getAllStudents(sortBy, direction), page, size)
                                 .flatMap(res -> ServerResponse.ok().bodyValue(res));
         }
 
@@ -125,48 +125,14 @@ public class UserHandler {
         }
 
         public Mono<ServerResponse> getAllInstructors(ServerRequest request) {
-                int page = request.queryParam("page").map(Integer::parseInt).orElse(1);
-                int size = request.queryParam("size").map(Integer::parseInt).orElse(10);
-                String sortBy = request.queryParam("sortBy").orElse("createdAt");
-                String dir = request.queryParam("dir").orElse("desc");
-
-                long skip = (long) (page - 1) * size;
-                Sort.Direction direction = "asc".equalsIgnoreCase(dir) ? Sort.Direction.ASC : Sort.Direction.DESC;
-
-                return request.principal()
-                                .cast(JwtAuthenticationToken.class)
-                                .flatMap(token -> {
-                                        String userId = token.getToken().getSubject();
-
-                                        return userService.getUserById(userId)
-                                                        .flatMap(userDto -> {
-                                                                String facultyId = userDto.getFacultyId();
-
-                                                                Flux<ResGetAllInstructorsDTO> instructorPage = userService
-                                                                                .getAllInstructors(sortBy, direction,
-                                                                                                facultyId)
-                                                                                .skip(skip)
-                                                                                .take(size);
-
-                                                                Mono<Long> total = userService
-                                                                                .getAllInstructors(sortBy, direction,
-                                                                                                facultyId)
-                                                                                .count();
-
-                                                                return Mono.zip(total, instructorPage.collectList())
-                                                                                .flatMap(tuple -> {
-                                                                                        PaginationResponse<ResGetAllInstructorsDTO> response = PaginationResponse
-                                                                                                        .<ResGetAllInstructorsDTO>builder()
-                                                                                                        .total(tuple.getT1())
-                                                                                                        .page(page)
-                                                                                                        .size(size)
-                                                                                                        .content(tuple.getT2())
-                                                                                                        .build();
-                                                                                        return ServerResponse.ok()
-                                                                                                        .bodyValue(response);
-                                                                                });
-                                                        });
-                                });
+                PaginationParams params = extractPaginationParams(request, "createdAt", "desc");
+                
+                return authenticateAndExecute(request, userDto -> {
+                        String facultyId = userDto.getFacultyId();
+                        return paginationService.paginateReactive(
+                                userService.getAllInstructors(params.sortBy, params.direction, facultyId),
+                                params.page, params.size);
+                });
         }
 
         public Mono<ServerResponse> filterInstructors(ServerRequest request) {
@@ -243,9 +209,8 @@ public class UserHandler {
                 String dir = request.queryParam("dir").orElse("desc");
                 Sort.Direction direction = "asc".equalsIgnoreCase(dir) ? Sort.Direction.ASC : Sort.Direction.DESC;
 
-                return userService.getAllUsers(sortBy, direction)
-                                .collectList()
-                                .map(list -> paginationService.paginate(list, page, size))
+                return paginationService.paginateReactive(
+                                userService.getAllUsers(sortBy, direction), page, size)
                                 .flatMap(res -> ServerResponse.ok().bodyValue(res));
         }
 
@@ -303,5 +268,66 @@ public class UserHandler {
                                 .flatMap(updatedUser -> ServerResponse.ok().bodyValue(updatedUser))
                                 .switchIfEmpty(ServerResponse.status(HttpStatus.NOT_FOUND).build());
         }
+
+        public Mono<ServerResponse> getByLecturer(ServerRequest request) {
+                PaginationParams params = extractPaginationParams(request);
+                
+                return authenticateAndExecute(request, currentUser -> 
+                        paginationService.paginateReactive(
+                                userService.getByLecturer(params.facultyId, params.sortBy, params.direction),
+                                params.page, params.size));
+        }
+
+        public Mono<ServerResponse> getCommitteeMembers(ServerRequest request) {
+                PaginationParams params = extractPaginationParams(request);
+                
+                return authenticateAndExecute(request, currentUser -> 
+                        paginationService.paginateReactive(
+                                userService.getCommitteeMembers(params.facultyId, params.sortBy, params.direction),
+                                params.page, params.size));
+        }
+
+
+        private PaginationParams extractPaginationParams(ServerRequest request) {
+                return extractPaginationParams(request, "firstName", "asc");
+        }
+
+        private PaginationParams extractPaginationParams(ServerRequest request, String defaultSortBy, String defaultDir) {
+                int page = request.queryParam("page").map(Integer::parseInt).orElse(1);
+                int size = request.queryParam("size").map(Integer::parseInt).orElse(10);
+                String facultyId = request.queryParam("facultyId").orElse(null);
+                String sortBy = request.queryParam("sortBy").orElse(defaultSortBy);
+                String dir = request.queryParam("dir").orElse(defaultDir);
+                Sort.Direction direction = "asc".equalsIgnoreCase(dir) ? Sort.Direction.ASC : Sort.Direction.DESC;
+                long skip = (long) (page - 1) * size;
+
+                return new PaginationParams(page, size, facultyId, sortBy, direction, skip);
+        }
+
+        private <T> Mono<ServerResponse> authenticateAndExecute(ServerRequest request, 
+                java.util.function.Function<ResUserByIdDTO, Mono<T>> businessLogic) {
+                
+                return request.principal()
+                                .cast(JwtAuthenticationToken.class)
+                                .flatMap(token -> {
+                                        String userId = token.getToken().getSubject();
+                                        return userService.getUserById(userId)
+                                                        .flatMap(businessLogic)
+                                                        .map(ServerResponse.ok()::bodyValue)
+                                                        .flatMap(mono -> mono);
+                                })
+                                .switchIfEmpty(ServerResponse.status(HttpStatus.UNAUTHORIZED).build());
+        }
+
+        public Mono<ServerResponse> updateCommitteeMemberStatus(ServerRequest request) {
+                return request.bodyToMono(ReqUpdateCommitteeMemberDTO.class)
+                                .flatMap(validator::validate)
+                                .flatMap(userService::updateCommitteeMemberStatus)
+                                .flatMap(success -> ServerResponse.ok().bodyValue(success))
+                                .switchIfEmpty(ServerResponse.badRequest().build());
+        }
+
+        private record PaginationParams(int page, int size, String facultyId, String sortBy, 
+                Sort.Direction direction, long skip) {}
 
 }
