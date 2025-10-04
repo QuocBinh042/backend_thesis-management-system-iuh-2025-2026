@@ -4,6 +4,9 @@ spring:
   config:
     activate:
       on-profile: ${SPRING_PROFILES_ACTIVE:dev}
+  output:
+    ansi:
+      enabled: ALWAYS
   r2dbc:
     url: r2dbc:postgresql://pg-270312ad-hoangkinboy-0de3.l.aivencloud.com:20478/file_db_dev?sslMode=require
     username: avnadmin
