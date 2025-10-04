@@ -174,6 +174,7 @@ public class UserServiceImpl implements UserService {
                             .majorId(req.getMajorId())
                             .gender(gender)
                             .classGroupId(req.getClassGroupId())
+                            .masterTrack(req.getMasterTrack())
                             .roles(Set.of(req.getRole()))
                             .build();
 
@@ -263,9 +264,9 @@ public class UserServiceImpl implements UserService {
             int page,
             int size) {
         Set<String> allowedKeys = Set.of(
-                "facultyId", "programId", "majorId",
+                "facultyId", "majorId", "masterTrack",
                 "cohortId", "classGroupId", "status", "keyword", "role");
-        Set<String> allowedSortFields = Set.of("username", "email", "fullName", "createdAt");
+        Set<String> allowedSortFields = Set.of("username", "email", "fullName", "createdAt", "masterTrack");
 
         String role = filters.getOrDefault("role", Roles.STUDENT_MASTER.toString());
 
@@ -468,7 +469,7 @@ public class UserServiceImpl implements UserService {
             int size) {
 
         Set<String> allowedKeys = Set.of(
-                "facultyId", "programId", "majorId",
+                "facultyId", "majorId",
                 "cohortId", "classGroupId", "status", "keyword",
                 "isInternal");
         Set<String> allowedSortFields = Set.of("username", "email", "fullName", "createdAt");
@@ -754,7 +755,7 @@ public class UserServiceImpl implements UserService {
                 .flatMap(user -> {
                     ResStudentFindByIdDTO dto = userMapper.toResStudentFindByIdDTO(user);
 
-                    if (user.getProgramId() == null && user.getMajorId() == null) {
+                    if (user.getMajorId() == null) {
                         return Mono.just(dto);
                     }
 
@@ -793,8 +794,6 @@ public class UserServiceImpl implements UserService {
                                                         ProgramByIdResponse program = tuple.getT1();
                                                         MajorByIdResponse major = tuple.getT2();
 
-                                                        dto.setProgramId(program.getId());
-                                                        dto.setProgramName(program.getName());
                                                         dto.setMajorName(major.getName());
                                                         dto.setMajorCode(major.getCode());
                                                         dto.setCohortName(cohort.getName());
