@@ -4,8 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.util.LinkedHashMap;
-import java.util.Map;
+import java.util.List;
 
 /**
  * @author IUH Software Development Team
@@ -22,5 +21,5 @@ import java.util.Map;
 public class CohortStageTimingsResponse {
     private String cohortId;
     private String cohortName;
-    private Map<String, StageTimingResponse> stageTimings = new LinkedHashMap<>();
+    private List<ProgramVersionInfoResponse> programVersionInfo;
 }

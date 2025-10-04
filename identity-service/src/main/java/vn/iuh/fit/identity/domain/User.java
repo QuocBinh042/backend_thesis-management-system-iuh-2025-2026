@@ -6,6 +6,7 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
 import vn.iuh.fit.identity.constants.AcademicDegree;
+import vn.iuh.fit.identity.constants.MasterTrack;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -53,16 +54,12 @@ public class User extends Auditable {
     private Set<String> roles;
 
     // student
-    @Field(name = "programId")
-    private String programId;
+    @Field(name = "master_track")
+    private MasterTrack masterTrack;
     @Field(name = "cohort_id")
     private String cohortId;
     @Field(name = "cohort_name")
     private String cohortName;
-    @Field(name = "cohort_graduation_year")
-    private Long cohortGraduationYear;
-    @Field(name = "cohort_intake_year")
-    private Long cohortIntakeYear;
     @Field(name = "major_id")
     private String majorId;
     @Field(name = "major_name")
@@ -71,16 +68,6 @@ public class User extends Auditable {
     private String classGroupId;
     @Field(name = "class_name")
     private String className;
-    @Field(name = "milestones")
-    private List<String> milestones;
-    @Field(name = "registered_topic_id")
-    private String registeredTopicId;
-    @Field(name = "topic_title")
-    private String topicTitle;
-    @Field(name = "proposal_id")
-    private String proposalId;
-    @Field(name = "thesis_id")
-    private String thesisId;
 
     // supervisor
     @Field(name = "organization")

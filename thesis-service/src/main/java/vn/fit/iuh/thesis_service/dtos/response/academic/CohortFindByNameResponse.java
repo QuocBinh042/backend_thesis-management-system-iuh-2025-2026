@@ -22,4 +22,5 @@ public class CohortFindByNameResponse {
     private String name;
     private Integer intakeYear;
     private Integer graduationYear;
+    private Integer batch;
 }

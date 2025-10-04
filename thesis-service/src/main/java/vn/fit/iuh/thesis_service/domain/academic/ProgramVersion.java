@@ -9,6 +9,7 @@ import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
 import org.springframework.data.mongodb.core.mapping.Field;
 import vn.fit.iuh.thesis_service.domain.Auditable;
 import vn.fit.iuh.thesis_service.domain.committee.CommitteeRulesByStage;
+import vn.fit.iuh.thesis_service.constants.enums.GuidanceModeValue;
 
 import java.util.Map;
 
@@ -63,4 +64,7 @@ public class ProgramVersion extends Auditable {
 
     @Field(name = "stage_meta")
     private Map<String, StageMeta> stageMeta;
+
+    @Field(name = "guidance_values")
+    private Map<GuidanceModeValue, GuidanceValue> guidanceValues;
 }

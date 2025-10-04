@@ -2,7 +2,7 @@ package vn.iuh.fit.identity.domain.request;
 
 import jakarta.validation.constraints.*;
 import lombok.*;
-import vn.iuh.fit.identity.constants.ProgramEnum;
+import vn.iuh.fit.identity.constants.MasterTrack;
 
 import java.time.LocalDate;
 
@@ -37,4 +37,5 @@ public class ReqCreateUserDto {
     private String cohortId;
     private String facultyId;
     private String majorId;
+    private MasterTrack masterTrack;
 }

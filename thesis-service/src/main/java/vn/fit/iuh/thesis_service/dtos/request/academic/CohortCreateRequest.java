@@ -37,5 +37,8 @@ public class CohortCreateRequest {
    @NotNull(message = "Định hướng không được để trống")
    private MasterTrack masterTrack;
 
+   @NotNull(message = "Khóa không được để trống")
+   private Integer batch;
+
    private CohortStatus status;
 }

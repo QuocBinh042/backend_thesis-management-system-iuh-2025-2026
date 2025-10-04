@@ -22,6 +22,7 @@ message StudentRequest {
   string facultyName = 7;
   string cohort = 8;
   string className = 9;
+  string masterTrack = 10;
 }
 message StudentResponse {
   string id = 1;
@@ -34,6 +35,7 @@ message StudentResponse {
   string facultyName = 8;
   string cohort = 9;
   string className = 10;
+  string masterTrack = 11;
 }
 message CheckUsersExistRequest {
   repeated string userIds = 1;
@@ -75,31 +77,24 @@ message FetcherUserByIdResponse {
   repeated string roles = 10;
   repeated string permissions = 11;
 
-  string programId = 12;
+  string masterTrack = 12;
   string cohortId = 13;
   string cohortName = 14;
-  int64 cohortGraduationYear = 15;
-  int64 cohortIntakeYear = 16;
-  string majorId = 17;
-  string majorName = 18;
-  string classGroupId = 19;
-  string className = 20;
-  repeated string milestones = 21;
-  string registeredTopicId = 22;
-  string topicTitle = 23;
-  string proposalId = 24;
-  string thesisId = 25;
+  string majorId = 15;
+  string majorName = 16;
+  string classGroupId = 17;
+  string className = 18;
 
-  string organization = 26;
-  string position = 27;
-  repeated string degrees = 28;
-  string phoneNumber = 29;
-  bool isInternal = 30;
-  bool isApproved = 31;
-  double masterStudentCount = 32;
-  double doctoralStudentCount = 33;
+  string organization = 19;
+  string position = 20;
+  repeated string degrees = 21;
+  string phoneNumber = 22;
+  bool isInternal = 23;
+  bool isApproved = 24;
+  double masterStudentCount = 25;
+  double doctoralStudentCount = 26;
 
-  repeated AcademicRecord academicHistory = 34;
+  repeated AcademicRecord academicHistory = 27;
 }
 
 message AcademicRecord {
