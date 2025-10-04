@@ -38,7 +38,8 @@ import java.util.concurrent.CompletableFuture;
  * @file SecurityConfiguration.java
  * @date 5/29/2025 3:29 PM
  * @project Thesis Management System
- * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
+ * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City
+ *            (IUH). All rights reserved.
  * @since 1.0
  */
 
@@ -46,98 +47,91 @@ import java.util.concurrent.CompletableFuture;
 @EnableWebFluxSecurity
 @RequiredArgsConstructor
 public class SecurityConfiguration {
-    private final CustomJwtDecoder customJwtDecoder;
-    private final CustomAuthenticationEntryPoint customAuthenticationEntryPoint;
-    private final CustomAccessDeniedHandler customAccessDeniedHandler;
-    @GrpcClient("identity-service")
-    private StudentServiceGrpc.StudentServiceFutureStub studentServiceFutureStub;
+        private final CustomJwtDecoder customJwtDecoder;
+        private final CustomAuthenticationEntryPoint customAuthenticationEntryPoint;
+        private final CustomAccessDeniedHandler customAccessDeniedHandler;
+        @GrpcClient("identity-service")
+        private StudentServiceGrpc.StudentServiceFutureStub studentServiceFutureStub;
 
+        @Bean
+        @Order(Ordered.HIGHEST_PRECEDENCE)
+        public SecurityWebFilterChain springSecurityFilterChain(ServerHttpSecurity http) {
+                http
 
-    @Bean
-    @Order(Ordered.HIGHEST_PRECEDENCE)
-    public SecurityWebFilterChain springSecurityFilterChain(ServerHttpSecurity http) {
-        http
+                                .securityMatcher(new PathPatternParserServerWebExchangeMatcher("/api/**"))
+                                .authorizeExchange(exchanges -> exchanges
+                                                .pathMatchers("/api/v1/file").hasAuthority("DEPARTMENT:MANAGE_STUDENTS")
+                                                .anyExchange().permitAll())
+                                .oauth2ResourceServer(oauth2 -> oauth2
+                                                .jwt(jwt -> jwt
+                                                                .jwtDecoder(customJwtDecoder)
+                                                                .jwtAuthenticationConverter(
+                                                                                jwtAuthenticationConverter())))
+                                .exceptionHandling(exceptionHandling -> exceptionHandling
+                                                .authenticationEntryPoint(customAuthenticationEntryPoint)
+                                                .accessDeniedHandler(customAccessDeniedHandler))
+                                .csrf(ServerHttpSecurity.CsrfSpec::disable);
 
-                .securityMatcher(new PathPatternParserServerWebExchangeMatcher("/api/**"))
-                .authorizeExchange(exchanges -> exchanges
-                        .pathMatchers("/api/v1/file").hasAuthority("DEPARTMENT:MANAGE_STUDENTS")
-                        .anyExchange().authenticated()
-                )
-                .oauth2ResourceServer(oauth2 -> oauth2
-                        .jwt(jwt -> jwt
-                                .jwtDecoder(customJwtDecoder)
-                                .jwtAuthenticationConverter(jwtAuthenticationConverter())
-                        )
-                )
-                .exceptionHandling(exceptionHandling -> exceptionHandling
-                        .authenticationEntryPoint(customAuthenticationEntryPoint)
-                        .accessDeniedHandler(customAccessDeniedHandler)
-                )
-                .csrf(ServerHttpSecurity.CsrfSpec::disable);
+                return http.build();
+        }
 
-        return http.build();
-    }
+        @Bean
+        @Order(Ordered.HIGHEST_PRECEDENCE + 1)
+        public SecurityWebFilterChain actuatorSecurityFilterChain(ServerHttpSecurity http) {
+                http
+                                .securityMatcher(new PathPatternParserServerWebExchangeMatcher("/actuator/**"))
+                                .authorizeExchange(exchanges -> exchanges
+                                                .anyExchange().permitAll())
+                                .csrf(ServerHttpSecurity.CsrfSpec::disable);
 
-    @Bean
-    @Order(Ordered.HIGHEST_PRECEDENCE + 1)
-    public SecurityWebFilterChain actuatorSecurityFilterChain(ServerHttpSecurity http) {
-        http
-                .securityMatcher(new PathPatternParserServerWebExchangeMatcher("/actuator/**"))
-                .authorizeExchange(exchanges -> exchanges
-                        .anyExchange().permitAll()
-                )
-                .csrf(ServerHttpSecurity.CsrfSpec::disable);
+                return http.build();
+        }
 
-        return http.build();
-    }
+        public static <T> CompletableFuture<T> toCompletableFuture(
+                        com.google.common.util.concurrent.ListenableFuture<T> listenableFuture) {
+                CompletableFuture<T> completable = new CompletableFuture<>();
+                com.google.common.util.concurrent.Futures.addCallback(
+                                listenableFuture,
+                                new com.google.common.util.concurrent.FutureCallback<>() {
+                                        @Override
+                                        public void onSuccess(T result) {
+                                                completable.complete(result);
+                                        }
 
-    public static <T> CompletableFuture<T> toCompletableFuture(com.google.common.util.concurrent.ListenableFuture<T> listenableFuture) {
-        CompletableFuture<T> completable = new CompletableFuture<>();
-        com.google.common.util.concurrent.Futures.addCallback(
-                listenableFuture,
-                new com.google.common.util.concurrent.FutureCallback<>() {
-                    @Override
-                    public void onSuccess(T result) {
-                        completable.complete(result);
-                    }
+                                        @Override
+                                        public void onFailure(Throwable t) {
+                                                completable.completeExceptionally(t);
+                                        }
+                                },
+                                java.util.concurrent.Executors.newSingleThreadExecutor());
+                return completable;
+        }
 
-                    @Override
-                    public void onFailure(Throwable t) {
-                        completable.completeExceptionally(t);
-                    }
-                },
-                java.util.concurrent.Executors.newSingleThreadExecutor()
-        );
-        return completable;
-    }
+        public Converter<Jwt, Mono<AbstractAuthenticationToken>> jwtAuthenticationConverter() {
+                return jwt -> {
+                        String sub = jwt.getSubject();
+                        if (sub == null || sub.isBlank()) {
+                                return Mono.empty();
+                        }
 
+                        FetcherUserByIdRequest request = FetcherUserByIdRequest.newBuilder()
+                                        .setId(sub)
+                                        .build();
 
-    public Converter<Jwt, Mono<AbstractAuthenticationToken>> jwtAuthenticationConverter() {
-        return jwt -> {
-            String sub = jwt.getSubject();
-            if (sub == null || sub.isBlank()) {
-                return Mono.empty();
-            }
+                        return Mono.fromFuture(
+                                        toCompletableFuture(studentServiceFutureStub.fetcherUserById(request)))
+                                        .map(response -> {
+                                                Collection<GrantedAuthority> authorities = new ArrayList<>();
 
-            FetcherUserByIdRequest request = FetcherUserByIdRequest.newBuilder()
-                    .setId(sub)
-                    .build();
+                                                response.getRolesList().forEach(
+                                                                role -> authorities.add(new SimpleGrantedAuthority(
+                                                                                "ROLE_" + role.toUpperCase())));
 
-            return Mono.fromFuture(
-                    toCompletableFuture(studentServiceFutureStub.fetcherUserById(request))
-            ).map(response -> {
-                Collection<GrantedAuthority> authorities = new ArrayList<>();
+                                                response.getPermissionsList().forEach(permission -> authorities.add(
+                                                                new SimpleGrantedAuthority(permission.toUpperCase())));
 
-                response.getRolesList().forEach(role ->
-                        authorities.add(new SimpleGrantedAuthority("ROLE_" + role.toUpperCase()))
-                );
-
-                response.getPermissionsList().forEach(permission ->
-                        authorities.add(new SimpleGrantedAuthority(permission.toUpperCase()))
-                );
-
-                return new JwtAuthenticationToken(jwt, authorities, sub);
-            });
-        };
-    }
+                                                return new JwtAuthenticationToken(jwt, authorities, sub);
+                                        });
+                };
+        }
 }
