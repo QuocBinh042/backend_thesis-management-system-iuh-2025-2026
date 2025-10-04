@@ -3,10 +3,10 @@ package vn.fit.iuh.thesis_service.dtos.response.academic;
 import lombok.*;
 import vn.fit.iuh.thesis_service.constants.enums.CohortStatus;
 import vn.fit.iuh.thesis_service.domain.Auditable;
-import vn.fit.iuh.thesis_service.domain.academic.StageTiming;
+import vn.fit.iuh.thesis_service.domain.academic.ProgramVersionInfo;
 
 import java.time.Instant;
-import java.util.Map;
+import java.util.List;
 
 /**
  * @author IUH Software Development Team
@@ -29,7 +29,7 @@ public class CohortCreateResponse extends Auditable {
     private CohortStatus status;
     private Integer intakeYear;
     private Integer graduationYear;
-    private String programVersionId;
-    private Map<String, StageTiming> stageTimings;
+    private Integer batch;
+    private List<ProgramVersionInfo> programVersionInfo;
 
 }

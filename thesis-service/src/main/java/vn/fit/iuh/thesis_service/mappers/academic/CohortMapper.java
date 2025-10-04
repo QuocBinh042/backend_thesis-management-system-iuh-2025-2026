@@ -24,8 +24,7 @@ public interface CohortMapper {
     Cohort toEntity(CohortRequest request);
 
     @Mapping(target = "id", ignore = true)
-    @Mapping(target = "programVersionId", ignore = true)
-    @Mapping(target = "stageTimings", ignore = true)
+    @Mapping(target = "programVersionInfo", ignore = true)
     Cohort toEntity(CohortCreateRequest request);
     CohortCreateResponse toCohortCreateResponse(Cohort cohort);
 

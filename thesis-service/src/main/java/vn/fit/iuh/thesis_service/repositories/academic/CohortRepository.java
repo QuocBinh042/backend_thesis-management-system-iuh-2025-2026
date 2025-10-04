@@ -26,6 +26,6 @@ public interface CohortRepository extends MongoRepository<Cohort, String> {
 
     List<Cohort> findCohortByName(String name);
 
-    @Query("{'program_version_id': {$in: ?0}}")
+    @Query("{'program_version_info.program_version_id': {$in: ?0}}")
     List<Cohort> findByProgramVersionIdIn(List<String> programVersionIds);
 }

@@ -28,6 +28,7 @@ public class CohortFindByDegreeLevelResponse {
     private CohortStatus status;
     private Integer intakeYear;
     private Integer graduationYear;
+    private Integer batch;
     private DegreeLevel degreeLevel;
     private MasterTrack masterTrack;
     private Instant updatedAt;

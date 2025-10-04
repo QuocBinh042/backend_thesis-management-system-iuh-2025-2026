@@ -1,0 +1,626 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="119b2297-2c0e-4247-8761-62dfc3f08070" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/common-library/src/main/proto/Cohort.proto" beforeDir="false" afterPath="$PROJECT_DIR$/common-library/src/main/proto/Cohort.proto" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/services/grpc/client/CohortGrpcClientService.java" beforeDir="false" afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/services/grpc/client/CohortGrpcClientService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/services/impl/UserServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/services/impl/UserServiceImpl.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/configurations/initializers/ClassGroupInitializer.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/configurations/initializers/ClassGroupInitializer.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/configurations/initializers/CohortInitializer.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/configurations/initializers/CohortInitializer.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/domain/academic/Cohort.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/domain/academic/Cohort.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/request/academic/CohortCreateRequest.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/request/academic/CohortCreateRequest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/request/academic/CohortRequest.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/request/academic/CohortRequest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/response/academic/CohortCreateResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/response/academic/CohortCreateResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/response/academic/CohortFindByDegreeLevelResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/response/academic/CohortFindByDegreeLevelResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/response/academic/CohortFindByNameResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/response/academic/CohortFindByNameResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/response/academic/CohortResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/response/academic/CohortResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/response/academic/CohortSelectAllOptionResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/response/academic/CohortSelectAllOptionResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/response/academic/CohortStageTimingsResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/response/academic/CohortStageTimingsResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/mappers/academic/CohortMapper.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/mappers/academic/CohortMapper.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/repositories/academic/CohortRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/repositories/academic/CohortRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/services/academic/CohortServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/services/academic/CohortServiceImpl.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/services/academic/ProgramServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/services/academic/ProgramServiceImpl.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/services/grpc/CohortGrpcServer.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/services/grpc/CohortGrpcServer.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/services/registration/SupervisorAssignmentServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/services/registration/SupervisorAssignmentServiceImpl.java" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="CompilerWorkspaceConfiguration">
+    <option name="MAKE_PROJECT_ON_SAVE" value="true" />
+  </component>
+  <component name="ExternalProjectsData">
+    <projectState path="$PROJECT_DIR$">
+      <ProjectState />
+    </projectState>
+  </component>
+  <component name="ExternalProjectsManager">
+    <system id="GRADLE">
+      <state>
+        <task path="$PROJECT_DIR$/thesis-service">
+          <activation />
+        </task>
+        <task path="$PROJECT_DIR$/common-library">
+          <activation />
+        </task>
+        <task path="$PROJECT_DIR$">
+          <activation />
+        </task>
+        <task path="$PROJECT_DIR$/identity-service">
+          <activation />
+        </task>
+        <projects_view>
+          <tree_state>
+            <expand>
+              <path>
+                <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
+                <item name="01-backend-eureka" type="f1a62948:ProjectNode" />
+              </path>
+              <path>
+                <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
+                <item name="01-backend-eureka" type="f1a62948:ProjectNode" />
+                <item name="Tasks" type="e4a08cd1:TasksNode" />
+              </path>
+              <path>
+                <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
+                <item name="01-backend-eureka" type="f1a62948:ProjectNode" />
+                <item name="Tasks" type="e4a08cd1:TasksNode" />
+                <item name="build" type="c8890929:TasksNode$1" />
+              </path>
+              <path>
+                <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
+                <item name="01-backend-eureka" type="f1a62948:ProjectNode" />
+                <item name="identity-service" type="2d1252cf:ModuleNode" />
+              </path>
+              <path>
+                <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
+                <item name="01-backend-eureka" type="f1a62948:ProjectNode" />
+                <item name="identity-service" type="2d1252cf:ModuleNode" />
+                <item name="Tasks" type="e4a08cd1:TasksNode" />
+              </path>
+            </expand>
+            <select />
+          </tree_state>
+        </projects_view>
+      </state>
+    </system>
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="package-info" />
+        <option value="Interface" />
+        <option value="Class" />
+        <option value="Enum" />
+      </list>
+    </option>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="JRebelWorkspace">
+    <option name="jrebelEnabledAutocompile" value="true" />
+  </component>
+  <component name="KubernetesApiPersistence">{}</component>
+  <component name="KubernetesApiProvider">{
+  &quot;isMigrated&quot;: true
+}</component>
+  <component name="ProjectColorInfo">{
+  &quot;customColor&quot;: &quot;&quot;,
+  &quot;associatedIndex&quot;: 5
+}</component>
+  <component name="ProjectId" id="2zMDim9XLXqveqJmMLOjd5MsZIv" />
+  <component name="ProjectLevelVcsManager">
+    <ConfirmationsSetting value="2" id="Add" />
+  </component>
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;Gradle.01-backend-eureka [build].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.01-backend-eureka [clean].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.01-backend-eureka:common-library [build].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.01-backend-eureka:common-library [clean].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.01-backend-eureka:identity-service [clean].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.01-backend-eureka:thesis-service [build].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.01-backend-eureka:thesis-service [clean].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.Build 01-backend-eureka.executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.Download Sources.executor&quot;: &quot;Run&quot;,
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;RequestMappingsPanelOrder0&quot;: &quot;0&quot;,
+    &quot;RequestMappingsPanelOrder1&quot;: &quot;1&quot;,
+    &quot;RequestMappingsPanelWidth0&quot;: &quot;75&quot;,
+    &quot;RequestMappingsPanelWidth1&quot;: &quot;75&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;Spring Boot.ApiGatewayApplication.executor&quot;: &quot;Run&quot;,
+    &quot;Spring Boot.FileServiceApplication.executor&quot;: &quot;Run&quot;,
+    &quot;Spring Boot.IdentityServiceApplication.executor&quot;: &quot;Run&quot;,
+    &quot;Spring Boot.NotificationApplication.executor&quot;: &quot;Run&quot;,
+    &quot;Spring Boot.ServiceRegistryApplication.executor&quot;: &quot;Run&quot;,
+    &quot;Spring Boot.ThesisApplication.executor&quot;: &quot;Run&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;develop&quot;,
+    &quot;last_opened_file_path&quot;: &quot;D:/thesis-management-system-iuh-2025-2026/01-backend-eureka/thesis-service/src/main/java/vn/fit/iuh/thesis_service/repositories&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;project.structure.last.edited&quot;: &quot;Modules&quot;,
+    &quot;project.structure.proportion&quot;: &quot;0.18554688&quot;,
+    &quot;project.structure.side.proportion&quot;: &quot;0.44567403&quot;,
+    &quot;run.configurations.included.in.services&quot;: &quot;true&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;spring&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  }
+}</component>
+  <component name="RebelAgentSelection">
+    <selection>jr</selection>
+  </component>
+  <component name="RecentsManager">
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="D:\thesis-management-system-iuh-2025-2026\01-backend-eureka\thesis-service\src\main\java\vn\fit\iuh\thesis_service\repositories" />
+      <recent name="D:\thesis-management-system-iuh-2025-2026\01-backend-eureka\thesis-service\src\main\java\vn\fit\iuh\thesis_service\mappers" />
+      <recent name="D:\thesis-management-system-iuh-2025-2026\01-backend-eureka\thesis-service\src\main\java\vn\fit\iuh\thesis_service\controllers" />
+      <recent name="D:\thesis-management-system-iuh-2025-2026\01-backend-eureka\thesis-service\src\main\java\vn\fit\iuh\thesis_service\dtos\request" />
+    </key>
+    <key name="CopyClassDialog.RECENTS_KEY">
+      <recent name="vn.iuh.fit.identity.domain.response" />
+      <recent name="vn.iuh.fit.identity.services" />
+      <recent name="vn.iuh.fit.identity.services.impl" />
+    </key>
+  </component>
+  <component name="RunDashboard">
+    <option name="configurationTypes">
+      <set>
+        <option value="KtorApplicationConfigurationType" />
+        <option value="MicronautRunConfigurationType" />
+        <option value="QuarkusRunConfigurationType" />
+        <option value="SpringBootApplicationConfigurationType" />
+      </set>
+    </option>
+    <option name="hiddenConfigurations">
+      <map>
+        <entry key="SpringBootApplicationConfigurationType">
+          <value>
+            <set>
+              <option value="FileServiceApplication" />
+              <option value="NotificationApplication" />
+            </set>
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
+  <component name="RunManager" selected="Gradle.01-backend-eureka [clean]">
+    <configuration name="01-backend-eureka [build]" type="GradleRunConfiguration" factoryName="Gradle" temporary="true">
+      <ExternalSystemSettings>
+        <option name="executionName" />
+        <option name="externalProjectPath" value="$PROJECT_DIR$" />
+        <option name="externalSystemIdString" value="GRADLE" />
+        <option name="scriptParameters" value="" />
+        <option name="taskDescriptions">
+          <list />
+        </option>
+        <option name="taskNames">
+          <list>
+            <option value="build" />
+          </list>
+        </option>
+        <option name="vmOptions" />
+      </ExternalSystemSettings>
+      <ExternalSystemDebugServerProcess>true</ExternalSystemDebugServerProcess>
+      <ExternalSystemReattachDebugProcess>true</ExternalSystemReattachDebugProcess>
+      <DebugAllEnabled>false</DebugAllEnabled>
+      <RunAsTest>false</RunAsTest>
+      <method v="2" />
+    </configuration>
+    <configuration name="01-backend-eureka [clean]" type="GradleRunConfiguration" factoryName="Gradle" temporary="true">
+      <ExternalSystemSettings>
+        <option name="executionName" />
+        <option name="externalProjectPath" value="$PROJECT_DIR$" />
+        <option name="externalSystemIdString" value="GRADLE" />
+        <option name="scriptParameters" value="" />
+        <option name="taskDescriptions">
+          <list />
+        </option>
+        <option name="taskNames">
+          <list>
+            <option value="clean" />
+          </list>
+        </option>
+        <option name="vmOptions" />
+      </ExternalSystemSettings>
+      <ExternalSystemDebugServerProcess>true</ExternalSystemDebugServerProcess>
+      <ExternalSystemReattachDebugProcess>true</ExternalSystemReattachDebugProcess>
+      <DebugAllEnabled>false</DebugAllEnabled>
+      <RunAsTest>false</RunAsTest>
+      <method v="2" />
+    </configuration>
+    <configuration name="01-backend-eureka:identity-service [clean]" type="GradleRunConfiguration" factoryName="Gradle" temporary="true">
+      <ExternalSystemSettings>
+        <option name="executionName" />
+        <option name="externalProjectPath" value="$PROJECT_DIR$/identity-service" />
+        <option name="externalSystemIdString" value="GRADLE" />
+        <option name="scriptParameters" />
+        <option name="taskDescriptions">
+          <list />
+        </option>
+        <option name="taskNames">
+          <list>
+            <option value="clean" />
+          </list>
+        </option>
+        <option name="vmOptions" />
+      </ExternalSystemSettings>
+      <ExternalSystemDebugServerProcess>true</ExternalSystemDebugServerProcess>
+      <ExternalSystemReattachDebugProcess>true</ExternalSystemReattachDebugProcess>
+      <DebugAllEnabled>false</DebugAllEnabled>
+      <RunAsTest>false</RunAsTest>
+      <method v="2" />
+    </configuration>
+    <configuration name="01-backend-eureka:thesis-service [build]" type="GradleRunConfiguration" factoryName="Gradle" temporary="true">
+      <ExternalSystemSettings>
+        <option name="executionName" />
+        <option name="externalProjectPath" value="$PROJECT_DIR$/thesis-service" />
+        <option name="externalSystemIdString" value="GRADLE" />
+        <option name="scriptParameters" />
+        <option name="taskDescriptions">
+          <list />
+        </option>
+        <option name="taskNames">
+          <list>
+            <option value="build" />
+          </list>
+        </option>
+        <option name="vmOptions" />
+      </ExternalSystemSettings>
+      <ExternalSystemDebugServerProcess>true</ExternalSystemDebugServerProcess>
+      <ExternalSystemReattachDebugProcess>true</ExternalSystemReattachDebugProcess>
+      <DebugAllEnabled>false</DebugAllEnabled>
+      <RunAsTest>false</RunAsTest>
+      <method v="2" />
+    </configuration>
+    <configuration name="01-backend-eureka:thesis-service [clean]" type="GradleRunConfiguration" factoryName="Gradle" temporary="true">
+      <ExternalSystemSettings>
+        <option name="executionName" />
+        <option name="externalProjectPath" value="$PROJECT_DIR$/thesis-service" />
+        <option name="externalSystemIdString" value="GRADLE" />
+        <option name="scriptParameters" value="" />
+        <option name="taskDescriptions">
+          <list />
+        </option>
+        <option name="taskNames">
+          <list>
+            <option value="clean" />
+          </list>
+        </option>
+        <option name="vmOptions" />
+      </ExternalSystemSettings>
+      <ExternalSystemDebugServerProcess>true</ExternalSystemDebugServerProcess>
+      <ExternalSystemReattachDebugProcess>true</ExternalSystemReattachDebugProcess>
+      <DebugAllEnabled>false</DebugAllEnabled>
+      <RunAsTest>false</RunAsTest>
+      <method v="2" />
+    </configuration>
+    <configuration name="ApiGatewayApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
+      <option name="ACTIVE_PROFILES" value="dev" />
+      <option name="envFilePaths">
+        <option value="$PROJECT_DIR$/docker-compose/default/.env" />
+      </option>
+      <module name="01-backend-eureka.api-gateway.main" />
+      <selectedOptions>
+        <option name="environmentVariables" />
+      </selectedOptions>
+      <option name="SPRING_BOOT_MAIN_CLASS" value="vn.iuh.fit.api_gateway.ApiGatewayApplication" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="FileServiceApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot">
+      <option name="ACTIVE_PROFILES" value="dev" />
+      <option name="envFilePaths">
+        <option value="$PROJECT_DIR$/docker-compose/default/.env" />
+      </option>
+      <module name="vn.iuh.fit.01-backend-eureka.file-service.main" />
+      <selectedOptions>
+        <option name="environmentVariables" />
+      </selectedOptions>
+      <option name="SPRING_BOOT_MAIN_CLASS" value="vn.iuh.fit.file.FileServiceApplication" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="IdentityServiceApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
+      <option name="ACTIVE_PROFILES" value="dev" />
+      <option name="envFilePaths">
+        <option value="$PROJECT_DIR$/docker-compose/default/.env" />
+      </option>
+      <option name="FRAME_DEACTIVATION_UPDATE_POLICY" value="UpdateClassesAndResources" />
+      <module name="vn.iuh.fit.01-backend-eureka.identity-service.main" />
+      <selectedOptions>
+        <option name="environmentVariables" />
+      </selectedOptions>
+      <option name="SPRING_BOOT_MAIN_CLASS" value="vn.iuh.fit.identity.IdentityServiceApplication" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="NotificationApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
+      <option name="ACTIVE_PROFILES" value="dev" />
+      <option name="envFilePaths">
+        <option value="$PROJECT_DIR$/docker-compose/default/.env" />
+      </option>
+      <module name="vn.iuh.fit.01-backend-eureka.notification-service.main" />
+      <selectedOptions>
+        <option name="environmentVariables" />
+      </selectedOptions>
+      <option name="SPRING_BOOT_MAIN_CLASS" value="vn.iuh.fit.notification_service.NotificationApplication" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="ServiceRegistryApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
+      <option name="ACTIVE_PROFILES" value="dev" />
+      <option name="envFilePaths">
+        <option value="$PROJECT_DIR$/docker-compose/default/.env" />
+      </option>
+      <module name="01-backend-eureka.service-registry.main" />
+      <selectedOptions>
+        <option name="environmentVariables" />
+      </selectedOptions>
+      <option name="SPRING_BOOT_MAIN_CLASS" value="vn.iuh.fit.service_registry.ServiceRegistryApplication" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="ThesisApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
+      <option name="ACTIVE_PROFILES" value="dev" />
+      <option name="envFilePaths">
+        <option value="$PROJECT_DIR$/docker-compose/default/.env" />
+      </option>
+      <option name="FRAME_DEACTIVATION_UPDATE_POLICY" value="UpdateClassesAndResources" />
+      <module name="vn.fit.iuh.01-backend-eureka.thesis-service.main" />
+      <selectedOptions>
+        <option name="environmentVariables" />
+      </selectedOptions>
+      <option name="SPRING_BOOT_MAIN_CLASS" value="vn.fit.iuh.thesis_service.ThesisApplication" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <list>
+      <item itemvalue="Gradle.01-backend-eureka [build]" />
+      <item itemvalue="Gradle.01-backend-eureka [clean]" />
+      <item itemvalue="Gradle.01-backend-eureka:identity-service [clean]" />
+      <item itemvalue="Gradle.01-backend-eureka:thesis-service [build]" />
+      <item itemvalue="Gradle.01-backend-eureka:thesis-service [clean]" />
+      <item itemvalue="Spring Boot.ApiGatewayApplication" />
+      <item itemvalue="Spring Boot.FileServiceApplication" />
+      <item itemvalue="Spring Boot.IdentityServiceApplication" />
+      <item itemvalue="Spring Boot.NotificationApplication" />
+      <item itemvalue="Spring Boot.ServiceRegistryApplication" />
+      <item itemvalue="Spring Boot.ThesisApplication" />
+    </list>
+    <recent_temporary>
+      <list>
+        <item itemvalue="Gradle.01-backend-eureka [clean]" />
+        <item itemvalue="Gradle.01-backend-eureka:identity-service [clean]" />
+        <item itemvalue="Gradle.01-backend-eureka:thesis-service [clean]" />
+        <item itemvalue="Gradle.01-backend-eureka:thesis-service [build]" />
+        <item itemvalue="Gradle.01-backend-eureka [build]" />
+      </list>
+    </recent_temporary>
+  </component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-jdk-9823dce3aa75-fbdcb00ec9e3-intellij.indexing.shared.core-IU-251.26094.121" />
+        <option value="bundled-js-predefined-d6986cc7102b-b26f3e71634d-JavaScript-IU-251.26094.121" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="119b2297-2c0e-4247-8761-62dfc3f08070" name="Changes" comment="" />
+      <created>1751532178754</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1751532178754</updated>
+      <workItem from="1751532180406" duration="4800000" />
+      <workItem from="1751542754556" duration="4967000" />
+      <workItem from="1751556600277" duration="7968000" />
+      <workItem from="1751598290890" duration="7938000" />
+      <workItem from="1751617623072" duration="6041000" />
+      <workItem from="1751627724101" duration="11200000" />
+      <workItem from="1751684169803" duration="10879000" />
+      <workItem from="1751713591068" duration="2726000" />
+      <workItem from="1751718980267" duration="3727000" />
+      <workItem from="1751731393245" duration="2955000" />
+      <workItem from="1751773273934" duration="1833000" />
+      <workItem from="1751800470438" duration="1603000" />
+      <workItem from="1751803509418" duration="2922000" />
+      <workItem from="1751855228541" duration="13936000" />
+      <workItem from="1751893344524" duration="14659000" />
+      <workItem from="1751942328708" duration="14826000" />
+      <workItem from="1751974937030" duration="16413000" />
+      <workItem from="1752059051865" duration="799000" />
+      <workItem from="1752061057565" duration="8203000" />
+      <workItem from="1752112976799" duration="3852000" />
+      <workItem from="1752120028364" duration="9319000" />
+      <workItem from="1752131401634" duration="1233000" />
+      <workItem from="1752213922750" duration="2633000" />
+      <workItem from="1752235775975" duration="13560000" />
+      <workItem from="1752287310967" duration="3861000" />
+      <workItem from="1752292540287" duration="4792000" />
+      <workItem from="1752321287178" duration="18308000" />
+      <workItem from="1752375020739" duration="2531000" />
+      <workItem from="1752405484894" duration="7822000" />
+      <workItem from="1752417713661" duration="430000" />
+      <workItem from="1752418187266" duration="1335000" />
+      <workItem from="1752461230177" duration="2121000" />
+      <workItem from="1753113114844" duration="149000" />
+      <workItem from="1753158255811" duration="653000" />
+      <workItem from="1753271598999" duration="17000" />
+      <workItem from="1753276522223" duration="1265000" />
+      <workItem from="1753363918643" duration="4322000" />
+      <workItem from="1753530832757" duration="7989000" />
+      <workItem from="1753615893945" duration="607000" />
+      <workItem from="1753618112037" duration="8714000" />
+      <workItem from="1753679705990" duration="790000" />
+      <workItem from="1753701125370" duration="4576000" />
+      <workItem from="1753767395586" duration="4406000" />
+      <workItem from="1753796396477" duration="13050000" />
+      <workItem from="1753860115412" duration="13879000" />
+      <workItem from="1753876704584" duration="13106000" />
+      <workItem from="1753965569630" duration="2708000" />
+      <workItem from="1754050985223" duration="12006000" />
+      <workItem from="1754118717927" duration="2589000" />
+      <workItem from="1754148651677" duration="2107000" />
+      <workItem from="1754196132485" duration="1137000" />
+      <workItem from="1754211904149" duration="1374000" />
+      <workItem from="1754226849034" duration="2453000" />
+      <workItem from="1754294907961" duration="14257000" />
+      <workItem from="1754358654324" duration="9548000" />
+      <workItem from="1754370961307" duration="7151000" />
+      <workItem from="1754392820805" duration="14966000" />
+      <workItem from="1754452906650" duration="2774000" />
+      <workItem from="1754481641441" duration="12104000" />
+      <workItem from="1754534817003" duration="3255000" />
+      <workItem from="1754538765046" duration="8824000" />
+      <workItem from="1754566430411" duration="9739000" />
+      <workItem from="1754634332476" duration="1413000" />
+      <workItem from="1754656862015" duration="4274000" />
+      <workItem from="1754714101976" duration="2056000" />
+      <workItem from="1754728568563" duration="2389000" />
+      <workItem from="1754751732171" duration="3759000" />
+      <workItem from="1754792468861" duration="4753000" />
+      <workItem from="1754815029557" duration="8101000" />
+      <workItem from="1754833373467" duration="13302000" />
+      <workItem from="1754880801574" duration="9053000" />
+      <workItem from="1754910800591" duration="12760000" />
+      <workItem from="1754974670686" duration="801000" />
+      <workItem from="1754989291804" duration="980000" />
+      <workItem from="1755001062951" duration="16047000" />
+      <workItem from="1755084173780" duration="10144000" />
+      <workItem from="1755099461332" duration="1575000" />
+      <workItem from="1755151512351" duration="3662000" />
+      <workItem from="1755168285581" duration="13931000" />
+      <workItem from="1755184821678" duration="620000" />
+      <workItem from="1755185818059" duration="5765000" />
+      <workItem from="1755238331697" duration="8433000" />
+      <workItem from="1755257682884" duration="600000" />
+      <workItem from="1755258340819" duration="18338000" />
+      <workItem from="1755346514767" duration="7260000" />
+      <workItem from="1755400342365" duration="648000" />
+      <workItem from="1755434832604" duration="14476000" />
+      <workItem from="1755525685407" duration="5992000" />
+      <workItem from="1755695504592" duration="6981000" />
+      <workItem from="1755762429882" duration="567000" />
+      <workItem from="1755793046713" duration="817000" />
+      <workItem from="1755875968271" duration="1578000" />
+      <workItem from="1755949062626" duration="2408000" />
+      <workItem from="1756043813178" duration="1093000" />
+      <workItem from="1756130330148" duration="846000" />
+      <workItem from="1756210342744" duration="1010000" />
+      <workItem from="1756295187592" duration="3109000" />
+      <workItem from="1756440501477" duration="1333000" />
+      <workItem from="1756483132691" duration="4969000" />
+      <workItem from="1756638904842" duration="8236000" />
+      <workItem from="1756730456977" duration="1409000" />
+      <workItem from="1756733007329" duration="7327000" />
+      <workItem from="1756807084216" duration="330000" />
+      <workItem from="1756812382820" duration="2892000" />
+      <workItem from="1756870083032" duration="5508000" />
+      <workItem from="1756907090969" duration="3203000" />
+      <workItem from="1756951186557" duration="3431000" />
+      <workItem from="1756972367592" duration="807000" />
+      <workItem from="1756990431445" duration="3116000" />
+      <workItem from="1757045304463" duration="28000" />
+      <workItem from="1757071086113" duration="4388000" />
+      <workItem from="1757130984049" duration="2671000" />
+      <workItem from="1757161341068" duration="1453000" />
+      <workItem from="1757213709929" duration="2469000" />
+      <workItem from="1757238307267" duration="11717000" />
+      <workItem from="1757303901754" duration="3892000" />
+      <workItem from="1757337772084" duration="19000" />
+      <workItem from="1757382313692" duration="1265000" />
+      <workItem from="1757418561170" duration="151000" />
+      <workItem from="1757418779469" duration="1665000" />
+      <workItem from="1757423422976" duration="2272000" />
+      <workItem from="1757490939730" duration="1279000" />
+      <workItem from="1757507578530" duration="11788000" />
+      <workItem from="1757546754558" duration="153000" />
+      <workItem from="1757548797183" duration="3357000" />
+      <workItem from="1757557112964" duration="667000" />
+      <workItem from="1757669624462" duration="31000" />
+      <workItem from="1757740311936" duration="1136000" />
+      <workItem from="1757819004053" duration="4000" />
+      <workItem from="1757846286379" duration="3691000" />
+      <workItem from="1757865084574" duration="2418000" />
+      <workItem from="1757898918021" duration="2490000" />
+      <workItem from="1757942760800" duration="1623000" />
+      <workItem from="1757947470194" duration="4131000" />
+      <workItem from="1758021205823" duration="1632000" />
+      <workItem from="1758071512994" duration="822000" />
+      <workItem from="1758108643955" duration="2086000" />
+      <workItem from="1758124182834" duration="2416000" />
+      <workItem from="1758169140252" duration="2353000" />
+      <workItem from="1758192142322" duration="949000" />
+      <workItem from="1758281921892" duration="4000" />
+      <workItem from="1758298082709" duration="763000" />
+      <workItem from="1758379574128" duration="5267000" />
+      <workItem from="1758425034911" duration="2201000" />
+      <workItem from="1758440259129" duration="1027000" />
+      <workItem from="1758462460897" duration="2056000" />
+      <workItem from="1758544373237" duration="3342000" />
+      <workItem from="1758617815975" duration="1445000" />
+      <workItem from="1758629310261" duration="3601000" />
+      <workItem from="1758726122998" duration="2334000" />
+      <workItem from="1758814330457" duration="1294000" />
+      <workItem from="1758865696894" duration="2453000" />
+      <workItem from="1758876045702" duration="2034000" />
+      <workItem from="1758894279209" duration="1010000" />
+      <workItem from="1758979192485" duration="3563000" />
+      <workItem from="1759065736805" duration="2534000" />
+      <workItem from="1759109645966" duration="7684000" />
+      <workItem from="1759123820831" duration="1277000" />
+      <workItem from="1759125790927" duration="513000" />
+      <workItem from="1759157236150" duration="605000" />
+      <workItem from="1759189110881" duration="2413000" />
+      <workItem from="1759201751083" duration="3401000" />
+      <workItem from="1759234495821" duration="3142000" />
+      <workItem from="1759296631566" duration="833000" />
+      <workItem from="1759334288570" duration="917000" />
+      <workItem from="1759360114886" duration="6544000" />
+      <workItem from="1759377415994" duration="7665000" />
+      <workItem from="1759387795051" duration="629000" />
+      <workItem from="1759406280059" duration="676000" />
+      <workItem from="1759415451392" duration="3782000" />
+      <workItem from="1759461138034" duration="828000" />
+      <workItem from="1759474003797" duration="6265000" />
+      <workItem from="1759491043993" duration="1758000" />
+      <workItem from="1759498267163" duration="614000" />
+      <workItem from="1759539383333" duration="3000" />
+      <workItem from="1759544660767" duration="5134000" />
+      <workItem from="1759562523211" duration="675000" />
+      <workItem from="1759563635199" duration="5118000" />
+    </task>
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+  <component name="XSLT-Support.FileAssociations.UIState">
+    <expand />
+    <select />
+  </component>
+</project>
