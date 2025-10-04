@@ -9,8 +9,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 import vn.fit.iuh.thesis_service.constants.enums.CohortStatus;
 import vn.fit.iuh.thesis_service.domain.Auditable;
 
-import java.util.LinkedHashMap;
-import java.util.Map;
+import java.util.List;
 
 /**
  * @author IUH Software Development Team
@@ -46,12 +45,11 @@ public class Cohort extends Auditable {
     @Field(name = "graduation_year")
     private Integer graduationYear;
 
-    @NotBlank(message = "ID phiên bản chương trình không được để trống")
-    @Field(name = "program_version_id")
-    private String programVersionId;
+    @NotNull(message = "Batch không được để trống")
+    private Integer batch;
 
     @Valid
-    @Field(name = "stage_timings")
-    private Map<String, StageTiming> stageTimings = new LinkedHashMap<>();
+    @Field(name = "program_version_info")
+    private List<ProgramVersionInfo> programVersionInfo;
 
 }

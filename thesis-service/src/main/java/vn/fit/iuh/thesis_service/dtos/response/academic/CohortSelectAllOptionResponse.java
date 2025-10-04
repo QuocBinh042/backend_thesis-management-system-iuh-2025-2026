@@ -30,4 +30,6 @@ public class CohortSelectAllOptionResponse {
     private Integer intakeYear;
 
     private Integer graduationYear;
+
+    private Integer batch;
 }

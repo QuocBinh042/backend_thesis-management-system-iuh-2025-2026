@@ -33,20 +33,13 @@ public class UserGrpcMapper {
         if (dto.getPermissions() != null) builder.addAllPermissions(dto.getPermissions());
 
         // student
-        builder.setProgramId(defaultStr(dto.getProgramId()));
+        if (dto.getMasterTrack() != null) builder.setMasterTrack(dto.getMasterTrack().name());
         builder.setCohortId(defaultStr(dto.getCohortId()));
         builder.setCohortName(defaultStr(dto.getCohortName()));
-        if (dto.getCohortGraduationYear() != null) builder.setCohortGraduationYear(dto.getCohortGraduationYear());
-        if (dto.getCohortIntakeYear() != null) builder.setCohortIntakeYear(dto.getCohortIntakeYear());
         builder.setMajorId(defaultStr(dto.getMajorId()));
         builder.setMajorName(defaultStr(dto.getMajorName()));
         builder.setClassGroupId(defaultStr(dto.getClassGroupId()));
         builder.setClassName(defaultStr(dto.getClassName()));
-        if (dto.getMilestones() != null) builder.addAllMilestones(dto.getMilestones());
-        builder.setRegisteredTopicId(defaultStr(dto.getRegisteredTopicId()));
-        builder.setTopicTitle(defaultStr(dto.getTopicTitle()));
-        builder.setProposalId(defaultStr(dto.getProposalId()));
-        builder.setThesisId(defaultStr(dto.getThesisId()));
 
         // supervisor
         builder.setOrganization(defaultStr(dto.getOrganization()));

@@ -174,6 +174,7 @@ public class UserServiceImpl implements UserService {
                             .majorId(req.getMajorId())
                             .gender(gender)
                             .classGroupId(req.getClassGroupId())
+                            .masterTrack(req.getMasterTrack())
                             .roles(Set.of(req.getRole()))
                             .build();
 
@@ -263,9 +264,9 @@ public class UserServiceImpl implements UserService {
             int page,
             int size) {
         Set<String> allowedKeys = Set.of(
-                "facultyId", "programId", "majorId",
+                "facultyId", "majorId", "masterTrack",
                 "cohortId", "classGroupId", "status", "keyword", "role");
-        Set<String> allowedSortFields = Set.of("username", "email", "fullName", "createdAt");
+        Set<String> allowedSortFields = Set.of("username", "email", "fullName", "createdAt", "masterTrack");
 
         String role = filters.getOrDefault("role", Roles.STUDENT_MASTER.toString());
 
@@ -388,7 +389,7 @@ public class UserServiceImpl implements UserService {
         return Flux.fromIterable(reqSaveInstructorsDTOS)
                 .flatMap(req -> {
                     User user = userMapper.toUserSaveInstructorsDTO(req);
-                    user.setRoles(Set.of(Roles.LECTURER_ADVISOR.toString()));
+                    user.setRoles(Set.of(Roles.INSTRUCTOR.toString()));
                     return userRepository.findByUsername(user.getUsername())
                             .hasElement()
                             .flatMap(exists -> {
@@ -434,9 +435,9 @@ public class UserServiceImpl implements UserService {
 
         Flux<User> users;
         if (facultyId != null && !facultyId.isBlank()) {
-            users = userRepository.findAllByRolesAndFacultyId(Roles.LECTURER_ADVISOR.toString(), facultyId, sort);
+            users = userRepository.findAllByRolesAndFacultyId(Roles.INSTRUCTOR.toString(), facultyId, sort);
         } else {
-            users = userRepository.findAllByRoles(Roles.LECTURER_ADVISOR.toString(), sort);
+            users = userRepository.findAllByRoles(Roles.INSTRUCTOR.toString(), sort);
         }
 
         return users.flatMapSequential(user -> facultyContextUtil.getFacultyName(user.getFacultyId(), "Unknown Faculty")
@@ -468,7 +469,7 @@ public class UserServiceImpl implements UserService {
             int size) {
 
         Set<String> allowedKeys = Set.of(
-                "facultyId", "programId", "majorId",
+                "facultyId", "majorId",
                 "cohortId", "classGroupId", "status", "keyword",
                 "isInternal");
         Set<String> allowedSortFields = Set.of("username", "email", "fullName", "createdAt");
@@ -516,7 +517,7 @@ public class UserServiceImpl implements UserService {
                                             Criteria.where("fullName").regex(keyword, "i")));
                                 }
 
-                                q.addCriteria(Criteria.where("roles").is(Roles.LECTURER_ADVISOR.toString()));
+                                q.addCriteria(Criteria.where("roles").is(Roles.INSTRUCTOR.toString()));
 
                                 if (sortBy != null && direction != null && allowedSortFields.contains(sortBy)) {
                                     q.with(Sort.by(direction, sortBy));
@@ -555,7 +556,7 @@ public class UserServiceImpl implements UserService {
 
     public Mono<List<String>> findExistingUserIds(List<String> ids) {
         return userRepository.findAllById(ids)
-                .filter(user -> user.getRoles().contains(Roles.LECTURER_ADVISOR.toString()))
+                .filter(user -> user.getRoles().contains(Roles.INSTRUCTOR.toString()))
                 .map(User::getId)
                 .collectList();
     }
@@ -564,9 +565,9 @@ public class UserServiceImpl implements UserService {
         Flux<User> users;
 
         if (facultyId != null && !facultyId.isBlank()) {
-            users = userRepository.findAllByRolesContainingAndFacultyId(Roles.LECTURER_ADVISOR.toString(), facultyId);
+            users = userRepository.findAllByRolesContainingAndFacultyId(Roles.INSTRUCTOR.toString(), facultyId);
         } else {
-            users = userRepository.findAllByRolesContaining(Roles.LECTURER_ADVISOR.toString());
+            users = userRepository.findAllByRolesContaining(Roles.INSTRUCTOR.toString());
         }
 
         return users.flatMap(user -> {
@@ -587,7 +588,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public Mono<ResUserFindByIdDTO> findById(String id) {
         return userRepository.findById(id)
-                .filter(user -> user.getRoles().contains(Roles.LECTURER_ADVISOR.toString()))
+                .filter(user -> user.getRoles().contains(Roles.INSTRUCTOR.toString()))
                 .switchIfEmpty(Mono.error(new UserNotFoundException("Không tìm thấy giảng viên với ID: " + id)))
                 .map(userMapper::toResUserFindByIdDTO)
                 .flatMap(dto -> {
@@ -754,7 +755,7 @@ public class UserServiceImpl implements UserService {
                 .flatMap(user -> {
                     ResStudentFindByIdDTO dto = userMapper.toResStudentFindByIdDTO(user);
 
-                    if (user.getProgramId() == null && user.getMajorId() == null) {
+                    if (user.getMajorId() == null) {
                         return Mono.just(dto);
                     }
 
@@ -767,15 +768,21 @@ public class UserServiceImpl implements UserService {
                                         .setName(cohortResponse.getName())
                                         .setIntakeYear(cohortResponse.getIntakeYear())
                                         .setGraduationYear(cohortResponse.getGraduationYear())
+                                        .setBatch(cohortResponse.getBatch())
                                         .setStatus(cohortResponse.getStatus())
-                                        .setProgramVersionId(cohortResponse.getProgramVersionId())
+                                        .addAllProgramVersionInfo(cohortResponse.getProgramVersionInfoList())
                                         .build();
 
+                                if (cohort.getProgramVersionInfoList().isEmpty()) {
+                                    return Mono.error(new UserNotFoundException(
+                                            "Không tìm thấy thông tin phiên bản chương trình cho cohort: " + cohort.getId()));
+                                }
+                                
+                                String programVersionId = cohort.getProgramVersionInfoList().get(0).getProgramVersionId();
                                 return programVersionGrpcClientService
-                                        .findProgramVersionById(cohort.getProgramVersionId())
+                                        .findProgramVersionById(programVersionId)
                                         .switchIfEmpty(Mono.error(new UserNotFoundException(
-                                                "Không tìm thấy phiên bản chương trình với ID: "
-                                                        + cohort.getProgramVersionId())))
+                                                "Không tìm thấy phiên bản chương trình với ID: " + programVersionId)))
                                         .flatMap(programVersionResponse -> {
                                             Mono<ProgramByIdResponse> programMono = programGrpcClientService
                                                     .findProgramById(programVersionResponse.getProgramId())
@@ -793,8 +800,6 @@ public class UserServiceImpl implements UserService {
                                                         ProgramByIdResponse program = tuple.getT1();
                                                         MajorByIdResponse major = tuple.getT2();
 
-                                                        dto.setProgramId(program.getId());
-                                                        dto.setProgramName(program.getName());
                                                         dto.setMajorName(major.getName());
                                                         dto.setMajorCode(major.getCode());
                                                         dto.setCohortName(cohort.getName());
@@ -911,7 +916,7 @@ public class UserServiceImpl implements UserService {
                     }
 
                     User user = userMapper.toUserCreateInstructor(reqCreateInstructor);
-                    user.setRoles(Set.of(Roles.LECTURER_ADVISOR.toString()));
+                    user.setRoles(Set.of(Roles.INSTRUCTOR.toString()));
                     user.setEnabled(true);
 
                     String rawPassword = "Iuh@" + reqCreateInstructor.getUsername() + Year.now().getValue();
@@ -940,7 +945,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public Mono<ResInstructorByIdDTO> getInstructorById(String instructorId) {
         return userRepository.findById(instructorId)
-                .filter(user -> user.getRoles().contains(Roles.LECTURER_ADVISOR.toString()))
+                .filter(user -> user.getRoles().contains(Roles.INSTRUCTOR.toString()))
                 .switchIfEmpty(
                         Mono.error(new UserNotFoundException("Không tìm thấy giảng viên với ID: " + instructorId)))
                 .flatMap(user -> {
@@ -965,7 +970,7 @@ public class UserServiceImpl implements UserService {
             ReqUpdateDetailsInstructorDTO reqUpdateDetailsInstructorDTO) {
 
         return userRepository.findById(instructorId)
-                .filter(user -> user.getRoles().contains(Roles.LECTURER_ADVISOR.toString()))
+                .filter(user -> user.getRoles().contains(Roles.INSTRUCTOR.toString()))
                 .switchIfEmpty(Mono.error(new UserNotFoundException(
                         "Không tìm thấy giảng viên với ID: " + instructorId)))
                 .flatMap(existingUser -> {
@@ -1043,7 +1048,7 @@ public class UserServiceImpl implements UserService {
     public Mono<ResInstructorByIdDTO> updateDegreesInstructor(String instructorId,
             ReqUpdateDegreesInstructorDTO reqUpdateDegreesInstructorDTO) {
         return userRepository.findById(instructorId)
-                .filter(user -> user.getRoles().contains(Roles.LECTURER_ADVISOR.toString()))
+                .filter(user -> user.getRoles().contains(Roles.INSTRUCTOR.toString()))
                 .flatMap(user -> {
                     boolean degreesChanged = !user.getDegrees()
                             .equals(reqUpdateDegreesInstructorDTO.getAcademicDegrees());
@@ -1151,11 +1156,11 @@ public class UserServiceImpl implements UserService {
         return userRepository.findById(lecturerId)
                 .switchIfEmpty(Mono.error(new UserNotFoundException("Không tìm thấy người dùng với ID: " + lecturerId)))
                 .flatMap(user -> {
-                    if (user.getRoles().contains(Roles.LECTURER_ADVISOR.toString())) {
+                    if (user.getRoles().contains(Roles.INSTRUCTOR.toString())) {
                         return Mono
                                 .error(new IllegalArgumentException("Người dùng đã có vai trò giảng viên hướng dẫn"));
                     }
-                    user.getRoles().add(Roles.LECTURER_ADVISOR.toString());
+                    user.getRoles().add(Roles.INSTRUCTOR.toString());
 
                     return userRepository.save(user);
                 })

@@ -35,15 +35,18 @@ public class CohortGrpcClientService {
             cohortServiceStub.findById(request, new io.grpc.stub.StreamObserver<>() {
                 @Override
                 public void onNext(CohortFindByIdResponse response) {
-                    CohortFindByIdResponse cohort = CohortFindByIdResponse.newBuilder()
+                    CohortFindByIdResponse.Builder cohortBuilder = CohortFindByIdResponse.newBuilder()
                             .setId(response.getId())
                             .setName(response.getName())
                             .setIntakeYear(response.getIntakeYear())
                             .setGraduationYear(response.getGraduationYear())
-                            .setStatus(response.getStatus())
-                            .setProgramVersionId(response.getProgramVersionId())
-                            .build();
-                    sink.success(cohort);
+                            .setBatch(response.getBatch())
+                            .setStatus(response.getStatus());
+
+                    // Add program version info
+                    cohortBuilder.addAllProgramVersionInfo(response.getProgramVersionInfoList());
+
+                    sink.success(cohortBuilder.build());
                 }
 
                 @Override

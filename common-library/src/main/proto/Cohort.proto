@@ -17,6 +17,7 @@ message CohortResponse {
   string name = 2;
   int32 intakeYear = 3;
   int32 graduationYear = 4;
+  int32 batch = 5;
 }
 
 message CohortFindByIdRequest{
@@ -27,8 +28,26 @@ message CohortFindByIdResponse {
   string name = 2;
   int32 intakeYear = 3;
   int32 graduationYear = 4;
-  CohortStatus status = 5;
-  string programVersionId = 6;
+  int32 batch = 5;
+  CohortStatus status = 6;
+  repeated ProgramVersionInfo programVersionInfo = 7;
+}
+
+message ProgramVersionInfo {
+  string programVersionId = 1;
+  repeated StageTimingEntry stageTimings = 2;
+}
+
+message StageTimingEntry {
+  string key = 1;
+  StageTiming value = 2;
+}
+
+message StageTiming {
+  string label = 1;
+  string startDate = 2;
+  string endDate = 3;
+  string note = 4;
 }
 enum CohortStatus{
   OPEN = 0;

@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import reactor.core.publisher.Mono;
+import vn.iuh.fit.identity.constants.MasterTrack;
 import vn.iuh.fit.identity.domain.Permission;
 import vn.iuh.fit.identity.domain.Role;
 import vn.iuh.fit.identity.domain.User;
@@ -432,11 +433,11 @@ public class DatabaseInitializer implements CommandLineRunner {
                                                                                 .fullName("Phan Thị Đạm Hương")
                                                                                 .email("tantienquoc@gmail.com")
                                                                                 .dateOfBirth(LocalDate.of(1983, 11, 28))
-                                                                                .programId("68569e5bb8bb327dd2e277d1")
                                                                                 .gender(false)
                                                                                 .enabled(true)
                                                                                 .password(passwordEncoder
                                                                                                 .encode("123456"))
+                                                                                .masterTrack(MasterTrack.APPLICATION)
                                                                                 .roles(Set.of("STUDENT"))
                                                                                 .build();
 

@@ -400,13 +400,19 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
         }
 
         var cohort = cohortOpt.get();
+        
+        if (cohort.getProgramVersionInfo() == null || cohort.getProgramVersionInfo().isEmpty()) {
+            log.warn("[PRE-APPROVE] No program version info found for cohort, cohortId={}", cohort.getId());
+            return ApprovalResultResponse.rejected("Không tìm thấy thông tin phiên bản chương trình cho cohort");
+        }
+        
+        String programVersionId = cohort.getProgramVersionInfo().get(0).getProgramVersionId();
         log.debug("[PRE-APPROVE] Retrieved cohort info, cohortId={}, cohortName={}, programVersionId={}",
-                cohort.getId(), cohort.getName(), cohort.getProgramVersionId());
+                cohort.getId(), cohort.getName(), programVersionId);
 
-        var programVersionOpt =
-                programVersionRepository.findById(cohort.getProgramVersionId());
+        var programVersionOpt = programVersionRepository.findById(programVersionId);
         if (programVersionOpt.isEmpty()) {
-            log.warn("[PRE-APPROVE] Program version not found, programVersionId={}", cohort.getProgramVersionId());
+            log.warn("[PRE-APPROVE] Program version not found, programVersionId={}", programVersionId);
             return ApprovalResultResponse.rejected("Không tìm thấy thông tin chương trình");
         }
 
@@ -420,7 +426,7 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
         if (supervisorConstraint == null
                 || supervisorConstraint.getMaxStudentsPerDegree() == null) {
             log.warn("[PRE-APPROVE] Missing supervisor constraint, programVersionId={}, constraintId={}",
-                    cohort.getProgramVersionId(), programVersion.getSupervisorConstraintId());
+                    programVersionId, programVersion.getSupervisorConstraintId());
             return ApprovalResultResponse.rejected("Không có thông tin ràng buộc supervisor");
         }
 
