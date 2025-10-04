@@ -37,6 +37,7 @@ public class ResAccountDTO {
     private boolean enabled = false;
     private Set<String> roles;
     private Set<String> descriptionRoles;
+    private List<ResRoleDTO> rolesWithDescription;
     private Set<String> permissions;
     private Long expiresAt;
 
