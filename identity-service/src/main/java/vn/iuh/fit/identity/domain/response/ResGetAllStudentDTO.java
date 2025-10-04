@@ -5,7 +5,6 @@ import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.data.mongodb.core.mapping.Field;
-import vn.iuh.fit.identity.constants.MasterTrack;
 import vn.iuh.fit.identity.domain.Auditable;
 
 import java.time.LocalDate;
@@ -40,5 +39,4 @@ public class ResGetAllStudentDTO extends Auditable {
     private String className;
     private String majorId;
     private String majorName;
-    private MasterTrack masterTrack;
 }

@@ -3,7 +3,6 @@ package vn.iuh.fit.identity.domain.response;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.Getter;
 import lombok.Setter;
-import vn.iuh.fit.identity.constants.MasterTrack;
 import vn.iuh.fit.identity.domain.Auditable;
 
 import java.time.LocalDate;
@@ -31,7 +30,6 @@ public class ResFilterUserResponse extends Auditable {
     private String facultyId;
     private String facultyName;
     private boolean enabled;
-    private MasterTrack masterTrack;
     private String cohortId;
     private String classGroupId;
     private String className;

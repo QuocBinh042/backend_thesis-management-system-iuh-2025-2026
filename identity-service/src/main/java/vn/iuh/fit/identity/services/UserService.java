@@ -39,7 +39,7 @@ public interface UserService {
 
         Mono<Boolean> saveStudents(List<ReqSaveStudentsDTO> reqSaveStudentsDTOList);
 
-        Flux<ResStudentDTO> getAllStudents(String sortBy, Sort.Direction direction);
+        Flux<ResStudentDTO> getAllStudents(String role, String sortBy, Sort.Direction direction);
 
         Mono<PaginationResponse<ResStudentDTO>> filterUsers(
                         Map<String, String> filters,

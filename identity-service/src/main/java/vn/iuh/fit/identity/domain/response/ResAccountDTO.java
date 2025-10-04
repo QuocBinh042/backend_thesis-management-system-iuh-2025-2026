@@ -6,7 +6,6 @@ import lombok.Setter;
 import org.springframework.data.mongodb.core.mapping.Field;
 
 import vn.iuh.fit.identity.constants.AcademicDegree;
-import vn.iuh.fit.identity.constants.MasterTrack;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -42,7 +41,6 @@ public class ResAccountDTO {
     private Long expiresAt;
 
     // student
-    private MasterTrack masterTrack;
     private String cohortId;
     private String cohortName;
     private String majorId;
