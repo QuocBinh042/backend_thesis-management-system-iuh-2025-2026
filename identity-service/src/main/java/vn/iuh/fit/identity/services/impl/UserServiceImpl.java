@@ -1162,13 +1162,43 @@ public class UserServiceImpl implements UserService {
                 .map(userMapper::toResAssignInstructorRoleToLecturerDTO);
     }
 
-    @Override
-    public Flux<ResGetAllInstructorsDTO> getByLecturer(String facultyId) {
-        return getByLecturer(facultyId, "fullName", Sort.Direction.ASC);
-    }
 
-    public Flux<ResGetAllInstructorsDTO> getByLecturer(String facultyId, String sortBy, Sort.Direction direction) {
-        Flux<User> users = userRepository.findAllByRolesAndFacultyId(Roles.LECTURER.toString(), facultyId, Sort.by(Sort.Direction.ASC, "fullName"));
+    @Override
+    public Flux<ResGetAllInstructorsDTO> getByLecturer(String facultyId, String sortBy, Sort.Direction direction, String keyword, String degrees) {
+        Flux<User> users;
+        Sort sort = Sort.by(Sort.Direction.ASC, "fullName");
+
+        if (keyword != null && !keyword.trim().isEmpty() && degrees != null && !degrees.trim().isEmpty()) {
+            String normalizedKeyword = NameUtils.normalizeVietnamese(keyword);
+            users = userRepository.findAllByRolesAndFacultyId(Roles.LECTURER.toString(), facultyId, sort)
+                    .filter(user -> {
+                        String normalizedFullName = NameUtils.normalizeVietnamese(user.getFullName());
+                        String normalizedUsername = NameUtils.normalizeVietnamese(user.getUsername());
+                        boolean matchesKeyword = normalizedFullName.contains(normalizedKeyword) || 
+                                               normalizedUsername.contains(normalizedKeyword);
+                        boolean matchesDegrees = user.getDegrees() != null && 
+                                               user.getDegrees().stream()
+                                                       .anyMatch(degree -> degree.name().toLowerCase().contains(degrees.toLowerCase()));
+                        return matchesKeyword && matchesDegrees;
+                    });
+        }
+        else if (keyword != null && !keyword.trim().isEmpty()) {
+            String normalizedKeyword = NameUtils.normalizeVietnamese(keyword);
+            users = userRepository.findAllByRolesAndFacultyId(Roles.LECTURER.toString(), facultyId, sort)
+                    .filter(user -> {
+                        String normalizedFullName = NameUtils.normalizeVietnamese(user.getFullName());
+                        String normalizedUsername = NameUtils.normalizeVietnamese(user.getUsername());
+                        return normalizedFullName.contains(normalizedKeyword) || 
+                               normalizedUsername.contains(normalizedKeyword);
+                    });
+        }
+        else if (degrees != null && !degrees.trim().isEmpty()) {
+            users = userRepository.findAllByRolesAndFacultyIdAndDegreesContaining(
+                    Roles.LECTURER.toString(), facultyId, degrees, sort);
+        }
+        else {
+            users = userRepository.findAllByRolesAndFacultyId(Roles.LECTURER.toString(), facultyId, sort);
+        }
 
         return users.flatMapSequential(user -> facultyContextUtil.getFacultyName(user.getFacultyId(), "Unknown Faculty")
                 .map(facultyName -> {
@@ -1190,14 +1220,46 @@ public class UserServiceImpl implements UserService {
                 });
     }
 
-    @Override
-    public Flux<ResGetAllInstructorsDTO> getCommitteeMembers(String facultyId) {
-        return getCommitteeMembers(facultyId, "fullName", Sort.Direction.ASC);
-    }
 
-    public Flux<ResGetAllInstructorsDTO> getCommitteeMembers(String facultyId, String sortBy, Sort.Direction direction) {
-        Flux<User> users = userRepository.findAllByFacultyIdAndIsCommitteeMember(facultyId, true, Sort.by(Sort.Direction.ASC, "fullName"))
-                .filter(user -> user.getRoles().contains(Roles.LECTURER.toString()));
+    @Override
+    public Flux<ResGetAllInstructorsDTO> getCommitteeMembers(String facultyId, String sortBy, Sort.Direction direction, String keyword, String degrees) {
+        Flux<User> users;
+        Sort sort = Sort.by(Sort.Direction.ASC, "fullName");
+
+        if (keyword != null && !keyword.trim().isEmpty() && degrees != null && !degrees.trim().isEmpty()) {
+            String normalizedKeyword = NameUtils.normalizeVietnamese(keyword);
+            users = userRepository.findAllByFacultyIdAndIsCommitteeMember(facultyId, true, sort)
+                    .filter(user -> user.getRoles().contains(Roles.LECTURER.toString()))
+                    .filter(user -> {
+                        String normalizedFullName = NameUtils.normalizeVietnamese(user.getFullName());
+                        String normalizedUsername = NameUtils.normalizeVietnamese(user.getUsername());
+                        boolean matchesKeyword = normalizedFullName.contains(normalizedKeyword) || 
+                                               normalizedUsername.contains(normalizedKeyword);
+                        boolean matchesDegrees = user.getDegrees() != null && 
+                                               user.getDegrees().stream()
+                                                       .anyMatch(degree -> degree.name().toLowerCase().contains(degrees.toLowerCase()));
+                        return matchesKeyword && matchesDegrees;
+                    });
+        }
+        else if (keyword != null && !keyword.trim().isEmpty()) {
+            String normalizedKeyword = NameUtils.normalizeVietnamese(keyword);
+            users = userRepository.findAllByFacultyIdAndIsCommitteeMember(facultyId, true, sort)
+                    .filter(user -> user.getRoles().contains(Roles.LECTURER.toString()))
+                    .filter(user -> {
+                        String normalizedFullName = NameUtils.normalizeVietnamese(user.getFullName());
+                        String normalizedUsername = NameUtils.normalizeVietnamese(user.getUsername());
+                        return normalizedFullName.contains(normalizedKeyword) || 
+                               normalizedUsername.contains(normalizedKeyword);
+                    });
+        }
+        else if (degrees != null && !degrees.trim().isEmpty()) {
+            users = userRepository.findAllByRolesAndFacultyIdAndIsCommitteeMemberAndDegreesContaining(
+                    Roles.LECTURER.toString(), facultyId, true, degrees, sort);
+        }
+        else {
+            users = userRepository.findAllByFacultyIdAndIsCommitteeMember(facultyId, true, sort)
+                    .filter(user -> user.getRoles().contains(Roles.LECTURER.toString()));
+        }
 
         return users.flatMapSequential(user -> facultyContextUtil.getFacultyName(user.getFacultyId(), "Unknown Faculty")
                 .map(facultyName -> {
