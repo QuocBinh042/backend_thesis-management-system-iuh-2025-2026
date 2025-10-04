@@ -15,6 +15,7 @@ import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
 import vn.fit.iuh.thesis_service.domain.academic.Cohort;
 import vn.fit.iuh.thesis_service.domain.academic.Program;
 import vn.fit.iuh.thesis_service.domain.academic.ProgramVersion;
+import vn.fit.iuh.thesis_service.domain.academic.ProgramVersionInfo;
 import vn.fit.iuh.thesis_service.domain.academic.StageTiming;
 import vn.fit.iuh.thesis_service.dtos.request.academic.CohortCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.request.academic.CohortFindByNameRequest;
@@ -28,6 +29,7 @@ import vn.fit.iuh.thesis_service.dtos.response.academic.CohortStageTimingsRespon
 import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.ProgramFindByCohortResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.CohortFindByDegreeLevelResponse;
+import vn.fit.iuh.thesis_service.dtos.response.academic.ProgramVersionInfoResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.StageTimingResponse;
 import vn.fit.iuh.thesis_service.exceptions.DuplicateResourceException;
 import vn.fit.iuh.thesis_service.exceptions.NotFoundException;
@@ -68,8 +70,8 @@ public class CohortServiceImpl implements CohortService {
     @Override
     @Transactional
     public CohortCreateResponse create(CohortCreateRequest request) {
-        log.info("[CREATE-COHORT] Creating new cohort, name={}, degreeLevel={}, masterTrack={}, intakeYear={}, graduationYear={}",
-                request.getName(), request.getDegreeLevel(), request.getMasterTrack(), request.getIntakeYear(), request.getGraduationYear());
+        log.info("[CREATE-COHORT] Creating new cohort, name={}, degreeLevel={}, masterTrack={}, intakeYear={}, graduationYear={}, batch={}",
+                request.getName(), request.getDegreeLevel(), request.getMasterTrack(), request.getIntakeYear(), request.getGraduationYear(), request.getBatch());
 
         try {
             Optional<ProgramVersion> versionOpt;
@@ -95,14 +97,19 @@ public class CohortServiceImpl implements CohortService {
 
             List<Cohort> existingList = cohortRepository.findCohortByName(request.getName());
             for (Cohort existing : existingList) {
-                if (existing.getProgramVersionId().equals(selectedVersion.getId())) {
-                    log.warn("[CREATE-COHORT] Duplicate cohort found, name={}, programVersionId={}",
-                            request.getName(), selectedVersion.getId());
-                    throw new DuplicateResourceException(
-                            "Cohort",
-                            "name and programVersionId",
-                            request.getName() + " | " + selectedVersion.getId()
-                    );
+                // Check if any program version info matches the selected version
+                if (existing.getProgramVersionInfo() != null) {
+                    for (ProgramVersionInfo programVersionInfo : existing.getProgramVersionInfo()) {
+                        if (programVersionInfo.getProgramVersionId().equals(selectedVersion.getId())) {
+                            log.warn("[CREATE-COHORT] Duplicate cohort found, name={}, programVersionId={}",
+                                    request.getName(), selectedVersion.getId());
+                            throw new DuplicateResourceException(
+                                    "Cohort",
+                                    "name and programVersionId",
+                                    request.getName() + " | " + selectedVersion.getId()
+                            );
+                        }
+                    }
                 }
             }
 
@@ -111,9 +118,7 @@ public class CohortServiceImpl implements CohortService {
                 cohort.setStatus(CohortStatus.IN_PROGRESS);
             }
 
-            cohort.setProgramVersionId(selectedVersion.getId());
-
-            log.debug("[CREATE-COHORT] Building stage timings from program version stage meta");
+            log.debug("[CREATE-COHORT] Building program version info from program version stage meta");
 
             Map<String, StageTiming> timings = new LinkedHashMap<>();
             selectedVersion.getStageMeta().forEach((stageKey, meta) -> {
@@ -124,7 +129,13 @@ public class CohortServiceImpl implements CohortService {
                         .note(null)
                         .build());
             });
-            cohort.setStageTimings(timings);
+
+            ProgramVersionInfo programVersionInfo = ProgramVersionInfo.builder()
+                    .programVersionId(selectedVersion.getId())
+                    .stageTimings(timings)
+                    .build();
+
+            cohort.setProgramVersionInfo(List.of(programVersionInfo));
 
             Cohort saved = cohortRepository.save(cohort);
             CohortCreateResponse response = cohortMapper.toCohortCreateResponse(saved);
@@ -152,7 +163,15 @@ public class CohortServiceImpl implements CohortService {
                         return new ResourceNotFoundException("Cohort", "id", cohortId);
                     });
 
-            StageTiming timing = cohort.getStageTimings().get(stageKey);
+            // Find the stage timing in program version info
+            StageTiming timing = null;
+            for (ProgramVersionInfo programVersionInfo : cohort.getProgramVersionInfo()) {
+                timing = programVersionInfo.getStageTimings().get(stageKey);
+                if (timing != null) {
+                    break;
+                }
+            }
+            
             if (timing == null) {
                 log.error("[UPDATE-STAGE-TIMING] Stage key not found, stageKey={}, cohortId={}", stageKey, cohortId);
                 throw new ResourceNotFoundException("StageTiming", "stageKey", stageKey);
@@ -172,21 +191,29 @@ public class CohortServiceImpl implements CohortService {
             response.setCohortId(cohort.getId());
             response.setCohortName(cohort.getName());
             
-            if (cohort.getStageTimings() != null) {
-                LinkedHashMap<String, StageTimingResponse> stageTimingResponses = new LinkedHashMap<>();
-                
-                for (Map.Entry<String, StageTiming> entry : cohort.getStageTimings().entrySet()) {
-                    StageTiming stageTiming = entry.getValue();
-                    StageTimingResponse stageTimingResponse = new StageTimingResponse();
-                    stageTimingResponse.setLabel(stageTiming.getLabel());
-                    stageTimingResponse.setStartDate(stageTiming.getStartDate());
-                    stageTimingResponse.setEndDate(stageTiming.getEndDate());
-                    stageTimingResponse.setNote(stageTiming.getNote());
-                    
-                    stageTimingResponses.put(entry.getKey(), stageTimingResponse);
+            if (cohort.getProgramVersionInfo() != null) {
+                List<ProgramVersionInfoResponse> programVersionInfoResponses = new ArrayList<>();
+
+                for (ProgramVersionInfo programVersionInfo : cohort.getProgramVersionInfo()) {
+                    ProgramVersionInfoResponse programVersionInfoResponse = new ProgramVersionInfoResponse();
+                    programVersionInfoResponse.setProgramVersionId(programVersionInfo.getProgramVersionId());
+
+                    LinkedHashMap<String, StageTimingResponse> stageTimingResponses = new LinkedHashMap<>();
+                    for (Map.Entry<String, StageTiming> entry : programVersionInfo.getStageTimings().entrySet()) {
+                        StageTiming stageTiming = entry.getValue();
+                        StageTimingResponse stageTimingResponse = new StageTimingResponse();
+                        stageTimingResponse.setLabel(stageTiming.getLabel());
+                        stageTimingResponse.setStartDate(stageTiming.getStartDate());
+                        stageTimingResponse.setEndDate(stageTiming.getEndDate());
+                        stageTimingResponse.setNote(stageTiming.getNote());
+
+                        stageTimingResponses.put(entry.getKey(), stageTimingResponse);
+                    }
+                    programVersionInfoResponse.setStageTimings(stageTimingResponses);
+                    programVersionInfoResponses.add(programVersionInfoResponse);
                 }
-                
-                response.setStageTimings(stageTimingResponses);
+
+                response.setProgramVersionInfo(programVersionInfoResponses);
             }
 
             return response;
@@ -341,7 +368,13 @@ public class CohortServiceImpl implements CohortService {
                         return new ResourceNotFoundException("Cohort", "id", cohortId);
                     });
 
-            String programVersionId = cohort.getProgramVersionId();
+            // Get the first program version info
+            if (cohort.getProgramVersionInfo() == null || cohort.getProgramVersionInfo().isEmpty()) {
+                log.error("[FIND-PROGRAM-BY-COHORT] No program version info found for cohort, cohortId={}", cohortId);
+                throw new ResourceNotFoundException("ProgramVersionInfo", "cohortId", cohortId);
+            }
+            
+            String programVersionId = cohort.getProgramVersionInfo().get(0).getProgramVersionId();
             log.debug("[FIND-PROGRAM-BY-COHORT] Found cohort, retrieving program version, programVersionId={}", programVersionId);
 
             ProgramVersion programVersion = programVersionRepository.findById(programVersionId)
@@ -416,7 +449,7 @@ public class CohortServiceImpl implements CohortService {
                         .toList();
 
                 if (!versionIds.isEmpty()) {
-                    crits.add(Criteria.where("program_version_id").in(versionIds));
+                    crits.add(Criteria.where("program_version_info.program_version_id").in(versionIds));
                 }
             }
 
@@ -500,7 +533,7 @@ public class CohortServiceImpl implements CohortService {
                     .map(ProgramVersion::getId)
                     .toList();
 
-            Criteria criteria = Criteria.where("program_version_id").in(programVersionIds);
+            Criteria criteria = Criteria.where("program_version_info.program_version_id").in(programVersionIds);
             Query query = new Query(criteria);
 
             long total = mongo.count(query, Cohort.class);
@@ -523,11 +556,15 @@ public class CohortServiceImpl implements CohortService {
 
             List<CohortFindByDegreeLevelResponse> responses = cohorts.stream()
                     .map(cohort -> {
-                        ProgramVersion version = versionMap.get(cohort.getProgramVersionId());
                         CohortFindByDegreeLevelResponse response = cohortMapper.toCohortFindByDegreeLevelResponse(cohort);
-                        if (version != null) {
-                            response.setDegreeLevel(version.getDegreeLevel());
-                            response.setMasterTrack(version.getTrack());
+                        
+                        if (cohort.getProgramVersionInfo() != null && !cohort.getProgramVersionInfo().isEmpty()) {
+                            String programVersionId = cohort.getProgramVersionInfo().get(0).getProgramVersionId();
+                            ProgramVersion version = versionMap.get(programVersionId);
+                            if (version != null) {
+                                response.setDegreeLevel(version.getDegreeLevel());
+                                response.setMasterTrack(version.getTrack());
+                            }
                         }
                         return response;
                     })
@@ -562,25 +599,33 @@ public class CohortServiceImpl implements CohortService {
             response.setCohortId(cohort.getId());
             response.setCohortName(cohort.getName());
 
-            if (cohort.getStageTimings() != null) {
-                LinkedHashMap<String, StageTimingResponse> stageTimingResponses = new LinkedHashMap<>();
+            if (cohort.getProgramVersionInfo() != null) {
+                List<ProgramVersionInfoResponse> programVersionInfoResponses = new ArrayList<>();
 
-                for (Map.Entry<String, StageTiming> entry : cohort.getStageTimings().entrySet()) {
-                    StageTiming stageTiming = entry.getValue();
-                    StageTimingResponse stageTimingResponse = new StageTimingResponse();
-                    stageTimingResponse.setLabel(stageTiming.getLabel());
-                    stageTimingResponse.setStartDate(stageTiming.getStartDate());
-                    stageTimingResponse.setEndDate(stageTiming.getEndDate());
-                    stageTimingResponse.setNote(stageTiming.getNote());
+                for (ProgramVersionInfo programVersionInfo : cohort.getProgramVersionInfo()) {
+                    ProgramVersionInfoResponse programVersionInfoResponse = new ProgramVersionInfoResponse();
+                    programVersionInfoResponse.setProgramVersionId(programVersionInfo.getProgramVersionId());
 
-                    stageTimingResponses.put(entry.getKey(), stageTimingResponse);
+                    LinkedHashMap<String, StageTimingResponse> stageTimingResponses = new LinkedHashMap<>();
+                    for (Map.Entry<String, StageTiming> entry : programVersionInfo.getStageTimings().entrySet()) {
+                        StageTiming stageTiming = entry.getValue();
+                        StageTimingResponse stageTimingResponse = new StageTimingResponse();
+                        stageTimingResponse.setLabel(stageTiming.getLabel());
+                        stageTimingResponse.setStartDate(stageTiming.getStartDate());
+                        stageTimingResponse.setEndDate(stageTiming.getEndDate());
+                        stageTimingResponse.setNote(stageTiming.getNote());
+
+                        stageTimingResponses.put(entry.getKey(), stageTimingResponse);
+                    }
+                    programVersionInfoResponse.setStageTimings(stageTimingResponses);
+                    programVersionInfoResponses.add(programVersionInfoResponse);
                 }
 
-                response.setStageTimings(stageTimingResponses);
+                response.setProgramVersionInfo(programVersionInfoResponses);
             }
 
-            log.info("[GET-STAGE-TIMINGS] Successfully retrieved stage timings for cohort, cohortId={}, stageCount={}",
-                    cohortId, response.getStageTimings() != null ? response.getStageTimings().size() : 0);
+            log.info("[GET-STAGE-TIMINGS] Successfully retrieved stage timings for cohort, cohortId={}, programVersionCount={}",
+                    cohortId, response.getProgramVersionInfo() != null ? response.getProgramVersionInfo().size() : 0);
             return response;
 
         } catch (ResourceNotFoundException e) {

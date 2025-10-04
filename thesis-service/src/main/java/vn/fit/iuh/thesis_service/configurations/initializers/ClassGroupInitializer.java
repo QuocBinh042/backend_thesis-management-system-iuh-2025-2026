@@ -297,11 +297,14 @@ public class ClassGroupInitializer {
             throw new IllegalStateException("Không tìm thấy cohort với tên: " + name);
         }
         for (Cohort cohort : cohorts) {
-            var programVersionOpt = programVersionRepository.findById(cohort.getProgramVersionId());
-            if (programVersionOpt.isPresent()) {
-                ProgramVersion pv = programVersionOpt.get();
-                if ((track == null && pv.getTrack() == null) || (track != null && track.equals(pv.getTrack()))) {
-                    return cohort.getId();
+            if (cohort.getProgramVersionInfo() != null && !cohort.getProgramVersionInfo().isEmpty()) {
+                String programVersionId = cohort.getProgramVersionInfo().get(0).getProgramVersionId();
+                var programVersionOpt = programVersionRepository.findById(programVersionId);
+                if (programVersionOpt.isPresent()) {
+                    ProgramVersion pv = programVersionOpt.get();
+                    if ((track == null && pv.getTrack() == null) || (track != null && track.equals(pv.getTrack()))) {
+                        return cohort.getId();
+                    }
                 }
             }
         }

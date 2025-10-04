@@ -768,15 +768,21 @@ public class UserServiceImpl implements UserService {
                                         .setName(cohortResponse.getName())
                                         .setIntakeYear(cohortResponse.getIntakeYear())
                                         .setGraduationYear(cohortResponse.getGraduationYear())
+                                        .setBatch(cohortResponse.getBatch())
                                         .setStatus(cohortResponse.getStatus())
-                                        .setProgramVersionId(cohortResponse.getProgramVersionId())
+                                        .addAllProgramVersionInfo(cohortResponse.getProgramVersionInfoList())
                                         .build();
 
+                                if (cohort.getProgramVersionInfoList().isEmpty()) {
+                                    return Mono.error(new UserNotFoundException(
+                                            "Không tìm thấy thông tin phiên bản chương trình cho cohort: " + cohort.getId()));
+                                }
+                                
+                                String programVersionId = cohort.getProgramVersionInfoList().get(0).getProgramVersionId();
                                 return programVersionGrpcClientService
-                                        .findProgramVersionById(cohort.getProgramVersionId())
+                                        .findProgramVersionById(programVersionId)
                                         .switchIfEmpty(Mono.error(new UserNotFoundException(
-                                                "Không tìm thấy phiên bản chương trình với ID: "
-                                                        + cohort.getProgramVersionId())))
+                                                "Không tìm thấy phiên bản chương trình với ID: " + programVersionId)))
                                         .flatMap(programVersionResponse -> {
                                             Mono<ProgramByIdResponse> programMono = programGrpcClientService
                                                     .findProgramById(programVersionResponse.getProgramId())

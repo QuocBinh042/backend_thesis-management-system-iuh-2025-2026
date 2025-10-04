@@ -10,6 +10,7 @@ import vn.fit.iuh.thesis_service.constants.enums.StageKey;
 import vn.fit.iuh.thesis_service.constants.enums.MilestoneStatus;
 import vn.fit.iuh.thesis_service.domain.academic.Cohort;
 import vn.fit.iuh.thesis_service.domain.academic.ProgramVersion;
+import vn.fit.iuh.thesis_service.domain.academic.ProgramVersionInfo;
 import vn.fit.iuh.thesis_service.domain.academic.StageTiming;
 import vn.fit.iuh.thesis_service.repositories.academic.CohortRepository;
 import vn.fit.iuh.thesis_service.repositories.academic.ProgramVersionRepository;
@@ -39,40 +40,119 @@ public class CohortInitializer {
     private final ProgramVersionRepository programVersionRepository;
 
     public void initCohorts() {
+        // cohortRepository.deleteAll();
+        // log.info("Cleared existing cohort data");
+
         String masterApplicationId = getProgramVersionId(DegreeLevel.MASTER, MasterTrack.APPLICATION);
         String masterResearchId = getProgramVersionId(DegreeLevel.MASTER, MasterTrack.RESEARCH);
         String doctoralId = getProgramVersionId(DegreeLevel.DOCTORAL, null);
 
         List<Cohort> cohorts = List.of(
                 Cohort.builder()
-                        .name("2022-2024")
-                        .intakeYear(2022)
-                        .graduationYear(2024)
+                        .name("2024-2026")
+                        .intakeYear(2024)
+                        .graduationYear(2026)
+                        .batch(1)
                         .status(CohortStatus.IN_PROGRESS)
-                        .programVersionId(masterApplicationId)
-                        .stageTimings(createStageTimingsForMasterApplication())
+                        .programVersionInfo(List.of(
+                                ProgramVersionInfo.builder()
+                                        .programVersionId(masterApplicationId)
+                                        .stageTimings(createStageTimingsForMasterApplication(2024))
+                                        .build(),
+                                ProgramVersionInfo.builder()
+                                        .programVersionId(masterResearchId)
+                                        .stageTimings(createStageTimingsForMasterResearch(2024))
+                                        .build()
+                        ))
                         .build(),
 
                 Cohort.builder()
-                        .name("2022-2024")
-                        .intakeYear(2022)
-                        .graduationYear(2024)
+                        .name("2025-2027")
+                        .intakeYear(2025)
+                        .graduationYear(2027)
+                        .batch(2)
                         .status(CohortStatus.IN_PROGRESS)
-                        .programVersionId(masterResearchId)
-                        .stageTimings(createStageTimingsForMasterResearch())
+                        .programVersionInfo(List.of(
+                                ProgramVersionInfo.builder()
+                                        .programVersionId(masterApplicationId)
+                                        .stageTimings(createStageTimingsForMasterApplication(2025))
+                                        .build(),
+                                ProgramVersionInfo.builder()
+                                        .programVersionId(masterResearchId)
+                                        .stageTimings(createStageTimingsForMasterResearch(2025))
+                                        .build()
+                        ))
+                        .build(),
+
+                Cohort.builder()
+                        .name("2026-2028")
+                        .intakeYear(2026)
+                        .graduationYear(2028)
+                        .batch(3)
+                        .status(CohortStatus.IN_PROGRESS)
+                        .programVersionInfo(List.of(
+                                ProgramVersionInfo.builder()
+                                        .programVersionId(masterApplicationId)
+                                        .stageTimings(createStageTimingsForMasterApplication(2026))
+                                        .build(),
+                                ProgramVersionInfo.builder()
+                                        .programVersionId(masterResearchId)
+                                        .stageTimings(createStageTimingsForMasterResearch(2026))
+                                        .build()
+                        ))
+                        .build(),
+
+                Cohort.builder()
+                        .name("2023-2027")
+                        .intakeYear(2023)
+                        .graduationYear(2027)
+                        .batch(1)
+                        .status(CohortStatus.IN_PROGRESS)
+                        .programVersionInfo(List.of(ProgramVersionInfo.builder()
+                                .programVersionId(doctoralId)
+                                .stageTimings(createStageTimingsForDoctoral(2023))
+                                .build()))
+                        .build(),
+
+                Cohort.builder()
+                        .name("2024-2028")
+                        .intakeYear(2024)
+                        .graduationYear(2028)
+                        .batch(2)
+                        .status(CohortStatus.IN_PROGRESS)
+                        .programVersionInfo(List.of(ProgramVersionInfo.builder()
+                                .programVersionId(doctoralId)
+                                .stageTimings(createStageTimingsForDoctoral(2024))
+                                .build()))
                         .build(),
 
                 Cohort.builder()
                         .name("2025-2029")
                         .intakeYear(2025)
                         .graduationYear(2029)
+                        .batch(3)
                         .status(CohortStatus.IN_PROGRESS)
-                        .programVersionId(doctoralId)
-                        .stageTimings(createStageTimingsForDoctoral())
+                        .programVersionInfo(List.of(ProgramVersionInfo.builder()
+                                .programVersionId(doctoralId)
+                                .stageTimings(createStageTimingsForDoctoral(2025))
+                                .build()))
+                        .build(),
+
+                Cohort.builder()
+                        .name("2026-2030")
+                        .intakeYear(2026)
+                        .graduationYear(2030)
+                        .batch(4)
+                        .status(CohortStatus.IN_PROGRESS)
+                        .programVersionInfo(List.of(ProgramVersionInfo.builder()
+                                .programVersionId(doctoralId)
+                                .stageTimings(createStageTimingsForDoctoral(2026))
+                                .build()))
                         .build()
         );
 
         cohortRepository.saveAll(cohorts);
+        log.info("Created {} cohorts successfully", cohorts.size());
     }
 
     private String getProgramVersionId(DegreeLevel degreeLevel, MasterTrack track) {
@@ -89,137 +169,177 @@ public class CohortInitializer {
     }
 
 
-    private Map<String, StageTiming> createStageTimingsForMasterResearch() {
+    private Map<String, StageTiming> createStageTimingsForMasterResearch(int intakeYear) {
         Map<String, StageTiming> timings = new LinkedHashMap<>();
         timings.put(StageKey.SUPERVISOR_REGISTRATION.name(),
                 new StageTiming("Đăng ký người hướng dẫn",
-                        LocalDate.parse("2024-03-01"), LocalDate.parse("2024-03-15"),
+                        LocalDate.of(intakeYear + 1, 3, 1), LocalDate.of(intakeYear + 1, 3, 15),
                         ""));
         timings.put(StageKey.TOPIC_REGISTRATION.name(),
                 new StageTiming("Đăng ký đề tài",
-                        LocalDate.parse("2024-03-16"), LocalDate.parse("2024-04-15"),
+                        LocalDate.of(intakeYear + 1, 3, 16), LocalDate.of(intakeYear + 1, 4, 15),
                         ""));
         timings.put(StageKey.PROPOSAL_SUBMISSION.name(),
                 new StageTiming("Nộp đề cương luận văn",
-                        LocalDate.parse("2024-04-16"), LocalDate.parse("2024-05-15"),
+                        LocalDate.of(intakeYear + 1, 4, 16), LocalDate.of(intakeYear + 1, 5, 15),
                         ""));
         timings.put(StageKey.PROPOSAL_APPROVAL.name(),
                 new StageTiming("Xét duyệt đề cương",
-                        LocalDate.parse("2024-05-16"), LocalDate.parse("2024-06-05"),
+                        LocalDate.of(intakeYear + 1, 5, 16), LocalDate.of(intakeYear + 1, 6, 5),
                         ""));
         timings.put(StageKey.THESIS_EXECUTION.name(),
                 new StageTiming("Thực hiện đề tài (6 tháng)",
-                        LocalDate.parse("2024-06-06"), LocalDate.parse("2024-12-05"),
+                        LocalDate.of(intakeYear + 1, 6, 6), LocalDate.of(intakeYear + 1, 12, 5),
                         ""));
         timings.put(StageKey.EXTENSION.name(),
                 new StageTiming("Gia hạn",
-                        LocalDate.parse("2024-11-15"), LocalDate.parse("2024-11-30"),
+                        LocalDate.of(intakeYear + 1, 11, 15), LocalDate.of(intakeYear + 1, 11, 30),
                         ""));
         timings.put(StageKey.THESIS_SUBMISSION.name(),
                 new StageTiming("Nộp luận văn",
-                        LocalDate.parse("2024-12-06"), LocalDate.parse("2024-12-15"),
+                        LocalDate.of(intakeYear + 1, 12, 6), LocalDate.of(intakeYear + 1, 12, 15),
                         ""));
         timings.put(StageKey.DEFENSE.name(),
                 new StageTiming("Bảo vệ luận văn",
-                        LocalDate.parse("2024-12-16"), LocalDate.parse("2024-12-31"),
+                        LocalDate.of(intakeYear + 1, 12, 16), LocalDate.of(intakeYear + 1, 12, 31),
                         ""));
         timings.put(StageKey.FINAL_APPROVAL.name(),
                 new StageTiming("Lưu kết quả bảo vệ",
-                        LocalDate.parse("2025-01-01"), LocalDate.parse("2025-01-05"),
+                        LocalDate.of(intakeYear + 2, 1, 1), LocalDate.of(intakeYear + 2, 1, 5),
                         ""));
         return timings;
     }
 
-    private Map<String, StageTiming> createStageTimingsForMasterApplication() {
+    private Map<String, StageTiming> createStageTimingsForMasterApplication(int intakeYear) {
         Map<String, StageTiming> timings = new LinkedHashMap<>();
-        timings.put(StageKey.SUPERVISOR_REGISTRATION.name(),
-                new StageTiming("Đăng ký người hướng dẫn",
-                        LocalDate.parse("2024-03-01"), LocalDate.parse("2024-03-15"),
-                        ""));
-        timings.put(StageKey.TOPIC_REGISTRATION.name(),
-                new StageTiming("Đăng ký đề tài",
-                        LocalDate.parse("2024-03-16"), LocalDate.parse("2024-04-15"),
-                        ""));
-        timings.put(StageKey.PROPOSAL_SUBMISSION.name(),
-                new StageTiming("Nộp đề cương luận văn",
-                        LocalDate.parse("2024-04-16"), LocalDate.parse("2024-05-15"),
-                        ""));
-        timings.put(StageKey.PROPOSAL_APPROVAL.name(),
-                new StageTiming("Xét duyệt đề cương",
-                        LocalDate.parse("2024-05-16"), LocalDate.parse("2024-06-05"),
-                        ""));
-        timings.put(StageKey.THESIS_EXECUTION.name(),
-                new StageTiming("Thực hiện nghiên cứu (3 tháng)",
-                        LocalDate.parse("2024-06-06"), LocalDate.parse("2024-09-05"),
-                        ""));
-        timings.put(StageKey.EXTENSION.name(),
-                new StageTiming("Gia hạn",
-                        LocalDate.parse("2024-08-15"), LocalDate.parse("2024-08-31"),
-                        ""));
-        timings.put(StageKey.THESIS_SUBMISSION.name(),
-                new StageTiming("Nộp luận văn",
-                        LocalDate.parse("2024-09-06"), LocalDate.parse("2024-09-15"),
-                        ""));
-        timings.put(StageKey.DEFENSE.name(),
-                new StageTiming("Bảo vệ luận văn",
-                        LocalDate.parse("2024-09-16"), LocalDate.parse("2024-09-30"),
-                        ""));
-        timings.put(StageKey.FINAL_APPROVAL.name(),
-                new StageTiming("Lưu kết quả bảo vệ",
-                        LocalDate.parse("2024-10-01"), LocalDate.parse("2024-10-05"),
-                        ""));
+        
+        if (intakeYear == 2025) {
+            timings.put(StageKey.SUPERVISOR_REGISTRATION.name(),
+                    new StageTiming("Đăng ký người hướng dẫn",
+                            LocalDate.of(2025, 4, 10), LocalDate.of(2025, 4, 25),
+                            ""));
+            timings.put(StageKey.TOPIC_REGISTRATION.name(),
+                    new StageTiming("Đăng ký đề tài",
+                            LocalDate.of(2025, 4, 26), LocalDate.of(2025, 5, 25),
+                            ""));
+            timings.put(StageKey.PROPOSAL_SUBMISSION.name(),
+                    new StageTiming("Nộp đề cương luận văn",
+                            LocalDate.of(2025, 5, 26), LocalDate.of(2025, 6, 25),
+                            ""));
+            timings.put(StageKey.PROPOSAL_APPROVAL.name(),
+                    new StageTiming("Xét duyệt đề cương",
+                            LocalDate.of(2025, 6, 26), LocalDate.of(2025, 7, 15),
+                            ""));
+            timings.put(StageKey.THESIS_EXECUTION.name(),
+                    new StageTiming("Thực hiện nghiên cứu (3 tháng)",
+                            LocalDate.of(2025, 7, 16), LocalDate.of(2025, 10, 15),
+                            ""));
+            timings.put(StageKey.EXTENSION.name(),
+                    new StageTiming("Gia hạn",
+                            LocalDate.of(2025, 9, 15), LocalDate.of(2025, 9, 30),
+                            ""));
+            timings.put(StageKey.THESIS_SUBMISSION.name(),
+                    new StageTiming("Nộp luận văn",
+                            LocalDate.of(2025, 10, 16), LocalDate.of(2025, 10, 25),
+                            ""));
+            timings.put(StageKey.DEFENSE.name(),
+                    new StageTiming("Bảo vệ luận văn",
+                            LocalDate.of(2025, 10, 26), LocalDate.of(2025, 11, 10),
+                            ""));
+            timings.put(StageKey.FINAL_APPROVAL.name(),
+                    new StageTiming("Lưu kết quả bảo vệ",
+                            LocalDate.of(2025, 11, 11), LocalDate.of(2025, 11, 15),
+                            ""));
+        } else {
+            timings.put(StageKey.SUPERVISOR_REGISTRATION.name(),
+                    new StageTiming("Đăng ký người hướng dẫn",
+                            LocalDate.of(intakeYear + 1, 3, 1), LocalDate.of(intakeYear + 1, 3, 15),
+                            ""));
+            timings.put(StageKey.TOPIC_REGISTRATION.name(),
+                    new StageTiming("Đăng ký đề tài",
+                            LocalDate.of(intakeYear + 1, 3, 16), LocalDate.of(intakeYear + 1, 4, 15),
+                            ""));
+            timings.put(StageKey.PROPOSAL_SUBMISSION.name(),
+                    new StageTiming("Nộp đề cương luận văn",
+                            LocalDate.of(intakeYear + 1, 4, 16), LocalDate.of(intakeYear + 1, 5, 15),
+                            ""));
+            timings.put(StageKey.PROPOSAL_APPROVAL.name(),
+                    new StageTiming("Xét duyệt đề cương",
+                            LocalDate.of(intakeYear + 1, 5, 16), LocalDate.of(intakeYear + 1, 6, 5),
+                            ""));
+            timings.put(StageKey.THESIS_EXECUTION.name(),
+                    new StageTiming("Thực hiện nghiên cứu (3 tháng)",
+                            LocalDate.of(intakeYear + 1, 6, 6), LocalDate.of(intakeYear + 1, 9, 5),
+                            ""));
+            timings.put(StageKey.EXTENSION.name(),
+                    new StageTiming("Gia hạn",
+                            LocalDate.of(intakeYear + 1, 8, 15), LocalDate.of(intakeYear + 1, 8, 31),
+                            ""));
+            timings.put(StageKey.THESIS_SUBMISSION.name(),
+                    new StageTiming("Nộp luận văn",
+                            LocalDate.of(intakeYear + 1, 9, 6), LocalDate.of(intakeYear + 1, 9, 15),
+                            ""));
+            timings.put(StageKey.DEFENSE.name(),
+                    new StageTiming("Bảo vệ luận văn",
+                            LocalDate.of(intakeYear + 1, 9, 16), LocalDate.of(intakeYear + 1, 9, 30),
+                            ""));
+            timings.put(StageKey.FINAL_APPROVAL.name(),
+                    new StageTiming("Lưu kết quả bảo vệ",
+                            LocalDate.of(intakeYear + 1, 10, 1), LocalDate.of(intakeYear + 1, 10, 5),
+                            ""));
+        }
         return timings;
     }
 
-    private Map<String, StageTiming> createStageTimingsForDoctoral() {
+    private Map<String, StageTiming> createStageTimingsForDoctoral(int intakeYear) {
         Map<String, StageTiming> timings = new LinkedHashMap<>();
         timings.put(StageKey.SUPERVISOR_REGISTRATION.name(),
                 new StageTiming("Đăng ký GV hướng dẫn",
-                        LocalDate.parse("2025-06-01"), LocalDate.parse("2025-06-30"),
+                        LocalDate.of(intakeYear + 2, 6, 1), LocalDate.of(intakeYear + 2, 6, 30),
                         ""));
         timings.put(StageKey.TOPIC_REGISTRATION.name(),
                 new StageTiming("Đăng ký đề tài nghiên cứu",
-                        LocalDate.parse("2025-07-01"), LocalDate.parse("2025-07-31"),
+                        LocalDate.of(intakeYear + 2, 7, 1), LocalDate.of(intakeYear + 2, 7, 31),
                         ""));
         timings.put(StageKey.PROPOSAL_SUBMISSION.name(),
                 new StageTiming("Nộp đề cương luận án",
-                        LocalDate.parse("2025-08-01"), LocalDate.parse("2025-08-31"),
+                        LocalDate.of(intakeYear + 2, 8, 1), LocalDate.of(intakeYear + 2, 8, 31),
                         ""));
         timings.put(StageKey.PROPOSAL_APPROVAL.name(),
                 new StageTiming("Xét duyệt đề cương luận án",
-                        LocalDate.parse("2025-09-01"), LocalDate.parse("2025-09-30"),
+                        LocalDate.of(intakeYear + 2, 9, 1), LocalDate.of(intakeYear + 2, 9, 30),
                         ""));
         timings.put(StageKey.RESEARCH_PLAN_SUBMISSION.name(),
                 new StageTiming("Nộp kế hoạch nghiên cứu toàn khóa",
-                        LocalDate.parse("2025-10-01"), LocalDate.parse("2025-10-31"),
+                        LocalDate.of(intakeYear + 2, 10, 1), LocalDate.of(intakeYear + 2, 10, 31),
                         ""));
         timings.put(StageKey.RESEARCH_PLAN_APPROVAL.name(),
                 new StageTiming("Phê duyệt kế hoạch nghiên cứu",
-                        LocalDate.parse("2025-11-01"), LocalDate.parse("2025-11-30"),
+                        LocalDate.of(intakeYear + 2, 11, 1), LocalDate.of(intakeYear + 2, 11, 30),
                         ""));
         timings.put(StageKey.DISSERTATION_COMPONENT_REVIEW.name(),
                 new StageTiming("Đánh giá tiểu luận & chuyên đề",
-                        LocalDate.parse("2026-12-01"), LocalDate.parse("2026-12-31"),
+                        LocalDate.of(intakeYear + 3, 12, 1), LocalDate.of(intakeYear + 3, 12, 31),
                         ""));
         timings.put(StageKey.EVALUATION_AT_DEPARTMENT_LEVEL.name(),
                 new StageTiming("Đánh giá luận án cấp Khoa",
-                        LocalDate.parse("2028-03-01"), LocalDate.parse("2028-03-31"),
+                        LocalDate.of(intakeYear + 5, 3, 1), LocalDate.of(intakeYear + 5, 3, 31),
                         ""));
         timings.put(StageKey.EXTERNAL_REVIEW.name(),
                 new StageTiming("Phản biện độc lập ngoài trường",
-                        LocalDate.parse("2028-04-01"), LocalDate.parse("2028-05-15"),
+                        LocalDate.of(intakeYear + 5, 4, 1), LocalDate.of(intakeYear + 5, 5, 15),
                         ""));
         timings.put(StageKey.THESIS_SUBMISSION.name(),
                 new StageTiming("Nộp luận án hoàn chỉnh",
-                        LocalDate.parse("2028-05-16"), LocalDate.parse("2028-05-31"),
+                        LocalDate.of(intakeYear + 5, 5, 16), LocalDate.of(intakeYear + 5, 5, 31),
                         ""));
         timings.put(StageKey.SCHOOL_LEVEL_DEFENSE.name(),
                 new StageTiming("Bảo vệ luận án cấp Trường",
-                        LocalDate.parse("2028-06-01"), LocalDate.parse("2028-06-15"),
+                        LocalDate.of(intakeYear + 5, 6, 1), LocalDate.of(intakeYear + 5, 6, 15),
                         ""));
         timings.put(StageKey.FINAL_APPROVAL.name(),
                 new StageTiming("Phê duyệt học vị Tiến sĩ",
-                        LocalDate.parse("2028-06-16"), LocalDate.parse("2028-06-30"),
+                        LocalDate.of(intakeYear + 5, 6, 16), LocalDate.of(intakeYear + 5, 6, 30),
                         ""));
         return timings;
     }

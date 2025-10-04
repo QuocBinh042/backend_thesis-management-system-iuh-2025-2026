@@ -120,7 +120,10 @@ public class ProgramServiceImpl implements ProgramService {
                     .orElseThrow(() -> new RuntimeException("Cohort not found for class group: " + classGroup.getId()));
             log.info("Cohort found for class group {}: {}", classGroup.getId(), cohortId);
 
-            String programVersionId = cohort.getProgramVersionId();
+            if (cohort.getProgramVersionInfo() == null || cohort.getProgramVersionInfo().isEmpty()) {
+                throw new RuntimeException("No program version info found for cohort: " + cohortId);
+            }
+            String programVersionId = cohort.getProgramVersionInfo().get(0).getProgramVersionId();
             log.info("ProgramVersion id from cohort: {}", programVersionId);
 
             ProgramVersion programVersion = programVersionRepository.findById(programVersionId)
@@ -158,7 +161,12 @@ public class ProgramServiceImpl implements ProgramService {
         Cohort cohort = cohortRepository.findById(cohortId)
                 .orElseThrow(() -> new RuntimeException("Cohort not found for id: " + cohortId));
 
-        String programVersionId = cohort.getProgramVersionId();
+        // Get the first program version info
+        if (cohort.getProgramVersionInfo() == null || cohort.getProgramVersionInfo().isEmpty()) {
+            throw new RuntimeException("No program version info found for cohort: " + cohortId);
+        }
+        
+        String programVersionId = cohort.getProgramVersionInfo().get(0).getProgramVersionId();
         ProgramVersion programVersion = programVersionRepository.findById(programVersionId)
                 .orElseThrow(() -> new RuntimeException("Program version not found for id: " + programVersionId));
 
