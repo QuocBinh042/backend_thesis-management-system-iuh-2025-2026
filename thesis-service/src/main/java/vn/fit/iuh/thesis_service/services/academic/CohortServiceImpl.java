@@ -328,7 +328,6 @@ public class CohortServiceImpl implements CohortService {
                         return new ResourceNotFoundException("Cohort", "id", cohortId);
                     });
 
-            // Get the first program version info
             if (cohort.getProgramVersionInfo() == null || cohort.getProgramVersionInfo().isEmpty()) {
                 log.error("[FIND-PROGRAM-BY-COHORT] No program version info found for cohort, cohortId={}", cohortId);
                 throw new ResourceNotFoundException("ProgramVersionInfo", "cohortId", cohortId);
