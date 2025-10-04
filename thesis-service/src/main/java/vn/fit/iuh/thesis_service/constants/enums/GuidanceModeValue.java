@@ -24,7 +24,6 @@ public enum GuidanceModeValue {
     public double getValue() {
         return value;
     }
-    // Lấy value từ GuidanceMode
     public static double fromGuidanceMode(GuidanceMode mode) {
         if (mode == null) return 1.0;
         try {

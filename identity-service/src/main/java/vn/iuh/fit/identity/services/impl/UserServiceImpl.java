@@ -389,7 +389,7 @@ public class UserServiceImpl implements UserService {
         return Flux.fromIterable(reqSaveInstructorsDTOS)
                 .flatMap(req -> {
                     User user = userMapper.toUserSaveInstructorsDTO(req);
-                    user.setRoles(Set.of(Roles.LECTURER_ADVISOR.toString()));
+                    user.setRoles(Set.of(Roles.INSTRUCTOR.toString()));
                     return userRepository.findByUsername(user.getUsername())
                             .hasElement()
                             .flatMap(exists -> {
@@ -435,9 +435,9 @@ public class UserServiceImpl implements UserService {
 
         Flux<User> users;
         if (facultyId != null && !facultyId.isBlank()) {
-            users = userRepository.findAllByRolesAndFacultyId(Roles.LECTURER_ADVISOR.toString(), facultyId, sort);
+            users = userRepository.findAllByRolesAndFacultyId(Roles.INSTRUCTOR.toString(), facultyId, sort);
         } else {
-            users = userRepository.findAllByRoles(Roles.LECTURER_ADVISOR.toString(), sort);
+            users = userRepository.findAllByRoles(Roles.INSTRUCTOR.toString(), sort);
         }
 
         return users.flatMapSequential(user -> facultyContextUtil.getFacultyName(user.getFacultyId(), "Unknown Faculty")
@@ -517,7 +517,7 @@ public class UserServiceImpl implements UserService {
                                             Criteria.where("fullName").regex(keyword, "i")));
                                 }
 
-                                q.addCriteria(Criteria.where("roles").is(Roles.LECTURER_ADVISOR.toString()));
+                                q.addCriteria(Criteria.where("roles").is(Roles.INSTRUCTOR.toString()));
 
                                 if (sortBy != null && direction != null && allowedSortFields.contains(sortBy)) {
                                     q.with(Sort.by(direction, sortBy));
@@ -556,7 +556,7 @@ public class UserServiceImpl implements UserService {
 
     public Mono<List<String>> findExistingUserIds(List<String> ids) {
         return userRepository.findAllById(ids)
-                .filter(user -> user.getRoles().contains(Roles.LECTURER_ADVISOR.toString()))
+                .filter(user -> user.getRoles().contains(Roles.INSTRUCTOR.toString()))
                 .map(User::getId)
                 .collectList();
     }
@@ -565,9 +565,9 @@ public class UserServiceImpl implements UserService {
         Flux<User> users;
 
         if (facultyId != null && !facultyId.isBlank()) {
-            users = userRepository.findAllByRolesContainingAndFacultyId(Roles.LECTURER_ADVISOR.toString(), facultyId);
+            users = userRepository.findAllByRolesContainingAndFacultyId(Roles.INSTRUCTOR.toString(), facultyId);
         } else {
-            users = userRepository.findAllByRolesContaining(Roles.LECTURER_ADVISOR.toString());
+            users = userRepository.findAllByRolesContaining(Roles.INSTRUCTOR.toString());
         }
 
         return users.flatMap(user -> {
@@ -588,7 +588,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public Mono<ResUserFindByIdDTO> findById(String id) {
         return userRepository.findById(id)
-                .filter(user -> user.getRoles().contains(Roles.LECTURER_ADVISOR.toString()))
+                .filter(user -> user.getRoles().contains(Roles.INSTRUCTOR.toString()))
                 .switchIfEmpty(Mono.error(new UserNotFoundException("Không tìm thấy giảng viên với ID: " + id)))
                 .map(userMapper::toResUserFindByIdDTO)
                 .flatMap(dto -> {
@@ -916,7 +916,7 @@ public class UserServiceImpl implements UserService {
                     }
 
                     User user = userMapper.toUserCreateInstructor(reqCreateInstructor);
-                    user.setRoles(Set.of(Roles.LECTURER_ADVISOR.toString()));
+                    user.setRoles(Set.of(Roles.INSTRUCTOR.toString()));
                     user.setEnabled(true);
 
                     String rawPassword = "Iuh@" + reqCreateInstructor.getUsername() + Year.now().getValue();
@@ -945,7 +945,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public Mono<ResInstructorByIdDTO> getInstructorById(String instructorId) {
         return userRepository.findById(instructorId)
-                .filter(user -> user.getRoles().contains(Roles.LECTURER_ADVISOR.toString()))
+                .filter(user -> user.getRoles().contains(Roles.INSTRUCTOR.toString()))
                 .switchIfEmpty(
                         Mono.error(new UserNotFoundException("Không tìm thấy giảng viên với ID: " + instructorId)))
                 .flatMap(user -> {
@@ -970,7 +970,7 @@ public class UserServiceImpl implements UserService {
             ReqUpdateDetailsInstructorDTO reqUpdateDetailsInstructorDTO) {
 
         return userRepository.findById(instructorId)
-                .filter(user -> user.getRoles().contains(Roles.LECTURER_ADVISOR.toString()))
+                .filter(user -> user.getRoles().contains(Roles.INSTRUCTOR.toString()))
                 .switchIfEmpty(Mono.error(new UserNotFoundException(
                         "Không tìm thấy giảng viên với ID: " + instructorId)))
                 .flatMap(existingUser -> {
@@ -1048,7 +1048,7 @@ public class UserServiceImpl implements UserService {
     public Mono<ResInstructorByIdDTO> updateDegreesInstructor(String instructorId,
             ReqUpdateDegreesInstructorDTO reqUpdateDegreesInstructorDTO) {
         return userRepository.findById(instructorId)
-                .filter(user -> user.getRoles().contains(Roles.LECTURER_ADVISOR.toString()))
+                .filter(user -> user.getRoles().contains(Roles.INSTRUCTOR.toString()))
                 .flatMap(user -> {
                     boolean degreesChanged = !user.getDegrees()
                             .equals(reqUpdateDegreesInstructorDTO.getAcademicDegrees());
@@ -1156,11 +1156,11 @@ public class UserServiceImpl implements UserService {
         return userRepository.findById(lecturerId)
                 .switchIfEmpty(Mono.error(new UserNotFoundException("Không tìm thấy người dùng với ID: " + lecturerId)))
                 .flatMap(user -> {
-                    if (user.getRoles().contains(Roles.LECTURER_ADVISOR.toString())) {
+                    if (user.getRoles().contains(Roles.INSTRUCTOR.toString())) {
                         return Mono
                                 .error(new IllegalArgumentException("Người dùng đã có vai trò giảng viên hướng dẫn"));
                     }
-                    user.getRoles().add(Roles.LECTURER_ADVISOR.toString());
+                    user.getRoles().add(Roles.INSTRUCTOR.toString());
 
                     return userRepository.save(user);
                 })
