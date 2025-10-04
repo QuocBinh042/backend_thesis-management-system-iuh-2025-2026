@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.fit.iuh.thesis_service.constants.enums.CohortStatus;
 import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
+import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
 import vn.fit.iuh.thesis_service.domain.academic.Cohort;
 import vn.fit.iuh.thesis_service.domain.academic.Program;
 import vn.fit.iuh.thesis_service.domain.academic.ProgramVersion;
@@ -70,47 +71,22 @@ public class CohortServiceImpl implements CohortService {
     @Override
     @Transactional
     public CohortCreateResponse create(CohortCreateRequest request) {
-        log.info("[CREATE-COHORT] Creating new cohort, name={}, degreeLevel={}, masterTrack={}, intakeYear={}, graduationYear={}, batch={}",
-                request.getName(), request.getDegreeLevel(), request.getMasterTrack(), request.getIntakeYear(), request.getGraduationYear(), request.getBatch());
+        log.info("[CREATE-COHORT] Creating new cohort, name={}, degreeLevel={}, intakeYear={}, graduationYear={}, batch={}",
+                request.getName(), request.getDegreeLevel(), request.getIntakeYear(), request.getGraduationYear(), request.getBatch());
 
         try {
-            Optional<ProgramVersion> versionOpt;
+            List<ProgramVersionInfo> programVersionInfoList = new ArrayList<>();
 
-            if (request.getMasterTrack() != null) {
-                versionOpt = programVersionRepository.findFirstByActiveTrueAndDegreeLevelAndTrackOrderByCreatedAtDesc(
-                        request.getDegreeLevel(), request.getMasterTrack());
+            if (request.getDegreeLevel() == DegreeLevel.MASTER) {
+                programVersionInfoList.addAll(createMasterProgramVersionInfos());
             } else {
-                versionOpt = programVersionRepository.findFirstByActiveTrueAndDegreeLevelAndTrackIsNullOrderByCreatedAtDesc(
-                        request.getDegreeLevel());
+                programVersionInfoList.add(createDoctoralProgramVersionInfo(request.getDegreeLevel()));
             }
-
-            if (versionOpt.isEmpty()) {
-                log.error("[CREATE-COHORT] No active program version found, degreeLevel={}, masterTrack={}",
-                        request.getDegreeLevel(), request.getMasterTrack());
-                throw new ResourceNotFoundException("Active Program Version",
-                        "degreeLevel and masterTrack",
-                        request.getDegreeLevel() + " | " + request.getMasterTrack());
-            }
-
-            ProgramVersion selectedVersion = versionOpt.get();
-            log.debug("[CREATE-COHORT] Found active program version, id={}", selectedVersion.getId());
 
             List<Cohort> existingList = cohortRepository.findCohortByName(request.getName());
-            for (Cohort existing : existingList) {
-                // Check if any program version info matches the selected version
-                if (existing.getProgramVersionInfo() != null) {
-                    for (ProgramVersionInfo programVersionInfo : existing.getProgramVersionInfo()) {
-                        if (programVersionInfo.getProgramVersionId().equals(selectedVersion.getId())) {
-                            log.warn("[CREATE-COHORT] Duplicate cohort found, name={}, programVersionId={}",
-                                    request.getName(), selectedVersion.getId());
-                            throw new DuplicateResourceException(
-                                    "Cohort",
-                                    "name and programVersionId",
-                                    request.getName() + " | " + selectedVersion.getId()
-                            );
-                        }
-                    }
-                }
+            if (!existingList.isEmpty()) {
+                log.warn("[CREATE-COHORT] Duplicate cohort found, name={}", request.getName());
+                throw new DuplicateResourceException("Cohort", "name", request.getName());
             }
 
             Cohort cohort = cohortMapper.toEntity(request);
@@ -118,29 +94,13 @@ public class CohortServiceImpl implements CohortService {
                 cohort.setStatus(CohortStatus.IN_PROGRESS);
             }
 
-            log.debug("[CREATE-COHORT] Building program version info from program version stage meta");
-
-            Map<String, StageTiming> timings = new LinkedHashMap<>();
-            selectedVersion.getStageMeta().forEach((stageKey, meta) -> {
-                timings.put(stageKey, StageTiming.builder()
-                        .label(meta.getLabel())
-                        .startDate(null)
-                        .endDate(null)
-                        .note(null)
-                        .build());
-            });
-
-            ProgramVersionInfo programVersionInfo = ProgramVersionInfo.builder()
-                    .programVersionId(selectedVersion.getId())
-                    .stageTimings(timings)
-                    .build();
-
-            cohort.setProgramVersionInfo(List.of(programVersionInfo));
+            cohort.setProgramVersionInfo(programVersionInfoList);
 
             Cohort saved = cohortRepository.save(cohort);
             CohortCreateResponse response = cohortMapper.toCohortCreateResponse(saved);
 
-            log.info("[CREATE-COHORT] Successfully created cohort, id={}, name={}", response.getId(), response.getName());
+            log.info("[CREATE-COHORT] Successfully created cohort, id={}, name={}, programVersionCount={}", 
+                    response.getId(), response.getName(), programVersionInfoList.size());
             return response;
 
         } catch (DuplicateResourceException | ResourceNotFoundException e) {
@@ -635,5 +595,58 @@ public class CohortServiceImpl implements CohortService {
                     cohortId, e.getMessage());
             throw new RuntimeException("Không thể lấy thông tin thời gian các giai đoạn", e);
         }
+    }
+
+    private List<ProgramVersionInfo> createMasterProgramVersionInfos() {
+        Optional<ProgramVersion> applicationVersion = programVersionRepository
+                .findFirstByActiveTrueAndDegreeLevelAndTrackOrderByCreatedAtDesc(
+                        DegreeLevel.MASTER, MasterTrack.APPLICATION);
+        Optional<ProgramVersion> researchVersion = programVersionRepository
+                .findFirstByActiveTrueAndDegreeLevelAndTrackOrderByCreatedAtDesc(
+                        DegreeLevel.MASTER, MasterTrack.RESEARCH);
+
+        if (applicationVersion.isEmpty() || researchVersion.isEmpty()) {
+            log.error("[CREATE-COHORT] Missing program versions for Master, application={}, research={}",
+                    applicationVersion.isPresent(), researchVersion.isPresent());
+            throw new ResourceNotFoundException("Active Program Version", "degreeLevel", "MASTER");
+        }
+
+        List<ProgramVersionInfo> programVersionInfos = new ArrayList<>();
+        programVersionInfos.add(createProgramVersionInfo(applicationVersion.get()));
+        programVersionInfos.add(createProgramVersionInfo(researchVersion.get()));
+        
+        return programVersionInfos;
+    }
+
+    private ProgramVersionInfo createDoctoralProgramVersionInfo(DegreeLevel degreeLevel) {
+        Optional<ProgramVersion> versionOpt = programVersionRepository
+                .findFirstByActiveTrueAndDegreeLevelAndTrackIsNullOrderByCreatedAtDesc(degreeLevel);
+
+        if (versionOpt.isEmpty()) {
+            log.error("[CREATE-COHORT] No active program version found, degreeLevel={}", degreeLevel);
+            throw new ResourceNotFoundException("Active Program Version", "degreeLevel", degreeLevel.toString());
+        }
+
+        ProgramVersion selectedVersion = versionOpt.get();
+        log.debug("[CREATE-COHORT] Found active program version, id={}", selectedVersion.getId());
+        
+        return createProgramVersionInfo(selectedVersion);
+    }
+
+    private ProgramVersionInfo createProgramVersionInfo(ProgramVersion programVersion) {
+        Map<String, StageTiming> timings = new LinkedHashMap<>();
+        programVersion.getStageMeta().forEach((stageKey, meta) -> {
+            timings.put(stageKey, StageTiming.builder()
+                    .label(meta.getLabel())
+                    .startDate(null)
+                    .endDate(null)
+                    .note(null)
+                    .build());
+        });
+
+        return ProgramVersionInfo.builder()
+                .programVersionId(programVersion.getId())
+                .stageTimings(timings)
+                .build();
     }
 }
