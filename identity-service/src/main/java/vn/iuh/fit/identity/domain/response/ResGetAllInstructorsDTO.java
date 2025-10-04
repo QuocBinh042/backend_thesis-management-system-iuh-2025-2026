@@ -35,6 +35,7 @@ public class ResGetAllInstructorsDTO extends Auditable {
     private Boolean isInternal;
     private String facultyName;
     private boolean enabled;
+    private String phoneNumber;
     private Double masterStudentCount;
     private Double doctoralStudentCount;
 }
