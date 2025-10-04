@@ -48,6 +48,6 @@ public class FacultyContextUtil {
     public Mono<String> getFacultyName(String facultyId, String defaultValue) {
         return findFacultyById(facultyId)
                 .map(FacultyFindByIdResponse::getName)
-                .defaultIfEmpty(defaultValue != null ? defaultValue : "Unknown Faculty");
+                .defaultIfEmpty(defaultValue != null ? defaultValue : "Khoa/Viện không xác định");
     }
 }

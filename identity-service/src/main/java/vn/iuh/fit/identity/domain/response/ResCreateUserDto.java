@@ -1,7 +1,6 @@
 package vn.iuh.fit.identity.domain.response;
 
 import lombok.*;
-import vn.iuh.fit.identity.constants.MasterTrack;
 
 import java.time.LocalDate;
 import java.util.Set;
@@ -34,5 +33,4 @@ public class ResCreateUserDto {
     private String cohortId;
     private String facultyId;
     private String majorId;
-    private MasterTrack masterTrack;
 }

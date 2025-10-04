@@ -7,7 +7,6 @@ import lombok.extern.slf4j.Slf4j;
 import net.devh.boot.grpc.server.service.GrpcService;
 import reactor.core.publisher.Mono;
 import vn.iuh.fit.identity.constants.AcademicDegree;
-import vn.iuh.fit.identity.constants.MasterTrack;
 import vn.iuh.fit.identity.domain.request.ReqCreateUserDto;
 import vn.iuh.fit.identity.domain.response.ResUserByIdDTO;
 import vn.iuh.fit.identity.services.UserService;
@@ -37,15 +36,12 @@ public class StudentGrpcServer extends StudentServiceGrpc.StudentServiceImplBase
     @Override
     public void saveStudent(StudentRequest request, StreamObserver<StudentResponse> responseObserver) {
 
-        request.getMasterTrack();
         ReqCreateUserDto reqDto = ReqCreateUserDto.builder()
                 .username(request.getUsername())
                 .fullName(request.getFullName())
                 .email(request.getEmail())
                 .dateOfBirth(LocalDate.parse(request.getDateOfBirth()))
                 .gender(request.getGender())
-                .masterTrack(!request.getMasterTrack().isEmpty() ?
-                    MasterTrack.valueOf(request.getMasterTrack()) : null)
                 .build();
 
         userService.saveStudent(reqDto)
@@ -55,7 +51,6 @@ public class StudentGrpcServer extends StudentServiceGrpc.StudentServiceImplBase
                         .setFullName(resCreateUserDto.getFullName())
                         .setEmail(resCreateUserDto.getEmail())
                         .setDateOfBirth(resCreateUserDto.getDateOfBirth().toString())
-                        .setMasterTrack(resCreateUserDto.getMasterTrack() != null ? resCreateUserDto.getMasterTrack().name() : "")
 //                        .setGender("Nam".equalsIgnoreCase(resCreateUserDto.getGender()))
 //                        .setProgram(resCreateUserDto.getProgram().name())
                         .build())

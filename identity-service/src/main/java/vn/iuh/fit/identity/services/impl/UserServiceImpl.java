@@ -9,7 +9,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.devh.boot.grpc.client.inject.GrpcClient;
 
-import org.checkerframework.checker.units.qual.N;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.domain.Sort.Direction;
@@ -99,6 +98,7 @@ public class UserServiceImpl implements UserService {
     private final PaginationService paginationService;
     private final FacultyContextUtil facultyContextUtil;
 
+
     @Override
     public Mono<User> getUserByUsernameReactive(String username) {
         return userRepository.findByUsername(username)
@@ -174,7 +174,6 @@ public class UserServiceImpl implements UserService {
                             .majorId(req.getMajorId())
                             .gender(gender)
                             .classGroupId(req.getClassGroupId())
-                            .masterTrack(req.getMasterTrack())
                             .roles(Set.of(req.getRole()))
                             .build();
 
@@ -212,7 +211,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public Flux<ResStudentDTO> getAllStudents(String sortBy, Sort.Direction direction) {
+    public Flux<ResStudentDTO> getAllStudents(String role, String sortBy, Sort.Direction direction) {
         return ReactiveSecurityContextHolder.getContext()
                 .map(SecurityContext::getAuthentication)
                 .cast(JwtAuthenticationToken.class)
@@ -222,11 +221,21 @@ public class UserServiceImpl implements UserService {
                     String facultyId = currentUser.getFacultyId();
 
                     Flux<User> users;
+                    
                     if (facultyId != null && !facultyId.isBlank()) {
-                        users = userRepository.findAllByRolesAndFacultyId(Roles.STUDENT.toString(), facultyId,
-                                Sort.by(direction, sortBy));
+                        if (Roles.STUDENT_MASTER.toString().equals(role)) {
+                            users = userRepository.findAllByRolesAndFacultyId(Roles.STUDENT_MASTER_APPLICATION.toString(), facultyId, Sort.by(direction, sortBy))
+                                    .concatWith(userRepository.findAllByRolesAndFacultyId(Roles.STUDENT_MASTER_RESEARCH.toString(), facultyId, Sort.by(direction, sortBy)));
+                        } else {
+                            users = userRepository.findAllByRolesAndFacultyId(role, facultyId, Sort.by(direction, sortBy));
+                        }
                     } else {
-                        users = userRepository.findAllByRoles(Roles.STUDENT.toString(), Sort.by(direction, sortBy));
+                        if (Roles.STUDENT_MASTER.toString().equals(role)) {
+                            users = userRepository.findAllByRoles(Roles.STUDENT_MASTER_APPLICATION.toString(), Sort.by(direction, sortBy))
+                                    .concatWith(userRepository.findAllByRoles(Roles.STUDENT_MASTER_RESEARCH.toString(), Sort.by(direction, sortBy)));
+                        } else {
+                            users = userRepository.findAllByRoles(role, Sort.by(direction, sortBy));
+                        }
                     }
 
                     return users.flatMap(user -> {
@@ -240,7 +249,7 @@ public class UserServiceImpl implements UserService {
                         Mono<MajorByIdResponse> majorMono = majorGrpcClientService.findMajorById(user.getMajorId());
 
                         Mono<String> facultyNameMono = facultyContextUtil.getFacultyName(user.getFacultyId(),
-                                "Unknown Faculty");
+                                "Khoa/Viện không xác định");
 
                         return Mono.zip(classGroupMono, majorMono, facultyNameMono)
                                 .map(tuple -> {
@@ -264,11 +273,11 @@ public class UserServiceImpl implements UserService {
             int page,
             int size) {
         Set<String> allowedKeys = Set.of(
-                "facultyId", "majorId", "masterTrack",
+                "facultyId", "majorId",
                 "cohortId", "classGroupId", "status", "keyword", "role");
-        Set<String> allowedSortFields = Set.of("username", "email", "fullName", "createdAt", "masterTrack");
+        Set<String> allowedSortFields = Set.of("username", "email", "fullName", "createdAt");
 
-        String role = filters.getOrDefault("role", Roles.STUDENT_MASTER.toString());
+        String role = filters.getOrDefault("role", Roles.STUDENT_DOCTORAL.toString());
 
         return ReactiveSecurityContextHolder.getContext()
                 .map(SecurityContext::getAuthentication)
@@ -301,7 +310,14 @@ public class UserServiceImpl implements UserService {
                                     Criteria.where("fullName").regex(keyword, "i")));
                         }
 
-                        q.addCriteria(Criteria.where("roles").is(role));
+                        if (Roles.STUDENT_MASTER.toString().equals(role)) {
+                            q.addCriteria(Criteria.where("roles").in(
+                                Roles.STUDENT_MASTER_APPLICATION.toString(),
+                                Roles.STUDENT_MASTER_RESEARCH.toString()
+                            ));
+                        } else {
+                            q.addCriteria(Criteria.where("roles").is(role));
+                        }
 
                         if (sortBy != null && direction != null && allowedSortFields.contains(sortBy)) {
                             q.with(Sort.by(direction, sortBy));
@@ -329,7 +345,7 @@ public class UserServiceImpl implements UserService {
                                         .findMajorById(user.getMajorId());
 
                                 Mono<String> facultyNameMono = facultyContextUtil.getFacultyName(user.getFacultyId(),
-                                        "Unknown Faculty");
+                                        "Khoa/Viện không xác định");
 
                                 return Mono.zip(grpMono, majorMono, facultyNameMono)
                                         .map(tuple -> {
@@ -440,7 +456,7 @@ public class UserServiceImpl implements UserService {
             users = userRepository.findAllByRoles(Roles.INSTRUCTOR.toString(), sort);
         }
 
-        return users.flatMapSequential(user -> facultyContextUtil.getFacultyName(user.getFacultyId(), "Unknown Faculty")
+        return users.flatMapSequential(user -> facultyContextUtil.getFacultyName(user.getFacultyId(), "Khoa/Viện không xác định")
                 .map(facultyName -> {
                     ResGetAllInstructorsDTO dto = userMapper.toResGetAllInstructorsDTO(user);
                     dto.setFacultyName(facultyName);
@@ -469,7 +485,7 @@ public class UserServiceImpl implements UserService {
             int size) {
 
         Set<String> allowedKeys = Set.of(
-                "facultyId", "majorId",
+                "facultyId",
                 "cohortId", "classGroupId", "status", "keyword",
                 "isInternal");
         Set<String> allowedSortFields = Set.of("username", "email", "fullName", "createdAt");
@@ -536,7 +552,7 @@ public class UserServiceImpl implements UserService {
 
                             Flux<ResGetAllInstructorsDTO> pageFlux = reactiveMongoTemplate.find(pagedQuery, User.class)
                                     .flatMap(user -> facultyContextUtil
-                                            .getFacultyName(user.getFacultyId(), "Unknown Faculty")
+                                            .getFacultyName(user.getFacultyId(), "Khoa/Viện không xác định")
                                             .map(facultyName -> {
                                                 ResGetAllInstructorsDTO dto = userMapper
                                                         .toResGetAllInstructorsDTO(user);
@@ -602,31 +618,6 @@ public class UserServiceImpl implements UserService {
                 });
     }
 
-    // public Mono<ResUserByIdDTO> getUserById(String id) {
-    // log.info("Fetching user by ID: {}", id);
-    // return userRepository.findById(id)
-    // .switchIfEmpty(Mono.error(new UserNotFoundException("Không tìm thấy người
-    // dùng với ID: " + id)))
-    // .map(userMapper::toResUserByIdDTO)
-    // .flatMap(dto -> {
-    // return roleRepository.findAllByNameIn(dto.getRoles())
-    // .collectList()
-    // .map(roles -> {
-    // Set<String> permissionNames = roles.stream()
-    // .flatMap(role -> role.getPermissions().stream())
-    // .map(String::toUpperCase)
-    // .collect(Collectors.toSet());
-    //
-    // Set<String> roleNames = dto.getRoles().stream()
-    // .map(String::toUpperCase)
-    // .collect(Collectors.toSet());
-    //
-    // dto.setPermissions(permissionNames);
-    // dto.setRoles(roleNames);
-    // return dto;
-    // });
-    // });
-    // }
     @Override
     public Mono<ResUserByIdDTO> getUserById(String id) {
         log.info("Fetching user by ID: {}", id);
@@ -748,9 +739,9 @@ public class UserServiceImpl implements UserService {
     public Mono<ResStudentFindByIdDTO> getStudentById(String id) {
 
         return userRepository.findById(id)
-                .filter(user -> {
-                    return user.getRoles().contains(Roles.STUDENT.toString());
-                })
+                .filter(user -> user.getRoles().contains(Roles.STUDENT_DOCTORAL.toString()) ||
+                               user.getRoles().contains(Roles.STUDENT_MASTER_APPLICATION.toString()) ||
+                               user.getRoles().contains(Roles.STUDENT_MASTER_RESEARCH.toString()))
                 .switchIfEmpty(Mono.error(new UserNotFoundException("Không tìm thấy sinh viên với ID: " + id)))
                 .flatMap(user -> {
                     ResStudentFindByIdDTO dto = userMapper.toResStudentFindByIdDTO(user);
@@ -1205,7 +1196,7 @@ public class UserServiceImpl implements UserService {
             users = userRepository.findAllByRolesAndFacultyId(Roles.LECTURER.toString(), facultyId, sort);
         }
 
-        return users.flatMapSequential(user -> facultyContextUtil.getFacultyName(user.getFacultyId(), "Unknown Faculty")
+        return users.flatMapSequential(user -> facultyContextUtil.getFacultyName(user.getFacultyId(), "Khoa/Viện không xác định")
                 .map(facultyName -> {
                     ResGetAllInstructorsDTO dto = userMapper.toResGetAllInstructorsDTO(user);
                     dto.setFacultyName(facultyName);
@@ -1266,7 +1257,7 @@ public class UserServiceImpl implements UserService {
                     .filter(user -> user.getRoles().contains(Roles.LECTURER.toString()));
         }
 
-        return users.flatMapSequential(user -> facultyContextUtil.getFacultyName(user.getFacultyId(), "Unknown Faculty")
+        return users.flatMapSequential(user -> facultyContextUtil.getFacultyName(user.getFacultyId(), "Khoa/Viện không xác định")
                 .map(facultyName -> {
                     ResGetAllInstructorsDTO dto = userMapper.toResGetAllInstructorsDTO(user);
                     dto.setFacultyName(facultyName);
