@@ -139,22 +139,28 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
         List<InstructorRegistrationPeriodFindByIdResponse.InstructorInfo> instructorInfos =
                 paginatedInstructorIds.getItems().stream()
                         .map(instrId -> {
-                            GetUserByIdResponse userResponse = studentServiceBlockingStub.getUserById(
-                                    GetUserByIdRequest.newBuilder().setUserId(instrId).build()
+                            FetcherUserByIdResponse user = studentServiceBlockingStub.fetcherUserById(
+                                    FetcherUserByIdRequest.newBuilder().setId(instrId).build()
                             );
-                            List<AcademicDegree> degrees = userResponse.getDegreesList().stream()
+                            List<AcademicDegree> degrees = user.getDegreesList().stream()
                                     .map(AcademicDegree::valueOf)
                                     .toList();
-                            return new InstructorRegistrationPeriodFindByIdResponse.InstructorInfo(
-                                    userResponse.getId(),
-                                    userResponse.getFullName(),
-                                    userResponse.getOrganization(),
-                                    userResponse.getPosition(),
-                                    degrees,
-                                    userResponse.getIsInternal(),
-                                    userResponse.getFacultyName(),
-                                    userResponse.getFacultyCode()
-                            );
+                            InstructorRegistrationPeriodFindByIdResponse.InstructorInfo info = new InstructorRegistrationPeriodFindByIdResponse.InstructorInfo();
+                            info.setId(user.getId());
+                            info.setUsername(user.getUsername());
+                            info.setFullName(user.getFullName());
+                            info.setEmail(user.getEmail());
+                            info.setFacultyId(user.getFacultyId());
+                            info.setOrganization(user.getOrganization());
+                            info.setPosition(user.getPosition());
+                            info.setDegrees(degrees);
+                            info.setIsInternal(user.getIsInternal());
+                            info.setFacultyName(user.getFacultyName());
+                            info.setEnabled(user.getEnabled());
+                            info.setPhoneNumber(user.getPhoneNumber());
+                            info.setMasterStudentCount(user.getMasterStudentCount());
+                            info.setDoctoralStudentCount(user.getDoctoralStudentCount());
+                            return info;
                         })
                         .toList();
 

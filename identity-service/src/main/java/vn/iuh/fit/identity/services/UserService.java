@@ -83,6 +83,16 @@ public interface UserService {
 
         Flux<ResUserByIdDTO> getAllUsers(String sortBy, Sort.Direction direction);
 
+        Flux<ResGetAllInstructorsDTO> getInstructorsNotInRegistrationPeriod(
+                        String periodId,
+                        String facultyId,
+                        String sortBy,
+                        Sort.Direction direction,
+                        int page,
+                        int size,
+                        String keyword,
+                        String degrees);
+
         Flux<ResGetAllInstructorsDTO> getByLecturer(String facultyId, String sortBy, Sort.Direction direction, String keyword, String degrees);
 
         Flux<ResGetAllInstructorsDTO> getCommitteeMembers(String facultyId, String sortBy, Sort.Direction direction, String keyword, String degrees);
