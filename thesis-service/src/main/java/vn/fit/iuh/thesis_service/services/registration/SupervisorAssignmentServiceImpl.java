@@ -110,7 +110,7 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
         }
 
         AssignmentHistory history = new AssignmentHistory();
-        history.setAction(ActionType.CREATE);
+        history.setAction(ActionType.CREATED);
         history.setActorId(request.getStudentId());
         history.setNote("Đăng ký mới");
         history.setCreatedAt(Instant.now());
@@ -276,10 +276,10 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
         if (assignment.getStatus() != request.getStatus()) {
             AssignmentHistory history = new AssignmentHistory();
             history.setAction(switch (request.getStatus()) {
-                case APPROVED -> ActionType.APPROVE;
-                case REJECTED -> ActionType.REJECT;
+                case APPROVED -> ActionType.APPROVED;
+                case REJECTED -> ActionType.REJECTED;
                 case ENDED -> ActionType.ENDED;
-                default -> ActionType.CREATE;
+                default -> ActionType.CREATED;
             });
             history.setActorId(request.getUpdatedBy());
             history.setNote(request.getNote());
@@ -348,7 +348,7 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
 
             // history
             AssignmentHistory h = new AssignmentHistory();
-            h.setAction(ok ? ActionType.APPROVE : ActionType.REJECT);
+            h.setAction(ok ? ActionType.APPROVED : ActionType.REJECTED);
             h.setActorId(request.getActorId());
             if (!ok) {
                 String reason = res.getReason();

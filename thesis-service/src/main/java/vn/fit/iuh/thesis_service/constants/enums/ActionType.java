@@ -10,12 +10,12 @@ package vn.fit.iuh.thesis_service.constants.enums;
  * @since 1.0
  */
 public enum ActionType {
-    CREATE,
-    APPROVE,
-    REJECT,
-    CANCEL,
+    CREATED,
+    APPROVED,
+    REJECTED,
+    CANCELED,
     ENDED,
-    UPDATE,
+    UPDATED,
     CHANGE_MOD,
     CHANGE_SUPERVISOR,
     CHANGE_TOPIC

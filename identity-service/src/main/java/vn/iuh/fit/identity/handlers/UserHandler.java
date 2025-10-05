@@ -292,6 +292,28 @@ public class UserHandler {
         }
 
 
+        public Mono<ServerResponse> getInstructorsNotInPeriod(ServerRequest request) {
+                String periodId = request.pathVariable("periodId");
+                int page = request.queryParam("page").map(Integer::parseInt).orElse(1);
+                int size = request.queryParam("size").map(Integer::parseInt).orElse(10);
+                String sortBy = request.queryParam("sortBy").orElse("firstName");
+                String dir = request.queryParam("dir").orElse("asc");
+                Sort.Direction direction = "asc".equalsIgnoreCase(dir) ? Sort.Direction.ASC : Sort.Direction.DESC;
+                String keyword = request.queryParam("keyword").orElse(null);
+                String degrees = request.queryParam("degrees").orElse(null);
+                String facultyIdParam = request.queryParam("facultyId").orElse(null);
+
+                if (facultyIdParam == null || facultyIdParam.isBlank()) {
+                        return ServerResponse.badRequest().bodyValue("facultyId is required");
+                }
+
+                return paginationService.paginateReactive(
+                                userService.getInstructorsNotInRegistrationPeriod(periodId, facultyIdParam, sortBy, direction, page, size, keyword, degrees),
+                                page, size)
+                                .flatMap(res -> ServerResponse.ok().bodyValue(res));
+        }
+
+
         private PaginationParams extractPaginationParams(ServerRequest request) {
                 return extractPaginationParams(request, "firstName", "asc");
         }
