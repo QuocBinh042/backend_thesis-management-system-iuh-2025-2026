@@ -4,18 +4,23 @@ spring:
   config:
     activate:
       on-profile: ${SPRING_PROFILES_ACTIVE:dev}
+  output:
+    ansi:
+      enabled: ALWAYS
   r2dbc:
-    url: r2dbc:postgresql://documents_1i5b_user:dD68fMWUCWMn0Fl7JBxfKuwXzZuixw5O@dpg-d3eprpbipnbc73e1tk60-a.oregon-postgres.render.com/documents_1i5b
-    username: documents_1i5b_user
-    password: dD68fMWUCWMn0Fl7JBxfKuwXzZuixw5O
+    url: r2dbc:postgresql://pg-270312ad-hoangkinboy-0de3.l.aivencloud.com:20478/file_db_dev?sslMode=require
+    username: avnadmin
+    password: AVNS_mUjel1pVfqOs02lj7do
 
   flyway:
     enabled: true
+    schemas: public
+    default-schema: public
     locations: classpath:db/postgres/migration
     baseline-on-migrate: true
-    url: jdbc:postgresql://dpg-d3eprpbipnbc73e1tk60-a.oregon-postgres.render.com:5432/documents_1i5b
-    user: documents_1i5b_user
-    password: dD68fMWUCWMn0Fl7JBxfKuwXzZuixw5O
+    url: jdbc:postgresql://pg-270312ad-hoangkinboy-0de3.l.aivencloud.com:20478/file_db_dev?sslmode=require
+    user: avnadmin
+    password: AVNS_mUjel1pVfqOs02lj7do
 
 #  cloud:
 #    kubernetes:
