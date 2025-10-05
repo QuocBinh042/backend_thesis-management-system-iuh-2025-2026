@@ -78,11 +78,10 @@ public class UserHandler {
                 int size = Integer.parseInt(request.queryParam("size").orElse("10"));
                 String sortBy = request.queryParam("sortBy").orElse("createdAt");
                 String dir = request.queryParam("dir").orElse("desc");
-                String role = request.queryParam("role").orElse("STUDENT_MASTER");
                 Sort.Direction direction = "asc".equalsIgnoreCase(dir) ? Sort.Direction.ASC : Sort.Direction.DESC;
 
                 return paginationService.paginateReactive(
-                                userService.getAllStudents(role, sortBy, direction), page, size)
+                                userService.getAllStudents(sortBy, direction), page, size)
                                 .flatMap(res -> ServerResponse.ok().bodyValue(res));
         }
 

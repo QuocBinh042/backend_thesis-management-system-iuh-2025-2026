@@ -5,18 +5,31 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="119b2297-2c0e-4247-8761-62dfc3f08070" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.gradle/8.10/checksums/checksums.lock" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/8.10/checksums/checksums.lock" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.gradle/8.10/executionHistory/executionHistory.bin" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/8.10/executionHistory/executionHistory.bin" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.gradle/8.10/executionHistory/executionHistory.lock" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/8.10/executionHistory/executionHistory.lock" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.gradle/8.10/fileHashes/fileHashes.bin" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/8.10/fileHashes/fileHashes.bin" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.gradle/8.10/fileHashes/fileHashes.lock" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/8.10/fileHashes/fileHashes.lock" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.gradle/8.10/fileHashes/resourceHashesCache.bin" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/8.10/fileHashes/resourceHashesCache.bin" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.gradle/buildOutputCleanup/buildOutputCleanup.lock" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/buildOutputCleanup/buildOutputCleanup.lock" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.gradle/file-system.probe" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/file-system.probe" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common-library/src/main/proto/User.proto" beforeDir="false" afterPath="$PROJECT_DIR$/common-library/src/main/proto/User.proto" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/configurations/DatabaseInitializer.java" beforeDir="false" afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/configurations/DatabaseInitializer.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/domain/User.java" beforeDir="false" afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/domain/User.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/domain/request/ReqCreateUserDto.java" beforeDir="false" afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/domain/request/ReqCreateUserDto.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/domain/request/ReqSaveStudentsDTO.java" beforeDir="false" afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/domain/request/ReqSaveStudentsDTO.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/domain/response/ResAccountDTO.java" beforeDir="false" afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/domain/response/ResAccountDTO.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/services/impl/AuthServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/services/impl/AuthServiceImpl.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/utils/FacultyContextUtil.java" beforeDir="false" afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/utils/FacultyContextUtil.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/domain/response/ResCreateUserDto.java" beforeDir="false" afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/domain/response/ResCreateUserDto.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/domain/response/ResFilterUserResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/domain/response/ResFilterUserResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/domain/response/ResGetAllStudentDTO.java" beforeDir="false" afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/domain/response/ResGetAllStudentDTO.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/domain/response/ResSignInDTO.java" beforeDir="false" afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/domain/response/ResSignInDTO.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/domain/response/ResStudentDTO.java" beforeDir="false" afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/domain/response/ResStudentDTO.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/domain/response/ResStudentFindByIdDTO.java" beforeDir="false" afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/domain/response/ResStudentFindByIdDTO.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/domain/response/ResUserByIdDTO.java" beforeDir="false" afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/domain/response/ResUserByIdDTO.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/handlers/UserHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/handlers/UserHandler.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/services/UserService.java" beforeDir="false" afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/services/UserService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/services/grpc/UserGrpcMapper.java" beforeDir="false" afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/services/grpc/UserGrpcMapper.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/services/grpc/server/StudentGrpcServer.java" beforeDir="false" afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/services/grpc/server/StudentGrpcServer.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/services/impl/UserServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/services/impl/UserServiceImpl.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -605,7 +618,8 @@
       <workItem from="1759544660767" duration="5134000" />
       <workItem from="1759562523211" duration="675000" />
       <workItem from="1759563635199" duration="9581000" />
-      <workItem from="1759591562360" duration="6015000" />
+      <workItem from="1759591562360" duration="7082000" />
+      <workItem from="1759627256867" duration="1518000" />
     </task>
     <servers />
   </component>

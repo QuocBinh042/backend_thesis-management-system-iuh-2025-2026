@@ -3,6 +3,7 @@ package vn.iuh.fit.identity.domain.response;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.*;
 import vn.iuh.fit.identity.constants.AcademicDegree;
+import vn.iuh.fit.identity.constants.MasterTrack;
 import vn.iuh.fit.identity.domain.Auditable;
 
 import java.time.LocalDate;
@@ -39,6 +40,7 @@ public class ResUserByIdDTO extends Auditable {
 
 
     //student
+    private MasterTrack masterTrack;
     private String cohortId;
     private String cohortName;
     private String majorId;
