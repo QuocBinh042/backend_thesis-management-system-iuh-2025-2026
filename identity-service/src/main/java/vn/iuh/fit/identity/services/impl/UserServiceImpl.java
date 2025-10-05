@@ -46,21 +46,14 @@ import vn.iuh.fit.identity.repositories.RoleRepository;
 import vn.iuh.fit.identity.repositories.UserRepository;
 import vn.iuh.fit.identity.services.PaginationService;
 import vn.iuh.fit.identity.services.UserService;
-import vn.iuh.fit.identity.services.grpc.client.AcademicGrpcClientService;
-import vn.iuh.fit.identity.services.grpc.client.CohortGrpcClientService;
-import vn.iuh.fit.identity.services.grpc.client.MajorGrpcClientService;
-import vn.iuh.fit.identity.services.grpc.client.ProgramGrpcClientService;
-import vn.iuh.fit.identity.services.grpc.client.ProgramVersionGrpcClientService;
+import vn.iuh.fit.identity.services.grpc.client.*;
 import vn.iuh.fit.identity.utils.FacultyContextUtil;
 import vn.iuh.fit.identity.utils.NameUtils;
 import vn.iuh.grpc.*;
 
 import java.time.*;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -98,6 +91,7 @@ public class UserServiceImpl implements UserService {
     private final AcademicGrpcClientService academicGrpcClientService;
     private final PaginationService paginationService;
     private final FacultyContextUtil facultyContextUtil;
+    private final InstructorRegistrationPeriodGrpcClientService instructorRegistrationPeriodGrpcClientService;
 
     @Override
     public Mono<User> getUserByUsernameReactive(String username) {
@@ -834,6 +828,68 @@ public class UserServiceImpl implements UserService {
                             dto.setRoles(roleNames);
                             return dto;
                         }));
+    }
+
+    @Override
+    public Flux<ResGetAllInstructorsDTO> getInstructorsNotInRegistrationPeriod(
+            String periodId,
+            String facultyId,
+            String sortBy,
+            Sort.Direction direction,
+            int page,
+            int size,
+            String keyword,
+            String degrees) {
+
+        return instructorRegistrationPeriodGrpcClientService.getInstructorIdsByPeriodId(periodId)
+                .flatMapMany(response -> {
+                    Set<String> excludedIds = new HashSet<>(response.getInstructorIdsList());
+
+                    Sort sort = Sort.by(direction != null ? direction : Sort.Direction.ASC,
+                            ("firstName".equals(sortBy)) ? "fullName" : sortBy != null ? sortBy : "fullName");
+
+                    if (facultyId == null || facultyId.isBlank()) {
+                        return Flux.empty();
+                    }
+
+                    Flux<User> baseFlux = userRepository.findAllByRolesAndFacultyId(
+                            Roles.INSTRUCTOR.toString(), facultyId, sort);
+
+                    Flux<User> filtered = baseFlux
+                            .filter(u -> u.getId() != null && !excludedIds.contains(u.getId()))
+                            .filter(u -> {
+                                boolean ok = true;
+                                if (keyword != null && !keyword.trim().isEmpty()) {
+                                    String normalizedKeyword = NameUtils.normalizeVietnamese(keyword);
+                                    String normalizedFullName = NameUtils.normalizeVietnamese(u.getFullName());
+                                    String normalizedUsername = NameUtils.normalizeVietnamese(u.getUsername());
+                                    ok = normalizedFullName.contains(normalizedKeyword) || normalizedUsername.contains(normalizedKeyword);
+                                }
+                                if (ok && degrees != null && !degrees.trim().isEmpty()) {
+                                    ok = u.getDegrees() != null && u.getDegrees().stream()
+                                            .anyMatch(d -> d.name().toLowerCase().contains(degrees.toLowerCase()));
+                                }
+                                return ok;
+                            });
+
+                    return filtered
+                            .map(user -> {
+                                ResGetAllInstructorsDTO dto = userMapper.toResGetAllInstructorsDTO(user);
+                                return dto;
+                            })
+                            .sort((a, b) -> {
+                                if ("firstName".equals(sortBy)) {
+                                    String nameA = NameUtils.extractFirstName(a.getFullName());
+                                    String nameB = NameUtils.extractFirstName(b.getFullName());
+                                    return (direction == Sort.Direction.DESC)
+                                            ? nameB.compareToIgnoreCase(nameA)
+                                            : nameA.compareToIgnoreCase(nameB);
+                                }
+                                return (direction == Sort.Direction.DESC)
+                                        ? b.getFullName().compareToIgnoreCase(a.getFullName())
+                                        : a.getFullName().compareToIgnoreCase(b.getFullName());
+                            });
+                });
     }
 
     @Override
