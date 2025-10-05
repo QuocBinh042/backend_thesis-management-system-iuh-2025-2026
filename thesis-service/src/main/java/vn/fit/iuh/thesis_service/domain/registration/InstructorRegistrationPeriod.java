@@ -1,11 +1,11 @@
 package vn.fit.iuh.thesis_service.domain.registration;
 
 import lombok.*;
+import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
 import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
-import vn.fit.iuh.thesis_service.domain.Auditable;
 
 import java.time.Instant;
 import java.util.List;
@@ -26,7 +26,7 @@ import java.util.List;
 @Getter
 @Setter
 @Builder
-public class InstructorRegistrationPeriod extends Auditable {
+public class InstructorRegistrationPeriod {
     @Id
     private String id;
 
@@ -54,5 +54,7 @@ public class InstructorRegistrationPeriod extends Auditable {
     
     private boolean enabled = true;
 
+    @Field(name = "created_at")
+    private Instant createdAt;
 
 } 
