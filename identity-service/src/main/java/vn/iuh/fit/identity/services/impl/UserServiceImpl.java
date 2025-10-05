@@ -873,8 +873,6 @@ public class UserServiceImpl implements UserService {
                             });
 
                     return filtered
-                            .skip((long) Math.max(0, page - 1) * size)
-                            .take(size)
                             .map(user -> {
                                 ResGetAllInstructorsDTO dto = userMapper.toResGetAllInstructorsDTO(user);
                                 return dto;
