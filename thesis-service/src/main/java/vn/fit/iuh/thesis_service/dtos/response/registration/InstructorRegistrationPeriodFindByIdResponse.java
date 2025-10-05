@@ -46,13 +46,19 @@ public class InstructorRegistrationPeriodFindByIdResponse {
     @NoArgsConstructor
     public static class InstructorInfo {
         private String id;
+        private String username;
         private String fullName;
+        private String email;
+        private String facultyId;
         private String organization;
         private String position;
         private List<AcademicDegree> degrees;
         private Boolean isInternal;
         private String facultyName;
-        private String facultyCode;
+        private Boolean enabled;
+        private String phoneNumber;
+        private Double masterStudentCount;
+        private Double doctoralStudentCount;
     }
 
 }
