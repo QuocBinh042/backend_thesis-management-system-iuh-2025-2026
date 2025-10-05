@@ -1,21 +1,4 @@
 -- ========================
--- 1. CREATE ENUM TYPES
--- ========================
-CREATE TYPE visibility_enum AS ENUM ('PRIVATE', 'PUBLIC');
-CREATE TYPE status_enum AS ENUM ('ACTIVE', 'HIDDEN', 'ARCHIVED', 'DELETED');
-CREATE TYPE review_status_enum AS ENUM ('SUBMITTED', 'UNDER_REVIEW', 'APPROVED', 'REJECTED');
-CREATE TYPE virus_scan_status_enum AS ENUM ('PENDING', 'CLEAN', 'INFECTED');
-CREATE TYPE lifecycle_state_enum AS ENUM ('CURRENT', 'REPLACED', 'DEPRECATED');
-CREATE TYPE entity_type_enum AS ENUM ('DOCUMENT', 'VERSION', 'TEMPLATE', 'FOLDER');
-CREATE TYPE principal_type_enum AS ENUM ('USER', 'ROLE', 'GROUP', 'PUBLIC');
-CREATE TYPE program_enum AS ENUM ('BACHELOR', 'MASTER', 'PHD');
-CREATE TYPE action_enum AS ENUM ('VIEW', 'EDIT', 'UPLOAD', 'DOWNLOAD', 'SHARE');
-CREATE TYPE watermark_type_enum AS ENUM ('TEXT', 'IMAGE');
-CREATE TYPE position_enum AS ENUM ('CENTER', 'BOTTOM_RIGHT');
-CREATE TYPE thumbnail_type_enum AS ENUM ('SMALL', 'MEDIUM', 'LARGE');
-
-
--- ========================
 -- 2. CREATE TABLES
 -- ========================
 
@@ -31,14 +14,14 @@ CREATE TABLE "documents" (
   "folder_id" uuid,
   "faculty_code" varchar,
   "visibility" visibility_enum,
-  "status" status_enum,
   "review_status" review_status_enum,
   "is_template" boolean,
   "retention_until" timestamptz,
+  "status" status,
   "created_at" timestamptz,
-  "create_by" uuid,
+  "created_by" uuid,
   "updated_at" timestamptz,
-  "update_by" uuid
+  "updated_by" uuid
 );
 
 CREATE TABLE "document_versions" (
@@ -55,10 +38,11 @@ CREATE TABLE "document_versions" (
   "extract_text" text,
   "virus_scan_status" virus_scan_status_enum,
   "lifecycle_state" lifecycle_state_enum,
+  "status" status,
   "created_at" timestamptz,
-  "create_by" uuid,
+  "created_by" uuid,
   "updated_at" timestamptz,
-  "update_by" uuid
+  "updated_by" uuid
 );
 
 CREATE TABLE "objects" (
@@ -68,10 +52,11 @@ CREATE TABLE "objects" (
   "object_hash" varchar UNIQUE,
   "size_bytes" bigint,
   "ref_count" int,
+  "status" status,
   "created_at" timestamptz,
-  "create_by" uuid,
+  "created_by" uuid,
   "updated_at" timestamptz,
-  "update_by" uuid
+  "updated_by" uuid
 );
 
 CREATE TABLE "permissions" (
@@ -84,10 +69,11 @@ CREATE TABLE "permissions" (
   "grantor_id" uuid,
   "granted_at" timestamptz,
   "expires_at" timestamptz,
+  "status" status,
   "created_at" timestamptz,
-  "create_by" uuid,
+  "created_by" uuid,
   "updated_at" timestamptz,
-  "update_by" uuid
+  "updated_by" uuid
 );
 
 CREATE TABLE "folders" (
@@ -96,10 +82,11 @@ CREATE TABLE "folders" (
   "parent_id" uuid,
   "owner_id" uuid,
   "visibility" visibility_enum,
+  "status" status,
   "created_at" timestamptz,
-  "create_by" uuid,
+  "created_by" uuid,
   "updated_at" timestamptz,
-  "update_by" uuid
+  "updated_by" uuid
 );
 
 CREATE TABLE "shared_links" (
@@ -110,10 +97,11 @@ CREATE TABLE "shared_links" (
   "max_downloads" int,
   "download_count" int,
   "password_hash" varchar,
+  "status" status,
   "created_at" timestamptz,
-  "create_by" uuid,
+  "created_by" uuid,
   "updated_at" timestamptz,
-  "update_by" uuid
+  "updated_by" uuid
 );
 
 CREATE TABLE "audit_logs" (
@@ -125,10 +113,11 @@ CREATE TABLE "audit_logs" (
   "ip_address" varchar,
   "user_agent" varchar,
   "details" jsonb,
+  "status" status,
   "created_at" timestamptz,
-  "create_by" uuid,
+  "created_by" uuid,
   "updated_at" timestamptz,
-  "update_by" uuid
+  "updated_by" uuid
 );
 
 CREATE TABLE "document_types" (
@@ -136,11 +125,12 @@ CREATE TABLE "document_types" (
   "code" varchar UNIQUE,
   "name" varchar,
   "description" text,
-  "program" program_enum,
+  "program_id" text,
+  "status" varchar,
   "created_at" timestamptz,
-  "create_by" uuid,
+  "created_by" uuid,
   "updated_at" timestamptz,
-  "update_by" uuid
+  "updated_by" uuid
 );
 
 CREATE TABLE "recent_activity" (
@@ -149,10 +139,11 @@ CREATE TABLE "recent_activity" (
   "document_id" uuid,
   "action" action_enum,
   "performed_at" timestamptz,
+  "status" status,
   "created_at" timestamptz,
-  "create_by" uuid,
+  "created_by" uuid,
   "updated_at" timestamptz,
-  "update_by" uuid
+  "updated_by" uuid
 );
 
 CREATE TABLE "watermarks" (
@@ -164,10 +155,11 @@ CREATE TABLE "watermarks" (
   "opacity" float,
   "applied_at" timestamptz,
   "applied_by" uuid,
+  "status" status,
   "created_at" timestamptz,
-  "create_by" uuid,
+  "created_by" uuid,
   "updated_at" timestamptz,
-  "update_by" uuid
+  "updated_by" uuid
 );
 
 CREATE TABLE "thumbnails" (
@@ -178,24 +170,9 @@ CREATE TABLE "thumbnails" (
   "generated_at" timestamptz,
   "mime_type" varchar,
   "size_bytes" bigint,
+  "status" status,
   "created_at" timestamptz,
-  "create_by" uuid,
+  "created_by" uuid,
   "updated_at" timestamptz,
-  "update_by" uuid
+  "updated_by" uuid
 );
-
-
--- ========================
--- 3. FOREIGN KEYS
--- ========================
-ALTER TABLE "documents" ADD FOREIGN KEY ("doc_type_id") REFERENCES "document_types" ("id");
-ALTER TABLE "documents" ADD FOREIGN KEY ("current_version_id") REFERENCES "document_versions" ("id");
-ALTER TABLE "documents" ADD FOREIGN KEY ("folder_id") REFERENCES "folders" ("id");
-ALTER TABLE "document_versions" ADD FOREIGN KEY ("document_id") REFERENCES "documents" ("id");
-ALTER TABLE "document_versions" ADD FOREIGN KEY ("object_id") REFERENCES "objects" ("id");
-ALTER TABLE "folders" ADD FOREIGN KEY ("parent_id") REFERENCES "folders" ("id");
-ALTER TABLE "shared_links" ADD FOREIGN KEY ("document_version_id") REFERENCES "document_versions" ("id");
-ALTER TABLE "recent_activity" ADD FOREIGN KEY ("document_id") REFERENCES "documents" ("id");
-ALTER TABLE "watermarks" ADD FOREIGN KEY ("document_id") REFERENCES "documents" ("id");
-ALTER TABLE "thumbnails" ADD FOREIGN KEY ("document_version_id") REFERENCES "document_versions" ("id");
-ALTER TABLE "thumbnails" ADD FOREIGN KEY ("object_id") REFERENCES "objects" ("id");
