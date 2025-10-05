@@ -1,6 +1,7 @@
 package vn.fit.iuh.thesis_service.dtos.response.registration;
 
 import lombok.*;
+import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
 
 import java.time.Instant;
 import java.util.List;
@@ -8,7 +9,7 @@ import java.util.List;
 /**
  * @author IUH Software Development Team
  * @version 1.0
- * @file SupervisorRegistrationPeriodResponse.java
+ * @file InstructorRegistrationPeriodResponse.java
  * @date 6/27/2025 9:19 PM
  * @project Thesis Management System
  * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
@@ -19,14 +20,15 @@ import java.util.List;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-public class SupervisorRegistrationPeriodResponse {
+public class InstructorRegistrationPeriodResponse {
     private String id;
-    private String registrationName;
+    private String name;
+    private String cohortId;
+    private MasterTrack masterTrack;
+    private String majorId;
     private Instant startDate;
     private Instant endDate;
     private String description;
-    private String facultyId;
-    private List<String> programIds;
     private List<String> instructorIds;
     private String facultyName;
     private String facultyCode;
@@ -35,4 +37,4 @@ public class SupervisorRegistrationPeriodResponse {
     private Instant updatedAt;
     private String createdBy;
     private String updatedBy;
-} 
+}

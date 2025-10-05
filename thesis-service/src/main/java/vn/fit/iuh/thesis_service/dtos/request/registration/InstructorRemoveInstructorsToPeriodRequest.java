@@ -6,7 +6,7 @@ import lombok.Setter;
 /**
  * @author IUH Software Development Team
  * @version 1.0
- * @file SupervisorRemoveInstructorsToPeriodRequest.java
+ * @file InstructorRemoveInstructorsToPeriodRequest.java
  * @date 7/1/2025 3:43 AM
  * @project Thesis Management System
  * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
@@ -15,7 +15,7 @@ import lombok.Setter;
 
 @Getter
 @Setter
-public class SupervisorRemoveInstructorsToPeriodRequest {
+public class InstructorRemoveInstructorsToPeriodRequest {
     private String id;
     private String instructorId;
-} 
+}
