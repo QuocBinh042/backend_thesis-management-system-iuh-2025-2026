@@ -75,8 +75,8 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
             throw new NotFoundException("Không tìm thấy giảng viên với ID: " + String.join(", ", invalidUserIds));
         }
 
-        Instant startDate = request.getRegistrationPeriod().getStartDate();
-        Instant endDate = request.getRegistrationPeriod().getEndDate();
+        Instant startDate = request.getStartDate();
+        Instant endDate = request.getEndDate();
 
         List<InstructorRegistrationPeriod> existingPeriods = instructorRegistrationPeriodRepository.findByTimeOverlap(startDate, endDate);
 
@@ -86,8 +86,8 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
 
         InstructorRegistrationPeriod entity = instructorRegistrationPeriodMapper.toEntity(request);
         entity.setEnabled(true);
-        entity.setStartDate(request.getRegistrationPeriod().getStartDate());
-        entity.setEndDate(request.getRegistrationPeriod().getEndDate());
+        entity.setStartDate(request.getStartDate());
+        entity.setEndDate(request.getEndDate());
         entity.setCohortId(request.getCohortId());
         entity.setMasterTrack(request.getMasterTrack());
         entity.setMajorId(request.getMajorId());

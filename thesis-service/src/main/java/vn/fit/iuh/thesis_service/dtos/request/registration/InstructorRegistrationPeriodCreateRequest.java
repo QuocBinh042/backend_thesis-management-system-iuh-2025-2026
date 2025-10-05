@@ -25,19 +25,11 @@ import java.util.List;
 @NoArgsConstructor
 public class InstructorRegistrationPeriodCreateRequest {
     private String name;
-    private RangeDate registrationPeriod;
+    private Instant startDate;
+    private Instant endDate;
     private String description;
     private List<String> instructorIds;
     private String cohortId;
     private MasterTrack masterTrack;
     private String majorId;
-
-    @AllArgsConstructor
-    @NoArgsConstructor
-    @Getter
-    @Setter
-    public static class RangeDate {
-        private Instant startDate;
-        private Instant endDate;
-    }
 }
