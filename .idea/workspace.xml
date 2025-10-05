@@ -13,11 +13,7 @@
       <change beforePath="$PROJECT_DIR$/.gradle/buildOutputCleanup/buildOutputCleanup.lock" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/buildOutputCleanup/buildOutputCleanup.lock" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.gradle/file-system.probe" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/file-system.probe" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/configurations/RouteConfiguration.java" beforeDir="false" afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/configurations/RouteConfiguration.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/handlers/UserHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/handlers/UserHandler.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/services/UserService.java" beforeDir="false" afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/services/UserService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/services/impl/UserServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/identity-service/src/main/java/vn/iuh/fit/identity/services/impl/UserServiceImpl.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/response/registration/InstructorRegistrationPeriodFindByIdResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/response/registration/InstructorRegistrationPeriodFindByIdResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/request/registration/InstructorRemoveInstructorsToPeriodRequest.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/dtos/request/registration/InstructorRemoveInstructorsToPeriodRequest.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/services/registration/InstructorRegistrationPeriodServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/thesis-service/src/main/java/vn/fit/iuh/thesis_service/services/registration/InstructorRegistrationPeriodServiceImpl.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -609,7 +605,8 @@
       <workItem from="1759563635199" duration="9581000" />
       <workItem from="1759591562360" duration="7082000" />
       <workItem from="1759627256867" duration="12485000" />
-      <workItem from="1759657913739" duration="10202000" />
+      <workItem from="1759657913739" duration="10693000" />
+      <workItem from="1759677538302" duration="993000" />
     </task>
     <servers />
   </component>
