@@ -271,22 +271,24 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
 
     @Override
     public InstructorAppendInstructorsToPeriodRequest removeInstructorsFromPeriod(InstructorRemoveInstructorsToPeriodRequest request) {
-        log.info("[REMOVE-INSTRUCTOR] Removing instructor from period, periodId={}, instructorId={}",
-                request.getId(), request.getInstructorId());
+        log.info("[REMOVE-INSTRUCTORS] Removing instructors from period, periodId={}, instructorCount={}",
+                request.getId(), request.getInstructorIds() == null ? 0 : request.getInstructorIds().size());
 
         InstructorRegistrationPeriod entity = instructorRegistrationPeriodRepository.findById(request.getId())
                 .orElseThrow(() -> new NotFoundException("Không tìm thấy kỳ đợt đăng ký nào: " + request.getId()));
 
-        boolean removed = entity.getInstructorIds().remove(request.getInstructorId());
-        if (!removed) {
-            log.warn("[REMOVE-INSTRUCTOR] Instructor not found in period, periodId={}, instructorId={}",
-                    request.getId(), request.getInstructorId());
+        List<String> toRemove = request.getInstructorIds();
+        if (toRemove != null && !toRemove.isEmpty()) {
+            int before = entity.getInstructorIds().size();
+            entity.getInstructorIds().removeAll(toRemove);
+            int after = entity.getInstructorIds().size();
+            log.info("[REMOVE-INSTRUCTORS] Removed instructors, periodId={}, removedCount={}, totalInstructors={}",
+                    request.getId(), (before - after), after);
+        } else {
+            log.warn("[REMOVE-INSTRUCTORS] Empty instructorIds provided, periodId={}", request.getId());
         }
 
         InstructorRegistrationPeriod saved = instructorRegistrationPeriodRepository.save(entity);
-
-        log.info("[REMOVE-INSTRUCTOR] Successfully removed instructor from period, periodId={}, instructorId={}, totalInstructors={}",
-                request.getId(), request.getInstructorId(), saved.getInstructorIds().size());
 
         InstructorAppendInstructorsToPeriodRequest response = new InstructorAppendInstructorsToPeriodRequest();
         response.setId(saved.getId());

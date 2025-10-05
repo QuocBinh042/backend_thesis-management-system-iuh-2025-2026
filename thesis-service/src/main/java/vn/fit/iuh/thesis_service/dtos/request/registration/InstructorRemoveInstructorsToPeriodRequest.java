@@ -3,6 +3,8 @@ package vn.fit.iuh.thesis_service.dtos.request.registration;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.List;
+
 /**
  * @author IUH Software Development Team
  * @version 1.0
@@ -17,5 +19,5 @@ import lombok.Setter;
 @Setter
 public class InstructorRemoveInstructorsToPeriodRequest {
     private String id;
-    private String instructorId;
+    private List<String> instructorIds;
 }
