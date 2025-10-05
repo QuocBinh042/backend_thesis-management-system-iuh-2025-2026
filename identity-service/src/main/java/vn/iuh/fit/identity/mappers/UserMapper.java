@@ -38,7 +38,8 @@ public interface UserMapper {
                         @Mapping(source = "user.id", target = "id"),
                         @Mapping(source = "roleNames", target = "roles"),
                         @Mapping(source = "permissions", target = "permissions"),
-                        @Mapping(source = "descriptionRoles", target = "descriptionRoles")
+                        @Mapping(source = "descriptionRoles", target = "descriptionRoles"),
+                        @Mapping(source = "user.masterTrack", target = "masterTrack"),
         })
         ResAccountDTO toResAccountDTO(User user, Set<String> roleNames, Set<String> permissions,
                         Set<String> descriptionRoles);

@@ -15,6 +15,7 @@ import vn.iuh.fit.identity.domain.request.ReqSignInDTO;
 import vn.iuh.fit.identity.domain.response.ResAccountDTO;
 import vn.iuh.fit.identity.domain.response.ResRolesToPermissionsDTO;
 import vn.iuh.fit.identity.domain.response.ResSignInDTO;
+import vn.iuh.fit.identity.domain.response.ResRoleDTO;
 import vn.iuh.fit.identity.mappers.UserMapper;
 import vn.iuh.fit.identity.repositories.PermissionRepository;
 import vn.iuh.fit.identity.repositories.RoleRepository;
@@ -117,7 +118,9 @@ public class AuthServiceImpl implements AuthService {
                             .collectList()
                             .flatMap(roles -> {
                                 if (roles.isEmpty()) {
-                                    return Mono.just(userMapper.toResAccountDTO(user, Set.of(), Set.of(), Set.of()));
+                                    ResAccountDTO dto = userMapper.toResAccountDTO(user, Set.of(), Set.of(), Set.of());
+                                    dto.setRolesWithDescription(List.of());
+                                    return Mono.just(dto);
                                 }
 
                                 Set<String> roleNames = roles.stream()
@@ -132,8 +135,17 @@ public class AuthServiceImpl implements AuthService {
                                         .flatMap(role -> role.getPermissions().stream())
                                         .collect(Collectors.toSet());
 
-                                return Mono.just(
-                                        userMapper.toResAccountDTO(user, roleNames, permissions, descriptionRoles));
+                                List<ResRoleDTO> rolesWithDescription = roles.stream()
+                                        .map(role -> ResRoleDTO.builder()
+                                                .name(role.getName())
+                                                .description(role.getDescription())
+                                                .build())
+                                        .collect(Collectors.toList());
+
+                                ResAccountDTO dto = userMapper.toResAccountDTO(user, roleNames, permissions, descriptionRoles);
+                                dto.setRolesWithDescription(rolesWithDescription);
+
+                                return Mono.just(dto);
                             });
                 })
                 .switchIfEmpty(Mono.error(new RuntimeException("User not found")));

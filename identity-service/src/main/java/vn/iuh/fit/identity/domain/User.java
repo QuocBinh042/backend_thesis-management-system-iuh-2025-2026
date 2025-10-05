@@ -46,8 +46,6 @@ public class User extends Auditable {
     private String password;
     @Field(name = "faculty_id")
     private String facultyId;
-    // @Field(name = "faculty_name")
-    // private String facultyName;
     @Field(name = "enabled")
     private boolean enabled = false;
     @Field(name = "roles")

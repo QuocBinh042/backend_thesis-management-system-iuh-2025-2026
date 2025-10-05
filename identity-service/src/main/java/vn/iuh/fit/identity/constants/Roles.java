@@ -14,6 +14,8 @@ package vn.iuh.fit.identity.constants;
 public enum Roles {
     STUDENT,
     STUDENT_MASTER,
+    STUDENT_MASTER_APPLICATION,
+    STUDENT_MASTER_RESEARCH,
     STUDENT_DOCTORAL,
     SUPER_ADMIN,
     INSTRUCTOR,
