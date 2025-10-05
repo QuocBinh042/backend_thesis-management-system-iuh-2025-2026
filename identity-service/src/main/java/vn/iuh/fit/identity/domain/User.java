@@ -6,6 +6,7 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
 import vn.iuh.fit.identity.constants.AcademicDegree;
+import vn.iuh.fit.identity.constants.MasterTrack;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -51,6 +52,8 @@ public class User extends Auditable {
     private Set<String> roles;
 
     // student
+    @Field(name = "master_track")
+    private MasterTrack masterTrack;
     @Field(name = "cohort_id")
     private String cohortId;
     @Field(name = "cohort_name")

@@ -3,6 +3,7 @@ package vn.iuh.fit.identity.domain.request;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
+import vn.iuh.fit.identity.constants.MasterTrack;
 
 import java.time.LocalDate;
 
@@ -37,4 +38,5 @@ public class ReqSaveStudentsDTO {
     private String cohortId;
     private String facultyId;
     private String majorId;
+    private MasterTrack masterTrack;
 }

@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.Getter;
 import lombok.Setter;
 import vn.iuh.fit.identity.domain.Auditable;
+import vn.iuh.fit.identity.constants.MasterTrack;
 
 import java.time.LocalDate;
 
@@ -37,4 +38,5 @@ public class ResStudentDTO extends Auditable {
     private String className;
     private String majorId;
     private String majorName;
+    private MasterTrack masterTrack;
 }

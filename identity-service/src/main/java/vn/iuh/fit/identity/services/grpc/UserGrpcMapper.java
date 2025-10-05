@@ -33,6 +33,7 @@ public class UserGrpcMapper {
         if (dto.getPermissions() != null) builder.addAllPermissions(dto.getPermissions());
 
         // student
+        if (dto.getMasterTrack() != null) builder.setMasterTrack(dto.getMasterTrack().name());
         builder.setCohortId(defaultStr(dto.getCohortId()));
         builder.setCohortName(defaultStr(dto.getCohortName()));
         builder.setMajorId(defaultStr(dto.getMajorId()));
