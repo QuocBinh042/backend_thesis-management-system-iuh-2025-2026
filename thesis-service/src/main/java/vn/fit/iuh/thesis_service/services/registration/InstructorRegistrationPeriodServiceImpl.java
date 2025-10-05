@@ -91,6 +91,7 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
         entity.setCohortId(request.getCohortId());
         entity.setMasterTrack(request.getMasterTrack());
         entity.setMajorId(request.getMajorId());
+        entity.setCreatedAt(Instant.now());
         InstructorRegistrationPeriod saved = instructorRegistrationPeriodRepository.save(entity);
         log.info("[CREATE-PERIOD] Successfully created instructor registration period, periodId={}", saved.getId());
         return instructorRegistrationPeriodMapper.toResponseCreate(saved);

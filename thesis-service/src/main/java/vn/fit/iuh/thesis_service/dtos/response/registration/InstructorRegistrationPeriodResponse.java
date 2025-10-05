@@ -30,11 +30,6 @@ public class InstructorRegistrationPeriodResponse {
     private Instant endDate;
     private String description;
     private List<String> instructorIds;
-    private String facultyName;
-    private String facultyCode;
     private boolean enabled = true;
     private Instant createdAt;
-    private Instant updatedAt;
-    private String createdBy;
-    private String updatedBy;
 }
