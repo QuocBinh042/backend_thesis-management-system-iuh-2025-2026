@@ -35,5 +35,5 @@ public interface RegistrationPeriodTopicService {
             @Nullable String facultyId
     );
 
-    RegistrationPeriodTopicsGetUserByFacultyResponse getRegistrationPeriodTopicsByFacultyId(String facultyId, String sub);
+//    RegistrationPeriodTopicsGetUserByFacultyResponse getRegistrationPeriodTopicsByFacultyId(String facultyId, String sub);
 }

@@ -7,7 +7,6 @@ import org.springframework.data.mongodb.core.mapping.Field;
 import vn.fit.iuh.thesis_service.constants.enums.AssignmentStatus;
 import vn.fit.iuh.thesis_service.constants.enums.GuidanceMode;
 
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -26,7 +25,7 @@ import java.util.List;
 @Getter
 @Setter
 @Builder
-public class SupervisorAssignment{
+public class InstructorAssignment {
     @Id
     private String id;
 

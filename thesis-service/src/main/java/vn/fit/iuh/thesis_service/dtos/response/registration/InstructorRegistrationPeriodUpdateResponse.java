@@ -1,6 +1,7 @@
 package vn.fit.iuh.thesis_service.dtos.response.registration;
 
 import lombok.*;
+import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
 
 import java.time.Instant;
 import java.util.List;
@@ -23,8 +24,14 @@ import java.util.List;
 public class InstructorRegistrationPeriodUpdateResponse {
     private String id;
     private String name;
-    private boolean enabled;
+    private String cohortId;
+    private MasterTrack masterTrack;
+    private String majorId;
+    private Boolean enabled;
     private Instant startDate;
     private Instant endDate;
     private String description;
+    private List<String> instructorIds;
+    private List<String> studentIds;
+    private Instant createdAt;
 }

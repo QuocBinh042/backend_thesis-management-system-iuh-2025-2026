@@ -40,8 +40,8 @@ public class StudentRegistration extends Auditable {
     @Field(name = "topic_id")
     private String topicId;
 
-    @Field(name = "supervisor_assignment_ids")
-    private List<String> supervisorAssignmentIds  = new ArrayList<>();
+    @Field(name = "instructor_assignment_ids")
+    private List<String> instructorAssignmentIds  = new ArrayList<>();
 
     @Field(name = "assigned_date")
     private LocalDate assignedDate;
@@ -50,6 +50,6 @@ public class StudentRegistration extends Auditable {
     private LocalDate endedDate;
 
     @Field(name = "status")
-    private RegistrationStatus registrationStatus;
+    private AssignmentStatus status;
 
 }

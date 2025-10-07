@@ -1,11 +1,9 @@
 package vn.fit.iuh.thesis_service.services.registration;
 
-import vn.fit.iuh.thesis_service.dtos.request.registration.StudentRegistrationRequest;
+import vn.fit.iuh.thesis_service.dtos.request.end.StudentRegistrationCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
-import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationByPeriodResponse;
-import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationOverviewResponse;
+import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationInstructorDetailResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationResponse;
-import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationSimpleResponse;
 
 import java.util.List;
 import java.util.Optional;
@@ -21,9 +19,9 @@ import java.util.Optional;
  */
 public interface StudentRegistrationService {
 
-    StudentRegistrationResponse create(StudentRegistrationRequest request);
+    StudentRegistrationResponse create(StudentRegistrationCreateRequest request);
 
-    StudentRegistrationResponse update(String id, StudentRegistrationRequest request);
+    StudentRegistrationResponse update(String id, StudentRegistrationCreateRequest request);
 
     void delete(String id);
 
@@ -33,23 +31,12 @@ public interface StudentRegistrationService {
 
     List<StudentRegistrationResponse> findByStudentId(String studentId);
 
-    Optional<StudentRegistrationOverviewResponse> getOverviewByStudentId(String studentId);
+    Optional<StudentRegistrationInstructorDetailResponse> getStudentDetail(String studentId);
 
-    PaginationResponse<StudentRegistrationResponse> findByTopicId(String topicId, int page, int pageSize);
-
-    PaginationResponse<StudentRegistrationByPeriodResponse> getStudentRegistrationByPeriod(String periodId, int page, int pageSize);
-
-    PaginationResponse<StudentRegistrationByPeriodResponse> getStudentRegistrationByPeriodWithFilters(
+    PaginationResponse<StudentRegistrationInstructorDetailResponse> getStudentRegistrationByPeriod(
             String periodId,
-            String studentRole,
-            String facultyId,
             int page,
             int pageSize);
 
-    PaginationResponse<StudentRegistrationSimpleResponse> getStudentRegistrationSimpleByPeriodWithFilters(
-            String periodId,
-            String studentRole,
-            String facultyId,
-            int page,
-            int pageSize);
+    
 }

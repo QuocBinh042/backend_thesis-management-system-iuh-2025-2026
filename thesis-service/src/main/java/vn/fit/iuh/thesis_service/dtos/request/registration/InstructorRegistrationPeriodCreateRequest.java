@@ -32,4 +32,6 @@ public class InstructorRegistrationPeriodCreateRequest {
     private String cohortId;
     private MasterTrack masterTrack;
     private String majorId;
+    private Boolean enabled;
+    private Instant createdAt;
 }
