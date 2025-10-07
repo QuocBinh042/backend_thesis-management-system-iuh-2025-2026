@@ -34,7 +34,5 @@ public class StudentResultCreateRequest {
 
     private List<String> recommendations;
 
-    private PresentationSchedule presentationSchedule;
-
     private List<CriteriaEvaluationSummary> criteriaEvaluationSummary;
 }
