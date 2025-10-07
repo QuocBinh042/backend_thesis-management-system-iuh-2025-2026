@@ -49,6 +49,7 @@ public class ResUserByIdDTO extends Auditable {
     private String className;
 
     //supervisor
+    private String phoneNumber;
     private String organization;
     private String position;
     private List<AcademicDegree> degrees;

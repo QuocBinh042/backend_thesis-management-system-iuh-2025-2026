@@ -33,5 +33,5 @@ public class InstructorRegistrationPeriodCreateRequest {
     private MasterTrack masterTrack;
     private String majorId;
     private Boolean enabled;
-    private Instant createdAt;
+    private Instant createdAt = Instant.now();
 }

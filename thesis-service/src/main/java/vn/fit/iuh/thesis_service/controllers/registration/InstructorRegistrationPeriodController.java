@@ -42,20 +42,19 @@ public class InstructorRegistrationPeriodController {
     private final InstructorRegistrationPeriodService instructorRegistrationPeriodService;
 
     @PostMapping
-    public ResponseEntity<InstructorRegistrationPeriodCreateResponse> createInstructorRegistrationPeriodForMaster(
+    public ResponseEntity<InstructorRegistrationPeriodCreateResponse> create(
             @RequestBody InstructorRegistrationPeriodCreateRequest request) {
         InstructorRegistrationPeriodCreateResponse response = instructorRegistrationPeriodService
-                .createInstructorRegistrationPeriodForMaster(request);
+                .create(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<InstructorRegistrationPeriodUpdateResponse> updatePeriod(
+    public ResponseEntity<InstructorRegistrationPeriodUpdateResponse> update(
             @PathVariable String id,
-            @Valid
-            @RequestBody InstructorRegistrationPeriodUpdateRequest request) {
+            @Valid @RequestBody InstructorRegistrationPeriodUpdateRequest request) {
         log.info("Updating period with ID: {}", id);
-        InstructorRegistrationPeriodUpdateResponse response = instructorRegistrationPeriodService.updatePeriod(id, request);
+        InstructorRegistrationPeriodUpdateResponse response = instructorRegistrationPeriodService.update(id, request);
         return ResponseEntity.ok(response);
     }
 
@@ -93,10 +92,10 @@ public class InstructorRegistrationPeriodController {
 
     @GetMapping("/latest-active")
     public ResponseEntity<InstructorAssignmentPeriodResponse> getLatestActivePeriod(
-            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
-            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int size
+            @RequestParam String majorId,
+            @RequestParam String cohortId
     ) {
-        return ResponseEntity.ok(instructorRegistrationPeriodService.getLatestActivePeriodByFaculty(page, size));
+        return ResponseEntity.ok(instructorRegistrationPeriodService.getLatestActivePeriodByMajorAndCohort(majorId, cohortId));
     }
 
     @GetMapping("/{id}/students")
@@ -145,20 +144,4 @@ public class InstructorRegistrationPeriodController {
         return ResponseEntity.noContent().build();
     }
 
-    @GetMapping("/{id}/instructors")
-    public ResponseEntity<PaginationResponse<InstructorInfoResponse>> getInstructorsWithStudentCountsByPeriod(
-            @PathVariable("id") String periodId,
-            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
-            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int size
-    ) {
-        return ResponseEntity.ok(
-                instructorRegistrationPeriodService.getSupervisorsWithStudentCountsByPeriod(periodId, page, size)
-        );
-    }
-
-    @GetMapping("/hello")
-    public ResponseEntity<String> getFaculty(@AuthenticationPrincipal Jwt principal) {
-        String facultyId = principal.getClaim("facultyId");
-        return ResponseEntity.ok("Faculty ID: " + facultyId);
-    }
 }

@@ -489,8 +489,6 @@ public class InstructorAssignmentServiceImpl implements InstructorAssignmentServ
         );
     }
 
-    // ==================== HELPER METHODS ====================
-    
     private void validateNoActiveAssignment(String studentId, String supervisorId) {
         List<InstructorAssignment> existingAssignments = instructorAssignmentRepository
                 .findByStudentIdAndSupervisorId(studentId, supervisorId);

@@ -30,6 +30,7 @@ public class ResUserFindByIdDTO extends Auditable {
     private String email;
     private String facultyId;
     private String organization;
+    private String phoneNumber;
     private String position;
     private List<AcademicDegree> degrees;
     private Boolean isInternal;
