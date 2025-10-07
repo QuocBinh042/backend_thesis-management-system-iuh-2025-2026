@@ -14,7 +14,8 @@ import java.util.List;
  * @file MajorRepository.java
  * @date 6/11/2025 3:11 PM
  * @project Thesis Management System
- * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
+ * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City
+ *            (IUH). All rights reserved.
  * @since 1.0
  */
 public interface MajorRepository extends MongoRepository<Major, String> {
@@ -38,5 +39,8 @@ public interface MajorRepository extends MongoRepository<Major, String> {
 
     @Query("{$or: [ {'code': { $regex: ?0, $options: 'i' }}, {'name': { $regex: ?0, $options: 'i' }} ] }")
     List<Major> findByCodeIgnoreCaseOrNameIgnoreCase(String keyword);
-}
 
+    List<Major> findByFacultyId(String facultyId);
+
+    List<Major> findByIsActive(Boolean isActive);
+}

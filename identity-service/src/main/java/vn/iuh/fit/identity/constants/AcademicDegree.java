@@ -14,8 +14,9 @@ import lombok.Getter;
  */
 
 public enum AcademicDegree {
-    ASSOCIATE_PROFESSOR, //"Phó Giáo sư"
-    PROFESSOR, //"Giáo sư"
-    DOCTOR_OF_SCIENCE, //"Tiến sĩ Khoa học"
-    DOCTOR; //"Tiến sĩ"
+    ASSOCIATE_PROFESSOR,
+    PROFESSOR,
+    DOCTOR_OF_SCIENCE,
+    DOCTOR,
+    MASTER;
 }

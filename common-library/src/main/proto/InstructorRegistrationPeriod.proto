@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+option java_package = "vn.iuh.grpc";
+option java_multiple_files = true;
+
+service InstructorRegistrationPeriodService {
+  // Return list of instructor IDs belonging to the specified period
+  rpc GetInstructorIdsByPeriodId (PeriodIdRequest) returns (PeriodInstructorIdsResponse);
+}
+
+message PeriodIdRequest {
+  string periodId = 1;
+}
+
+message PeriodInstructorIdsResponse {
+  repeated string instructorIds = 1;
+}
+
+

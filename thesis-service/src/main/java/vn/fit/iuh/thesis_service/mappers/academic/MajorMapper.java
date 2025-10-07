@@ -5,6 +5,7 @@ import vn.fit.iuh.thesis_service.domain.academic.Major;
 import vn.fit.iuh.thesis_service.dtos.request.academic.MajorRequest;
 import vn.fit.iuh.thesis_service.dtos.response.academic.MajorFindByFacultyIdResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.MajorResponse;
+import vn.fit.iuh.thesis_service.dtos.response.academic.MajorSelectOptionsResponse;
 
 /**
  * @author IUH Software Development Team
@@ -29,4 +30,7 @@ public interface MajorMapper {
 
     @Mapping(target = "isActive", source = "active")
     MajorFindByFacultyIdResponse toFindByFacultyIdResponse(Major entity) ;
+
+    @Mapping(target = "isActive", source = "active")
+    MajorSelectOptionsResponse toSelectOptionsResponse(Major response);
 }

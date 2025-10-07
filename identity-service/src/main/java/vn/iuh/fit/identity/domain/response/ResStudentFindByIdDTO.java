@@ -2,6 +2,7 @@ package vn.iuh.fit.identity.domain.response;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.*;
+import vn.iuh.fit.identity.constants.MasterTrack;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -33,21 +34,12 @@ public class ResStudentFindByIdDTO {
     private String facultyId;
     private String facultyName;
     private boolean enabled;
-    private String programId;
-    private String programName;
-    private String descriptionProgram;
     private String cohortId;
     private String cohortName;
-    private Long cohortGraduationYear;
-    private Long cohortIntakeYear;
     private String majorId;
     private String majorName;
     private String majorCode;
     private String classGroupId;
     private String className;
-    private List<String> milestones;
-    private String registeredTopicId;
-    private String topicTitle;
-    private String proposalId;
-    private String thesisId;
+    private MasterTrack masterTrack;
 }

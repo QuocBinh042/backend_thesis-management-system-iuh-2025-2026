@@ -7,7 +7,7 @@ import lombok.Setter;
 import org.springframework.data.mongodb.core.mapping.Field;
 
 import vn.iuh.fit.identity.constants.AcademicDegree;
-import vn.iuh.fit.identity.constants.ProgramEnum;
+import vn.iuh.fit.identity.constants.MasterTrack;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -45,18 +45,13 @@ public class ResSignInDTO {
     private String refreshToken;
 
     //student
-    private ProgramEnum program;
+    private MasterTrack masterTrack;
     private String cohortId;
     private String cohortName;
     private String majorId;
     private String majorName;
     private String classGroupId;
     private String className;
-    private List<String> milestones;
-    private String registeredTopicId;
-    private String topicTitle;
-    private String proposalId;
-    private String thesisId;
     
     //supervisor
     private String organization;

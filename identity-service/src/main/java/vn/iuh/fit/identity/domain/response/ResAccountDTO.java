@@ -6,7 +6,7 @@ import lombok.Setter;
 import org.springframework.data.mongodb.core.mapping.Field;
 
 import vn.iuh.fit.identity.constants.AcademicDegree;
-import vn.iuh.fit.identity.constants.ProgramEnum;
+import vn.iuh.fit.identity.constants.MasterTrack;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -18,7 +18,8 @@ import java.util.Set;
  * @file ResAccountDTO.java
  * @date 6/6/2025 3:27 PM
  * @project Thesis Management System
- * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
+ * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City
+ *            (IUH). All rights reserved.
  * @since 1.0
  */
 
@@ -36,24 +37,21 @@ public class ResAccountDTO {
     private String facultyName;
     private boolean enabled = false;
     private Set<String> roles;
+    private Set<String> descriptionRoles;
+    private List<ResRoleDTO> rolesWithDescription;
     private Set<String> permissions;
     private Long expiresAt;
 
-    //student
-    private ProgramEnum program;
+    // student
+    private MasterTrack masterTrack;
     private String cohortId;
     private String cohortName;
     private String majorId;
     private String majorName;
     private String classGroupId;
     private String className;
-    private List<String> milestones;
-    private String registeredTopicId;
-    private String topicTitle;
-    private String proposalId;
-    private String thesisId;
-    
-    //supervisor
+
+    // supervisor
     private String organization;
     private String position;
     private List<AcademicDegree> degrees;
@@ -63,6 +61,5 @@ public class ResAccountDTO {
     private List<String> doctoralStudentIds;
     private Double masterStudentCount;
     private Double doctoralStudentCount;
-   
 
 }

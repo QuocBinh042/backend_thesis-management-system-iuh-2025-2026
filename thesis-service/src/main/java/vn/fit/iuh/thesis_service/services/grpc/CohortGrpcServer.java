@@ -38,7 +38,8 @@ public class CohortGrpcServer extends CohortServiceGrpc.CohortServiceImplBase {
                         .setId(cohortResponse.getId())
                         .setName(cohortResponse.getName())
                         .setIntakeYear(cohortResponse.getIntakeYear())
-                        .setGraduationYear(cohortResponse.getGraduationYear());
+                        .setGraduationYear(cohortResponse.getGraduationYear())
+                        .setBatch(cohortResponse.getBatch());
                 responseObserver.onNext(responseBuilder.build());
             }
             responseObserver.onCompleted();
@@ -57,8 +58,38 @@ public class CohortGrpcServer extends CohortServiceGrpc.CohortServiceImplBase {
                     .setId(cohortResponse.getId())
                     .setName(cohortResponse.getName())
                     .setIntakeYear(cohortResponse.getIntakeYear())
-                    .setProgramVersionId(cohortResponse.getProgramVersionId())
-                    .setGraduationYear(cohortResponse.getGraduationYear());
+                    .setGraduationYear(cohortResponse.getGraduationYear())
+                    .setBatch(cohortResponse.getBatch());
+
+            // Add program version info
+            if (cohortResponse.getProgramVersionInfo() != null) {
+                for (vn.fit.iuh.thesis_service.domain.academic.ProgramVersionInfo programVersionInfo : cohortResponse.getProgramVersionInfo()) {
+                    ProgramVersionInfo.Builder programVersionInfoBuilder = ProgramVersionInfo.newBuilder()
+                            .setProgramVersionId(programVersionInfo.getProgramVersionId());
+
+                    // Add stage timings
+                    if (programVersionInfo.getStageTimings() != null) {
+                        for (java.util.Map.Entry<String, vn.fit.iuh.thesis_service.domain.academic.StageTiming> entry : programVersionInfo.getStageTimings().entrySet()) {
+                            vn.fit.iuh.thesis_service.domain.academic.StageTiming stageTiming = entry.getValue();
+                            StageTiming.Builder stageTimingBuilder = StageTiming.newBuilder()
+                                    .setLabel(stageTiming.getLabel() != null ? stageTiming.getLabel() : "")
+                                    .setStartDate(stageTiming.getStartDate() != null ? stageTiming.getStartDate().toString() : "")
+                                    .setEndDate(stageTiming.getEndDate() != null ? stageTiming.getEndDate().toString() : "")
+                                    .setNote(stageTiming.getNote() != null ? stageTiming.getNote() : "");
+
+                            StageTimingEntry stageTimingEntry = StageTimingEntry.newBuilder()
+                                    .setKey(entry.getKey())
+                                    .setValue(stageTimingBuilder.build())
+                                    .build();
+
+                            programVersionInfoBuilder.addStageTimings(stageTimingEntry);
+                        }
+                    }
+
+                    responseBuilder.addProgramVersionInfo(programVersionInfoBuilder.build());
+                }
+            }
+
             responseObserver.onNext(responseBuilder.build());
             responseObserver.onCompleted();
         } catch (RuntimeException e) {

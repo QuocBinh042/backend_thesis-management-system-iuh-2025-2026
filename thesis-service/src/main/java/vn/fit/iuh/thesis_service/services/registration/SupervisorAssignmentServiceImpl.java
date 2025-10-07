@@ -70,7 +70,6 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
                 supervisorAssignmentRepository.findByStudentIdAndSupervisorId(
                         request.getStudentId(), request.getSupervisorId());
 
-        // Check if there's any active assignment
         boolean hasActiveAssignment = existingAssignments.stream()
                 .anyMatch(assignment -> ACTIVE_STATUSES.contains(assignment.getStatus()));
 
@@ -111,7 +110,7 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
         }
 
         AssignmentHistory history = new AssignmentHistory();
-        history.setAction(ActionType.CREATE);
+        history.setAction(ActionType.CREATED);
         history.setActorId(request.getStudentId());
         history.setNote("Đăng ký mới");
         history.setCreatedAt(Instant.now());
@@ -277,10 +276,10 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
         if (assignment.getStatus() != request.getStatus()) {
             AssignmentHistory history = new AssignmentHistory();
             history.setAction(switch (request.getStatus()) {
-                case APPROVED -> ActionType.APPROVE;
-                case REJECTED -> ActionType.REJECT;
+                case APPROVED -> ActionType.APPROVED;
+                case REJECTED -> ActionType.REJECTED;
                 case ENDED -> ActionType.ENDED;
-                default -> ActionType.CREATE;
+                default -> ActionType.CREATED;
             });
             history.setActorId(request.getUpdatedBy());
             history.setNote(request.getNote());
@@ -349,7 +348,7 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
 
             // history
             AssignmentHistory h = new AssignmentHistory();
-            h.setAction(ok ? ActionType.APPROVE : ActionType.REJECT);
+            h.setAction(ok ? ActionType.APPROVED : ActionType.REJECTED);
             h.setActorId(request.getActorId());
             if (!ok) {
                 String reason = res.getReason();
@@ -401,13 +400,19 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
         }
 
         var cohort = cohortOpt.get();
+        
+        if (cohort.getProgramVersionInfo() == null || cohort.getProgramVersionInfo().isEmpty()) {
+            log.warn("[PRE-APPROVE] No program version info found for cohort, cohortId={}", cohort.getId());
+            return ApprovalResultResponse.rejected("Không tìm thấy thông tin phiên bản chương trình cho cohort");
+        }
+        
+        String programVersionId = cohort.getProgramVersionInfo().get(0).getProgramVersionId();
         log.debug("[PRE-APPROVE] Retrieved cohort info, cohortId={}, cohortName={}, programVersionId={}",
-                cohort.getId(), cohort.getName(), cohort.getProgramVersionId());
+                cohort.getId(), cohort.getName(), programVersionId);
 
-        var programVersionOpt =
-                programVersionRepository.findById(cohort.getProgramVersionId());
+        var programVersionOpt = programVersionRepository.findById(programVersionId);
         if (programVersionOpt.isEmpty()) {
-            log.warn("[PRE-APPROVE] Program version not found, programVersionId={}", cohort.getProgramVersionId());
+            log.warn("[PRE-APPROVE] Program version not found, programVersionId={}", programVersionId);
             return ApprovalResultResponse.rejected("Không tìm thấy thông tin chương trình");
         }
 
@@ -421,7 +426,7 @@ public class SupervisorAssignmentServiceImpl implements SupervisorAssignmentServ
         if (supervisorConstraint == null
                 || supervisorConstraint.getMaxStudentsPerDegree() == null) {
             log.warn("[PRE-APPROVE] Missing supervisor constraint, programVersionId={}, constraintId={}",
-                    cohort.getProgramVersionId(), programVersion.getSupervisorConstraintId());
+                    programVersionId, programVersion.getSupervisorConstraintId());
             return ApprovalResultResponse.rejected("Không có thông tin ràng buộc supervisor");
         }
 

@@ -6,7 +6,15 @@ import vn.fit.iuh.thesis_service.dtos.request.academic.CohortCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.request.academic.CohortFindByNameRequest;
 import vn.fit.iuh.thesis_service.dtos.request.academic.CohortRequest;
 import vn.fit.iuh.thesis_service.dtos.request.academic.UpdateStageTimingRequest;
-import vn.fit.iuh.thesis_service.dtos.response.academic.*;
+import vn.fit.iuh.thesis_service.dtos.response.academic.CohortCreateResponse;
+import vn.fit.iuh.thesis_service.dtos.response.academic.CohortFindByNameResponse;
+
+import vn.fit.iuh.thesis_service.dtos.response.academic.CohortResponse;
+import vn.fit.iuh.thesis_service.dtos.response.academic.CohortSelectAllOptionResponse;
+import vn.fit.iuh.thesis_service.dtos.response.academic.CohortStageTimingsResponse;
+import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.academic.ProgramFindByCohortResponse;
+import vn.fit.iuh.thesis_service.dtos.response.academic.CohortFindByDegreeLevelResponse;
 
 import java.util.List;
 
@@ -22,7 +30,7 @@ import java.util.List;
 
 public interface CohortService {
 
-    CohortResponse create(CohortCreateRequest request);
+    CohortCreateResponse create(CohortCreateRequest request);
 
     CohortResponse update(String id, CohortRequest request);
 
@@ -31,8 +39,6 @@ public interface CohortService {
     CohortResponse findById(String id);
 
     PaginationResponse<CohortResponse> findAll(int page, int pageSize);
-
-    PaginationResponse<CohortResponse> findByIntakeYear(Integer intakeYear, int page, int pageSize);
 
     List<CohortFindByNameResponse> findByName(CohortFindByNameRequest request);
 
@@ -49,6 +55,9 @@ public interface CohortService {
 
     List<CohortSelectAllOptionResponse> selectAllOptions();
 
-
-    CohortResponse updateStageTiming(String cohortId, String stageKey, UpdateStageTimingRequest timingRequest);
+    PaginationResponse<CohortFindByDegreeLevelResponse> findByDegreeLevel(DegreeLevel degreeLevel, int page, int pageSize);
+   
+    CohortStageTimingsResponse updateStageTiming(String cohortId, String stageKey, UpdateStageTimingRequest timingRequest);
+    
+    CohortStageTimingsResponse getStageTimings(String cohortId);
 }

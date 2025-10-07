@@ -1,10 +1,7 @@
 package vn.iuh.fit.identity.domain.response;
 
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotNull;
 import lombok.*;
-import org.springframework.data.mongodb.core.mapping.Field;
-import vn.iuh.fit.identity.constants.ProgramEnum;
+import vn.iuh.fit.identity.constants.MasterTrack;
 
 import java.time.LocalDate;
 import java.util.Set;
@@ -15,7 +12,8 @@ import java.util.Set;
  * @file ResCreateUserDto.java
  * @date 6/13/2025 11:28 PM
  * @project Thesis Management System
- * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
+ * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City
+ *            (IUH). All rights reserved.
  * @since 1.0
  */
 
@@ -36,4 +34,5 @@ public class ResCreateUserDto {
     private String cohortId;
     private String facultyId;
     private String majorId;
+    private MasterTrack masterTrack;
 }

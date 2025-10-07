@@ -15,7 +15,8 @@ import java.util.UUID;
  * @file UserRepository.java
  * @date 5/7/2025 3:27 PM
  * @project Thesis Management System
- * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
+ * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City
+ *            (IUH). All rights reserved.
  * @since 1.0
  */
 
@@ -26,12 +27,30 @@ public interface UserRepository extends ReactiveMongoRepository<User, String> {
 
     Flux<User> findAllByRoles(String role, Sort sort);
 
+    Flux<User> findAllByRoles(String role);
+
     Flux<User> findAllByRolesAndFacultyId(String role, String facultyId, Sort sort);
+
+    Flux<User> findAllByRolesAndFacultyId(String role, String facultyId);
 
     Flux<User> findAllByRolesContains(String role);
 
     Flux<User> findAllByRolesContaining(String role);
 
     Flux<User> findAllByRolesContainingAndFacultyId(String role, String facultyId);
+
+    Flux<User> findAllByRolesAndFacultyIdAndIsCommitteeMember(String role, String facultyId, Boolean isCommitteeMember, Sort sort);
+
+    Flux<User> findAllByFacultyIdAndIsCommitteeMember(String facultyId, Boolean isCommitteeMember, Sort sort);
+
+    Flux<User> findAllByRolesAndFacultyIdAndFullNameContainingIgnoreCaseOrUsernameContainingIgnoreCase(String role, String facultyId, String keyword, String keyword2, Sort sort);
+
+    Flux<User> findAllByRolesAndFacultyIdAndIsCommitteeMemberAndFullNameContainingIgnoreCaseOrUsernameContainingIgnoreCase(String role, String facultyId, Boolean isCommitteeMember, String keyword, String keyword2, Sort sort);
+
+    Flux<User> findAllByRolesAndFacultyIdAndDegreesContaining(String role, String facultyId, String degree, Sort sort);
+
+    Flux<User> findAllByRolesAndFacultyIdAndIsCommitteeMemberAndDegreesContaining(String role, String facultyId, Boolean isCommitteeMember, String degree, Sort sort);
+
+    Mono<User> findByEmail(String email);
 
 }

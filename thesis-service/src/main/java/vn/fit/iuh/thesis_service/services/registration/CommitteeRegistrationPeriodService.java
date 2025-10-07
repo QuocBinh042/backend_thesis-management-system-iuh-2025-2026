@@ -1,0 +1,40 @@
+package vn.fit.iuh.thesis_service.services.registration;
+
+import vn.fit.iuh.thesis_service.constants.enums.CommitteeType;
+import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
+import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
+import vn.fit.iuh.thesis_service.dtos.request.registration.CommitteeRegistrationPeriodCreateRequest;
+import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteePeriodStudentResponse;
+import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistrationPeriodCreateResponse;
+import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistrationPeriodResponse;
+
+/**
+ * @author IUH Software Development Team
+ * @version 1.0
+ * @file CommitteeRegistrationPeriodService.java
+ * @date 9/7/2025 5:28 PM
+ * @project Thesis Management System
+ * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
+ * @since 1.0
+ */
+public interface CommitteeRegistrationPeriodService {
+    CommitteeRegistrationPeriodCreateResponse create(CommitteeRegistrationPeriodCreateRequest request);
+
+    CommitteeRegistrationPeriodCreateResponse update(String id, CommitteeRegistrationPeriodCreateRequest request);
+
+    void delete(String id);
+
+    CommitteeRegistrationPeriodResponse findById(String id);
+
+    void addStudentToPeriod(String periodId, String studentId);
+
+    void removeStudentFromPeriod(String periodId, String studentId);
+
+    PaginationResponse<CommitteeRegistrationPeriodResponse> searchPeriods(
+            int page, int pageSize, String sortBy, String sortDir,
+            String majorId, DegreeLevel degreeLevel, CommitteeType type, MasterTrack masterTrack);
+
+    PaginationResponse<CommitteePeriodStudentResponse> getStudents(String periodId, int page, int pageSize, String search);
+
+}

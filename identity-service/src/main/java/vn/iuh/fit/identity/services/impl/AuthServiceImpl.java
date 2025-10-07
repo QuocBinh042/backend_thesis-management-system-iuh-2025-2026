@@ -8,7 +8,6 @@ import org.springframework.security.authentication.ReactiveAuthenticationManager
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
-import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import vn.iuh.fit.identity.domain.Permission;
 import vn.iuh.fit.identity.domain.Role;
@@ -16,6 +15,7 @@ import vn.iuh.fit.identity.domain.request.ReqSignInDTO;
 import vn.iuh.fit.identity.domain.response.ResAccountDTO;
 import vn.iuh.fit.identity.domain.response.ResRolesToPermissionsDTO;
 import vn.iuh.fit.identity.domain.response.ResSignInDTO;
+import vn.iuh.fit.identity.domain.response.ResRoleDTO;
 import vn.iuh.fit.identity.mappers.UserMapper;
 import vn.iuh.fit.identity.repositories.PermissionRepository;
 import vn.iuh.fit.identity.repositories.RoleRepository;
@@ -37,7 +37,8 @@ import java.util.stream.Collectors;
  * @file AuthServiceImpl.java
  * @date 6/4/2025 1:33 AM
  * @project Thesis Management System
- * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
+ * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City
+ *            (IUH). All rights reserved.
  * @since 1.0
  */
 
@@ -58,8 +59,8 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public Mono<ResSignInDTO> signIn(ReqSignInDTO reqSignInDTO) {
-        UsernamePasswordAuthenticationToken authenticationToken =
-                new UsernamePasswordAuthenticationToken(reqSignInDTO.getUsername(), reqSignInDTO.getPassword());
+        UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(
+                reqSignInDTO.getUsername(), reqSignInDTO.getPassword());
 
         return reactiveAuthenticationManager.authenticate(authenticationToken)
                 .flatMap(authentication -> userRepository.findByUsername(authentication.getName()))
@@ -87,7 +88,6 @@ public class AuthServiceImpl implements AuthService {
                         }));
     }
 
-
     public Mono<Jwt> introspect(String token) {
         log.info("Received introspection request with token: {}", token);
 
@@ -104,7 +104,6 @@ public class AuthServiceImpl implements AuthService {
                 });
     }
 
-
     @Override
     public Mono<ResAccountDTO> getAccount(String username) {
         log.info("Received account request with token: {}", username);
@@ -112,27 +111,41 @@ public class AuthServiceImpl implements AuthService {
         return userRepository.findById(username)
                 .flatMap(user -> {
                     if (user == null) {
-                        log.warn("User not found for username: {}", username);
                         return Mono.error(new RuntimeException("User not found"));
                     }
 
                     return roleRepository.findAllByNameIn(user.getRoles())
                             .collectList()
-                            .map(roles -> {
+                            .flatMap(roles -> {
                                 if (roles.isEmpty()) {
-                                    log.warn("No roles found for user: {}", username);
-                                    return userMapper.toResAccountDTO(user, Set.of(), Set.of());
+                                    ResAccountDTO dto = userMapper.toResAccountDTO(user, Set.of(), Set.of(), Set.of());
+                                    dto.setRolesWithDescription(List.of());
+                                    return Mono.just(dto);
                                 }
 
                                 Set<String> roleNames = roles.stream()
                                         .map(Role::getName)
                                         .collect(Collectors.toSet());
 
+                                Set<String> descriptionRoles = roles.stream()
+                                        .map(Role::getDescription)
+                                        .collect(Collectors.toSet());
+
                                 Set<String> permissions = roles.stream()
                                         .flatMap(role -> role.getPermissions().stream())
                                         .collect(Collectors.toSet());
 
-                                return userMapper.toResAccountDTO(user, roleNames, permissions);
+                                List<ResRoleDTO> rolesWithDescription = roles.stream()
+                                        .map(role -> ResRoleDTO.builder()
+                                                .name(role.getName())
+                                                .description(role.getDescription())
+                                                .build())
+                                        .collect(Collectors.toList());
+
+                                ResAccountDTO dto = userMapper.toResAccountDTO(user, roleNames, permissions, descriptionRoles);
+                                dto.setRolesWithDescription(rolesWithDescription);
+
+                                return Mono.just(dto);
                             });
                 })
                 .switchIfEmpty(Mono.error(new RuntimeException("User not found")));
@@ -173,7 +186,8 @@ public class AuthServiceImpl implements AuthService {
 
         return reactiveRedisTemplate.opsForValue()
                 .set("refresh_blacklist_" + sub + "_" + jti, "1", ttl)
-                .doOnSuccess(ok -> log.info("Blacklisted old refresh token for sub={} with jti={}, TTL={}", sub, jti, ttl))
+                .doOnSuccess(
+                        ok -> log.info("Blacklisted old refresh token for sub={} with jti={}, TTL={}", sub, jti, ttl))
                 .then(userRepository.findById(sub))
                 .flatMap(user -> {
                     if (user == null) {
@@ -212,9 +226,7 @@ public class AuthServiceImpl implements AuthService {
                 .map(map -> map.entrySet().stream()
                         .collect(Collectors.toMap(
                                 Map.Entry::getKey,
-                                e -> new HashSet<>(e.getValue())
-                        ))
-                );
+                                e -> new HashSet<>(e.getValue()))));
 
         Mono<Set<String>> rolesMono = roleRepository.findAll()
                 .map(Role::getName)
@@ -223,9 +235,7 @@ public class AuthServiceImpl implements AuthService {
         return Mono.zip(modulesMono, rolesMono)
                 .map(tuple -> new ResRolesToPermissionsDTO(
                         tuple.getT1(),
-                        tuple.getT2()
-                ));
+                        tuple.getT2()));
     }
-
 
 }

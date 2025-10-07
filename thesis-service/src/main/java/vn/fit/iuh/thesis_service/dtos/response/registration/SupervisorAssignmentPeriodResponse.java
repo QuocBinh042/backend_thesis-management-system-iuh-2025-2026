@@ -25,11 +25,10 @@ import java.util.List;
 @NoArgsConstructor
 public class SupervisorAssignmentPeriodResponse extends Auditable {
     private String id;
-    private String registrationName;
+    private String name;
     private Instant startDate;
     private Instant endDate;
     private String description;
-    private List<String> programIds;
     private List<SupervisorInfo> supervisorInfos;
     private boolean enabled;
 

@@ -1,8 +1,6 @@
 package vn.fit.iuh.thesis_service.domain.evaluation;
 
 import lombok.*;
-import org.springframework.data.annotation.Id;
-import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
 
 /**
@@ -14,7 +12,6 @@ import org.springframework.data.mongodb.core.mapping.Field;
  * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
  * @since 1.0
  */
-@Document(collection = "criteria_items")
 @NoArgsConstructor
 @AllArgsConstructor
 @Getter
@@ -22,14 +19,12 @@ import org.springframework.data.mongodb.core.mapping.Field;
 @Builder
 public class CriteriaItem {
 
-    @Id
-    private String id;
+    private String name;
 
-    private Double weight;
+    private String description;
 
-    @Field(name = "is_required")
-    private Boolean isRequired;
+    private Integer priority;
 
-    @Field(name = "display_order")
-    private Integer displayOrder;
+    @Field(name = "max_score")
+    private Double maxScore;
 }

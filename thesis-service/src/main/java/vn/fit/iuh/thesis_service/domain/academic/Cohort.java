@@ -9,7 +9,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 import vn.fit.iuh.thesis_service.constants.enums.CohortStatus;
 import vn.fit.iuh.thesis_service.domain.Auditable;
 
-import java.util.Map;
+import java.util.List;
 
 /**
  * @author IUH Software Development Team
@@ -45,19 +45,11 @@ public class Cohort extends Auditable {
     @Field(name = "graduation_year")
     private Integer graduationYear;
 
-    @NotBlank(message = "ID phiên bản chương trình không được để trống")
-    @Field(name = "program_version_id")
-    private String programVersionId;
+    @NotNull(message = "Batch không được để trống")
+    private Integer batch;
 
     @Valid
-    @Field(name = "stage_timings")
-    private Map<String, StageTiming> stageTimings;
+    @Field(name = "program_version_info")
+    private List<ProgramVersionInfo> programVersionInfo;
 
-    @AssertTrue(message = "Năm tốt nghiệp phải lớn hơn năm tuyển sinh")
-    public boolean isGraduationAfterIntake() {
-        if (intakeYear == null || graduationYear == null) {
-            return true;
-        }
-        return graduationYear > intakeYear;
-    }
 }

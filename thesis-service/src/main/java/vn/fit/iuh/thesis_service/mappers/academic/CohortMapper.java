@@ -5,9 +5,7 @@ import org.mapstruct.Mapping;
 import vn.fit.iuh.thesis_service.domain.academic.Cohort;
 import vn.fit.iuh.thesis_service.dtos.request.academic.CohortCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.request.academic.CohortRequest;
-import vn.fit.iuh.thesis_service.dtos.response.academic.CohortFindByNameResponse;
-import vn.fit.iuh.thesis_service.dtos.response.academic.CohortResponse;
-import vn.fit.iuh.thesis_service.dtos.response.academic.CohortSelectAllOptionResponse;
+import vn.fit.iuh.thesis_service.dtos.response.academic.*;
 
 import java.util.List;
 
@@ -26,13 +24,16 @@ public interface CohortMapper {
     Cohort toEntity(CohortRequest request);
 
     @Mapping(target = "id", ignore = true)
-    @Mapping(target = "programVersionId", ignore = true)
-    @Mapping(target = "stageTimings", ignore = true)
+    @Mapping(target = "programVersionInfo", ignore = true)
     Cohort toEntity(CohortCreateRequest request);
+    CohortCreateResponse toCohortCreateResponse(Cohort cohort);
 
     CohortResponse toResponse(Cohort cohort);
+
 
     CohortFindByNameResponse toResponseFindByName(Cohort cohort);
 
     List<CohortSelectAllOptionResponse> toSelectAllOptionResponse(List<Cohort> cohort);
+
+    CohortFindByDegreeLevelResponse toCohortFindByDegreeLevelResponse(Cohort cohort);
 }

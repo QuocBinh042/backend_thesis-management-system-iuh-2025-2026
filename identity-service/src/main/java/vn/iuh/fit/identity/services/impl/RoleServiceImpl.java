@@ -1,12 +1,15 @@
 package vn.iuh.fit.identity.services.impl;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
 import vn.iuh.fit.identity.domain.Permission;
 import vn.iuh.fit.identity.domain.request.ReqAssignRolePermisisonDTO;
 import vn.iuh.fit.identity.domain.response.ResAssignRolePermisisonDTO;
+import vn.iuh.fit.identity.domain.response.ResRoleByIdDTO;
+import vn.iuh.fit.identity.mappers.RoleMapper;
 import vn.iuh.fit.identity.repositories.PermissionRepository;
 import vn.iuh.fit.identity.repositories.RoleRepository;
 import vn.iuh.fit.identity.repositories.UserRepository;
@@ -27,6 +30,7 @@ import java.util.stream.Collectors;
  * @since 1.0
  */
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class RoleServiceImpl implements RoleService {
@@ -34,6 +38,7 @@ public class RoleServiceImpl implements RoleService {
     private final UserRepository userRepository;
     private final PermissionRepository permissionRepository;
     private final RedisTemplate<String, Object> redisTemplate;
+    private final RoleMapper roleMapper;
 
     @Override
     public Mono<Boolean> handleAssignableRoles(List<ReqAssignRolePermisisonDTO> requests) {
@@ -78,5 +83,11 @@ public class RoleServiceImpl implements RoleService {
                             })
                             .defaultIfEmpty(false);
                 });
+    }
+
+    @Override
+    public Mono<ResRoleByIdDTO> findById(String roleId) {
+        return roleRepository.findById(roleId)
+                .map(roleMapper::toResRoleByIdDTO);
     }
 }

@@ -1,5 +1,7 @@
 package vn.iuh.fit.file.configurations;
 
+import io.minio.BucketExistsArgs;
+import io.minio.MakeBucketArgs;
 import io.minio.MinioClient;
 import okhttp3.OkHttpClient;
 import org.springframework.beans.factory.annotation.Value;
@@ -14,7 +16,8 @@ import java.util.concurrent.TimeUnit;
  * @file MinioConfig.java
  * @date 6/12/2025 5:13 PM
  * @project Thesis Management System
- * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
+ * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City
+ *            (IUH). All rights reserved.
  * @since 1.0
  */
 
@@ -37,12 +40,11 @@ public class MinioConfig {
                     .readTimeout(30, TimeUnit.MINUTES)
                     .build();
 
-            MinioClient client = MinioClient.builder()
+            return MinioClient.builder()
                     .endpoint(endpoint)
                     .httpClient(httpClient)
                     .credentials(accessKey, secretKey)
                     .build();
-            return client;
         } catch (Exception e) {
             throw new RuntimeException(e.getMessage());
         }

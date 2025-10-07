@@ -40,6 +40,7 @@ redis:
   password: ${REDIS_PASSWORD}
 logging:
   level:
-    root: info
+    org:
+      springframework: INFO
 server:
   port: 8080

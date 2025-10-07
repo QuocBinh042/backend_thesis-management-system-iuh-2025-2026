@@ -20,13 +20,16 @@ management:
     web:
       exposure:
         include: "*"
+    health:
+      show-details: never
 eureka:
   client:
     service-url:
       defaultZone: http://localhost:8761/eureka
 logging:
   level:
-    root: info
+    root: WARN
+
 server:
   port: 8083
   servlet:

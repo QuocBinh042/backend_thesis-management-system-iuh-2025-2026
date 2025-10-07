@@ -7,7 +7,8 @@ import lombok.Setter;
 import vn.fit.iuh.thesis_service.constants.enums.CommitteeType;
 import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
 import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
-import vn.fit.iuh.thesis_service.domain.evaluation.CriteriaTemplateItem;
+import vn.fit.iuh.thesis_service.domain.Auditable;
+import vn.fit.iuh.thesis_service.domain.evaluation.CriteriaItem;
 
 import java.util.List;
 /**
@@ -23,15 +24,14 @@ import java.util.List;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-public class EvaluationCriteriaResponse {
+public class EvaluationCriteriaResponse extends Auditable {
     private String id;
     private String name;
-    private String facultyId;
+    private CommitteeType type;
     private DegreeLevel degreeLevel;
     private MasterTrack track;
-    private CommitteeType committeeType;
-    private Boolean defaultCriteria;
+    private String majorId;
     private Boolean active;
-    private List<CriteriaTemplateItem> criteriaList;
-    private Double total;
+    private String version;
+    private List<CriteriaItem> criteriaList;
 }

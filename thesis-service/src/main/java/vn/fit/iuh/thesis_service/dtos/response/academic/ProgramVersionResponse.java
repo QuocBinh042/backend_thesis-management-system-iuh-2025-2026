@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
 import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
+import vn.fit.iuh.thesis_service.domain.Auditable;
 import vn.fit.iuh.thesis_service.domain.committee.CommitteeRulesByStage;
 import vn.fit.iuh.thesis_service.domain.academic.ReviewPolicy;
 import vn.fit.iuh.thesis_service.domain.academic.StageMeta;
@@ -28,7 +29,7 @@ import java.util.Map;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class ProgramVersionResponse {
+public class ProgramVersionResponse{
     private String id;
     private String programId;
     private String name;
@@ -44,7 +45,9 @@ public class ProgramVersionResponse {
     private Map<String, StageMeta> stageMeta;
 
     private Instant createdAt;
-    private Instant updatedAt;
-    private String createdBy;
     private String updatedBy;
+    private String createdBy;
+
+    private Instant updatedAt;
+
 } 

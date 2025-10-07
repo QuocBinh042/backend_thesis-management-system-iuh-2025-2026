@@ -4,12 +4,20 @@ import org.springframework.data.domain.Sort;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import vn.iuh.fit.identity.domain.User;
+import vn.iuh.fit.identity.domain.request.ReqAssignInstructorRoleToLecturerDTO;
 import vn.iuh.fit.identity.domain.request.ReqCreateAccountDepartmentDTO;
+import vn.iuh.fit.identity.domain.request.ReqCreateInstructor;
 import vn.iuh.fit.identity.domain.request.ReqCreateUserDto;
 import vn.iuh.fit.identity.domain.request.ReqSaveInstructorsDTO;
+import vn.iuh.fit.identity.domain.request.ReqSaveLecturesDTO;
 import vn.iuh.fit.identity.domain.request.ReqSaveStudentsDTO;
+import vn.iuh.fit.identity.domain.request.ReqUpdateDegreesInstructorDTO;
+import vn.iuh.fit.identity.domain.request.ReqUpdateDetailsInstructorDTO;
+import vn.iuh.fit.identity.domain.request.ReqUpdateUserDTO;
+import vn.iuh.fit.identity.domain.request.ReqUpdateCommitteeMemberDTO;
 import vn.iuh.fit.identity.domain.response.*;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 
@@ -19,58 +27,92 @@ import java.util.Map;
  * @file UserService.java
  * @date 6/4/2025 2:17 AM
  * @project Thesis Management System
- * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
+ * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City
+ *            (IUH). All rights reserved.
  * @since 1.0
  */
 
 public interface UserService {
-    Mono<User> getUserByUsernameReactive(String username);
+        Mono<User> getUserByUsernameReactive(String username);
 
-    Mono<ResCreateUserDto> saveStudent(ReqCreateUserDto reqCreateUserDto);
+        Mono<ResCreateUserDto> saveStudent(ReqCreateUserDto reqCreateUserDto);
 
-    Mono<Boolean> saveStudents(List<ReqSaveStudentsDTO> reqSaveStudentsDTOList);
+        Mono<Boolean> saveStudents(List<ReqSaveStudentsDTO> reqSaveStudentsDTOList);
 
-    Flux<ResStudentDTO> getAllStudents(String sortBy, Sort.Direction direction);
+        Flux<ResStudentDTO> getAllStudents(String sortBy, Sort.Direction direction);
 
-    Mono<PaginationResponse<ResStudentDTO>> filterUsers(
-            Map<String, String> filters,
-            String sortBy,
-            Sort.Direction direction,
-            int page,
-            int size
-    );
+        Mono<PaginationResponse<ResStudentDTO>> filterUsers(
+                        Map<String, String> filters,
+                        String sortBy,
+                        Sort.Direction direction,
+                        int page,
+                        int size);
 
-    Mono<Boolean> saveInstructors(List<ReqSaveInstructorsDTO> reqSaveInstructorsDTOS);
+        Mono<Boolean> saveInstructors(List<ReqSaveInstructorsDTO> reqSaveInstructorsDTOS);
 
-    Flux<ResGetAllInstructorsDTO> getAllInstructors(
-            String sortBy,
-            Sort.Direction direction,
-            String facultyId
-    );
+        Mono<Boolean> saveLecturers(List<ReqSaveLecturesDTO> request);
 
-    Mono<PaginationResponse<ResGetAllInstructorsDTO>> filterInstructors(
-            Map<String, String> filters,
-            String sortBy,
-            Sort.Direction direction,
-            int page,
-            int size
-    );
+        Flux<ResGetAllInstructorsDTO> getAllInstructors(
+                        String sortBy,
+                        Sort.Direction direction,
+                        String facultyId);
 
-    Mono<List<String>> findExistingUserIds(List<String> ids);
+        Mono<PaginationResponse<ResGetAllInstructorsDTO>> filterInstructors(
+                        Map<String, String> filters,
+                        String sortBy,
+                        Sort.Direction direction,
+                        int page,
+                        int size);
 
-    Flux<ResGetAllInstructorsDTO> getAllInstructorsRegistrationPeriod(String facultyId);
+        Mono<List<String>> findExistingUserIds(List<String> ids);
 
-    Mono<ResUserFindByIdDTO> findById(String id);
+        Flux<ResGetAllInstructorsDTO> getAllInstructorsRegistrationPeriod(String facultyId);
 
-    Mono<ResUserByIdDTO> getUserById(String id);
+        Mono<ResUserFindByIdDTO> findById(String id);
 
-    Mono<ResUserByIdDTO> findByIdAnyRole(String id);
+        Mono<ResUserByIdDTO> getUserById(String id);
 
-    Flux<ResCreateAccountDepartmentDTO> createAccountDepartment(
-            ReqCreateAccountDepartmentDTO reqCreateAccountDepartmentDTOList
-    );
+        Mono<ResUserByIdDTO> findByIdAnyRole(String id);
 
-    Mono<ResStudentFindByIdDTO> getStudentById(String id);
+        Flux<ResCreateAccountDepartmentDTO> createAccountDepartment(
+                        ReqCreateAccountDepartmentDTO reqCreateAccountDepartmentDTOList);
 
-    Mono<Boolean> incrementSupervisorStudentCount(String supervisorId, double addValue, boolean isDoctoral);
+        Mono<ResStudentFindByIdDTO> getStudentById(String id);
+
+        Mono<Boolean> incrementSupervisorStudentCount(String supervisorId, double addValue, boolean isDoctoral);
+
+        Flux<ResUserByIdDTO> getAllUsers(String sortBy, Sort.Direction direction);
+
+        Flux<ResGetAllInstructorsDTO> getInstructorsNotInRegistrationPeriod(
+                        String periodId,
+                        String facultyId,
+                        String sortBy,
+                        Sort.Direction direction,
+                        int page,
+                        int size,
+                        String keyword,
+                        String degrees);
+
+        Flux<ResGetAllInstructorsDTO> getByLecturer(String facultyId, String sortBy, Sort.Direction direction, String keyword, String degrees);
+
+        Flux<ResGetAllInstructorsDTO> getCommitteeMembers(String facultyId, String sortBy, Sort.Direction direction, String keyword, String degrees);
+
+        Mono<ResUserByIdDTO> updateUser(String userId, ReqUpdateUserDTO reqUpdateUserDTO);
+
+        Mono<User> removeRoleFromUser(String userId, String roleName);
+
+        Mono<User> createInstructor(ReqCreateInstructor reqCreateInstructor);
+
+        Mono<ResInstructorByIdDTO> getInstructorById(String instructorId);
+
+        Mono<ResInstructorByIdDTO> updateInstructor(String instructorId,
+                        ReqUpdateDetailsInstructorDTO reqUpdateDetailsInstructorDTO);
+
+        Mono<ResInstructorByIdDTO> updateDegreesInstructor(String instructorId,
+                        ReqUpdateDegreesInstructorDTO reqUpdateDegreesInstructorDTO);
+
+        Mono<ResAssignInstructorRoleToLecturerDTO> assignInstructorRoleToLecturer(String lecturerId);
+
+        Mono<Boolean> updateCommitteeMemberStatus(ReqUpdateCommitteeMemberDTO request);
+
 }

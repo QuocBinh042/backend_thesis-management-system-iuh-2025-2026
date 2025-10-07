@@ -4,15 +4,16 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.AuthenticatedPrincipal;
 import org.springframework.web.bind.annotation.*;
 import vn.fit.iuh.thesis_service.constants.AppConstants;
 import vn.fit.iuh.thesis_service.dtos.request.academic.MajorRequest;
-import vn.fit.iuh.thesis_service.dtos.response.academic.MajorFindByFacultyIdResponse;
-import vn.fit.iuh.thesis_service.dtos.response.academic.MajorResponse;
-import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.academic.*;
 import vn.fit.iuh.thesis_service.services.academic.MajorService;
 
 import java.util.List;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 /**
  * @author IUH Software Development Team
@@ -20,7 +21,8 @@ import java.util.List;
  * @file MajorController.java
  * @date 6/11/2025 3:11 PM
  * @project Thesis Management System
- * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
+ * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City
+ *            (IUH). All rights reserved.
  * @since 1.0
  */
 @Slf4j
@@ -34,6 +36,16 @@ public class MajorController {
     public ResponseEntity<MajorResponse> create(@Valid @RequestBody MajorRequest request) {
         log.info("Creating new major with code: {}", request.getCode());
         return ResponseEntity.ok(majorService.create(request));
+    }
+
+    @GetMapping("/faculty")
+    public ResponseEntity<PaginationResponse<MajorResponse>> findByFaculty(
+            @RequestParam(value = "facultyId", required = false) String facultyId,
+            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
+
+        log.info("Finding majors for faculty: {}", facultyId);
+        return ResponseEntity.ok(majorService.findByFaculty(facultyId, page, pageSize));
     }
 
     @PutMapping("/{id}")
@@ -71,15 +83,6 @@ public class MajorController {
         return ResponseEntity.ok(majorService.findAll(page, pageSize));
     }
 
-    @GetMapping("/faculty/{facultyId}")
-    public ResponseEntity<PaginationResponse<MajorResponse>> findByFacultyId(
-            @PathVariable("facultyId") String facultyId,
-            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
-            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
-        log.info("Finding majors for faculty: {}", facultyId);
-        return ResponseEntity.ok(majorService.findByFacultyId(facultyId, page, pageSize));
-    }
-
     @GetMapping("/active/{isActive}")
     public ResponseEntity<PaginationResponse<MajorResponse>> findByIsActive(
             @PathVariable("isActive") Boolean isActive,
@@ -89,26 +92,12 @@ public class MajorController {
         return ResponseEntity.ok(majorService.findByIsActive(isActive, page, pageSize));
     }
 
-    @GetMapping("/search")
-    public ResponseEntity<PaginationResponse<MajorResponse>> search(
-            @RequestParam(name = "isActive", required = false) Boolean isActive,
-            @RequestParam(name = "keyword", required = false) String keyword,
-            @RequestParam(name = "facultyId", required = false) String facultyId,
-            @RequestParam(name = "facultyCode", required = false) String facultyCode,
-            @RequestParam(name = "page", defaultValue = AppConstants.PAGE_NUMBER) int page,
-            @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
-        log.info("Searching majors with isActive: {}, keyword: {}, facultyId: {}, facultyCode: {}, page: {}, size: {}",
-                isActive, keyword, facultyId, facultyCode, page, pageSize);
-        return ResponseEntity.ok(majorService.search(isActive, keyword, facultyId, facultyCode, page, pageSize));
-    }
-
     @GetMapping("/select-options/faculty/{facultyId}")
     public ResponseEntity<List<MajorFindByFacultyIdResponse>> findByFacultyId(
             @PathVariable String facultyId) {
         log.info("Finding majors for faculty with id: {}", facultyId);
         return ResponseEntity.ok(majorService.findByFacultyId(facultyId));
     }
-
 
     @GetMapping("/select-options/all/faculty/{facultyId}")
     public ResponseEntity<List<MajorFindByFacultyIdResponse>> findAllByFacultyId(
@@ -119,9 +108,21 @@ public class MajorController {
 
     @GetMapping("/search/code-or-name")
     public ResponseEntity<List<MajorResponse>> findByCodeOrName(
-            @RequestParam("keyword") String keyword
-    ) {
+            @RequestParam("keyword") String keyword) {
         log.info("Searching majors by code or name, keyword: {}", keyword);
         return ResponseEntity.ok(majorService.findByCodeOrName(keyword));
     }
+
+    @GetMapping("/select-options")
+    public ResponseEntity<List<MajorSelectOptionsResponse>> findSelectOptions() {
+        log.info("Finding all majors");
+        return ResponseEntity.ok(majorService.findSelectOptions());
+    }
+
+    @GetMapping("/select-options/active")
+    public ResponseEntity<List<MajorSelectOptionsResponse>> findActiveSelectOptions() {
+        log.info("Finding all active majors");
+        return ResponseEntity.ok(majorService.findActiveSelectOptions());
+    }
+
 }

@@ -26,6 +26,5 @@ public class StageTiming {
     private LocalDate startDate;
     @Field(name = "end_date")
     private LocalDate endDate;
-    private MilestoneStatus status;
     private String note;
 }

@@ -5,6 +5,7 @@ import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationByPeriodResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationOverviewResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationSimpleResponse;
 
 import java.util.List;
 import java.util.Optional;
@@ -41,6 +42,14 @@ public interface StudentRegistrationService {
     PaginationResponse<StudentRegistrationByPeriodResponse> getStudentRegistrationByPeriodWithFilters(
             String periodId,
             String studentRole,
+            String facultyId,
+            int page,
+            int pageSize);
+
+    PaginationResponse<StudentRegistrationSimpleResponse> getStudentRegistrationSimpleByPeriodWithFilters(
+            String periodId,
+            String studentRole,
+            String facultyId,
             int page,
             int pageSize);
 }

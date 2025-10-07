@@ -4,10 +4,10 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import vn.fit.iuh.thesis_service.constants.enums.CohortStatus;
-import vn.fit.iuh.thesis_service.domain.academic.StageTiming;
+import vn.fit.iuh.thesis_service.domain.academic.ProgramVersionInfo;
 
 import java.time.Instant;
-import java.util.Map;
+import java.util.List;
 
 /**
  * @author IUH Software Development Team
@@ -26,9 +26,9 @@ public class CohortResponse {
     private String name;
     private Integer intakeYear;
     private Integer graduationYear;
+    private Integer batch;
     private CohortStatus status;
-    private String programVersionId;
-    private Map<String, StageTiming> stageTimings;
+    private List<ProgramVersionInfo> programVersionInfo;
 
     private Instant createdAt;
     private Instant updatedAt;
