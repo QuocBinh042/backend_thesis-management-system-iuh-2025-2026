@@ -114,15 +114,13 @@ public class InstructorRegistrationPeriodController {
 
     @PostMapping("/{id}/students")
     public ResponseEntity<Void> appendStudentsToPeriod(@PathVariable String id, @RequestBody InstructorAppendStudentsToPeriodRequest request) {
-        request.setId(id);
-        instructorRegistrationPeriodService.appendStudentsToPeriod(request);
+        instructorRegistrationPeriodService.appendStudentsToPeriod(id, request);
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 
     @DeleteMapping("/{id}/students")
     public ResponseEntity<Void> removeStudentsFromPeriod(@PathVariable String id, @RequestBody InstructorRemoveStudentsFromPeriodRequest request) {
-        request.setId(id);
-        instructorRegistrationPeriodService.removeStudentsFromPeriod(request);
+        instructorRegistrationPeriodService.removeStudentsFromPeriod(id, request);
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 
@@ -130,8 +128,7 @@ public class InstructorRegistrationPeriodController {
     public ResponseEntity<Void> appendInstructorsToPeriod(
             @PathVariable String id,
             @RequestBody InstructorAppendInstructorsToPeriodRequest request) {
-        request.setId(id);
-        instructorRegistrationPeriodService.appendInstructorsToPeriod(request);
+        instructorRegistrationPeriodService.appendInstructorsToPeriod(id, request);
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 
@@ -139,8 +136,7 @@ public class InstructorRegistrationPeriodController {
     public ResponseEntity<Void> removeInstructorsFromPeriod(
             @PathVariable String id,
             @RequestBody InstructorRemoveInstructorsToPeriodRequest request) {
-        request.setId(id);
-        instructorRegistrationPeriodService.removeInstructorsFromPeriod(request);
+        instructorRegistrationPeriodService.removeInstructorsFromPeriod(id, request);
         return ResponseEntity.noContent().build();
     }
 
