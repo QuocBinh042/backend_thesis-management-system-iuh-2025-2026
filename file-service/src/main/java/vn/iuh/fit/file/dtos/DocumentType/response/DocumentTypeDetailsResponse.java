@@ -1,4 +1,4 @@
-package vn.iuh.fit.file.dtos.response;
+package vn.iuh.fit.file.dtos.DocumentType.response;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -21,28 +21,17 @@ import vn.iuh.fit.file.enums.EntityStatus;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class DocumentTypeResponse {
+public class DocumentTypeDetailsResponse {
     private UUID id;
-
     private String name;
-
     private String code;
-
     private String description;
-
     private String programId;
-
-    private Instant createdAt;
-
-    private UUID createdBy;
-
-    private Instant updatedAt;
-
-    private UUID updatedBy;
-
-    private Instant deletedAt;
-
-    private UUID deletedBy;
-
     private EntityStatus status;
+    private Instant createdAt;
+    private UUID createdBy;
+    private Instant updatedAt;
+    private UUID updatedBy;
+    private Instant deletedAt;
+    private UUID deletedBy;
 }

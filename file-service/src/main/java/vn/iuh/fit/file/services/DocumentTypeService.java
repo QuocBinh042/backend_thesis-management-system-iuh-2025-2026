@@ -6,12 +6,12 @@ import java.util.UUID;
 import org.springframework.data.domain.Pageable;
 
 import reactor.core.publisher.Mono;
-import vn.iuh.fit.file.dtos.request.DocumentTypeCreateRequest;
-import vn.iuh.fit.file.dtos.response.DocumentTypeCreateResponse;
-import vn.iuh.fit.file.dtos.response.DocumentTypeDetailsResponse;
-import vn.iuh.fit.file.dtos.response.DocumentTypeResponse;
-import vn.iuh.fit.file.dtos.response.Filter;
-import vn.iuh.fit.file.dtos.response.PaginationResponse;
+import vn.iuh.fit.file.dtos.Filter;
+import vn.iuh.fit.file.dtos.PaginationResponse;
+import vn.iuh.fit.file.dtos.DocumentType.request.DocumentTypeCreateRequest;
+import vn.iuh.fit.file.dtos.DocumentType.response.DocumentTypeCreateResponse;
+import vn.iuh.fit.file.dtos.DocumentType.response.DocumentTypeDetailsResponse;
+import vn.iuh.fit.file.dtos.DocumentType.response.DocumentTypeResponse;
 
 public interface DocumentTypeService {
     Mono<DocumentTypeCreateResponse> createDocumentType(DocumentTypeCreateRequest request);

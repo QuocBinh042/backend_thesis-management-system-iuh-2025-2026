@@ -1,4 +1,4 @@
-package vn.iuh.fit.file.dtos.request;
+package vn.iuh.fit.file.dtos;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -11,9 +11,7 @@ import lombok.Setter;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class DocumentTypeCreateRequest {
-    private String code;
-    private String name;
-    private String description;
-    private String programId;
+public class Filter {
+    private String field;
+    private String value;
 }
