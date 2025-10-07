@@ -2,7 +2,6 @@ package vn.iuh.fit.file.repositories;
 
 import java.util.UUID;
 
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.r2dbc.repository.Query;
 import org.springframework.data.repository.reactive.ReactiveCrudRepository;
 import org.springframework.stereotype.Repository;
