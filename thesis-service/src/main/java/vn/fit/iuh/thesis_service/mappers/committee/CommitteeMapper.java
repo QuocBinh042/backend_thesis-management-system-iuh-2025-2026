@@ -3,7 +3,7 @@ package vn.fit.iuh.thesis_service.mappers.committee;
 import org.mapstruct.*;
 import vn.fit.iuh.thesis_service.domain.committee.Committee;
 import vn.fit.iuh.thesis_service.domain.committee.CommitteeMember;
-import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeRequest;
+import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeFilterResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeResponse;
 
@@ -23,7 +23,7 @@ import java.util.stream.Collectors;
 @Mapper(componentModel = "spring")
 public interface CommitteeMapper {
 
-    Committee toEntity(CommitteeRequest request);
+    Committee toEntity(CommitteeCreateRequest request);
 
     CommitteeResponse toResponse(Committee entity);
 

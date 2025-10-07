@@ -25,33 +25,12 @@ import java.util.List;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class CommitteeRequest {
-
-    @NotBlank(message = "Period is required")
-    private String period;
-
-    @NotNull(message = "Committee type is required")
-    private CommitteeType type;
-
-    private DegreeLevel degreeLevel;
-
-    private MasterTrack masterTrack;
+public class CommitteeCreateRequest {
+    private String periodId;
 
     private String name;
 
-    private String code;
-
-    @NotNull(message = "Faculty is required")
-    private String facultyId;
-
-    private List<String> studentIds;
-
-    private DecisionInfo establishmentDecision;
-
-    private DecisionInfo resultDecision;
-
-    @NotNull(message = "Status is required")
-    private CommitteeStatus status;
-
     private String note;
+
+    private CommitteeStatus status;
 }

@@ -5,7 +5,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import vn.fit.iuh.thesis_service.constants.enums.SessionResult;
-import vn.fit.iuh.thesis_service.domain.committee.PresentationSchedule;
 import vn.fit.iuh.thesis_service.domain.evaluation.CriteriaEvaluationSummary;
 import vn.fit.iuh.thesis_service.domain.committee.RoleAssignment;
 

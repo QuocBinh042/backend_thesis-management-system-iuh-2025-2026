@@ -18,12 +18,9 @@ import vn.fit.iuh.thesis_service.constants.enums.CommitteeRole;
 @Setter
 @Builder
 public class SessionAttendee {
-
-    private String userId;
+    private String memberId;
 
     private CommitteeRole role;
 
     private Boolean attended;
-
-    private String attendanceNote;
 }
