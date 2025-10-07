@@ -1,12 +1,13 @@
 package vn.fit.iuh.thesis_service.services.committee;
 
-import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeFilterRequest;
-import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeRequest;
+import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeStatisticsRequest;
 import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeFilterResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeStatisticsResponse;
+
+import java.util.List;
 
 /**
  * @author IUH Software Development Team
@@ -19,20 +20,17 @@ import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeStatisticsResp
  */
 public interface CommitteeService {
 
-    CommitteeResponse create(CommitteeRequest request);
+    CommitteeResponse create(CommitteeCreateRequest request);
 
-    CommitteeResponse update(String id, CommitteeRequest request);
+    CommitteeResponse update(String id, CommitteeCreateRequest request);
 
     void delete(String id);
 
     CommitteeResponse findById(String id);
 
-    PaginationResponse<CommitteeResponse> findAll(int page, int pageSize);
-
-    PaginationResponse<CommitteeFilterResponse> findCommitteesWithFilters(
-            CommitteeFilterRequest filterRequest,
-            int page,
-            int pageSize
-    );
     CommitteeStatisticsResponse getStatistics(CommitteeStatisticsRequest request);
+
+    List<CommitteeResponse> findByPeriodId(String periodId);
+
+    void addStudents(String committeeId, List<String> studentIds);
 }

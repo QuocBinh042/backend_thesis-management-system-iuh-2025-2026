@@ -1,8 +1,7 @@
 package vn.fit.iuh.thesis_service.services.registration;
 
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import net.devh.boot.grpc.client.inject.GrpcClient;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -15,21 +14,17 @@ import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
 import vn.fit.iuh.thesis_service.domain.registration.CommitteeRegistrationPeriod;
 import vn.fit.iuh.thesis_service.dtos.request.registration.CommitteeRegistrationPeriodCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
-import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteePeriodStudentResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistrationPeriodCreateResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistrationPeriodResponse;
 import vn.fit.iuh.thesis_service.exceptions.ConflictException;
 import vn.fit.iuh.thesis_service.exceptions.NotFoundException;
 import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;
 import vn.fit.iuh.thesis_service.mappers.registration.CommitteeRegistrationPeriodMapper;
-import vn.fit.iuh.thesis_service.repositories.academic.ClassGroupRepository;
-import vn.fit.iuh.thesis_service.repositories.academic.FacultyRepository;
-import vn.fit.iuh.thesis_service.repositories.academic.MajorRepository;
 import vn.fit.iuh.thesis_service.repositories.registration.CommitteeRegistrationPeriodRepository;
 import vn.fit.iuh.thesis_service.services.PaginationService;
-import vn.iuh.grpc.FetcherUserByIdRequest;
-import vn.iuh.grpc.FetcherUserByIdResponse;
-import vn.iuh.grpc.StudentServiceGrpc;
+import vn.fit.iuh.thesis_service.services.UserTransformationService;
+import vn.fit.iuh.thesis_service.dtos.response.user.StudentInfoResponse;
+import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistrationPeriodSelectOptionsResponse;
 
 import java.time.Instant;
 import java.util.*;
@@ -44,198 +39,153 @@ import java.util.stream.Collectors;
  * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
  * @since 1.0
  */
-@Slf4j
+@Log4j2
 @Service
 @RequiredArgsConstructor
 public class CommitteeRegistrationPeriodServiceImpl implements CommitteeRegistrationPeriodService {
     private final CommitteeRegistrationPeriodRepository committeeRegistrationPeriodRepository;
     private final CommitteeRegistrationPeriodMapper committeeRegistrationPeriodMapper;
     private final PaginationService paginationService;
-    private final MajorRepository majorRepository;
-    private final ClassGroupRepository classGroupRepository;
-    private final FacultyRepository facultyRepository;
-
-    @GrpcClient("identity-service")
-    private StudentServiceGrpc.StudentServiceBlockingStub userGrpcClientStudentServiceBlockingStub;
+    private final UserTransformationService transformationService;
 
     @Override
     @Transactional
     public CommitteeRegistrationPeriodCreateResponse create(CommitteeRegistrationPeriodCreateRequest request) {
-        log.info("[CREATE-COMMITTEE-PERIOD] Creating committee period, name={}, type={}, degreeLevel={}, majorId={}",
-                request.getName(), request.getType(), request.getDegreeLevel(), request.getMajorId());
+        log.info("[CREATE] name={}, type={}, degreeLevel={}, majorId={}, cohortId={}",
+                request.getName(), request.getType(), request.getDegreeLevel(), request.getMajorId(), request.getCohortId());
 
-        Instant start = request.getStartDate();
-        Instant end = request.getEndDate();
-        if (start == null || end == null || !end.isAfter(start)) {
-            log.warn("[CREATE-COMMITTEE-PERIOD] Invalid date range, startDate={}, endDate={}", start, end);
-            throw new IllegalArgumentException("endDate must be after startDate");
+        Instant startDate = request.getStartDate();
+        Instant endDate = request.getEndDate();
+        validateDateRange(startDate, endDate);
+        if (committeeRegistrationPeriodRepository.existsByMajorIdAndCohortIdAndEndDateAfter(
+                request.getMajorId(), request.getCohortId(), startDate)) {
+            throw new ConflictException("Ngày bắt đầu không thể trước ngày kết thúc của đợt hiện tại");
         }
-
-        List<CommitteeRegistrationPeriod> overlaps = committeeRegistrationPeriodRepository.findByTimeOverlap(
-                request.getType(), request.getDegreeLevel(), request.getMajorId(), start, end);
-        if (!overlaps.isEmpty()) {
-            log.warn("[CREATE-COMMITTEE-PERIOD] Overlap detected for scope type={}, degreeLevel={}, majorId={}, startDate={}, endDate={}",
-                    request.getType(), request.getDegreeLevel(), request.getMajorId(), start, end);
+        if (committeeRegistrationPeriodRepository
+                .existsByTypeAndDegreeLevelAndMajorIdAndCohortIdAndStartDateLessThanAndEndDateGreaterThan(
+                        request.getType(), request.getDegreeLevel(), request.getMajorId(), request.getCohortId(), endDate, startDate)) {
             throw new ConflictException("Đã có đợt trong khoảng thời gian này");
         }
 
-        try {
-            log.debug("[CREATE-COMMITTEE-PERIOD] Mapping request to entity, name={}", request.getName());
-            CommitteeRegistrationPeriod entity = committeeRegistrationPeriodMapper.toEntity(request);
-            if (request.getEnabled() == null) {
-                entity.setEnabled(true);
-            } else {
-                entity.setEnabled(request.getEnabled());
-            }
+        CommitteeRegistrationPeriod entity = committeeRegistrationPeriodMapper.toEntity(request);
+        entity.setEnabled(request.getEnabled() == null ? true : request.getEnabled());
+        entity.setCohortId(request.getCohortId());
 
-            CommitteeRegistrationPeriod saved = committeeRegistrationPeriodRepository.save(entity);
-            CommitteeRegistrationPeriodCreateResponse response = committeeRegistrationPeriodMapper.toCreateResponse(saved);
-
-            log.info("[CREATE-COMMITTEE-PERIOD] Successfully created committee period, id={}, name={}, enabled={}",
-                    response.getId(), response.getName(), response.getEnabled());
-            return response;
-        } catch (Exception e) {
-            log.error("[CREATE-COMMITTEE-PERIOD] Failed to create committee period, name={}, error={}",
-                    request.getName(), e.getMessage());
-            throw new RuntimeException("Không thể tạo đợt hội đồng", e);
-        }
+        CommitteeRegistrationPeriod saved = committeeRegistrationPeriodRepository.save(entity);
+        CommitteeRegistrationPeriodCreateResponse response = committeeRegistrationPeriodMapper.toCreateResponse(saved);
+        log.info("[CREATE] success id={}", response.getId());
+        return response;
     }
 
     @Override
     @Transactional
     public CommitteeRegistrationPeriodCreateResponse update(String id, CommitteeRegistrationPeriodCreateRequest request) {
-        log.info("[UPDATE-COMMITTEE-PERIOD] id={}, name={}, type={}, degreeLevel={}, majorId={}",
-                id, request.getName(), request.getType(), request.getDegreeLevel(), request.getMajorId());
+        log.info("[UPDATE] id={}, name={}, type={}, degreeLevel={}, majorId={}, cohortId={}",
+                id, request.getName(), request.getType(), request.getDegreeLevel(), request.getMajorId(), request.getCohortId());
 
-        CommitteeRegistrationPeriod period = committeeRegistrationPeriodRepository.findById(id)
+        CommitteeRegistrationPeriod committeePeriod = committeeRegistrationPeriodRepository.findById(id)
                 .orElseThrow(() -> {
-                    log.error("[UPDATE-COMMITTEE-PERIOD] Not found, id={}", id);
-                    return new NotFoundException("Không tìm thấy đợt hội đồng: " + id);
+                    log.error("[UPDATE] not_found id={}", id);
+                    return new NotFoundException("Không tìm thấy đợt: " + id);
                 });
-
         Instant startDate = request.getStartDate();
         Instant endDate = request.getEndDate();
-        if (startDate == null || endDate == null || !endDate.isAfter(startDate)) {
-            log.warn("[UPDATE-COMMITTEE-PERIOD] Invalid date range, start={}, end={}", startDate, endDate);
-            throw new IllegalArgumentException("endDate must be after startDate");
+        validateDateRange(startDate, endDate);
+        if (committeeRegistrationPeriodRepository.existsByMajorIdAndCohortIdAndEndDateAfterAndIdNot(
+                request.getMajorId(), request.getCohortId(), startDate, id)) {
+            throw new ConflictException("Ngày bắt đầu không thể trước ngày kết thúc của đợt hiện tại");
         }
 
-        boolean scopeChanged =
-                period.getType() != request.getType()
-                        || period.getDegreeLevel() != request.getDegreeLevel()
-                        || !Objects.equals(period.getMajorId(), request.getMajorId())
-                        || !Objects.equals(period.getStartDate(), startDate)
-                        || !Objects.equals(period.getEndDate(), endDate);
-
+        boolean scopeChanged = hasScopeChanged(committeePeriod, request, startDate, endDate);
         if (scopeChanged) {
-            List<CommitteeRegistrationPeriod> overlaps = committeeRegistrationPeriodRepository.findByTimeOverlap(
-                    request.getType(), request.getDegreeLevel(), request.getMajorId(), startDate, endDate);
-            boolean hasConflict = overlaps.stream().anyMatch(p -> !p.getId().equals(id));
-            if (hasConflict) {
-                log.warn("[UPDATE-COMMITTEE-PERIOD] Overlap detected, type={}, degreeLevel={}, majorId={}, start={}, end={}",
-                        request.getType(), request.getDegreeLevel(), request.getMajorId(), startDate, endDate);
+            if (committeeRegistrationPeriodRepository
+                    .existsByTypeAndDegreeLevelAndMajorIdAndCohortIdAndStartDateLessThanAndEndDateGreaterThanAndIdNot(
+                            request.getType(), request.getDegreeLevel(), request.getMajorId(), request.getCohortId(), endDate, startDate, id)) {
                 throw new ConflictException("Đã có đợt trong khoảng thời gian này");
             }
         }
 
-        period.setName(request.getName());
-        period.setType(request.getType());
-        period.setDegreeLevel(request.getDegreeLevel());
-        period.setMasterTrack(request.getMasterTrack());
-        period.setMajorId(request.getMajorId());
-        period.setStartDate(startDate);
-        period.setEndDate(endDate);
-        period.setDescription(request.getDescription());
-        if (request.getEnabled() != null) {
-            period.setEnabled(request.getEnabled());
-        }
+        committeeRegistrationPeriodMapper.updateEntity(committeePeriod, request);
 
-        CommitteeRegistrationPeriod updated = committeeRegistrationPeriodRepository.save(period);
+        CommitteeRegistrationPeriod updated = committeeRegistrationPeriodRepository.save(committeePeriod);
         CommitteeRegistrationPeriodCreateResponse response = committeeRegistrationPeriodMapper.toCreateResponse(updated);
-
-        log.info("[UPDATE-COMMITTEE-PERIOD] Updated successfully, id={}, name={}, enabled={}",
-                response.getId(), response.getName(), response.getEnabled());
+        log.info("[UPDATE] success id={}", response.getId());
         return response;
     }
 
     @Override
     @Transactional
     public void delete(String id) {
-        log.info("[DELETE-COMMITTEE-PERIOD] id={}", id);
+        log.info("[DELETE] id={}", id);
 
         if (!committeeRegistrationPeriodRepository.existsById(id)) {
-            log.error("[DELETE-COMMITTEE-PERIOD] Not found, id={}", id);
-            throw new NotFoundException("Không tìm thấy đợt hội đồng: " + id);
+            log.error("[DELETE] not_found id={}", id);
+            throw new NotFoundException("Không tìm thấy đợt: " + id);
         }
 
         try {
             committeeRegistrationPeriodRepository.deleteById(id);
-            log.info("[DELETE-COMMITTEE-PERIOD] Deleted successfully, id={}", id);
+            log.info("[DELETE] success id={}", id);
         } catch (Exception e) {
-            log.error("[DELETE-COMMITTEE-PERIOD] Delete failed, id={}, error={}", id, e.getMessage());
-            throw new RuntimeException("Không thể xoá đợt hội đồng", e);
+            log.error("[DELETE] failed id={}, error={}", id, e.getMessage());
+            throw new RuntimeException("Không thể xoá đợt", e);
         }
     }
 
     @Override
     @Transactional(readOnly = true)
     public CommitteeRegistrationPeriodResponse findById(String id) {
-        log.info("[FIND-COMMITTEE-PERIOD-BY-ID] id={}", id);
+        log.info("[FIND-BY-ID] id={}", id);
 
         CommitteeRegistrationPeriodResponse response = committeeRegistrationPeriodRepository.findById(id)
                 .map(committeeRegistrationPeriodMapper::toResponse)
                 .orElseThrow(() -> {
-                    log.error("[FIND-COMMITTEE-PERIOD-BY-ID] Not found, id={}", id);
-                    return new NotFoundException("Không tìm thấy đợt hội đồng: " + id);
+                    log.error("[FIND-BY-ID] not_found id={}", id);
+                    return new NotFoundException("Không tìm thấy đợt: " + id);
                 });
 
-        log.info("[FIND-COMMITTEE-PERIOD-BY-ID] Found, id={}, name={}", response.getId(), response.getName());
+        log.info("[FIND-BY-ID] success id={}", response.getId());
         return response;
     }
 
     @Override
     @Transactional
     public void addStudentToPeriod(String periodId, String studentId) {
-        log.info("[ADD-STUDENT-TO-PERIOD] periodId={}, studentId={}", periodId, studentId);
+        log.info("[ADD-STUDENT] periodId={}, studentId={}", periodId, studentId);
 
-        CommitteeRegistrationPeriod period = committeeRegistrationPeriodRepository.findById(periodId)
+        CommitteeRegistrationPeriod committeePeriod = committeeRegistrationPeriodRepository.findById(periodId)
                 .orElseThrow(() -> {
-                    log.error("[ADD-STUDENT-TO-PERIOD] Period not found, periodId={}", periodId);
-                    return new NotFoundException("Không tìm thấy đợt hội đồng: " + periodId);
+                    log.error("[ADD-STUDENT] not_found periodId={}", periodId);
+                    return new NotFoundException("Không tìm thấy đợt: " + periodId);
                 });
-
-        if (period.getStudentIds() == null) {
-            period.setStudentIds(new ArrayList<>());
+        if (committeePeriod.getStudentIds() == null) {
+            committeePeriod.setStudentIds(new ArrayList<>());
         }
-
-        if (!period.getStudentIds().contains(studentId)) {
-            period.getStudentIds().add(studentId);
-            committeeRegistrationPeriodRepository.save(period);
-            log.info("[ADD-STUDENT-TO-PERIOD] Added successfully, periodId={}, totalStudents={}",
-                    periodId, period.getStudentIds().size());
-        } else {
-            log.info("[ADD-STUDENT-TO-PERIOD] Student already exists in period, periodId={}, studentId={}", periodId, studentId);
+        if (committeePeriod.getStudentIds().contains(studentId)) {
+            log.info("[ADD-STUDENT] existed periodId={}, studentId={}", periodId, studentId);
+            return;
         }
+        committeePeriod.getStudentIds().add(studentId);
+        committeeRegistrationPeriodRepository.save(committeePeriod);
+        log.info("[ADD-STUDENT] success periodId={}, total={}", periodId, committeePeriod.getStudentIds().size());
     }
 
     @Override
     @Transactional
     public void removeStudentFromPeriod(String periodId, String studentId) {
-        log.info("[REMOVE-STUDENT-FROM-PERIOD] periodId={}, studentId={}", periodId, studentId);
+        log.info("[REMOVE-STUDENT] periodId={}, studentId={}", periodId, studentId);
 
-        CommitteeRegistrationPeriod period = committeeRegistrationPeriodRepository.findById(periodId)
+        CommitteeRegistrationPeriod committeePeriod = committeeRegistrationPeriodRepository.findById(periodId)
                 .orElseThrow(() -> {
-                    log.error("[REMOVE-STUDENT-FROM-PERIOD] Period not found, periodId={}", periodId);
-                    return new NotFoundException("Không tìm thấy đợt hội đồng: " + periodId);
+                    log.error("[REMOVE-STUDENT] not_found periodId={}", periodId);
+                    return new NotFoundException("Không tìm thấy đợt: " + periodId);
                 });
-
-        if (period.getStudentIds() != null && period.getStudentIds().remove(studentId)) {
-            committeeRegistrationPeriodRepository.save(period);
-            log.info("[REMOVE-STUDENT-FROM-PERIOD] Removed successfully, periodId={}, totalStudents={}",
-                    periodId, period.getStudentIds().size());
-        } else {
-            log.info("[REMOVE-STUDENT-FROM-PERIOD] Student not in period, periodId={}, studentId={}", periodId, studentId);
+        if (committeePeriod.getStudentIds() == null || !committeePeriod.getStudentIds().remove(studentId)) {
+            log.info("[REMOVE-STUDENT] not_in_period periodId={}, studentId={}", periodId, studentId);
+            return;
         }
+        committeeRegistrationPeriodRepository.save(committeePeriod);
+        log.info("[REMOVE-STUDENT] success periodId={}, total={}", periodId, committeePeriod.getStudentIds().size());
     }
 
     @Override
@@ -244,7 +194,7 @@ public class CommitteeRegistrationPeriodServiceImpl implements CommitteeRegistra
             int page, int pageSize, String sortBy, String sortDir,
             String majorId, DegreeLevel degreeLevel, CommitteeType type, MasterTrack masterTrack) {
 
-        log.info("[SEARCH-COMMITTEE-PERIODS] page={}, pageSize={}, sortBy={}, sortDir={}, majorId={}, degreeLevel={}, type={}, masterTrack={}",
+        log.info("[SEARCH] page={}, size={}, sortBy={}, sortDir={}, majorId={}, degreeLevel={}, type={}, track={}",
                 page, pageSize, sortBy, sortDir, majorId, degreeLevel, type, masterTrack);
 
         Sort.Direction direction = "desc".equalsIgnoreCase(sortDir) ? Sort.Direction.DESC : Sort.Direction.ASC;
@@ -261,86 +211,72 @@ public class CommitteeRegistrationPeriodServiceImpl implements CommitteeRegistra
                     .findAllByDegreeLevelAndTypeAndMajorId(degreeLevel, type, majorId, pageable);
         }
 
-        Page<CommitteeRegistrationPeriodResponse> mapped = periodPage.map(committeeRegistrationPeriodMapper::toResponse);
-        return paginationService.paginate(mapped);
+        Page<CommitteeRegistrationPeriodResponse> responsePage = periodPage.map(committeeRegistrationPeriodMapper::toResponse);
+        return paginationService.paginate(responsePage);
     }
     @Override
     @Transactional(readOnly = true)
-    public PaginationResponse<CommitteePeriodStudentResponse> getStudents(String periodId, int page, int pageSize, String search) {
-        log.info("[COMMITTEE-PERIOD-STUDENTS] periodId={}, page={}, pageSize={}, search={}", periodId, page, pageSize, search);
+    public PaginationResponse<StudentInfoResponse> getStudents(String periodId, int page, int pageSize, String search) {
+        log.info("[STUDENTS] periodId={}, page={}, size={}, q={}", periodId, page, pageSize, search);
 
-        CommitteeRegistrationPeriod period = committeeRegistrationPeriodRepository.findById(periodId)
+        CommitteeRegistrationPeriod committeePeriod = committeeRegistrationPeriodRepository.findById(periodId)
                 .orElseThrow(() -> new ResourceNotFoundException("Committee Registration Period", "id", periodId));
 
-        List<String> studentIds = Optional.ofNullable(period.getStudentIds()).orElseGet(ArrayList::new);
+        List<String> studentIds = Optional.ofNullable(committeePeriod.getStudentIds()).orElseGet(ArrayList::new);
         if (studentIds.isEmpty()) {
-            log.info("[COMMITTEE-PERIOD-STUDENTS] No students in period, periodId={}", periodId);
+            log.info("[STUDENTS] empty periodId={}", periodId);
             return paginationService.paginate(Collections.emptyList(), page, pageSize);
         }
 
-        Map<String, FetcherUserByIdResponse> userById = new HashMap<>();
-        for (String sid : studentIds) {
-            try {
-                FetcherUserByIdResponse u = userGrpcClientStudentServiceBlockingStub.fetcherUserById(
-                        FetcherUserByIdRequest.newBuilder().setId(sid).build()
-                );
-                userById.put(sid, u);
-            } catch (Exception e) {
-                log.warn("[COMMITTEE-PERIOD-STUDENTS] Failed to fetch user via gRPC, studentId={}, error={}", sid, e.getMessage());
-            }
-        }
-        log.debug("[COMMITTEE-PERIOD-STUDENTS] gRPC fetched {}/{} users", userById.size(), studentIds.size());
-
-        Set<String> majorIds = userById.values().stream()
-                .map(FetcherUserByIdResponse::getMajorId)
+        List<StudentInfoResponse> enriched = studentIds.stream()
+                .map(transformationService::getStudentInfoById)
                 .filter(Objects::nonNull)
-                .collect(Collectors.toSet());
-
-        Set<String> classGroupIds = userById.values().stream()
-                .map(FetcherUserByIdResponse::getClassGroupId)
-                .filter(Objects::nonNull)
-                .collect(Collectors.toSet());
-
-        Set<String> facultyIds = userById.values().stream()
-                .map(FetcherUserByIdResponse::getFacultyId)
-                .filter(Objects::nonNull)
-                .collect(Collectors.toSet());
-
-        Map<String, String> majorNameById = majorRepository.findAllById(majorIds).stream()
-                .collect(Collectors.toMap(m -> m.getId(), m -> m.getName()));
-
-        Map<String, String> classGroupCodeById = classGroupRepository.findAllById(classGroupIds).stream()
-                .collect(Collectors.toMap(c -> c.getId(), c -> c.getCode()));
-
-        Map<String, String> facultyNameById = facultyRepository.findAllById(facultyIds).stream()
-                .collect(Collectors.toMap(f -> f.getId(), f -> f.getName()));
-
-        List<CommitteePeriodStudentResponse> enriched = studentIds.stream().map(id -> {
-            FetcherUserByIdResponse u = userById.get(id);
-            String majorName = (u == null || u.getMajorId() == null) ? null : majorNameById.get(u.getMajorId());
-            String classGroup = (u == null || u.getClassGroupId() == null) ? null : classGroupCodeById.get(u.getClassGroupId());
-            String facultyName = (u == null || u.getFacultyId() == null) ? null : facultyNameById.get(u.getFacultyId());
-            return CommitteePeriodStudentResponse.builder()
-                    .id(id)
-                    .personCode(u != null ? u.getUsername() : null)
-                    .fullName(u != null ? u.getFullName() : null)
-                    .email(u != null ? u.getEmail() : null)
-                    .facultyName(facultyName)
-                    .majorName(majorName)
-                    .classGroup(classGroup)
-                    .build();
-        }).collect(Collectors.toList());
+                .collect(Collectors.toList());
 
         if (search != null && !search.isBlank()) {
             String q = search.trim().toLowerCase();
             enriched = enriched.stream()
-                    .filter(s -> (s.getId() != null && s.getId().toLowerCase().contains(q))
-                            || (s.getPersonCode() != null && s.getPersonCode().toLowerCase().contains(q))
-                            || (s.getFullName() != null && s.getFullName().toLowerCase().contains(q)))
+                    .filter(s -> s.getId().toLowerCase().contains(q)
+                            || s.getPersonCode().toLowerCase().contains(q)
+                            || s.getFullName().toLowerCase().contains(q))
                     .collect(Collectors.toList());
         }
 
         return paginationService.paginate(enriched, page, pageSize);
+    }
+
+    @Override
+    public List<CommitteeRegistrationPeriodSelectOptionsResponse> findSelectOptionsByMajorAndCohort(String majorId, String cohortId) {
+        List<CommitteeRegistrationPeriod> periods = committeeRegistrationPeriodRepository
+                .findByMajorIdAndCohortId(majorId, cohortId);
+
+        periods.sort(Comparator.comparing(CommitteeRegistrationPeriod::getCreatedAt,
+                Comparator.nullsLast(Comparator.naturalOrder())).reversed());
+
+        return periods.stream()
+                .map(p -> new CommitteeRegistrationPeriodSelectOptionsResponse(p.getId(), p.getName()))
+                .toList();
+    }
+
+    private void validateDateRange(Instant startDate, Instant endDate) {
+        if (startDate == null || endDate == null || !endDate.isAfter(startDate)) {
+            log.warn("[VALIDATION] invalid_date_range start={}, end={}", startDate, endDate);
+            throw new IllegalArgumentException("endDate must be after startDate");
+        }
+    }
+
+    // repository-level existence checks are used instead of manual scans
+
+    private boolean hasScopeChanged(CommitteeRegistrationPeriod current,
+                                    CommitteeRegistrationPeriodCreateRequest request,
+                                    Instant newStartDate,
+                                    Instant newEndDate) {
+        return current.getType() != request.getType()
+                || current.getDegreeLevel() != request.getDegreeLevel()
+                || !Objects.equals(current.getMajorId(), request.getMajorId())
+                || !Objects.equals(current.getCohortId(), request.getCohortId())
+                || !Objects.equals(current.getStartDate(), newStartDate)
+                || !Objects.equals(current.getEndDate(), newEndDate);
     }
 
 }

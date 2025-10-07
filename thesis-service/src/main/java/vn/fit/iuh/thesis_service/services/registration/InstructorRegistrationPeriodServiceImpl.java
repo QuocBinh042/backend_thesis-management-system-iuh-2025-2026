@@ -195,7 +195,6 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
             return null;
         }
         
-        // reuse builder with page=1,size=10 defaults as we return one period only
         return buildInstructorAssignmentResponse(latestActivePeriod, 1, 10, "[GET-LATEST-ACTIVE]");
     }
 

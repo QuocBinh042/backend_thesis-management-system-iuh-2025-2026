@@ -45,6 +45,9 @@ public class CommitteeRegistrationPeriod extends Auditable {
     @Field(name = "major_id")
     private String majorId;
 
+    @Field(name = "cohort_id")
+    private String cohortId;
+
     @Field(name = "start_date")
     private Instant startDate;
 
@@ -53,7 +56,7 @@ public class CommitteeRegistrationPeriod extends Auditable {
 
     private String description;
 
-    private Boolean enabled = true;
+    private Boolean enabled;
 
     @Field(name = "students")
     private List<String> studentIds = new ArrayList<>();

@@ -27,18 +27,8 @@ import java.util.List;
 @NoArgsConstructor
 public class CommitteeResponse {
     private String id;
-    private String period;
-    private DegreeLevel degreeLevel;
-    private MasterTrack masterTrack;
-    private CommitteeType type;
-    private String code;
+    private String periodId;
     private String name;
-
-    private String facultyId;
-    private List<String> studentIds;
-    private List<CommitteeMember> members;
-    private DecisionInfo establishmentDecision;
-    private DecisionInfo resultDecision;
     private CommitteeStatus status;
     private String note;
 }

@@ -4,6 +4,7 @@ import lombok.*;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
+import vn.fit.iuh.thesis_service.constants.enums.SessionResult;
 import vn.fit.iuh.thesis_service.constants.enums.SessionStatus;
 
 import java.util.ArrayList;
@@ -18,42 +19,31 @@ import java.util.List;
  * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
  * @since 1.0
  */
-@Document(collection = "committee_sessions")
 @NoArgsConstructor
 @AllArgsConstructor
 @Getter
 @Setter
 @Builder
+@Document(collection = "committee_sessions")
 public class CommitteeSession {
-
     @Id
     private String id;
 
     @Field(name = "committee_id")
     private String committeeId;
 
-    @Field(name = "session_number")
-    private Integer sessionNumber;
+    @Field(name = "student_id")
+    private String studentId;
 
-    @Field(name = "schedule_info")
+    private List<RoleAssignment> roleAssignment = new ArrayList<>();
+
     private ScheduleInfo scheduleInfo;
 
-    @Field(name = "duration_minutes")
-    private Integer durationMinutes;
-
-    @Builder.Default
-    private List<SessionAttendee> attendees = new ArrayList<>();
-
-    @Field(name = "student_results")
-    @Builder.Default
-    private List<String> studentResults = new ArrayList<>();
-
-    @Field(name = "scoring_data")
-    @Builder.Default
-    private List<String> scoringData = new ArrayList<>();
-
-    @Field(name = "minutes_content")
-    private String minutesContent;
-
     private SessionStatus status;
+
+    @Field(name = "final_score")
+    private Double finalScore;
+
+    @Field(name = "final_result")
+    private SessionResult finalResult;
 }

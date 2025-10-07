@@ -19,7 +19,6 @@ import vn.fit.iuh.thesis_service.constants.enums.CommitteeRole;
 @Setter
 @Builder
 public class RoleAssignment {
-
     @Field(name = "member_user_id")
     private String memberUserId;
 
