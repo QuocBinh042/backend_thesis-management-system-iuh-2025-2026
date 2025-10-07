@@ -51,7 +51,7 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
     private final PaginationService paginationService;
 
     @Override
-    public InstructorRegistrationPeriodCreateResponse createInstructorRegistrationPeriodForMaster(InstructorRegistrationPeriodCreateRequest request) {
+    public InstructorRegistrationPeriodCreateResponse create(InstructorRegistrationPeriodCreateRequest request) {
         log.info("[CREATE-PERIOD] Creating period: {}", request.getName());
         Instant startDate = request.getStartDate();
         List<InstructorRegistrationPeriod> existingPeriods = instructorRegistrationPeriodRepository
@@ -68,7 +68,7 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
     }
 
     @Override
-    public InstructorRegistrationPeriodUpdateResponse updatePeriod(String id, InstructorRegistrationPeriodUpdateRequest request) {
+    public InstructorRegistrationPeriodUpdateResponse update(String id, InstructorRegistrationPeriodUpdateRequest request) {
         log.info("[UPDATE-PERIOD] Updating period: {}", id);
 
         InstructorRegistrationPeriod instructorPeriodToUpdate = instructorRegistrationPeriodRepository.findById(id)
@@ -184,17 +184,19 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
     }
 
     @Override
-    public InstructorAssignmentPeriodResponse getLatestActivePeriodByFaculty(int page, int size) {
-        log.info("[GET-LATEST-ACTIVE] page={}", page);
+    public InstructorAssignmentPeriodResponse getLatestActivePeriodByMajorAndCohort(String majorId, String cohortId) {
+        log.info("[GET-LATEST-ACTIVE] majorId={}, cohortId={}", majorId, cohortId);
         InstructorRegistrationPeriod latestActivePeriod = instructorRegistrationPeriodRepository
-                .findTopByEnabledTrueAndEndDateAfterOrderByStartDateDescCreatedAtDesc(Instant.now());
+                .findFirstByMajorIdAndCohortIdAndEnabledTrueAndEndDateAfterOrderByStartDateDescCreatedAtDesc(majorId, cohortId, Instant.now())
+                .orElse(null);
         
         if (latestActivePeriod == null) {
             log.info("[GET-LATEST-ACTIVE] No active period found");
             return null;
         }
         
-        return buildInstructorAssignmentResponse(latestActivePeriod, page, size, "[GET-LATEST-ACTIVE]");
+        // reuse builder with page=1,size=10 defaults as we return one period only
+        return buildInstructorAssignmentResponse(latestActivePeriod, 1, 10, "[GET-LATEST-ACTIVE]");
     }
 
     private InstructorAssignmentPeriodResponse buildInstructorAssignmentResponse(InstructorRegistrationPeriod instructorPeriod, int page, int size, String logPrefix) {
@@ -253,26 +255,4 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
         instructorRegistrationPeriodRepository.save(instructorPeriod);
     }
 
-    @Override
-    public PaginationResponse<InstructorInfoResponse> getSupervisorsWithStudentCountsByPeriod(String periodId, int page, int pageSize) {
-        log.info("[GET-SUPERVISORS] periodId={}, page={}", periodId, page);
-
-        InstructorRegistrationPeriod instructorPeriod = instructorRegistrationPeriodRepository.findById(periodId)
-                .orElseThrow(() -> new NotFoundException("Không tìm thấy đợt đăng ký giảng viên với id: " + periodId));
-
-        List<String> instructorIds = instructorPeriod.getInstructorIds();
-        List<InstructorInfoResponse> instructorInfoResponses = new ArrayList<>();
-        
-        if (instructorIds != null && !instructorIds.isEmpty()) {
-            instructorInfoResponses = instructorIds.stream()
-                    .map(transformationService::getInstructorInfoById)
-                    .filter(Objects::nonNull)
-                    .toList();
-        }
-
-        PaginationResponse<InstructorInfoResponse> paginatedInstructors = paginationService.paginate(instructorInfoResponses, page, pageSize);
-        log.info("[GET-SUPERVISORS] Found {} instructors", paginatedInstructors.getTotalElements());
-
-        return paginatedInstructors;
-    }
 }

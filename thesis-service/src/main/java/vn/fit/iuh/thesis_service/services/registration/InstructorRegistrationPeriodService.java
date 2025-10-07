@@ -26,10 +26,10 @@ import java.util.List;
  */
 
 public interface InstructorRegistrationPeriodService {
-    InstructorRegistrationPeriodCreateResponse createInstructorRegistrationPeriodForMaster(
+    InstructorRegistrationPeriodCreateResponse create(
             InstructorRegistrationPeriodCreateRequest request);
 
-    InstructorRegistrationPeriodUpdateResponse updatePeriod(String id, InstructorRegistrationPeriodUpdateRequest request);
+    InstructorRegistrationPeriodUpdateResponse update(String id, InstructorRegistrationPeriodUpdateRequest request);
 
     PaginationResponse<InstructorRegistrationPeriodResponse> findByMajorAndCohort(
             int page, int pageSize, String sortBy, String sortDir, String majorId, String cohortId);
@@ -39,7 +39,7 @@ public interface InstructorRegistrationPeriodService {
 
     InstructorAssignmentPeriodResponse findById(String id, int page, int size);
 
-    InstructorAssignmentPeriodResponse getLatestActivePeriodByFaculty(int page, int size);
+    InstructorAssignmentPeriodResponse getLatestActivePeriodByMajorAndCohort(String majorId, String cohortId);
 
     List<String> getStudentsByPeriodId(String periodId);
 
@@ -53,5 +53,4 @@ public interface InstructorRegistrationPeriodService {
 
     void removeInstructorsFromPeriod(InstructorRemoveInstructorsToPeriodRequest request);
 
-    PaginationResponse<InstructorInfoResponse> getSupervisorsWithStudentCountsByPeriod(String periodId, int page, int pageSize);
-} 
+}

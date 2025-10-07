@@ -38,4 +38,9 @@ public interface InstructorRegistrationPeriodRepository extends MongoRepository<
 
     @Query("{ 'majorId': ?0, 'cohortId': ?1 }")
     List<InstructorRegistrationPeriod> findByMajorIdAndCohortId(String majorId, String cohortId);
+
+    Optional<InstructorRegistrationPeriod> findFirstByMajorIdAndCohortIdAndEnabledTrueAndEndDateAfterOrderByStartDateDescCreatedAtDesc(
+            String majorId,
+            String cohortId,
+            Instant now);
 } 

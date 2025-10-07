@@ -23,7 +23,7 @@ import java.time.Instant;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-public class InstructorAssignmentPeriodResponse extends Auditable {
+public class InstructorAssignmentPeriodResponse{
     private String id;
     private String name;
     private Instant startDate;
@@ -31,5 +31,6 @@ public class InstructorAssignmentPeriodResponse extends Auditable {
     private String description;
     private PaginationResponse<InstructorInfoResponse> instructors;
     private Boolean enabled;
+    private Instant createdAt;
 
 } 
