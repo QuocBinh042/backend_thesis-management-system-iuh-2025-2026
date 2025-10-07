@@ -30,6 +30,5 @@ public class StudentResultResponse {
     private SessionResult finalResult;
     private Double finalScore;
     private List<String> recommendations;
-    private PresentationSchedule presentationSchedule;
     private List<CriteriaEvaluationSummary> criteriaEvaluationSummary;
 }
