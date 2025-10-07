@@ -69,46 +69,46 @@ ON folders (owner_id);
 -- 6. INDEXES FOR SHARED_LINKS
 -- ========================
 -- Tìm theo document_version_id
-CREATE INDEX IF NOT EXISTS idx_shared_links_document_version_id
-ON shared_links (document_version_id);
+-- CREATE INDEX IF NOT EXISTS idx_shared_links_document_version_id
+-- ON shared_links (document_version_id);
 
 -- Tìm theo token_hash
-CREATE UNIQUE INDEX IF NOT EXISTS idx_shared_links_token_hash
-ON shared_links (token_hash);
+-- CREATE UNIQUE INDEX IF NOT EXISTS idx_shared_links_token_hash
+-- ON shared_links (token_hash);
 
 -- ========================
 -- 7. INDEXES FOR AUDIT_LOGS
 -- ========================
 -- Tìm theo entity
-CREATE INDEX IF NOT EXISTS idx_audit_logs_entity
-ON audit_logs (entity_type, entity_id);
+-- CREATE INDEX IF NOT EXISTS idx_audit_logs_entity
+-- ON audit_logs (entity_type, entity_id);
 
 -- Tìm theo user
-CREATE INDEX IF NOT EXISTS idx_audit_logs_performed_by
-ON audit_logs (performed_by);
+-- CREATE INDEX IF NOT EXISTS idx_audit_logs_performed_by
+-- ON audit_logs (performed_by);
 
 -- ========================
 -- 8. INDEXES FOR RECENT_ACTIVITY
 -- ========================
 -- Tìm theo document_id
-CREATE INDEX IF NOT EXISTS idx_recent_activity_document_id
-ON recent_activity (document_id);
+-- CREATE INDEX IF NOT EXISTS idx_recent_activity_document_id
+-- ON recent_activity (document_id);
 
 -- Tìm theo user
-CREATE INDEX IF NOT EXISTS idx_recent_activity_user_id
-ON recent_activity (user_id);
+-- CREATE INDEX IF NOT EXISTS idx_recent_activity_user_id
+-- ON recent_activity (user_id);
 
 -- ========================
 -- 9. INDEXES FOR WATERMARKS
 -- ========================
-CREATE INDEX IF NOT EXISTS idx_watermarks_document_id
-ON watermarks (document_id);
+-- CREATE INDEX IF NOT EXISTS idx_watermarks_document_id
+-- ON watermarks (document_id);
 
 -- ========================
 -- 10. INDEXES FOR THUMBNAILS
 -- ========================
-CREATE INDEX IF NOT EXISTS idx_thumbnails_document_version_id
-ON thumbnails (document_version_id);
+-- CREATE INDEX IF NOT EXISTS idx_thumbnails_document_version_id
+-- ON thumbnails (document_version_id);
 
-CREATE INDEX IF NOT EXISTS idx_thumbnails_object_id
-ON thumbnails (object_id);
+-- CREATE INDEX IF NOT EXISTS idx_thumbnails_object_id
+-- ON thumbnails (object_id);
