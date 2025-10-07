@@ -3,7 +3,8 @@ package vn.iuh.fit.file.utils;
 import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.databind.JsonSerializer;
 import com.fasterxml.jackson.databind.SerializerProvider;
-import vn.iuh.fit.file.constants.ErrorDetails;
+
+import vn.iuh.fit.file.enums.ErrorDetails;
 
 import java.io.IOException;
 
@@ -13,7 +14,8 @@ import java.io.IOException;
  * @file ErrorDetailsSerializer.java
  * @date 5/29/2025 2:35 PM
  * @project Thesis Management System
- * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
+ * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City
+ *            (IUH). All rights reserved.
  * @since 1.0
  */
 

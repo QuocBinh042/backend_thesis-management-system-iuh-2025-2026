@@ -1,4 +1,4 @@
-package vn.iuh.fit.file.dtos.response;
+package vn.iuh.fit.file.dtos;
 
 import java.util.List;
 

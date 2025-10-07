@@ -1,5 +1,4 @@
-package vn.iuh.fit.file.constants;
-
+package vn.iuh.fit.file.enums;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import lombok.Getter;
@@ -11,13 +10,15 @@ import vn.iuh.fit.file.utils.ErrorDetailsSerializer;
  * @file ErrorDetails.java
  * @date 5/29/2025 2:34 PM
  * @project Thesis Management System
- * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
+ * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City
+ *            (IUH). All rights reserved.
  * @since 1.0
  */
 
 @JsonSerialize(using = ErrorDetailsSerializer.class)
 public enum ErrorDetails {
     API_USER_NOT_FOUND(123, "User not found", "http://example.com/123");
+
     @Getter
     private Integer errorCode;
     @Getter
