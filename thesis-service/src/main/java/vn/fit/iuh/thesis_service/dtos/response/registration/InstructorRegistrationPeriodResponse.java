@@ -30,6 +30,6 @@ public class InstructorRegistrationPeriodResponse {
     private Instant endDate;
     private String description;
     private List<String> instructorIds;
-    private boolean enabled = true;
-    private Instant createdAt;
+    private Boolean enabled = true;
+    private Instant createdAt = Instant.now();
 }

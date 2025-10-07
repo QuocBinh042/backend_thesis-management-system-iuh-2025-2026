@@ -1,4 +1,4 @@
-package vn.fit.iuh.thesis_service.dtos.request.registration;
+package vn.fit.iuh.thesis_service.dtos.request.end;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -21,11 +21,12 @@ import java.util.List;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class StudentRegistrationRequest {
+public class StudentRegistrationCreateRequest {
     private String registrationPeriodId;
     private String studentId;
+    private List<String> instructorAssignmentIds = new ArrayList<>();
     private String topicId;
-    private List<String> supervisorAssignmentIds = new ArrayList<>();
     private LocalDate assignedDate;
     private LocalDate endedDate;
+    private AssignmentStatus status;
 }

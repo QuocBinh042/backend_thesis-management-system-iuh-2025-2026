@@ -52,7 +52,10 @@ public class InstructorRegistrationPeriod {
     @Field(name = "instructor_ids")
     private List<String> instructorIds;
     
-    private boolean enabled = true;
+    @Field(name = "student_ids")
+    private List<String> studentIds;
+    
+    private Boolean enabled = true;
 
     @Field(name = "created_at")
     private Instant createdAt;

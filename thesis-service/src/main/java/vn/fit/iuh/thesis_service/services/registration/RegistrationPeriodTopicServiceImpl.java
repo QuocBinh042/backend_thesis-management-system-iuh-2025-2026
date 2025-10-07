@@ -8,8 +8,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
-import vn.fit.iuh.thesis_service.constants.enums.AcademicDegree;
-import vn.fit.iuh.thesis_service.constants.enums.AssignmentStatus;
 import vn.fit.iuh.thesis_service.constants.enums.TopicStatus;
 import vn.fit.iuh.thesis_service.domain.academic.Program;
 import vn.fit.iuh.thesis_service.domain.registration.RegistrationPeriodTopic;
@@ -18,9 +16,7 @@ import vn.fit.iuh.thesis_service.dtos.request.registration.RegistrationPeriodTop
 import vn.fit.iuh.thesis_service.dtos.response.academic.FacultyResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.RegistrationPeriodTopicCreateResponse;
-import vn.fit.iuh.thesis_service.dtos.response.registration.RegistrationPeriodTopicsGetUserByFacultyResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.RegistrationPeriodTopicsResponse;
-import vn.fit.iuh.thesis_service.dtos.response.registration.SupervisorAssignmentInfoResponse;
 import vn.fit.iuh.thesis_service.exceptions.ConflictException;
 import vn.fit.iuh.thesis_service.exceptions.NotFoundException;
 import vn.fit.iuh.thesis_service.mappers.registration.RegistrationPeriodTopicMapper;
@@ -53,7 +49,7 @@ public class RegistrationPeriodTopicServiceImpl implements RegistrationPeriodTop
     private final ProgramRepository programRepository;
     private final TopicRegistrationRepository topicRegistrationRepository;
     private final FacultyService facultyService;
-    private final SupervisorAssignmentService supervisorAssignmentService;
+    private final InstructorAssignmentService supervisorAssignmentService;
     private final RegistrationPeriodTopicMapper periodTopicMapper;
 
     @Override
@@ -162,57 +158,57 @@ public class RegistrationPeriodTopicServiceImpl implements RegistrationPeriodTop
 
     }
 
-    public RegistrationPeriodTopicsGetUserByFacultyResponse getRegistrationPeriodTopicsByFacultyId(String facultyId, String sub) {
-        List<SupervisorAssignmentInfoResponse> supervisorAssignmentInfoResponses = supervisorAssignmentService.findByStudentId(sub);
-        if (supervisorAssignmentInfoResponses.isEmpty()) {
-            log.warn("Không tìm thấy thông tin phân công giảng viên cho sinh viên với ID: {}", sub);
-            throw new NotFoundException("Không tìm thấy thông tin phân công giảng viên cho sinh viên với ID: " + sub);
-        }
-        log.info("Thông tin phân công giảng viên cho sinh viên {}: ", sub);
-        supervisorAssignmentInfoResponses.forEach(info -> log.info("Supervisor Assignment: {}", info.getSupervisorId()));
-        RegistrationPeriodTopic latestActivePeriod = registrationPeriodTopicRepository
-                .findFirstByFacultyIdAndActiveOrderByEndTimeDesc(facultyId, true);
-
-        if (latestActivePeriod == null) {
-            log.error("Không tìm thấy đợt đăng ký nào cho khoa với ID: {}", facultyId);
-            throw new NotFoundException("Không tìm thấy đợt đăng ký nào cho khoa với ID: " + facultyId);
-        }
-
-        Instant now = Instant.now();
-        if (now.isBefore(latestActivePeriod.getStartTime()) || now.isAfter(latestActivePeriod.getEndTime())) {
-            log.warn("Đợt đăng ký đã hết hiệu lực hoặc chưa bắt đầu.");
-            throw new NotFoundException("Hiện tại không có đợt đăng ký nào đang diễn ra.");
-        }
-        RegistrationPeriodTopicsGetUserByFacultyResponse response =
-                periodTopicMapper.toGetUserByFacultyResponse(latestActivePeriod);
-        Optional<SupervisorAssignmentInfoResponse> latestAssignment = supervisorAssignmentInfoResponses.stream()
-                .filter(a -> a.getStatus() == AssignmentStatus.APPROVED)
-                .findFirst();
-        latestAssignment.ifPresent(assignment -> {
-            log.info("Đợt đăng ký mới nhất cho sinh viên {}: {}", sub, assignment.getSupervisorId());
-
-            SupervisorAssignmentInfoResponse.InstructorInfo sup = assignment.getSupervisor();
-
-            RegistrationPeriodTopicsGetUserByFacultyResponse.Instructor mappedInstructor =
-                    RegistrationPeriodTopicsGetUserByFacultyResponse.Instructor.builder()
-                            .id(sup.getId())
-                            .fullName(sup.getFullName())
-                            .email(sup.getEmail())
-                            .organization(sup.getOrganization())
-                            .position(sup.getPosition())
-                            .degrees(sup.getDegrees() != null
-                                    ? sup.getDegrees().stream()
-                                    .map(degree -> AcademicDegree.valueOf(degree.toString()))
-                                    .toList()
-                                    : null)
-                            .isInternal(sup.getIsInternal())
-                            .facultyName(sup.getFacultyName())
-                            .build();
-
-            response.setInstructors(List.of(mappedInstructor));
-        });
-
-        return response;
-    }
+//    public RegistrationPeriodTopicsGetUserByFacultyResponse getRegistrationPeriodTopicsByFacultyId(String facultyId, String sub) {
+//        List<InstructorAssignmentInfoResponse> supervisorAssignmentInfoResponses = supervisorAssignmentService.findByStudentId(sub);
+//        if (supervisorAssignmentInfoResponses.isEmpty()) {
+//            log.warn("Không tìm thấy thông tin phân công giảng viên cho sinh viên với ID: {}", sub);
+//            throw new NotFoundException("Không tìm thấy thông tin phân công giảng viên cho sinh viên với ID: " + sub);
+//        }
+//        log.info("Thông tin phân công giảng viên cho sinh viên {}: ", sub);
+//        supervisorAssignmentInfoResponses.forEach(info -> log.info("Supervisor Assignment: {}", info.getSupervisorId()));
+//        RegistrationPeriodTopic latestActivePeriod = registrationPeriodTopicRepository
+//                .findFirstByFacultyIdAndActiveOrderByEndTimeDesc(facultyId, true);
+//
+//        if (latestActivePeriod == null) {
+//            log.error("Không tìm thấy đợt đăng ký nào cho khoa với ID: {}", facultyId);
+//            throw new NotFoundException("Không tìm thấy đợt đăng ký nào cho khoa với ID: " + facultyId);
+//        }
+//
+//        Instant now = Instant.now();
+//        if (now.isBefore(latestActivePeriod.getStartTime()) || now.isAfter(latestActivePeriod.getEndTime())) {
+//            log.warn("Đợt đăng ký đã hết hiệu lực hoặc chưa bắt đầu.");
+//            throw new NotFoundException("Hiện tại không có đợt đăng ký nào đang diễn ra.");
+//        }
+//        RegistrationPeriodTopicsGetUserByFacultyResponse response =
+//                periodTopicMapper.toGetUserByFacultyResponse(latestActivePeriod);
+//        Optional<InstructorAssignmentInfoResponse> latestAssignment = supervisorAssignmentInfoResponses.stream()
+//                .filter(a -> a.getStatus() == AssignmentStatus.APPROVED)
+//                .findFirst();
+//        latestAssignment.ifPresent(assignment -> {
+//            log.info("Đợt đăng ký mới nhất cho sinh viên {}: {}", sub, assignment.getSupervisorId());
+//
+//            InstructorAssignmentInfoResponse.InstructorInfo sup = assignment.getSupervisor();
+//
+//            RegistrationPeriodTopicsGetUserByFacultyResponse.Instructor mappedInstructor =
+//                    RegistrationPeriodTopicsGetUserByFacultyResponse.Instructor.builder()
+//                            .id(sup.getId())
+//                            .fullName(sup.getFullName())
+//                            .email(sup.getEmail())
+//                            .organization(sup.getOrganization())
+//                            .position(sup.getPosition())
+//                            .degrees(sup.getDegrees() != null
+//                                    ? sup.getDegrees().stream()
+//                                    .map(degree -> AcademicDegree.valueOf(degree.toString()))
+//                                    .toList()
+//                                    : null)
+//                            .isInternal(sup.getIsInternal())
+//                            .facultyName(sup.getFacultyName())
+//                            .build();
+//
+//            response.setInstructors(List.of(mappedInstructor));
+//        });
+//
+//        return response;
+//    }
 
 }

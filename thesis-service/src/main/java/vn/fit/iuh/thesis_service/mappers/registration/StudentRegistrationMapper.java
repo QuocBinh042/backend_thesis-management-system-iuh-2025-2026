@@ -2,7 +2,7 @@ package vn.fit.iuh.thesis_service.mappers.registration;
 
 import org.mapstruct.Mapper;
 import vn.fit.iuh.thesis_service.domain.registration.StudentRegistration;
-import vn.fit.iuh.thesis_service.dtos.request.registration.StudentRegistrationRequest;
+import vn.fit.iuh.thesis_service.dtos.request.end.StudentRegistrationCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationResponse;
 
 /**
@@ -16,7 +16,7 @@ import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationR
  */
 @Mapper(componentModel = "spring")
 public interface StudentRegistrationMapper {
-    StudentRegistration toEntity(StudentRegistrationRequest request);
+    StudentRegistration toEntity(StudentRegistrationCreateRequest request);
 
     StudentRegistrationResponse toResponse(StudentRegistration entity);
 }

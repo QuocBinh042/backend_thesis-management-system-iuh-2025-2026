@@ -32,6 +32,7 @@ public class InstructorRegistrationPeriodCreateResponse {
     private Instant startDate;
     private Instant endDate;
     private String description;
-    private boolean enabled;
+    private Boolean enabled = true;
     private List<String> instructorIds;
+    private Instant createdAt;
 }
