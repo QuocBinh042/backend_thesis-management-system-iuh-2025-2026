@@ -45,12 +45,12 @@ public interface InstructorRegistrationPeriodService {
 
     PaginationResponse<StudentInfoResponse> getStudentDetailsByPeriodId(String periodId, int page, int pageSize);
 
-    void appendStudentsToPeriod(InstructorAppendStudentsToPeriodRequest request);
+    void appendStudentsToPeriod(String periodId, InstructorAppendStudentsToPeriodRequest request);
 
-    void removeStudentsFromPeriod(InstructorRemoveStudentsFromPeriodRequest request);
+    void removeStudentsFromPeriod(String periodId, InstructorRemoveStudentsFromPeriodRequest request);
 
-    void appendInstructorsToPeriod(InstructorAppendInstructorsToPeriodRequest request);
+    void appendInstructorsToPeriod(String periodId, InstructorAppendInstructorsToPeriodRequest request);
 
-    void removeInstructorsFromPeriod(InstructorRemoveInstructorsToPeriodRequest request);
+    void removeInstructorsFromPeriod(String periodId, InstructorRemoveInstructorsToPeriodRequest request);
 
 }

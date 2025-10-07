@@ -147,9 +147,9 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
     }
 
     @Override
-    public void appendStudentsToPeriod(InstructorAppendStudentsToPeriodRequest request) {
-        InstructorRegistrationPeriod instructorPeriod = instructorRegistrationPeriodRepository.findById(request.getId())
-                .orElseThrow(() -> new NotFoundException("Không tìm thấy kỳ đợt đăng ký nào: " + request.getId()));
+    public void appendStudentsToPeriod(String periodId, InstructorAppendStudentsToPeriodRequest request) {
+        InstructorRegistrationPeriod instructorPeriod = instructorRegistrationPeriodRepository.findById(periodId)
+                .orElseThrow(() -> new NotFoundException("Không tìm thấy kỳ đợt đăng ký nào: " + periodId));
 
         List<String> studentIdsToAdd = request.getStudentIds();
         if (studentIdsToAdd != null && !studentIdsToAdd.isEmpty()) {
@@ -164,9 +164,9 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
     }
 
     @Override
-    public void removeStudentsFromPeriod(InstructorRemoveStudentsFromPeriodRequest request) {
-        InstructorRegistrationPeriod instructorPeriod = instructorRegistrationPeriodRepository.findById(request.getId())
-                .orElseThrow(() -> new NotFoundException("Không tìm thấy kỳ đợt đăng ký nào: " + request.getId()));
+    public void removeStudentsFromPeriod(String periodId, InstructorRemoveStudentsFromPeriodRequest request) {
+        InstructorRegistrationPeriod instructorPeriod = instructorRegistrationPeriodRepository.findById(periodId)
+                .orElseThrow(() -> new NotFoundException("Không tìm thấy kỳ đợt đăng ký nào: " + periodId));
 
         List<String> studentIdsToRemove = request.getStudentIds();
         if (studentIdsToRemove != null && !studentIdsToRemove.isEmpty() && instructorPeriod.getStudentIds() != null) {
@@ -222,11 +222,11 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
 
     
     @Override
-    public void appendInstructorsToPeriod(InstructorAppendInstructorsToPeriodRequest request) {
-        log.info("[APPEND-INSTRUCTORS] periodId={}, count={}", request.getId(), request.getInstructorIds().size());
+    public void appendInstructorsToPeriod(String periodId, InstructorAppendInstructorsToPeriodRequest request) {
+        log.info("[APPEND-INSTRUCTORS] periodId={}, count={}", periodId, request.getInstructorIds().size());
 
-        InstructorRegistrationPeriod instructorPeriod = instructorRegistrationPeriodRepository.findById(request.getId())
-                .orElseThrow(() -> new NotFoundException("Không tìm thấy kỳ đợt đăng ký nào: " + request.getId()));
+        InstructorRegistrationPeriod instructorPeriod = instructorRegistrationPeriodRepository.findById(periodId)
+                .orElseThrow(() -> new NotFoundException("Không tìm thấy kỳ đợt đăng ký nào: " + periodId));
 
         List<String> instructorIdsToAdd = request.getInstructorIds();
 
@@ -235,14 +235,14 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
         }
         instructorPeriod.getInstructorIds().addAll(instructorIdsToAdd);
         instructorRegistrationPeriodRepository.save(instructorPeriod);
-        log.info("[APPEND-INSTRUCTORS] Success: periodId={}, total={}", request.getId(), instructorPeriod.getInstructorIds().size());
+        log.info("[APPEND-INSTRUCTORS] Success: periodId={}, total={}", periodId, instructorPeriod.getInstructorIds().size());
     }
 
     @Override
-    public void removeInstructorsFromPeriod(InstructorRemoveInstructorsToPeriodRequest request) {
-        log.info("[REMOVE-INSTRUCTORS] periodId={}, count={}", request.getId(), request.getInstructorIds() == null ? 0 : request.getInstructorIds().size());
-        InstructorRegistrationPeriod instructorPeriod = instructorRegistrationPeriodRepository.findById(request.getId())
-                .orElseThrow(() -> new NotFoundException("Không tìm thấy kỳ đợt đăng ký nào: " + request.getId()));
+    public void removeInstructorsFromPeriod(String periodId, InstructorRemoveInstructorsToPeriodRequest request) {
+        log.info("[REMOVE-INSTRUCTORS] periodId={}, count={}", periodId, request.getInstructorIds() == null ? 0 : request.getInstructorIds().size());
+        InstructorRegistrationPeriod instructorPeriod = instructorRegistrationPeriodRepository.findById(periodId)
+                .orElseThrow(() -> new NotFoundException("Không tìm thấy kỳ đợt đăng ký nào: " + periodId));
 
         List<String> instructorIdsToRemove = request.getInstructorIds();
         if (instructorIdsToRemove != null && !instructorIdsToRemove.isEmpty()) {

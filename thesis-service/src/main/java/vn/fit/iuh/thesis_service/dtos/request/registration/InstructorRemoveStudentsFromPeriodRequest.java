@@ -12,7 +12,6 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class InstructorRemoveStudentsFromPeriodRequest {
-    private String id;
     private List<String> studentIds;
 }
 
