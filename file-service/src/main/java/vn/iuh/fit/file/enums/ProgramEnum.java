@@ -1,5 +1,4 @@
-package vn.iuh.fit.file.constants;
-
+package vn.iuh.fit.file.enums;
 
 /**
  * @author IUH Software Development Team
@@ -7,7 +6,8 @@ package vn.iuh.fit.file.constants;
  * @file ProgramEnum.java
  * @date 6/15/2025 12:31 AM
  * @project Thesis Management System
- * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
+ * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City
+ *            (IUH). All rights reserved.
  * @since 1.0
  */
 

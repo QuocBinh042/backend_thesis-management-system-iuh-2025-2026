@@ -10,18 +10,16 @@ import org.springframework.data.relational.core.query.Criteria;
 import org.springframework.data.relational.core.query.Query;
 import org.springframework.stereotype.Service;
 
-import jakarta.ws.rs.client.Entity;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import vn.iuh.fit.file.domain.DocumentType;
-import vn.iuh.fit.file.dtos.request.DocumentTypeCreateRequest;
-import vn.iuh.fit.file.dtos.response.DocumentTypeCreateResponse;
-import vn.iuh.fit.file.dtos.response.DocumentTypeDetailsResponse;
-import vn.iuh.fit.file.dtos.response.DocumentTypeResponse;
-import vn.iuh.fit.file.dtos.response.Filter;
-import vn.iuh.fit.file.dtos.response.PaginationResponse;
+import vn.iuh.fit.file.dtos.PaginationResponse;
+import vn.iuh.fit.file.dtos.DocumentType.request.DocumentTypeCreateRequest;
+import vn.iuh.fit.file.dtos.DocumentType.response.DocumentTypeCreateResponse;
+import vn.iuh.fit.file.dtos.DocumentType.response.DocumentTypeDetailsResponse;
+import vn.iuh.fit.file.dtos.DocumentType.response.DocumentTypeResponse;
 import vn.iuh.fit.file.enums.EntityStatus;
 import vn.iuh.fit.file.mappers.DocumentTypeMapper;
 import vn.iuh.fit.file.repositories.DocumentTypeRepository;
@@ -37,6 +35,7 @@ public class DocumentTypeServiceImpl implements DocumentTypeService {
         private final DocumentTypeMapper documentTypeMapper;
         private final ProgramGrpcClient programGrpcClient;
         private final R2dbcEntityTemplate r2dbcEntityTemplate;
+        private final DocumentTypeMapper mapper;
 
         @Override
         public Mono<DocumentTypeCreateResponse> createDocumentType(DocumentTypeCreateRequest request) {
