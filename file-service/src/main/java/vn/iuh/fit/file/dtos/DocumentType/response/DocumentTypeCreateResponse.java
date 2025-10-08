@@ -1,10 +1,7 @@
-package vn.iuh.fit.file.dtos.response;
+package vn.iuh.fit.file.dtos.DocumentType.response;
 
 import java.time.Instant;
 import java.util.UUID;
-
-import org.springframework.data.annotation.CreatedBy;
-import org.springframework.data.annotation.CreatedDate;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
