@@ -1,6 +1,8 @@
 package vn.fit.iuh.thesis_service.dtos.request.registration;
 
+import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.util.List;
@@ -17,7 +19,8 @@ import java.util.List;
 
 @Getter
 @Setter
+@AllArgsConstructor
+@NoArgsConstructor
 public class InstructorAppendInstructorsToPeriodRequest {
-    private String id;
     private List<String> instructorIds;
 }

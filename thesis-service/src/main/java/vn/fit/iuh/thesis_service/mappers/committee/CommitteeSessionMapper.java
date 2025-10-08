@@ -17,11 +17,17 @@ import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeSessionRespons
 @Mapper(componentModel = "spring")
 public interface CommitteeSessionMapper {
 
+    @Mapping(target = "roleAssignment", ignore = true)
+    @Mapping(target = "finalScore", ignore = true)
+    @Mapping(target = "finalResult", ignore = true)
     CommitteeSession toEntity(CommitteeSessionCreateRequest request);
 
     CommitteeSessionResponse toResponse(CommitteeSession entity);
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     @Mapping(target = "id", ignore = true)
+    @Mapping(target = "roleAssignment", ignore = true)
+    @Mapping(target = "finalScore", ignore = true)
+    @Mapping(target = "finalResult", ignore = true)
     void updateEntity(@MappingTarget CommitteeSession entity, CommitteeSessionCreateRequest request);
 }

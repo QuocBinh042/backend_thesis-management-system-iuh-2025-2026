@@ -22,13 +22,9 @@ import java.util.List;
 @NoArgsConstructor
 @Builder
 public class InstructorRegistrationPeriodUpdateRequest {
-    @NotBlank(message = "ID không được để trống")
-    private String id;
-    @NotBlank(message = "Tên đăng ký không được để trống")
     private String name;
-    private boolean enabled;
+    private Boolean enabled;
     private Instant startDate;
     private Instant endDate;
-    @NotBlank(message = "Mô tả không được để trống")
     private String description;
 }

@@ -2,7 +2,6 @@ package vn.fit.iuh.thesis_service.controllers.registration;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vn.fit.iuh.thesis_service.constants.AppConstants;
@@ -11,10 +10,14 @@ import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
 import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
 import vn.fit.iuh.thesis_service.dtos.request.registration.CommitteeRegistrationPeriodCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
-import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteePeriodStudentResponse;
+import vn.fit.iuh.thesis_service.dtos.response.user.StudentInfoResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistrationPeriodCreateResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistrationPeriodResponse;
+import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistrationPeriodSelectOptionsResponse;
+import vn.fit.iuh.thesis_service.dtos.response.user.StudentRegistrationDetailResponse;
 import vn.fit.iuh.thesis_service.services.registration.CommitteeRegistrationPeriodService;
+
+import java.util.List;
 
 /**
  * @author IUH Software Development Team
@@ -29,14 +32,11 @@ import vn.fit.iuh.thesis_service.services.registration.CommitteeRegistrationPeri
 @RestController
 @RequestMapping("/committee-registration-periods")
 @RequiredArgsConstructor
-@Slf4j
 public class CommitteeRegistrationPeriodController {
     private final CommitteeRegistrationPeriodService committeeRegistrationPeriodService;
 
     @PostMapping
     public CommitteeRegistrationPeriodCreateResponse create(@RequestBody @Valid CommitteeRegistrationPeriodCreateRequest request) {
-        log.info("[CREATE-COMMITTEE-PERIOD][CTRL] Incoming request, name={}, type={}, degreeLevel={}, majorId={}",
-                request.getName(), request.getType(), request.getDegreeLevel(), request.getMajorId());
         return committeeRegistrationPeriodService.create(request);
     }
 
@@ -44,19 +44,16 @@ public class CommitteeRegistrationPeriodController {
     public CommitteeRegistrationPeriodCreateResponse update(
             @PathVariable String id,
             @Valid @RequestBody CommitteeRegistrationPeriodCreateRequest request) {
-        log.info("[UPDATE-COMMITTEE-PERIOD][CTRL] id={}, name={}", id, request.getName());
         return committeeRegistrationPeriodService.update(id, request);
     }
 
     @DeleteMapping("/{id}")
     public void delete(@PathVariable String id) {
-        log.info("[DELETE-COMMITTEE-PERIOD][CTRL] id={}", id);
         committeeRegistrationPeriodService.delete(id);
     }
 
     @GetMapping("/{id}")
     public CommitteeRegistrationPeriodResponse findById(@PathVariable String id) {
-        log.info("[FIND-COMMITTEE-PERIOD-BY-ID][CTRL] id={}", id);
         return committeeRegistrationPeriodService.findById(id);
     }
 
@@ -64,14 +61,12 @@ public class CommitteeRegistrationPeriodController {
     public void addStudentToPeriod(
             @PathVariable String id,
             @RequestParam String studentId) {
-        log.info("[ADD-STUDENT-TO-PERIOD][CTRL] periodId={}, studentId={}", id, studentId);
         committeeRegistrationPeriodService.addStudentToPeriod(id, studentId);
     }
 
     @DeleteMapping("/{id}/students")
     public void removeStudentFromPeriod(@PathVariable String id,
                                         @RequestParam String studentId) {
-        log.info("[REMOVE-STUDENT-FROM-PERIOD][CTRL] periodId={}, studentId={}", id, studentId);
         committeeRegistrationPeriodService.removeStudentFromPeriod(id, studentId);
     }
 
@@ -86,20 +81,45 @@ public class CommitteeRegistrationPeriodController {
             @RequestParam CommitteeType type,
             @RequestParam(required = false) MasterTrack masterTrack) {
 
-        log.info("[SEARCH-COMMITTEE-PERIODS][CTRL] page={}, pageSize={}, sortBy={}, sortDir={}, majorId={}, degreeLevel={}, type={}, masterTrack={}",
-                page, pageSize, sortBy, sortDir, majorId, degreeLevel, type, masterTrack);
-
         return committeeRegistrationPeriodService.searchPeriods(
                 page, pageSize, sortBy, sortDir, majorId, degreeLevel, type, masterTrack);
     }
 
     @GetMapping("/{id}/students")
-    public ResponseEntity<PaginationResponse<CommitteePeriodStudentResponse>> getStudents(
+    public ResponseEntity<PaginationResponse<StudentInfoResponse>> getStudents(
             @PathVariable("id") String id,
             @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
             @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize,
             @RequestParam(required = false) String search
     ) {
         return ResponseEntity.ok(committeeRegistrationPeriodService.getStudents(id, page, pageSize, search));
+    }
+
+    @GetMapping("/select-options")
+    public List<CommitteeRegistrationPeriodSelectOptionsResponse> findSelectOptionsByMajorAndCohort(
+            @RequestParam String majorId,
+            @RequestParam String cohortId
+    ) {
+        return committeeRegistrationPeriodService.findSelectOptionsByMajorAndCohort(majorId, cohortId);
+    }
+
+    @GetMapping("/{id}/student-ids")
+    public ResponseEntity<List<String>> getStudentIds(@PathVariable("id") String id) {
+        return ResponseEntity.ok(committeeRegistrationPeriodService.getStudentIdsByPeriodId(id));
+    }
+
+    @GetMapping("/{id}/student-details")
+    public ResponseEntity<List<StudentInfoResponse>> getStudentDetails(@PathVariable("id") String id) {
+        return ResponseEntity.ok(committeeRegistrationPeriodService.getStudentDetailsByPeriodId(id));
+    }
+
+    @GetMapping("/{id}/student-registrations")
+    public ResponseEntity<PaginationResponse<StudentRegistrationDetailResponse>> getStudentRegistrationDetails(
+            @PathVariable("id") String id,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "12") int pageSize,
+            @RequestParam(required = false) String search) {
+        return ResponseEntity.ok(committeeRegistrationPeriodService
+                .getStudentRegistrationDetailsByPeriodId(id, page, pageSize, search));
     }
 }

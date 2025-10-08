@@ -112,6 +112,7 @@ public class StudentGrpcServer extends StudentServiceGrpc.StudentServiceImplBase
                             .setEmail(u.getEmail())
                             .setOrganization(u.getOrganization() != null ? u.getOrganization() : "")
                             .setPosition(u.getPosition() != null ? u.getPosition() : "")
+                            .setPhoneNumber(u.getPhoneNumber() != null ? u.getPhoneNumber() : "")
                             .setFacultyName(u.getFacultyName() != null ? u.getFacultyName() : "")
                             .setFacultyCode(u.getFacultyCode() != null ? u.getFacultyCode() : "")
                             .setIsInternal(Boolean.TRUE.equals(u.getIsInternal()));

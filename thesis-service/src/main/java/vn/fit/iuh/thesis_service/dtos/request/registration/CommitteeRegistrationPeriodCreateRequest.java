@@ -32,6 +32,8 @@ public class CommitteeRegistrationPeriodCreateRequest {
 
     private String majorId;
 
+    private String cohortId;
+
     private Instant startDate;
 
     private Instant endDate;

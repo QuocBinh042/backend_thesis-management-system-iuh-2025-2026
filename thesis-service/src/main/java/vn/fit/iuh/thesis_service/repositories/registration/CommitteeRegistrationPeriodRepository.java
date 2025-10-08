@@ -22,13 +22,39 @@ import java.util.List;
  * @since 1.0
  */
 public interface CommitteeRegistrationPeriodRepository extends MongoRepository<CommitteeRegistrationPeriod, String> {
-    @Query("{ 'type': ?0, 'degree_level': ?1, 'major_id': ?2, 'start_date': { $lt: ?4 }, 'end_date': { $gt: ?3 } }")
+    @Query("{ 'type': ?0, 'degree_level': ?1, 'major_id': ?2, 'cohort_id': ?3, 'start_date': { $lt: ?5 }, 'end_date': { $gt: ?4 } }")
     List<CommitteeRegistrationPeriod> findByTimeOverlap(
             CommitteeType type,
             DegreeLevel degreeLevel,
             String majorId,
+            String cohortId,
             Instant startDate,
             Instant endDate
+    );
+
+    List<CommitteeRegistrationPeriod> findByMajorIdAndCohortId(String majorId, String cohortId);
+
+    boolean existsByMajorIdAndCohortIdAndEndDateAfter(String majorId, String cohortId, Instant startDate);
+
+    boolean existsByMajorIdAndCohortIdAndEndDateAfterAndIdNot(String majorId, String cohortId, Instant startDate, String id);
+
+    boolean existsByTypeAndDegreeLevelAndMajorIdAndCohortIdAndStartDateLessThanAndEndDateGreaterThan(
+            CommitteeType type,
+            DegreeLevel degreeLevel,
+            String majorId,
+            String cohortId,
+            Instant endDate,
+            Instant startDate
+    );
+
+    boolean existsByTypeAndDegreeLevelAndMajorIdAndCohortIdAndStartDateLessThanAndEndDateGreaterThanAndIdNot(
+            CommitteeType type,
+            DegreeLevel degreeLevel,
+            String majorId,
+            String cohortId,
+            Instant endDate,
+            Instant startDate,
+            String id
     );
     Page<CommitteeRegistrationPeriod> findAllByMajorId(String majorId, Pageable pageable);
 

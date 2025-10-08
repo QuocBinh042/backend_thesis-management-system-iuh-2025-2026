@@ -78,25 +78,25 @@ public class RegistrationPeriodTopicController {
         return ResponseEntity.ok(registrationPeriodTopicService.getAllRegistrationPeriodTopics(page, pageSize, sortBy, sortDir, facultyId));
     }
 
-    //    Get user by faculty ID
-    @GetMapping("/get-by-faculty")
-    public ResponseEntity<RegistrationPeriodTopicsGetUserByFacultyResponse> getRegistrationPeriodTopicsByFacultyId(
-            @AuthenticationPrincipal Jwt principal
-    ) {
-        String sub = principal.getSubject();
-        String facultyId = null;
-        if (sub != null && !sub.isBlank()) {
-            FetcherUserByIdRequest getUserByIdRequest = FetcherUserByIdRequest.newBuilder()
-                    .setId(sub)
-                    .build();
-            FetcherUserByIdResponse userResponse = studentServiceBlockingStub.fetcherUserById(getUserByIdRequest);
-            facultyId = userResponse.getFacultyId();
-        }
-        log.info("Fetching registration period topics for faculty ID: {}", facultyId);
-        RegistrationPeriodTopicsGetUserByFacultyResponse response = registrationPeriodTopicService.getRegistrationPeriodTopicsByFacultyId(facultyId, sub);
-        if (response == null) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-        }
-        return ResponseEntity.ok(response);
-    }
+//    //    Get user by faculty ID
+//    @GetMapping("/get-by-faculty")
+//    public ResponseEntity<RegistrationPeriodTopicsGetUserByFacultyResponse> getRegistrationPeriodTopicsByFacultyId(
+//            @AuthenticationPrincipal Jwt principal
+//    ) {
+//        String sub = principal.getSubject();
+//        String facultyId = null;
+//        if (sub != null && !sub.isBlank()) {
+//            FetcherUserByIdRequest getUserByIdRequest = FetcherUserByIdRequest.newBuilder()
+//                    .setId(sub)
+//                    .build();
+//            FetcherUserByIdResponse userResponse = studentServiceBlockingStub.fetcherUserById(getUserByIdRequest);
+//            facultyId = userResponse.getFacultyId();
+//        }
+//        log.info("Fetching registration period topics for faculty ID: {}", facultyId);
+//        RegistrationPeriodTopicsGetUserByFacultyResponse response = registrationPeriodTopicService.getRegistrationPeriodTopicsByFacultyId(facultyId, sub);
+//        if (response == null) {
+//            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+//        }
+//        return ResponseEntity.ok(response);
+//    }
 }

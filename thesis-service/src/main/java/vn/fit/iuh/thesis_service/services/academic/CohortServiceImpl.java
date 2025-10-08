@@ -36,7 +36,6 @@ import vn.fit.iuh.thesis_service.exceptions.DuplicateResourceException;
 import vn.fit.iuh.thesis_service.exceptions.NotFoundException;
 import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;
 import vn.fit.iuh.thesis_service.mappers.academic.CohortMapper;
-import vn.fit.iuh.thesis_service.repositories.academic.ClassGroupRepository;
 import vn.fit.iuh.thesis_service.repositories.academic.CohortRepository;
 import vn.fit.iuh.thesis_service.repositories.academic.ProgramRepository;
 import vn.fit.iuh.thesis_service.repositories.academic.ProgramVersionRepository;
@@ -123,7 +122,6 @@ public class CohortServiceImpl implements CohortService {
                         return new ResourceNotFoundException("Cohort", "id", cohortId);
                     });
 
-            // Find the stage timing in program version info
             StageTiming timing = null;
             for (ProgramVersionInfo programVersionInfo : cohort.getProgramVersionInfo()) {
                 timing = programVersionInfo.getStageTimings().get(stageKey);

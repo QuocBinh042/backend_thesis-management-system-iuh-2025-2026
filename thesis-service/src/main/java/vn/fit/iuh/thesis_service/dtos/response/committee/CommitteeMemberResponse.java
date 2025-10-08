@@ -4,11 +4,9 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import vn.fit.iuh.thesis_service.constants.enums.CommitteeRole;
 import vn.fit.iuh.thesis_service.constants.enums.MemberStatus;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
 /**
  * @author IUH Software Development Team
@@ -24,13 +22,8 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class CommitteeMemberResponse {
-
     private String memberId;
-    private List<CommitteeRole> availableRoles;
     private MemberStatus status;
     private LocalDateTime invitedAt;
-    private LocalDateTime confirmedAt;
-    private String replacementReason;
-    private String replacedBy;
     private String notes;
 }

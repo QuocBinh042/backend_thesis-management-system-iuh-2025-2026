@@ -3,11 +3,9 @@ package vn.fit.iuh.thesis_service.dtos.request.committee;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import vn.fit.iuh.thesis_service.constants.enums.CommitteeRole;
 import vn.fit.iuh.thesis_service.constants.enums.MemberStatus;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
 /**
  * @author IUH Software Development Team
@@ -23,11 +21,10 @@ import java.util.List;
 @AllArgsConstructor
 public class CommitteeMemberRequest {
     private String memberId;
-    private List<CommitteeRole> availableRoles;
-    private MemberStatus status;
+
     private LocalDateTime invitedAt;
-    private LocalDateTime confirmedAt;
-    private String replacementReason;
-    private String replacedBy;
+
+    private MemberStatus status;
+
     private String notes;
 }

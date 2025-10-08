@@ -38,8 +38,8 @@ public class CommitteeSessionServiceImpl implements CommitteeSessionService {
     @Override
     @Transactional
     public CommitteeSessionResponse create(CommitteeSessionCreateRequest request) {
-        log.info("[CREATE-SESSION] Creating committee session, committeeId={}, sessionNumber={}",
-                request.getCommitteeId(), request.getSessionNumber());
+        log.info("[CREATE-SESSION] Creating committee session, committeeId={}, studentId={}",
+                request.getCommitteeId(), request.getStudentId());
 
         CommitteeSession session = committeeSessionMapper.toEntity(request);
         CommitteeSession saved = committeeSessionRepository.save(session);
@@ -58,26 +58,11 @@ public class CommitteeSessionServiceImpl implements CommitteeSessionService {
         CommitteeSession existingSession = committeeSessionRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("CommitteeSession", "id", id));
 
-        if (request.getSessionNumber() != null) {
-            existingSession.setSessionNumber(request.getSessionNumber());
+        if (request.getStudentId() != null) {
+            existingSession.setStudentId(request.getStudentId());
         }
         if (request.getScheduleInfo() != null) {
             existingSession.setScheduleInfo(request.getScheduleInfo());
-        }
-        if (request.getDurationMinutes() != null) {
-            existingSession.setDurationMinutes(request.getDurationMinutes());
-        }
-        if (request.getAttendees() != null) {
-            existingSession.setAttendees(request.getAttendees());
-        }
-        if (request.getStudentResults() != null) {
-            existingSession.setStudentResults(request.getStudentResults());
-        }
-        if (request.getScoringData() != null) {
-            existingSession.setScoringData(request.getScoringData());
-        }
-        if (request.getMinutesContent() != null) {
-            existingSession.setMinutesContent(request.getMinutesContent());
         }
         existingSession.setStatus(request.getStatus());
 
@@ -129,7 +114,7 @@ public class CommitteeSessionServiceImpl implements CommitteeSessionService {
     public List<CommitteeSessionResponse> findByCommitteeId(String committeeId) {
         log.info("[FIND-BY-COMMITTEE] Finding sessions by committee, committeeId={}", committeeId);
 
-        List<CommitteeSession> sessions = committeeSessionRepository.findByCommitteeIdOrderBySessionNumberAsc(committeeId);
+        List<CommitteeSession> sessions = committeeSessionRepository.findByCommitteeId(committeeId);
 
         return sessions.stream()
                 .map(committeeSessionMapper::toResponse)

@@ -5,11 +5,8 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
 import vn.fit.iuh.thesis_service.constants.enums.AssignmentStatus;
-import vn.fit.iuh.thesis_service.constants.enums.RegistrationStatus;
-import vn.fit.iuh.thesis_service.domain.Auditable;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -27,7 +24,7 @@ import java.util.List;
 @Getter
 @Setter
 @Builder
-public class StudentRegistration extends Auditable {
+public class StudentRegistration{
     @Id
     private String id;
 
@@ -40,8 +37,8 @@ public class StudentRegistration extends Auditable {
     @Field(name = "topic_id")
     private String topicId;
 
-    @Field(name = "supervisor_assignment_ids")
-    private List<String> supervisorAssignmentIds  = new ArrayList<>();
+    @Field(name = "instructor_assignment_ids")
+    private List<String> instructorAssignmentIds;
 
     @Field(name = "assigned_date")
     private LocalDate assignedDate;
@@ -50,6 +47,6 @@ public class StudentRegistration extends Auditable {
     private LocalDate endedDate;
 
     @Field(name = "status")
-    private RegistrationStatus registrationStatus;
+    private AssignmentStatus status;
 
 }

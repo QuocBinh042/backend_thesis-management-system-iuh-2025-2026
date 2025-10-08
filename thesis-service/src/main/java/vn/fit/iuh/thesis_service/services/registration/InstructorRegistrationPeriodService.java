@@ -5,8 +5,14 @@ import vn.fit.iuh.thesis_service.dtos.request.registration.InstructorAppendInstr
 import vn.fit.iuh.thesis_service.dtos.request.registration.InstructorRegistrationPeriodCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.request.registration.InstructorRegistrationPeriodUpdateRequest;
 import vn.fit.iuh.thesis_service.dtos.request.registration.InstructorRemoveInstructorsToPeriodRequest;
+import vn.fit.iuh.thesis_service.dtos.request.registration.InstructorAppendStudentsToPeriodRequest;
+import vn.fit.iuh.thesis_service.dtos.request.registration.InstructorRemoveStudentsFromPeriodRequest;
 import vn.fit.iuh.thesis_service.dtos.response.registration.*;
 import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.registration.InstructorAssignmentPeriodResponse;
+import vn.fit.iuh.thesis_service.dtos.response.user.StudentInfoResponse;
+
+import java.util.List;
 
 /**
  * @author IUH Software Development Team
@@ -19,22 +25,31 @@ import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
  */
 
 public interface InstructorRegistrationPeriodService {
-    InstructorRegistrationPeriodCreateResponse createInstructorRegistrationPeriodForMaster(
+    InstructorRegistrationPeriodCreateResponse create(
             InstructorRegistrationPeriodCreateRequest request);
+
+    InstructorRegistrationPeriodUpdateResponse update(String id, InstructorRegistrationPeriodUpdateRequest request);
 
     PaginationResponse<InstructorRegistrationPeriodResponse> findByMajorAndCohort(
             int page, int pageSize, String sortBy, String sortDir, String majorId, String cohortId);
 
-    InstructorRegistrationPeriodFindByIdResponse findById(String id, int page, int size);
+    List<InstructorRegistrationPeriodSelectOptionsResponse> findSelectOptionsByMajorAndCohort(
+            String majorId, String cohortId);
 
-    InstructorRegistrationPeriodCreateResponse appendInstructorsToPeriod(
-            InstructorAppendInstructorsToPeriodRequest request);
+    InstructorAssignmentPeriodResponse findById(String id, int page, int size);
 
-    InstructorAppendInstructorsToPeriodRequest removeInstructorsFromPeriod(InstructorRemoveInstructorsToPeriodRequest request);
+    InstructorAssignmentPeriodResponse getLatestActivePeriodByMajorAndCohort(String majorId, String cohortId);
 
-    SupervisorAssignmentPeriodResponse getLatestActivePeriodByFaculty();
+    List<String> getStudentsByPeriodId(String periodId);
 
-    InstructorRegistrationPeriodUpdateResponse updatePeriod(InstructorRegistrationPeriodUpdateRequest request);
+    PaginationResponse<StudentInfoResponse> getStudentDetailsByPeriodId(String periodId, int page, int pageSize);
 
-    PaginationResponse<SupervisorSummaryResponse> getSupervisorsWithStudentCountsByPeriod(String periodId, int page, int pageSize);
-} 
+    void appendStudentsToPeriod(String periodId, InstructorAppendStudentsToPeriodRequest request);
+
+    void removeStudentsFromPeriod(String periodId, InstructorRemoveStudentsFromPeriodRequest request);
+
+    void appendInstructorsToPeriod(String periodId, InstructorAppendInstructorsToPeriodRequest request);
+
+    void removeInstructorsFromPeriod(String periodId, InstructorRemoveInstructorsToPeriodRequest request);
+
+}
