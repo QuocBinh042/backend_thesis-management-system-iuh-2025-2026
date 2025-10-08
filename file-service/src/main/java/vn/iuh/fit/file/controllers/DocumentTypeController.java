@@ -6,11 +6,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 import lombok.RequiredArgsConstructor;
 import reactor.core.publisher.Mono;
-import vn.iuh.fit.file.dtos.request.DocumentTypeCreateRequest;
-import vn.iuh.fit.file.dtos.response.DocumentTypeCreateResponse;
-import vn.iuh.fit.file.dtos.response.DocumentTypeDetailsResponse;
-import vn.iuh.fit.file.dtos.response.DocumentTypeResponse;
-import vn.iuh.fit.file.dtos.response.PaginationResponse;
+import vn.iuh.fit.file.dtos.PaginationResponse;
+import vn.iuh.fit.file.dtos.DocumentType.request.DocumentTypeCreateRequest;
+import vn.iuh.fit.file.dtos.DocumentType.response.DocumentTypeCreateResponse;
+import vn.iuh.fit.file.dtos.DocumentType.response.DocumentTypeDetailsResponse;
+import vn.iuh.fit.file.dtos.DocumentType.response.DocumentTypeResponse;
 import vn.iuh.fit.file.services.DocumentTypeService;
 
 import java.util.UUID;

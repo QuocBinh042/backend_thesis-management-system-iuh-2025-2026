@@ -8,7 +8,8 @@ import net.devh.boot.grpc.client.inject.GrpcClient;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.stereotype.Component;
-import vn.iuh.fit.file.constants.ProgramEnum;
+
+import vn.iuh.fit.file.enums.ProgramEnum;
 import vn.iuh.grpc.*;
 
 import java.io.IOException;
@@ -23,7 +24,8 @@ import java.time.format.DateTimeParseException;
  * @file SafeParse.java
  * @date 6/13/2025 4:14 PM
  * @project Thesis Management System
- * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
+ * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City
+ *            (IUH). All rights reserved.
  * @since 1.0
  */
 
@@ -49,10 +51,13 @@ public class SafeParse {
     }
 
     public static Boolean toBoolean(String s) {
-        if (s == null || s.isBlank()) return null;
+        if (s == null || s.isBlank())
+            return null;
         s = s.trim();
-        if (s.equals("Nam")) return true;
-        if (s.equals("Nữ")) return false;
+        if (s.equals("Nam"))
+            return true;
+        if (s.equals("Nữ"))
+            return false;
         return null;
     }
 
@@ -65,20 +70,23 @@ public class SafeParse {
     }
 
     public static ProgramEnum toProgramEnum(String s) {
-        if (s == null || s.isBlank()) return null;
+        if (s == null || s.isBlank())
+            return null;
         s = s.trim().toLowerCase().trim();
-        if (s.contains("thạc")) return ProgramEnum.MASTER;
-        if (s.contains("tiến")) return ProgramEnum.DOCTORAL;
+        if (s.contains("thạc"))
+            return ProgramEnum.MASTER;
+        if (s.contains("tiến"))
+            return ProgramEnum.DOCTORAL;
         return null;
     }
 
     private static String toFaculty(String s) {
-        if (s == null || s.isBlank()) return null;
+        if (s == null || s.isBlank())
+            return null;
         s = s.trim().toLowerCase();
 
         return null;
     }
-
 
     public void validateExcelContainsOnlyText(InputStream inputStream) {
         try (Workbook workbook = new XSSFWorkbook(inputStream)) {
@@ -86,17 +94,18 @@ public class SafeParse {
             DataFormatter formatter = new DataFormatter();
 
             for (Row row : sheet) {
-                if (row.getRowNum() == 0) continue;
+                if (row.getRowNum() == 0)
+                    continue;
 
                 for (Cell cell : row) {
                     String formattedValue = formatter.formatCellValue(cell);
-                    if (formattedValue == null || formattedValue.isBlank()) continue;
+                    if (formattedValue == null || formattedValue.isBlank())
+                        continue;
 
                     if (cell.getCellType() != CellType.STRING) {
                         throw new IllegalArgumentException(
                                 "File Excel chứa ô không phải dạng văn bản tại dòng " + (row.getRowNum() + 1)
-                                        + ", cột " + (cell.getColumnIndex() + 1)
-                        );
+                                        + ", cột " + (cell.getColumnIndex() + 1));
                     }
                 }
             }
@@ -112,7 +121,8 @@ public class SafeParse {
             DataFormatter formatter = new DataFormatter();
 
             for (Row row : sheet) {
-                if (row.getRowNum() == 0) continue;
+                if (row.getRowNum() == 0)
+                    continue;
 
                 String maHocVien = formatter.formatCellValue(row.getCell(0));
                 String hoTen = formatter.formatCellValue(row.getCell(1));
@@ -124,7 +134,6 @@ public class SafeParse {
                 String programStr = formatter.formatCellValue(row.getCell(6));
                 String facultyStr = formatter.formatCellValue(row.getCell(7));
                 String classGroup = formatter.formatCellValue(row.getCell(8));
-
 
                 ProgramEnum program = toProgramEnum(programStr);
                 String normalizedDate = normalizeDate(ngaySinhStr);
