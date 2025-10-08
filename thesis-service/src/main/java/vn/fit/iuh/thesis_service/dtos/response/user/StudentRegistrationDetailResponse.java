@@ -34,8 +34,8 @@ public class StudentRegistrationDetailResponse {
     
     private String registrationPeriodId;
     private String topicId;
-    private String topicNameVi;
-    private String topicNameEn;
+    private String topicTitle;
+    private String topicTitleEn;
     private List<InstructorAssignmentInfo> instructors;
     private LocalDate assignedDate;
     private LocalDate endedDate;

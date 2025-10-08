@@ -21,7 +21,7 @@ import vn.fit.iuh.thesis_service.constants.enums.GuidanceMode;
 @AllArgsConstructor
 public class InstructorAssignmentCreateRequest {
     private String studentId;
-    private String supervisorId;
+    private String instructorId;
     private GuidanceMode mode;
     private AssignmentStatus status;
 }
