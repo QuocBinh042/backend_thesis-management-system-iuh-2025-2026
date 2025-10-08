@@ -1,6 +1,7 @@
 package vn.fit.iuh.thesis_service.dtos.response.academic;
 
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import vn.fit.iuh.thesis_service.domain.registration.TopicHistory;
@@ -20,8 +21,8 @@ import java.util.List;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@Builder
 public class TopicResponse {
-    private String id;
     private String title;
     private String titleEn;
 }

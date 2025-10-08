@@ -1,7 +1,6 @@
 package vn.fit.iuh.thesis_service.mappers.evaluation;
 
 import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
 import vn.fit.iuh.thesis_service.domain.evaluation.EvaluationCriteria;
 import vn.fit.iuh.thesis_service.dtos.request.evaluation.EvaluationCriteriaRequest;
 import vn.fit.iuh.thesis_service.dtos.response.evaluation.EvaluationCriteriaResponse;

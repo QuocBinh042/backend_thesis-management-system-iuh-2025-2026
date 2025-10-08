@@ -1,12 +1,13 @@
 package vn.fit.iuh.thesis_service.domain.committee;
 
 import lombok.*;
+import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
 import vn.fit.iuh.thesis_service.constants.enums.*;
-import vn.fit.iuh.thesis_service.domain.Auditable;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -25,34 +26,21 @@ import java.util.List;
 @Getter
 @Setter
 @Builder
-public class Committee extends Auditable {
+public class Committee {
     @Id
     private String id;
 
     @Field (name = "period_id")
-    private String period;
-
-    @Field (name = "degree_level")
-    private DegreeLevel degreeLevel;
-
-    @Field (name = "master_track")
-    private MasterTrack masterTrack;
-
-    private CommitteeType type;
+    private String periodId;
 
     private String name;
-
-    private String code;
-
-    @Field(name = "faculty_id")
-    private String facultyId;
 
     @Field(name = "student_ids")
     @Builder.Default
     private List<String> studentIds = new ArrayList<>();
 
     @Builder.Default
-    private List<CommitteeMember> members = new ArrayList<>();
+    private List<String> members = new ArrayList<>();
 
     @Field(name = "establishment_decision")
     private DecisionInfo establishmentDecision;
@@ -66,4 +54,8 @@ public class Committee extends Auditable {
 
     @Builder.Default
     private List<DocumentAttachment> attachments = new ArrayList<>();
+
+    @CreatedDate
+    @Field("created_at")
+    private Instant createdAt;
 }

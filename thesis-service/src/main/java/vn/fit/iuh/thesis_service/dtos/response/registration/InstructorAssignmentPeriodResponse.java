@@ -4,11 +4,11 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import vn.fit.iuh.thesis_service.constants.enums.AcademicDegree;
 import vn.fit.iuh.thesis_service.domain.Auditable;
+import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.user.InstructorInfoResponse;
 
 import java.time.Instant;
-import java.util.List;
 
 /**
  * @author IUH Software Development Team
@@ -23,28 +23,14 @@ import java.util.List;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-public class SupervisorAssignmentPeriodResponse extends Auditable {
+public class InstructorAssignmentPeriodResponse{
     private String id;
     private String name;
     private Instant startDate;
     private Instant endDate;
     private String description;
-    private List<SupervisorInfo> supervisorInfos;
-    private boolean enabled;
+    private PaginationResponse<InstructorInfoResponse> instructors;
+    private Boolean enabled;
+    private Instant createdAt;
 
-    @Getter
-    @Setter
-    @AllArgsConstructor
-    @NoArgsConstructor
-    public static class SupervisorInfo {
-        private String id;
-        private String personCode;
-        private String fullName;
-        private String email;
-        private String organization;
-        private String position;
-        private List<AcademicDegree> degrees;
-        private Boolean isInternal;
-        private String facultyName;
-    }
 } 

@@ -1,12 +1,16 @@
 package vn.fit.iuh.thesis_service.services.committee;
 
-import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeFilterRequest;
-import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeRequest;
+import vn.fit.iuh.thesis_service.dtos.request.committee.AddMembersToCommitteeRequest;
+import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeCreateRequest;
+import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeMemberRequest;
 import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeStatisticsRequest;
-import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
-import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeFilterResponse;
+import vn.fit.iuh.thesis_service.dtos.request.committee.UpdateMemberStatusRequest;
+import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeDetailResponse;
+import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeMemberResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeStatisticsResponse;
+
+import java.util.List;
 
 /**
  * @author IUH Software Development Team
@@ -19,20 +23,31 @@ import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeStatisticsResp
  */
 public interface CommitteeService {
 
-    CommitteeResponse create(CommitteeRequest request);
+    CommitteeResponse create(CommitteeCreateRequest request);
 
-    CommitteeResponse update(String id, CommitteeRequest request);
+    CommitteeResponse update(String id, CommitteeCreateRequest request);
 
     void delete(String id);
 
     CommitteeResponse findById(String id);
 
-    PaginationResponse<CommitteeResponse> findAll(int page, int pageSize);
-
-    PaginationResponse<CommitteeFilterResponse> findCommitteesWithFilters(
-            CommitteeFilterRequest filterRequest,
-            int page,
-            int pageSize
-    );
     CommitteeStatisticsResponse getStatistics(CommitteeStatisticsRequest request);
+
+    List<CommitteeDetailResponse> findByPeriodId(String periodId);
+
+    void addStudents(String committeeId, List<String> studentIds);
+
+    CommitteeResponse addMembersToCommittee(String committeeId, AddMembersToCommitteeRequest request);
+
+    CommitteeResponse addMemberToCommittee(String committeeId, CommitteeMemberRequest memberRequest);
+
+    CommitteeResponse removeMemberFromCommittee(String committeeId, String memberId);
+
+    CommitteeResponse updateMemberStatus(String committeeId, UpdateMemberStatusRequest request);
+
+    CommitteeResponse replaceMember(String committeeId, String oldMemberId, CommitteeMemberRequest newMemberRequest, String reason);
+
+    List<CommitteeMemberResponse> getCommitteeMembers(String committeeId);
+
+    CommitteeMemberResponse getCommitteeMember(String committeeId, String memberId);
 }

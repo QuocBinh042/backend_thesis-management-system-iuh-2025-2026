@@ -5,9 +5,13 @@ import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
 import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
 import vn.fit.iuh.thesis_service.dtos.request.registration.CommitteeRegistrationPeriodCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
-import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteePeriodStudentResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistrationPeriodCreateResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistrationPeriodResponse;
+import vn.fit.iuh.thesis_service.dtos.response.user.StudentInfoResponse;
+import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistrationPeriodSelectOptionsResponse;
+import vn.fit.iuh.thesis_service.dtos.response.user.StudentRegistrationDetailResponse;
+
+import java.util.List;
 
 /**
  * @author IUH Software Development Team
@@ -35,6 +39,18 @@ public interface CommitteeRegistrationPeriodService {
             int page, int pageSize, String sortBy, String sortDir,
             String majorId, DegreeLevel degreeLevel, CommitteeType type, MasterTrack masterTrack);
 
-    PaginationResponse<CommitteePeriodStudentResponse> getStudents(String periodId, int page, int pageSize, String search);
+    PaginationResponse<StudentInfoResponse> getStudents(String periodId, int page, int pageSize, String search);
+
+    List<CommitteeRegistrationPeriodSelectOptionsResponse> findSelectOptionsByMajorAndCohort(String majorId, String cohortId);
+
+    List<String> getStudentIdsByPeriodId(String periodId);
+
+    List<StudentInfoResponse> getStudentDetailsByPeriodId(String periodId);
+
+    PaginationResponse<StudentRegistrationDetailResponse> getStudentRegistrationDetailsByPeriodId(
+            String periodId,
+            int page,
+            int pageSize,
+            String search);
 
 }

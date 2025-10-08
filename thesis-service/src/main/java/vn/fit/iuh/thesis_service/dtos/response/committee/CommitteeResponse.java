@@ -5,13 +5,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import vn.fit.iuh.thesis_service.constants.enums.CommitteeStatus;
-import vn.fit.iuh.thesis_service.constants.enums.CommitteeType;
-import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
-import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
-import vn.fit.iuh.thesis_service.domain.committee.CommitteeMember;
-import vn.fit.iuh.thesis_service.domain.committee.DecisionInfo;
-
-import java.util.List;
 /**
  * @author IUH Software Development Team
  * @version 1.0
@@ -27,18 +20,8 @@ import java.util.List;
 @NoArgsConstructor
 public class CommitteeResponse {
     private String id;
-    private String period;
-    private DegreeLevel degreeLevel;
-    private MasterTrack masterTrack;
-    private CommitteeType type;
-    private String code;
+    private String periodId;
     private String name;
-
-    private String facultyId;
-    private List<String> studentIds;
-    private List<CommitteeMember> members;
-    private DecisionInfo establishmentDecision;
-    private DecisionInfo resultDecision;
     private CommitteeStatus status;
     private String note;
 }

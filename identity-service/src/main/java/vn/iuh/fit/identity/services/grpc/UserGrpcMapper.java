@@ -1,6 +1,7 @@
 package vn.iuh.fit.identity.services.grpc;
 
 import org.springframework.stereotype.Component;
+import vn.iuh.fit.identity.domain.response.ResUserByIdDTO;
 import vn.iuh.grpc.FetcherUserByIdResponse;
 
 /**
@@ -16,12 +17,13 @@ import vn.iuh.grpc.FetcherUserByIdResponse;
 @Component
 public class UserGrpcMapper {
 
-    public FetcherUserByIdResponse toGrpcUserByIdResponse(vn.iuh.fit.identity.domain.response.ResUserByIdDTO dto) {
+    public FetcherUserByIdResponse toGrpcUserByIdResponse(ResUserByIdDTO dto) {
         FetcherUserByIdResponse.Builder builder = FetcherUserByIdResponse.newBuilder()
                 .setId(dto.getId())
                 .setUsername(dto.getUsername())
                 .setFullName(defaultStr(dto.getFullName()))
                 .setEmail(defaultStr(dto.getEmail()))
+                .setPhoneNumber(defaultStr(dto.getPhoneNumber()))
                 .setEnabled(dto.isEnabled())
                 .setFacultyId(defaultStr(dto.getFacultyId()));
 

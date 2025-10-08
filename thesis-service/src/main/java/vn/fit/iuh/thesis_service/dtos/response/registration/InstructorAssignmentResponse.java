@@ -7,7 +7,6 @@ import vn.fit.iuh.thesis_service.constants.enums.AssignmentStatus;
 import vn.fit.iuh.thesis_service.constants.enums.GuidanceMode;
 import vn.fit.iuh.thesis_service.domain.registration.AssignmentHistory;
 
-import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -23,14 +22,11 @@ import java.util.List;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class SupervisorAssignmentResponse {
+public class InstructorAssignmentResponse {
     private String id;
-    private String registrationPeriod;
     private String studentId;
-    private String supervisorId;
+    private String instructorId;
     private GuidanceMode mode;
     private AssignmentStatus status;
-    private LocalDate assignedDate;
-    private LocalDate endedDate;
     private List<AssignmentHistory> histories;
 }

@@ -1,25 +1,28 @@
-package vn.fit.iuh.thesis_service.dtos.response.registration;
+package vn.fit.iuh.thesis_service.dtos.response.user;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
 import java.util.List;
 
 @Data
+@Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
-public class SupervisorSummaryResponse {
+public class InstructorInfoResponse {
     private String id;
     private String personCode;
     private String fullName;
     private String email;
+    private String phoneNumber;
     private String organization;
     private String position;
-    private List<String> degrees;
     private Boolean isInternal;
-    private String facultyName;
-    private double masterCount;
-    private double doctoralCount;
-} 
+    private List<String> degrees;
+    private Double masterStudentCount;
+    private Double doctoralStudentCount;
+}
+
+

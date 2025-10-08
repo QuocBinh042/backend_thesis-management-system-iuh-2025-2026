@@ -59,6 +59,7 @@ message GetUserByIdResponse {
   repeated string degrees = 8;
   bool isInternal = 9;
   string facultyCode = 10;
+  string phoneNumber = 11;
 }
 
 message FetcherUserByIdRequest{

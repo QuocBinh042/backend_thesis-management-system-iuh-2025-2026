@@ -3,7 +3,6 @@ package vn.fit.iuh.thesis_service.services.academic;
 import java.time.Instant;
 import java.util.List;
 
-import org.checkerframework.checker.units.qual.A;
 import org.springframework.stereotype.Service;
 
 import lombok.RequiredArgsConstructor;

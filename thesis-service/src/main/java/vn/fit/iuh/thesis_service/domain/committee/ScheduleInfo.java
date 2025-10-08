@@ -1,6 +1,7 @@
 package vn.fit.iuh.thesis_service.domain.committee;
 
 import lombok.*;
+import vn.fit.iuh.thesis_service.constants.enums.ScheduleStatus;
 
 import java.time.LocalDate;
 
@@ -19,16 +20,6 @@ import java.time.LocalDate;
 @Setter
 @Builder
 public class ScheduleInfo {
-
     private LocalDate scheduledDate;
-
-    private String location;
-
-    private String notes;
-
-    private String room;
-
-    private String building;
-
-    private String address;
+    private ScheduleStatus status;
 }

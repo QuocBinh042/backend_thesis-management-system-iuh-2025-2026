@@ -3,7 +3,6 @@ package vn.fit.iuh.thesis_service.dtos.request.academic;
 import java.time.Instant;
 import java.util.List;
 
-import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;

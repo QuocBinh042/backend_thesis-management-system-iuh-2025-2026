@@ -27,10 +27,20 @@ import java.util.Optional;
 public interface InstructorRegistrationPeriodRepository extends MongoRepository<InstructorRegistrationPeriod, String>, PagingAndSortingRepository<InstructorRegistrationPeriod, String> {
     Optional<InstructorRegistrationPeriod> findFirstByEnabledTrueAndEndDateAfterOrderByStartDateDescCreatedAtDesc(Instant now);
 
+    InstructorRegistrationPeriod findTopByEnabledTrueAndEndDateAfterOrderByStartDateDescCreatedAtDesc(Instant now);
+
     @Query("{ 'startDate': { $lt: ?1 }, 'endDate': { $gt: ?0 }}")
     List<InstructorRegistrationPeriod> findByTimeOverlap(Instant startDate, Instant endDate);
     
     // Filter by major and cohort
     @Query("{ 'majorId': ?0, 'cohortId': ?1 }")
     Page<InstructorRegistrationPeriod> findByMajorIdAndCohortId(String majorId, String cohortId, Pageable pageable);
+
+    @Query("{ 'majorId': ?0, 'cohortId': ?1 }")
+    List<InstructorRegistrationPeriod> findByMajorIdAndCohortId(String majorId, String cohortId);
+
+    Optional<InstructorRegistrationPeriod> findFirstByMajorIdAndCohortIdAndEnabledTrueAndEndDateAfterOrderByStartDateDescCreatedAtDesc(
+            String majorId,
+            String cohortId,
+            Instant now);
 } 

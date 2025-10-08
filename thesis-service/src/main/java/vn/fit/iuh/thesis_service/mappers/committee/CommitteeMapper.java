@@ -2,14 +2,10 @@ package vn.fit.iuh.thesis_service.mappers.committee;
 
 import org.mapstruct.*;
 import vn.fit.iuh.thesis_service.domain.committee.Committee;
-import vn.fit.iuh.thesis_service.domain.committee.CommitteeMember;
-import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeRequest;
+import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeCreateRequest;
+import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeDetailResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeFilterResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeResponse;
-
-import java.util.Collections;
-import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * @author IUH Software Development Team
@@ -23,19 +19,13 @@ import java.util.stream.Collectors;
 @Mapper(componentModel = "spring")
 public interface CommitteeMapper {
 
-    Committee toEntity(CommitteeRequest request);
+    Committee toEntity(CommitteeCreateRequest request);
 
     CommitteeResponse toResponse(Committee entity);
 
-    @Mapping(target = "memberIds", expression = "java(extractMemberIds(entity.getMembers()))")
+    @Mapping(target = "memberIds", source = "members")
     CommitteeFilterResponse toFilterResponse(Committee entity);
 
-    default List<String> extractMemberIds(List<CommitteeMember> members) {
-        if (members == null) {
-            return Collections.emptyList();
-        }
-        return members.stream()
-                .map(CommitteeMember::getMemberId)
-                .collect(Collectors.toList());
-    }
+    @Mapping(target = "students", source = "studentIds")
+    CommitteeDetailResponse toDetailResponse(Committee entity);
 }

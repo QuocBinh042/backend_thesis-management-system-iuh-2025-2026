@@ -1,6 +1,9 @@
 package vn.fit.iuh.thesis_service.mappers.registration;
 
+import org.mapstruct.BeanMapping;
 import org.mapstruct.Mapper;
+import org.mapstruct.MappingTarget;
+import org.mapstruct.NullValuePropertyMappingStrategy;
 import vn.fit.iuh.thesis_service.domain.registration.CommitteeRegistrationPeriod;
 import vn.fit.iuh.thesis_service.dtos.request.registration.CommitteeRegistrationPeriodCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistrationPeriodCreateResponse;
@@ -22,5 +25,8 @@ public interface CommitteeRegistrationPeriodMapper {
     CommitteeRegistrationPeriodCreateResponse toCreateResponse(CommitteeRegistrationPeriod entity);
 
     CommitteeRegistrationPeriodResponse toResponse(CommitteeRegistrationPeriod entity);
+
+    @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+    void updateEntity(@MappingTarget CommitteeRegistrationPeriod entity, CommitteeRegistrationPeriodCreateRequest request);
 
 }

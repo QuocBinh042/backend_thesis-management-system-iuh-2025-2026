@@ -3,13 +3,13 @@ package vn.fit.iuh.thesis_service.dtos.request.committee;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import vn.fit.iuh.thesis_service.constants.enums.CommitteeType;
+import vn.fit.iuh.thesis_service.constants.enums.CommitteeStatus;
 
 /**
  * @author IUH Software Development Team
  * @version 1.0
- * @file CommitteeFilterRequest.java
- * @date 8/13/2025 7:03 PM
+ * @file CommitteeRequest.java
+ * @date 8/1/2025 7:24 PM
  * @project Thesis Management System
  * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
  * @since 1.0
@@ -17,11 +17,12 @@ import vn.fit.iuh.thesis_service.constants.enums.CommitteeType;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class CommitteeFilterRequest {
-    private String period;
-    private String degreeLevel;
-    private String status;
-    private String facultyId;
-    private String type;
+public class CommitteeCreateRequest {
+    private String periodId;
 
+    private String name;
+
+    private String note;
+
+    private CommitteeStatus status;
 }
