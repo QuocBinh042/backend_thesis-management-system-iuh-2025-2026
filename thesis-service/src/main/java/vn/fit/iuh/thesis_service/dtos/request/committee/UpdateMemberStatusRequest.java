@@ -1,6 +1,5 @@
 package vn.fit.iuh.thesis_service.dtos.request.committee;
 
-import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;

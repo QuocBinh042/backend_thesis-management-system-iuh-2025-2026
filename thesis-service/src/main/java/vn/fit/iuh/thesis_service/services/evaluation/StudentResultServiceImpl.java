@@ -77,9 +77,7 @@ public class StudentResultServiceImpl implements StudentResultService {
         if (request.getRecommendations() != null) {
             existingResult.setRecommendations(request.getRecommendations());
         }
-        if (request.getPresentationSchedule() != null) {
-            existingResult.setPresentationSchedule(request.getPresentationSchedule());
-        }
+        
         if (request.getCriteriaEvaluationSummary() != null) {
             existingResult.setCriteriaEvaluationSummary(request.getCriteriaEvaluationSummary());
         }

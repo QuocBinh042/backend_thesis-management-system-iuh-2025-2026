@@ -7,7 +7,6 @@ import org.springframework.data.mongodb.core.mapping.Field;
 import vn.fit.iuh.thesis_service.constants.enums.AssignmentStatus;
 import vn.fit.iuh.thesis_service.constants.enums.GuidanceMode;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -42,6 +41,6 @@ public class InstructorAssignment {
 
     private AssignmentStatus status;
 
-    private List<AssignmentHistory> histories = new ArrayList<>();
+    private List<AssignmentHistory> histories;
 
 }

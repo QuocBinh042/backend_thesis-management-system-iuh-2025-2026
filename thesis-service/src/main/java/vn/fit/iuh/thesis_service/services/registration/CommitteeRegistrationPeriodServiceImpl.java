@@ -1,5 +1,14 @@
 package vn.fit.iuh.thesis_service.services.registration;
 
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.data.domain.Page;
@@ -8,27 +17,27 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 import vn.fit.iuh.thesis_service.constants.enums.CommitteeType;
 import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
 import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
 import vn.fit.iuh.thesis_service.domain.registration.CommitteeRegistrationPeriod;
+import vn.fit.iuh.thesis_service.domain.registration.StudentRegistration;
 import vn.fit.iuh.thesis_service.dtos.request.registration.CommitteeRegistrationPeriodCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistrationPeriodCreateResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistrationPeriodResponse;
+import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistrationPeriodSelectOptionsResponse;
+import vn.fit.iuh.thesis_service.dtos.response.user.StudentInfoResponse;
+import vn.fit.iuh.thesis_service.dtos.response.user.StudentRegistrationDetailResponse;
 import vn.fit.iuh.thesis_service.exceptions.ConflictException;
 import vn.fit.iuh.thesis_service.exceptions.NotFoundException;
 import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;
 import vn.fit.iuh.thesis_service.mappers.registration.CommitteeRegistrationPeriodMapper;
 import vn.fit.iuh.thesis_service.repositories.registration.CommitteeRegistrationPeriodRepository;
+import vn.fit.iuh.thesis_service.repositories.registration.StudentRegistrationRepository;
 import vn.fit.iuh.thesis_service.services.PaginationService;
 import vn.fit.iuh.thesis_service.services.UserTransformationService;
-import vn.fit.iuh.thesis_service.dtos.response.user.StudentInfoResponse;
-import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistrationPeriodSelectOptionsResponse;
-
-import java.time.Instant;
-import java.util.*;
-import java.util.stream.Collectors;
 
 /**
  * @author IUH Software Development Team
@@ -47,6 +56,7 @@ public class CommitteeRegistrationPeriodServiceImpl implements CommitteeRegistra
     private final CommitteeRegistrationPeriodMapper committeeRegistrationPeriodMapper;
     private final PaginationService paginationService;
     private final UserTransformationService transformationService;
+    private final StudentRegistrationRepository studentRegistrationRepository;
 
     @Override
     @Transactional
@@ -68,7 +78,7 @@ public class CommitteeRegistrationPeriodServiceImpl implements CommitteeRegistra
         }
 
         CommitteeRegistrationPeriod entity = committeeRegistrationPeriodMapper.toEntity(request);
-        entity.setEnabled(request.getEnabled() == null ? true : request.getEnabled());
+        entity.setEnabled(request.getEnabled() == null || request.getEnabled());
         entity.setCohortId(request.getCohortId());
 
         CommitteeRegistrationPeriod saved = committeeRegistrationPeriodRepository.save(entity);
@@ -277,6 +287,78 @@ public class CommitteeRegistrationPeriodServiceImpl implements CommitteeRegistra
                 || !Objects.equals(current.getCohortId(), request.getCohortId())
                 || !Objects.equals(current.getStartDate(), newStartDate)
                 || !Objects.equals(current.getEndDate(), newEndDate);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<String> getStudentIdsByPeriodId(String periodId) {
+        log.info("[GET-STUDENT-IDS] Getting student IDs for periodId={}", periodId);
+        
+        CommitteeRegistrationPeriod period = committeeRegistrationPeriodRepository.findById(periodId)
+                .orElseThrow(() -> new ResourceNotFoundException("CommitteeRegistrationPeriod", "id", periodId));
+        
+        List<String> studentIds = period.getStudentIds() != null ? period.getStudentIds() : new ArrayList<>();
+        
+        log.info("[GET-STUDENT-IDS] Found {} students for periodId={}", studentIds.size(), periodId);
+        return studentIds;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<StudentInfoResponse> getStudentDetailsByPeriodId(String periodId) {
+        log.info("[GET-STUDENT-DETAILS] Getting student details for periodId={}", periodId);
+        
+        CommitteeRegistrationPeriod period = committeeRegistrationPeriodRepository.findById(periodId)
+                .orElseThrow(() -> new ResourceNotFoundException("CommitteeRegistrationPeriod", "id", periodId));
+        
+        List<String> studentIds = period.getStudentIds() != null ? period.getStudentIds() : new ArrayList<>();
+        
+        if (studentIds.isEmpty()) {
+            log.info("[GET-STUDENT-DETAILS] No students found for periodId={}", periodId);
+            return new ArrayList<>();
+        }
+        
+        List<StudentInfoResponse> studentDetails = studentIds.stream()
+                .map(transformationService::getStudentInfoById)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+        
+        log.info("[GET-STUDENT-DETAILS] Retrieved {} student details for periodId={}", studentDetails.size(), periodId);
+        return studentDetails;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PaginationResponse<StudentRegistrationDetailResponse> getStudentRegistrationDetailsByPeriodId(
+            String periodId,
+            int page,
+            int pageSize,
+            String search) {
+        log.info("[GET-REGISTRATION-DETAILS] Getting registration details for periodId={}, page={}, pageSize={}, search={}",
+                periodId, page, pageSize, search);
+
+        List<StudentRegistration> registrations = studentRegistrationRepository.findByRegistrationPeriodId(periodId);
+
+        if (registrations.isEmpty()) {
+            return paginationService.paginate(Collections.emptyList(), page, pageSize);
+        }
+
+        List<StudentRegistrationDetailResponse> mapped = registrations.stream()
+                .map(transformationService::buildStudentRegistrationDetailResponse)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+
+        if (search != null && !search.trim().isEmpty()) {
+            String q = search.trim().toLowerCase();
+            mapped = mapped.stream()
+                    .filter(s ->
+                            (s.getFullName() != null && s.getFullName().toLowerCase().contains(q)) ||
+                            (s.getPersonCode() != null && s.getPersonCode().toLowerCase().contains(q))
+                    )
+                    .collect(Collectors.toList());
+        }
+
+        return paginationService.paginate(mapped, page, pageSize);
     }
 
 }

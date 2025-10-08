@@ -6,9 +6,6 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import vn.fit.iuh.thesis_service.constants.enums.SessionStatus;
 import vn.fit.iuh.thesis_service.domain.committee.ScheduleInfo;
-import vn.fit.iuh.thesis_service.domain.committee.SessionAttendee;
-
-import java.util.List;
 /**
  * @author IUH Software Development Team
  * @version 1.0
@@ -23,19 +20,9 @@ import java.util.List;
 @AllArgsConstructor
 public class CommitteeSessionUpdateRequest {
 
-    private Integer sessionNumber;
+    private String studentId;
 
     private ScheduleInfo scheduleInfo;
-
-    private Integer durationMinutes;
-
-    private List<SessionAttendee> attendees;
-
-    private List<String> studentResults;
-
-    private List<String> scoringData;
-
-    private String minutesContent;
 
     @NotNull(message = "Status is required")
     private SessionStatus status;

@@ -14,7 +14,10 @@ import vn.fit.iuh.thesis_service.dtos.response.user.StudentInfoResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistrationPeriodCreateResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistrationPeriodResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistrationPeriodSelectOptionsResponse;
+import vn.fit.iuh.thesis_service.dtos.response.user.StudentRegistrationDetailResponse;
 import vn.fit.iuh.thesis_service.services.registration.CommitteeRegistrationPeriodService;
+
+import java.util.List;
 
 /**
  * @author IUH Software Development Team
@@ -93,10 +96,30 @@ public class CommitteeRegistrationPeriodController {
     }
 
     @GetMapping("/select-options")
-    public java.util.List<CommitteeRegistrationPeriodSelectOptionsResponse> findSelectOptionsByMajorAndCohort(
+    public List<CommitteeRegistrationPeriodSelectOptionsResponse> findSelectOptionsByMajorAndCohort(
             @RequestParam String majorId,
             @RequestParam String cohortId
     ) {
         return committeeRegistrationPeriodService.findSelectOptionsByMajorAndCohort(majorId, cohortId);
+    }
+
+    @GetMapping("/{id}/student-ids")
+    public ResponseEntity<List<String>> getStudentIds(@PathVariable("id") String id) {
+        return ResponseEntity.ok(committeeRegistrationPeriodService.getStudentIdsByPeriodId(id));
+    }
+
+    @GetMapping("/{id}/student-details")
+    public ResponseEntity<List<StudentInfoResponse>> getStudentDetails(@PathVariable("id") String id) {
+        return ResponseEntity.ok(committeeRegistrationPeriodService.getStudentDetailsByPeriodId(id));
+    }
+
+    @GetMapping("/{id}/student-registrations")
+    public ResponseEntity<PaginationResponse<StudentRegistrationDetailResponse>> getStudentRegistrationDetails(
+            @PathVariable("id") String id,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "12") int pageSize,
+            @RequestParam(required = false) String search) {
+        return ResponseEntity.ok(committeeRegistrationPeriodService
+                .getStudentRegistrationDetailsByPeriodId(id, page, pageSize, search));
     }
 }
