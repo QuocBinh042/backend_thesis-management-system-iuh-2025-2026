@@ -1,7 +1,6 @@
 package vn.fit.iuh.thesis_service.mappers.academic;
 
 import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
 
 import vn.fit.iuh.thesis_service.domain.academic.AcademicHistory;
 import vn.fit.iuh.thesis_service.dtos.request.academic.AcademicCreateRequest;

@@ -35,7 +35,7 @@ public class CommitteeSession {
     @Field(name = "student_id")
     private String studentId;
 
-    private List<RoleAssignment> roleAssignment = new ArrayList<>();
+    private List<RoleAssignment> roleAssignment;
 
     private ScheduleInfo scheduleInfo;
 

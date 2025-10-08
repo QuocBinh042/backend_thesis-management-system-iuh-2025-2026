@@ -9,6 +9,7 @@ import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistratio
 import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistrationPeriodResponse;
 import vn.fit.iuh.thesis_service.dtos.response.user.StudentInfoResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistrationPeriodSelectOptionsResponse;
+import vn.fit.iuh.thesis_service.dtos.response.user.StudentRegistrationDetailResponse;
 
 import java.util.List;
 
@@ -41,5 +42,15 @@ public interface CommitteeRegistrationPeriodService {
     PaginationResponse<StudentInfoResponse> getStudents(String periodId, int page, int pageSize, String search);
 
     List<CommitteeRegistrationPeriodSelectOptionsResponse> findSelectOptionsByMajorAndCohort(String majorId, String cohortId);
+
+    List<String> getStudentIdsByPeriodId(String periodId);
+
+    List<StudentInfoResponse> getStudentDetailsByPeriodId(String periodId);
+
+    PaginationResponse<StudentRegistrationDetailResponse> getStudentRegistrationDetailsByPeriodId(
+            String periodId,
+            int page,
+            int pageSize,
+            String search);
 
 }

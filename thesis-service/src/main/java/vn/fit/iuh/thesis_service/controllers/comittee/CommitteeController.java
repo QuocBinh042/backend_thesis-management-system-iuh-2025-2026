@@ -6,6 +6,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeStatisticsRequest;
+import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeDetailResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeStatisticsResponse;
 import vn.fit.iuh.thesis_service.services.committee.CommitteeService;
@@ -58,7 +59,7 @@ public class CommitteeController {
     }
 
     @GetMapping("/period/{periodId}")
-    public ResponseEntity<List<CommitteeResponse>> findByPeriodId(@PathVariable String periodId) {
+    public ResponseEntity<List<CommitteeDetailResponse>> findByPeriodId(@PathVariable String periodId) {
         return ResponseEntity.ok(committeeService.findByPeriodId(periodId));
     }
 

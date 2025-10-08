@@ -29,6 +29,4 @@ public interface CommitteeSessionRepository extends MongoRepository<CommitteeSes
     Page<CommitteeSession> findByCommitteeId(String committeeId, Pageable pageable);
 
     List<CommitteeSession> findByStatus(SessionStatus status);
-
-    List<CommitteeSession> findByCommitteeIdOrderBySessionNumberAsc(String committeeId);
 }

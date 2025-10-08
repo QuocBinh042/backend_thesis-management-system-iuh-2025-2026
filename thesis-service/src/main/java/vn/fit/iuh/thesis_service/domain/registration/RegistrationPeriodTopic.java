@@ -4,7 +4,6 @@ import lombok.*;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
-import vn.fit.iuh.thesis_service.domain.Auditable;
 
 import java.time.Instant;
 import java.util.List;
@@ -25,7 +24,7 @@ import java.util.List;
 @Getter
 @Setter
 @Builder
-public class RegistrationPeriodTopic extends Auditable {
+public class RegistrationPeriodTopic {
     @Id
     private String id;
     private String name;
@@ -36,5 +35,5 @@ public class RegistrationPeriodTopic extends Auditable {
     private String facultyId;
     private List<String> programIds;
     private String description;
-    private boolean active = true;
+    private boolean active;
 }

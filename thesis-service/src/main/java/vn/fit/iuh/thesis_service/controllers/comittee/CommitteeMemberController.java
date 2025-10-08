@@ -10,7 +10,7 @@ import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeMemberRequest;
 import vn.fit.iuh.thesis_service.dtos.request.committee.UpdateMemberStatusRequest;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeMemberResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeResponse;
-import vn.fit.iuh.thesis_service.services.committee.CommitteeMemberService;
+import vn.fit.iuh.thesis_service.services.committee.CommitteeService;
 
 import java.util.List;
 /**
@@ -28,14 +28,14 @@ import java.util.List;
 @RequestMapping("/committees/{committeeId}/members")
 public class CommitteeMemberController {
 
-    private final CommitteeMemberService committeeMemberService;
+    private final CommitteeService committeeService;
 
     @PostMapping("/batch")
     public ResponseEntity<CommitteeResponse> addMembersToCommittee(
             @PathVariable String committeeId,
             @Valid @RequestBody AddMembersToCommitteeRequest request) {
         log.info("Adding {} members to committee: {}", request.getMembers().size(), committeeId);
-        return ResponseEntity.ok(committeeMemberService.addMembersToCommittee(committeeId, request));
+        return ResponseEntity.ok(committeeService.addMembersToCommittee(committeeId, request));
     }
 
     @PostMapping
@@ -43,7 +43,7 @@ public class CommitteeMemberController {
             @PathVariable String committeeId,
             @Valid @RequestBody CommitteeMemberRequest memberRequest) {
         log.info("Adding member {} to committee: {}", memberRequest.getMemberId(), committeeId);
-        return ResponseEntity.ok(committeeMemberService.addMemberToCommittee(committeeId, memberRequest));
+        return ResponseEntity.ok(committeeService.addMemberToCommittee(committeeId, memberRequest));
     }
 
     @DeleteMapping("/{memberId}")
@@ -51,7 +51,7 @@ public class CommitteeMemberController {
             @PathVariable String committeeId,
             @PathVariable String memberId) {
         log.info("Removing member {} from committee: {}", memberId, committeeId);
-        return ResponseEntity.ok(committeeMemberService.removeMemberFromCommittee(committeeId, memberId));
+        return ResponseEntity.ok(committeeService.removeMemberFromCommittee(committeeId, memberId));
     }
 
     @PutMapping("/{memberId}/status")
@@ -62,7 +62,7 @@ public class CommitteeMemberController {
         request.setMemberId(memberId);
         log.info("Updating status of member {} in committee {} to {}",
                 memberId, committeeId, request.getStatus());
-        return ResponseEntity.ok(committeeMemberService.updateMemberStatus(committeeId, request));
+        return ResponseEntity.ok(committeeService.updateMemberStatus(committeeId, request));
     }
 
     @PostMapping("/{oldMemberId}/replace")
@@ -73,7 +73,7 @@ public class CommitteeMemberController {
             @RequestParam String reason) {
         log.info("Replacing member {} with {} in committee {}",
                 oldMemberId, newMemberRequest.getMemberId(), committeeId);
-        return ResponseEntity.ok(committeeMemberService.replaceMember(
+        return ResponseEntity.ok(committeeService.replaceMember(
                 committeeId, oldMemberId, newMemberRequest, reason));
     }
 
@@ -81,7 +81,7 @@ public class CommitteeMemberController {
     public ResponseEntity<List<CommitteeMemberResponse>> getCommitteeMembers(
             @PathVariable String committeeId) {
         log.info("Getting all members of committee: {}", committeeId);
-        return ResponseEntity.ok(committeeMemberService.getCommitteeMembers(committeeId));
+        return ResponseEntity.ok(committeeService.getCommitteeMembers(committeeId));
     }
 
     @GetMapping("/{memberId}")
@@ -89,6 +89,6 @@ public class CommitteeMemberController {
             @PathVariable String committeeId,
             @PathVariable String memberId) {
         log.info("Getting member {} from committee: {}", memberId, committeeId);
-        return ResponseEntity.ok(committeeMemberService.getCommitteeMember(committeeId, memberId));
+        return ResponseEntity.ok(committeeService.getCommitteeMember(committeeId, memberId));
     }
 }

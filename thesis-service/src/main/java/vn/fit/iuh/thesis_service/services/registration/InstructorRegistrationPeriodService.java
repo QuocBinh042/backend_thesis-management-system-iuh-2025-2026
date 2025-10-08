@@ -10,7 +10,6 @@ import vn.fit.iuh.thesis_service.dtos.request.registration.InstructorRemoveStude
 import vn.fit.iuh.thesis_service.dtos.response.registration.*;
 import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.InstructorAssignmentPeriodResponse;
-import vn.fit.iuh.thesis_service.dtos.response.user.InstructorInfoResponse;
 import vn.fit.iuh.thesis_service.dtos.response.user.StudentInfoResponse;
 
 import java.util.List;

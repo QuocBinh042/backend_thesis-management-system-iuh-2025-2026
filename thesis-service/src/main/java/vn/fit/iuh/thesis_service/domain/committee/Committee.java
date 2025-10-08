@@ -6,7 +6,6 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
 import vn.fit.iuh.thesis_service.constants.enums.*;
-import vn.fit.iuh.thesis_service.domain.Auditable;
 
 import java.time.Instant;
 import java.util.ArrayList;
