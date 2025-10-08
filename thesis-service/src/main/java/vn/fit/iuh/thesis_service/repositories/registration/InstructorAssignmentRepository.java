@@ -26,14 +26,11 @@ public interface InstructorAssignmentRepository extends MongoRepository<Instruct
     
     List<InstructorAssignment> findByStudentId(String studentId);
 
-    List<InstructorAssignment> findBySupervisorId(String supervisorId);
+    List<InstructorAssignment> findByInstructorId(String instructorId);
 
-    List<InstructorAssignment> findByStudentIdAndSupervisorId(String studentId, String supervisorId);
+    List<InstructorAssignment> findByStudentIdAndInstructorId(String studentId, String instructorId);
 
     Page<InstructorAssignment> findByRegistrationPeriod(String registrationPeriodId, Pageable pageable);
 
-    List<InstructorAssignment> findByStatusInAndRegistrationPeriod(List<AssignmentStatus> statuses, String registrationPeriod);
-
-    List<InstructorAssignment> findByStatus(AssignmentStatus status);
 
 }
