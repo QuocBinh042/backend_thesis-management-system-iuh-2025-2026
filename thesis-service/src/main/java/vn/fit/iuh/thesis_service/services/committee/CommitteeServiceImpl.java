@@ -13,8 +13,13 @@ import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeStatisticsReque
 import vn.fit.iuh.thesis_service.dtos.request.committee.UpdateMemberStatusRequest;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeDetailResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeMemberResponse;
+import vn.fit.iuh.thesis_service.dtos.response.user.InstructorInfoResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeStatisticsResponse;
+import vn.fit.iuh.thesis_service.dtos.response.user.StudentRegistrationDetailResponse;
+import vn.fit.iuh.thesis_service.domain.registration.StudentRegistration;
+import vn.fit.iuh.thesis_service.repositories.registration.StudentRegistrationRepository;
+import vn.fit.iuh.thesis_service.services.UserTransformationService;
 import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;
 import vn.fit.iuh.thesis_service.exceptions.ValidationException;
 import vn.fit.iuh.thesis_service.mappers.committee.CommitteeMapper;
@@ -23,6 +28,7 @@ import vn.fit.iuh.thesis_service.repositories.committee.CommitteeRepository;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -41,6 +47,8 @@ import java.util.stream.Collectors;
 public class CommitteeServiceImpl implements CommitteeService {
     private final CommitteeRepository committeeRepository;
     private final CommitteeMapper committeeMapper;
+    private final StudentRegistrationRepository studentRegistrationRepository;
+    private final UserTransformationService transformationService;
 
     @Override
     @Transactional
@@ -185,6 +193,52 @@ public class CommitteeServiceImpl implements CommitteeService {
 
     @Override
     @Transactional
+    public void removeStudents(String committeeId, List<String> studentIds) {
+        Committee committee = committeeRepository.findById(committeeId)
+                .orElseThrow(() -> new ResourceNotFoundException("Committee", "id", committeeId));
+
+        if (committee.getStudentIds() == null) {
+            return;
+        }
+        
+        committee.getStudentIds().removeAll(studentIds);
+        committeeRepository.save(committee);
+    }
+
+    @Override
+    @Transactional
+    public void addMembers(String committeeId, List<String> memberIds) {
+        log.info("[ADD-MEMBERS] Adding {} members to committee {}",
+                memberIds.size(), committeeId);
+        Committee committee = committeeRepository.findById(committeeId)
+                .orElseThrow(() -> new ResourceNotFoundException("Committee", "id", committeeId));
+
+        if (committee.getMembers() == null) {
+            committee.setMembers(new ArrayList<>());
+        }
+        
+        Set<String> merged = new HashSet<>(committee.getMembers());
+        merged.addAll(memberIds);
+        committee.setMembers(new ArrayList<>(merged));
+        committeeRepository.save(committee);
+    }
+
+    @Override
+    @Transactional
+    public void removeMembers(String committeeId, List<String> memberIds) {
+        Committee committee = committeeRepository.findById(committeeId)
+                .orElseThrow(() -> new ResourceNotFoundException("Committee", "id", committeeId));
+
+        if (committee.getMembers() == null) {
+            return;
+        }
+        
+        committee.getMembers().removeAll(memberIds);
+        committeeRepository.save(committee);
+    }
+
+    @Override
+    @Transactional
     public CommitteeResponse addMembersToCommittee(String committeeId, AddMembersToCommitteeRequest request) {
         log.info("[ADD-MEMBERS] Adding {} members to committee {}",
                 request.getMembers().size(), committeeId);
@@ -291,6 +345,26 @@ public class CommitteeServiceImpl implements CommitteeService {
 
     @Override
     @Transactional(readOnly = true)
+    public List<InstructorInfoResponse> getCommitteeMemberDetails(String committeeId) {
+        log.info("[GET-MEMBER-DETAILS] Getting member details for committee {}", committeeId);
+
+        Committee committee = findCommitteeByIdInternal(committeeId);
+
+        return committee.getMembers().stream()
+                .map(memberId -> {
+                    InstructorInfoResponse instructorInfo = transformationService.getInstructorInfoById(memberId);
+                    if (instructorInfo == null) {
+                        log.warn("[GET-MEMBER-DETAILS] Instructor info not found for memberId={}", memberId);
+                        return null;
+                    }
+                    return instructorInfo;
+                })
+                .filter(Objects::nonNull)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public CommitteeMemberResponse getCommitteeMember(String committeeId, String memberId) {
         log.info("[GET-MEMBER] Getting member {} from committee {}", memberId, committeeId);
 
@@ -303,6 +377,24 @@ public class CommitteeServiceImpl implements CommitteeService {
         CommitteeMemberResponse response = new CommitteeMemberResponse();
         response.setMemberId(memberId);
         return response;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<StudentRegistrationDetailResponse> getStudentDetails(String committeeId) {
+        log.info("[GET-COMMITTEE-STUDENTS] Getting student details for committee {}", committeeId);
+
+        Committee committee = findCommitteeByIdInternal(committeeId);
+        List<String> studentIds = committee.getStudentIds();
+        if (studentIds == null || studentIds.isEmpty()) {
+            return List.of();
+        }
+
+        List<StudentRegistration> registrations = studentRegistrationRepository.findByStudentIdIn(studentIds);
+        return registrations.stream()
+                .map(transformationService::buildStudentRegistrationDetailResponse)
+                .filter(java.util.Objects::nonNull)
+                .toList();
     }
 
     private Committee findCommitteeByIdInternal(String committeeId) {

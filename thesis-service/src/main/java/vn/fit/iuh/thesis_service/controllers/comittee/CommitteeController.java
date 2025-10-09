@@ -9,6 +9,8 @@ import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeStatisticsReque
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeDetailResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeStatisticsResponse;
+import vn.fit.iuh.thesis_service.dtos.response.user.InstructorInfoResponse;
+import vn.fit.iuh.thesis_service.dtos.response.user.StudentRegistrationDetailResponse;
 import vn.fit.iuh.thesis_service.services.committee.CommitteeService;
 
 import java.util.List;
@@ -70,5 +72,47 @@ public class CommitteeController {
     ) {
         committeeService.addStudents(id, studentIds);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{id}/students")
+    public ResponseEntity<List<StudentRegistrationDetailResponse>> getCommitteeStudentDetails(
+            @PathVariable("id") String id
+    ) {
+        return ResponseEntity.ok(committeeService.getStudentDetails(id));
+    }
+
+    @DeleteMapping("/{id}/students")
+    public ResponseEntity<Void> removeStudents(
+            @PathVariable("id") String id,
+            @RequestBody List<String> studentIds
+    ) {
+        committeeService.removeStudents(id, studentIds);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{id}/members")
+    public ResponseEntity<Void> addMembers(
+            @PathVariable("id") String id,
+            @RequestBody List<String> memberIds
+    ) {
+        committeeService.addMembers(id, memberIds);
+        return ResponseEntity.noContent().build();
+    }
+
+
+    @DeleteMapping("/{id}/members")
+    public ResponseEntity<Void> removeMembers(
+            @PathVariable("id") String id,
+            @RequestBody List<String> memberIds
+    ) {
+        committeeService.removeMembers(id, memberIds);
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{id}/member-details")
+    public ResponseEntity<List<InstructorInfoResponse>> getCommitteeMemberDetails(
+            @PathVariable("id") String id
+    ) {
+        return ResponseEntity.ok(committeeService.getCommitteeMemberDetails(id));
     }
 }

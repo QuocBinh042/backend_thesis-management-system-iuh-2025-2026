@@ -35,6 +35,7 @@ import vn.fit.iuh.thesis_service.exceptions.NotFoundException;
 import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;
 import vn.fit.iuh.thesis_service.mappers.registration.CommitteeRegistrationPeriodMapper;
 import vn.fit.iuh.thesis_service.repositories.registration.CommitteeRegistrationPeriodRepository;
+import vn.fit.iuh.thesis_service.repositories.committee.CommitteeRepository;
 import vn.fit.iuh.thesis_service.repositories.registration.StudentRegistrationRepository;
 import vn.fit.iuh.thesis_service.services.PaginationService;
 import vn.fit.iuh.thesis_service.services.UserTransformationService;
@@ -57,6 +58,7 @@ public class CommitteeRegistrationPeriodServiceImpl implements CommitteeRegistra
     private final PaginationService paginationService;
     private final UserTransformationService transformationService;
     private final StudentRegistrationRepository studentRegistrationRepository;
+    private final CommitteeRepository committeeRepository;
 
     @Override
     @Transactional
@@ -366,6 +368,63 @@ public class CommitteeRegistrationPeriodServiceImpl implements CommitteeRegistra
                     .collect(Collectors.toList());
         }
 
+        return paginationService.paginate(mapped, page, pageSize);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PaginationResponse<StudentRegistrationDetailResponse> getAvailableStudentRegistrationDetailsById(
+            String periodId,
+            String excludeCommitteeId,
+            int page,
+            int pageSize,
+            String search) {
+        log.info("[GET-AVAILABLE-REGISTRATIONS] periodId={}, excludeCommitteeId={}, page={}, pageSize={}, search={}",
+                periodId, excludeCommitteeId, page, pageSize, search);
+        
+        CommitteeRegistrationPeriod period = committeeRegistrationPeriodRepository.findById(periodId)
+                .orElseThrow(() -> new ResourceNotFoundException("CommitteeRegistrationPeriod", "id", periodId));
+        List<String> periodStudentIds = Optional.ofNullable(period.getStudentIds()).orElseGet(ArrayList::new);
+        if (periodStudentIds.isEmpty()) {
+            return paginationService.paginate(Collections.emptyList(), page, pageSize);
+        }
+        
+        List<String> studentsAlreadyInCommittees = committeeRepository.findByPeriodId(periodId)
+                .stream()
+                .map(c -> Optional.ofNullable(c.getStudentIds()).orElseGet(ArrayList::new))
+                .flatMap(List::stream)
+                .distinct()
+                .toList();
+
+        List<String> studentsAvailableForAssignment = periodStudentIds.stream()
+                .filter(studentId -> studentsAlreadyInCommittees.isEmpty() || !studentsAlreadyInCommittees.contains(studentId))
+                .toList();
+
+        if (studentsAvailableForAssignment.isEmpty()) {
+            return paginationService.paginate(Collections.emptyList(), page, pageSize);
+        }
+        
+        List<StudentRegistration> registrations = studentRegistrationRepository.findByStudentIdIn(studentsAvailableForAssignment);
+
+        if (registrations.isEmpty()) {
+            return paginationService.paginate(Collections.emptyList(), page, pageSize);
+        }
+        
+        List<StudentRegistrationDetailResponse> mapped = registrations.stream()
+                .map(transformationService::buildStudentRegistrationDetailResponse)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+        
+        if (search != null && !search.trim().isEmpty()) {
+            String q = search.trim().toLowerCase();
+            mapped = mapped.stream()
+                    .filter(s ->
+                            (s.getFullName() != null && s.getFullName().toLowerCase().contains(q)) ||
+                            (s.getPersonCode() != null && s.getPersonCode().toLowerCase().contains(q))
+                    )
+                    .collect(Collectors.toList());
+        }
+        
         return paginationService.paginate(mapped, page, pageSize);
     }
 
