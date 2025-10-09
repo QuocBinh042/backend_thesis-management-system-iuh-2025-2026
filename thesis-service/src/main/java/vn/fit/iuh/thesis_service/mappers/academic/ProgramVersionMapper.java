@@ -5,6 +5,7 @@ import org.mapstruct.Mapping;
 import vn.fit.iuh.thesis_service.domain.academic.ProgramVersion;
 import vn.fit.iuh.thesis_service.dtos.request.academic.ProgramVersionRequest;
 import vn.fit.iuh.thesis_service.dtos.response.academic.ProgramVersionResponse;
+import vn.fit.iuh.thesis_service.dtos.response.academic.ProgramVersionListResponse;
 
 /**
  * @author IUH Software Development Team
@@ -21,4 +22,6 @@ public interface ProgramVersionMapper {
     ProgramVersion toEntity(ProgramVersionRequest request);
 
     ProgramVersionResponse toResponse(ProgramVersion programVersion);
+
+    ProgramVersionListResponse toListResponse(ProgramVersion programVersion);
 }

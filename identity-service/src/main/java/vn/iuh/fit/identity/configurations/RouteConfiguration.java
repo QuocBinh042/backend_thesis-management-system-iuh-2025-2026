@@ -8,9 +8,6 @@ import org.springframework.web.reactive.function.server.RouterFunction;
 import org.springframework.web.reactive.function.server.RouterFunctions;
 import org.springframework.web.reactive.function.server.ServerResponse;
 
-import jakarta.ws.rs.GET;
-import jakarta.ws.rs.POST;
-import jakarta.ws.rs.PUT;
 import vn.iuh.fit.identity.handlers.AuthHandler;
 import vn.iuh.fit.identity.handlers.PermissionHanler;
 import vn.iuh.fit.identity.handlers.RoleHandle;
@@ -78,7 +75,7 @@ public class RouteConfiguration {
         @Bean
         public RouterFunction<ServerResponse> fileRoutes() {
                 return RouterFunctions.nest(
-                                path("/api/v1/user"),
+                                path("/api/v1/users"),
                                 RouterFunctions
                                                 .route(POST(""), userHandler::saveStudent)
                                                 .andRoute(GET("/getAllUser"), userHandler::getAllUsers)
