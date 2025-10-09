@@ -1,6 +1,7 @@
 package vn.fit.iuh.thesis_service.domain.registration;
 
 import lombok.*;
+import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
@@ -28,7 +29,7 @@ import java.util.List;
 @Getter
 @Setter
 @Builder
-public class CommitteeRegistrationPeriod extends Auditable {
+public class CommitteeRegistrationPeriod {
     @Id
     private String id;
 
@@ -60,5 +61,9 @@ public class CommitteeRegistrationPeriod extends Auditable {
 
     @Field(name = "students")
     private List<String> studentIds = new ArrayList<>();
+
+    @CreatedDate
+    @Field("created_at")
+    private Instant createdAt;
 
 }
