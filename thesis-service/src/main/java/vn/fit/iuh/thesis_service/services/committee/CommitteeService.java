@@ -9,6 +9,8 @@ import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeDetailResponse
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeMemberResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeStatisticsResponse;
+import vn.fit.iuh.thesis_service.dtos.response.user.StudentRegistrationDetailResponse;
+import vn.fit.iuh.thesis_service.dtos.response.user.InstructorInfoResponse;
 
 import java.util.List;
 
@@ -37,6 +39,12 @@ public interface CommitteeService {
 
     void addStudents(String committeeId, List<String> studentIds);
 
+    void removeStudents(String committeeId, List<String> studentIds);
+
+    void addMembers(String committeeId, List<String> memberIds);
+
+    void removeMembers(String committeeId, List<String> memberIds);
+
     CommitteeResponse addMembersToCommittee(String committeeId, AddMembersToCommitteeRequest request);
 
     CommitteeResponse addMemberToCommittee(String committeeId, CommitteeMemberRequest memberRequest);
@@ -49,5 +57,9 @@ public interface CommitteeService {
 
     List<CommitteeMemberResponse> getCommitteeMembers(String committeeId);
 
+    List<InstructorInfoResponse> getCommitteeMemberDetails(String committeeId);
+
     CommitteeMemberResponse getCommitteeMember(String committeeId, String memberId);
+
+    List<StudentRegistrationDetailResponse> getStudentDetails(String committeeId);
 }
