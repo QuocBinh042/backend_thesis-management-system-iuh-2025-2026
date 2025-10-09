@@ -10,7 +10,7 @@ import vn.fit.iuh.thesis_service.dtos.request.registration.InstructorRemoveStude
 import vn.fit.iuh.thesis_service.dtos.response.registration.*;
 import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.InstructorAssignmentPeriodResponse;
-import vn.fit.iuh.thesis_service.dtos.response.user.StudentInfoResponse;
+import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationInstructorDetailResponse;
 
 import java.util.List;
 
@@ -42,7 +42,7 @@ public interface InstructorRegistrationPeriodService {
 
     List<String> getStudentsByPeriodId(String periodId);
 
-    PaginationResponse<StudentInfoResponse> getStudentDetailsByPeriodId(String periodId, int page, int pageSize);
+    PaginationResponse<StudentRegistrationInstructorDetailResponse> getStudentDetailsByPeriodId(String periodId, int page, int pageSize);
 
     void appendStudentsToPeriod(String periodId, InstructorAppendStudentsToPeriodRequest request);
 

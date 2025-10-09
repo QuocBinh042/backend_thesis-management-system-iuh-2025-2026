@@ -42,4 +42,6 @@ public interface StudentRegistrationRepository extends MongoRepository<StudentRe
     @Query("{ 'registrationPeriodId': ?0 }")
     List<StudentRegistration> findByRegistrationPeriodId(String periodId);
 
+    List<StudentRegistration> findByStudentIdIn(List<String> studentIds);
+
 }
