@@ -66,6 +66,8 @@ public class User extends Auditable {
     private String classGroupId;
     @Field(name = "class_name")
     private String className;
+    @Field(name = "thesis_work_direction")
+    private String thesisWorkDirection;
 
     // supervisor
     @Field(name = "organization")
