@@ -7,7 +7,6 @@ import org.springframework.data.mongodb.core.mapping.Field;
 import vn.fit.iuh.thesis_service.constants.enums.SessionResult;
 import vn.fit.iuh.thesis_service.constants.enums.SessionStatus;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -29,15 +28,14 @@ public class CommitteeSession {
     @Id
     private String id;
 
-    @Field(name = "committee_id")
-    private String committeeId;
-
     @Field(name = "student_id")
     private String studentId;
 
-    private List<RoleAssignment> roleAssignment;
+    @Field(name = "role_assignments")
+    private List<RoleAssignment> roleAssignments;
 
-    private ScheduleInfo scheduleInfo;
+    @Field(name = "schedule_info_id")
+    private String scheduleInfoId;
 
     private SessionStatus status;
 
