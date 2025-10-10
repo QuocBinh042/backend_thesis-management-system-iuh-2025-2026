@@ -6,8 +6,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import vn.fit.iuh.thesis_service.domain.academic.Topic;
-import vn.fit.iuh.thesis_service.domain.registration.TopicHistory;
-import vn.fit.iuh.thesis_service.constants.enums.ActionType;
 import vn.fit.iuh.thesis_service.dtos.request.academic.TopicRequest;
 import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.TopicResponse;
@@ -15,7 +13,6 @@ import vn.fit.iuh.thesis_service.mappers.academic.TopicMapper;
 import vn.fit.iuh.thesis_service.repositories.academic.TopicRepository;
 import vn.fit.iuh.thesis_service.services.PaginationService;
 import vn.fit.iuh.thesis_service.utils.UserContextUtil;
-import java.time.Instant;
 
 /**
  * @author IUH Software Development Team

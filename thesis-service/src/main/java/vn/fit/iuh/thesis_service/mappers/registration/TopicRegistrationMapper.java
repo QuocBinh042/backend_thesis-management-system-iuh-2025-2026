@@ -24,5 +24,4 @@ public interface TopicRegistrationMapper {
 
     TopicRegistrationCreateResponse toResponse(TopicRegistration entity);
 
-    TopicRegistrationUpdateResponse toUpdateResponse(TopicRegistration entity);
 }

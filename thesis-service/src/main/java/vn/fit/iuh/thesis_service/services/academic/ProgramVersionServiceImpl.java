@@ -5,9 +5,11 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import vn.fit.iuh.thesis_service.domain.academic.ProgramVersion;
+import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
 import vn.fit.iuh.thesis_service.dtos.request.academic.ProgramVersionRequest;
 import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.ProgramVersionResponse;
+import vn.fit.iuh.thesis_service.dtos.response.academic.ProgramVersionListResponse;
 import vn.fit.iuh.thesis_service.mappers.academic.ProgramVersionMapper;
 import vn.fit.iuh.thesis_service.repositories.academic.ProgramVersionRepository;
 import vn.fit.iuh.thesis_service.services.PaginationService;
@@ -69,13 +71,12 @@ public class ProgramVersionServiceImpl implements ProgramVersionService {
     }
 
     @Override
-    public PaginationResponse<ProgramVersionResponse> findAll(int page, int pageSize) {
+    public PaginationResponse<ProgramVersionListResponse> findAll(int page, int pageSize) {
         Pageable pageable = paginationService.createPageable(page, pageSize);
         Page<ProgramVersion> programVersionPage = programVersionRepository.findAll(pageable);
         
-        Page<ProgramVersionResponse> responsePage = programVersionPage.map(programVersion -> {
-            ProgramVersionResponse response = programVersionMapper.toResponse(programVersion);
-            populateSupervisorConstraint(programVersion, response);
+        Page<ProgramVersionListResponse> responsePage = programVersionPage.map(programVersion -> {
+            ProgramVersionListResponse response = programVersionMapper.toListResponse(programVersion);
             return response;
         });
         
@@ -83,13 +84,12 @@ public class ProgramVersionServiceImpl implements ProgramVersionService {
     }
 
     @Override
-    public PaginationResponse<ProgramVersionResponse> findByProgramId(String programId, int page, int pageSize) {
+    public PaginationResponse<ProgramVersionListResponse> findByProgramId(String programId, int page, int pageSize) {
         Pageable pageable = paginationService.createPageable(page, pageSize);
         Page<ProgramVersion> programVersionPage = programVersionRepository.findByProgramId(programId, pageable);
         
-        Page<ProgramVersionResponse> responsePage = programVersionPage.map(programVersion -> {
-            ProgramVersionResponse response = programVersionMapper.toResponse(programVersion);
-            populateSupervisorConstraint(programVersion, response);
+        Page<ProgramVersionListResponse> responsePage = programVersionPage.map(programVersion -> {
+            ProgramVersionListResponse response = programVersionMapper.toListResponse(programVersion);
             return response;
         });
         
@@ -109,10 +109,21 @@ public class ProgramVersionServiceImpl implements ProgramVersionService {
         
         return paginationService.paginate(responsePage);
     }
-    
-    /**
-     * Helper method to populate SupervisorConstraint object in ProgramVersionResponse
-     */
+
+    @Override
+    public PaginationResponse<ProgramVersionListResponse> findByDegreeLevel(String degreeLevel, int page, int pageSize) {
+        Pageable pageable = paginationService.createPageable(page, pageSize);
+        Page<ProgramVersion> programVersionPage = programVersionRepository
+                .findByDegreeLevel(DegreeLevel.valueOf(degreeLevel), pageable);
+
+        Page<ProgramVersionListResponse> responsePage = programVersionPage.map(programVersion -> {
+            ProgramVersionListResponse response = programVersionMapper.toListResponse(programVersion);
+            return response;
+        });
+
+        return paginationService.paginate(responsePage);
+    }
+
     private void populateSupervisorConstraint(ProgramVersion programVersion, ProgramVersionResponse response) {
         if (programVersion.getSupervisorConstraintId() != null && !programVersion.getSupervisorConstraintId().isEmpty()) {
             var supervisorConstraint = supervisorConstraintService.findById(programVersion.getSupervisorConstraintId());

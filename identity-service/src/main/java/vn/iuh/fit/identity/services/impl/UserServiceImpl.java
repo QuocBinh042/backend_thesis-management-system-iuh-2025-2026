@@ -9,8 +9,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.devh.boot.grpc.client.inject.GrpcClient;
 
-import org.checkerframework.checker.units.qual.N;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.domain.Sort.Direction;
 import org.springframework.data.mongodb.core.ReactiveMongoTemplate;
@@ -24,7 +22,6 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
-import reactor.core.scheduler.Schedulers;
 import vn.iuh.fit.identity.constants.Roles;
 import vn.iuh.fit.identity.domain.User;
 import vn.iuh.fit.identity.domain.request.ReqAssignInstructorRoleToLecturerDTO;
@@ -92,6 +89,7 @@ public class UserServiceImpl implements UserService {
     private final PaginationService paginationService;
     private final FacultyContextUtil facultyContextUtil;
     private final InstructorRegistrationPeriodGrpcClientService instructorRegistrationPeriodGrpcClientService;
+    private final CommitteeGrpcClientService committeeGrpcClientService;
 
     @Override
     public Mono<User> getUserByUsernameReactive(String username) {
@@ -1340,6 +1338,75 @@ public class UserServiceImpl implements UserService {
                         a.getFullName().compareToIgnoreCase(b.getFullName()) : 
                         b.getFullName().compareToIgnoreCase(a.getFullName());
                 });
+    }
+
+    @Override
+    public Flux<ResGetAllInstructorsDTO> getAvailableCommitteeMembers(String facultyId, String committeeId, String sortBy, Sort.Direction direction, String keyword, String degrees) {
+        log.info("[GET-AVAILABLE-COMMITTEE-MEMBERS] facultyId={}, committeeId={}, keyword={}, degrees={}", 
+                facultyId, committeeId, keyword, degrees);
+
+        Flux<User> allCommitteeMembers = userRepository.findAllByFacultyIdAndIsCommitteeMember(facultyId, true, Sort.by(Sort.Direction.ASC, "fullName"))
+                .filter(user -> user.getRoles().contains(Roles.LECTURER.toString()));
+
+        return committeeGrpcClientService.getCommitteeMembers(committeeId)
+                .map(response -> new HashSet<>(response.getMemberIdsList()))
+                .onErrorReturn(new HashSet<>())
+                .flatMapMany(currentMemberIds -> {
+                    log.info("[GET-AVAILABLE-COMMITTEE-MEMBERS] Current members in committee {}: {}", committeeId, currentMemberIds);
+
+                    Flux<User> availableMembers = allCommitteeMembers
+                            .filter(user -> !currentMemberIds.contains(user.getId()));
+
+                    if (keyword != null && !keyword.trim().isEmpty() && degrees != null && !degrees.trim().isEmpty()) {
+                        String normalizedKeyword = NameUtils.normalizeVietnamese(keyword);
+                        availableMembers = availableMembers.filter(user -> {
+                            String normalizedFullName = NameUtils.normalizeVietnamese(user.getFullName());
+                            String normalizedUsername = NameUtils.normalizeVietnamese(user.getUsername());
+                            boolean matchesKeyword = normalizedFullName.contains(normalizedKeyword) || 
+                                                   normalizedUsername.contains(normalizedKeyword);
+                            boolean matchesDegrees = user.getDegrees() != null && 
+                                                   user.getDegrees().stream()
+                                                           .anyMatch(degree -> degree.name().toLowerCase().contains(degrees.toLowerCase()));
+                            return matchesKeyword && matchesDegrees;
+                        });
+                    }
+                    else if (keyword != null && !keyword.trim().isEmpty()) {
+                        String normalizedKeyword = NameUtils.normalizeVietnamese(keyword);
+                        availableMembers = availableMembers.filter(user -> {
+                            String normalizedFullName = NameUtils.normalizeVietnamese(user.getFullName());
+                            String normalizedUsername = NameUtils.normalizeVietnamese(user.getUsername());
+                            return normalizedFullName.contains(normalizedKeyword) || 
+                                   normalizedUsername.contains(normalizedKeyword);
+                        });
+                    }
+                    else if (degrees != null && !degrees.trim().isEmpty()) {
+                        availableMembers = availableMembers.filter(user -> 
+                            user.getDegrees() != null && 
+                            user.getDegrees().stream()
+                                    .anyMatch(degree -> degree.name().toLowerCase().contains(degrees.toLowerCase())));
+                    }
+
+                    return availableMembers.flatMapSequential(user -> 
+                        facultyContextUtil.getFacultyName(user.getFacultyId(), "Unknown Faculty")
+                            .map(facultyName -> {
+                                ResGetAllInstructorsDTO dto = userMapper.toResGetAllInstructorsDTO(user);
+                                dto.setFacultyName(facultyName);
+                                return dto;
+                            }))
+                            .sort((a, b) -> {
+                                if ("firstName".equals(sortBy)) {
+                                    String nameA = NameUtils.extractFirstName(a.getFullName());
+                                    String nameB = NameUtils.extractFirstName(b.getFullName());
+                                    return direction == Sort.Direction.ASC ? 
+                                        nameA.compareToIgnoreCase(nameB) : 
+                                        nameB.compareToIgnoreCase(nameA);
+                                }
+                                return direction == Sort.Direction.ASC ? 
+                                    a.getFullName().compareToIgnoreCase(b.getFullName()) : 
+                                    b.getFullName().compareToIgnoreCase(a.getFullName());
+                            });
+                })
+                .doOnError(error -> log.error("[GET-AVAILABLE-COMMITTEE-MEMBERS] Error: {}", error.getMessage()));
     }
 
     @Override

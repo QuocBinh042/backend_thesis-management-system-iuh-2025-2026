@@ -53,4 +53,11 @@ public interface CommitteeRegistrationPeriodService {
             int pageSize,
             String search);
 
+    PaginationResponse<StudentRegistrationDetailResponse> getAvailableStudentRegistrationDetailsById(
+            String periodId,
+            String excludeCommitteeId,
+            int page,
+            int pageSize,
+            String search);
+
 }
