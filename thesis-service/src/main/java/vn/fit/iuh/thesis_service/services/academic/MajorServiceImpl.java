@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import vn.fit.iuh.thesis_service.domain.academic.Major;
 import vn.fit.iuh.thesis_service.dtos.request.academic.MajorRequest;
 import vn.fit.iuh.thesis_service.dtos.response.academic.*;
+import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;
 import vn.fit.iuh.thesis_service.mappers.academic.MajorMapper;
 import vn.fit.iuh.thesis_service.repositories.academic.MajorRepository;

@@ -1,4 +1,4 @@
-package vn.fit.iuh.thesis_service.controllers.comittee;
+package vn.fit.iuh.thesis_service.controllers.committee;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -9,7 +9,7 @@ import vn.fit.iuh.thesis_service.constants.AppConstants;
 import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeSessionCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeSessionUpdateRequest;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeSessionResponse;
-import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 import vn.fit.iuh.thesis_service.services.committee.CommitteeSessionService;
 
 import java.util.List;

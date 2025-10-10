@@ -1,4 +1,4 @@
-package vn.fit.iuh.thesis_service.dtos.response.academic;
+package vn.fit.iuh.thesis_service.dtos.response.common;
 
 /**
  * @author IUH Software Development Team

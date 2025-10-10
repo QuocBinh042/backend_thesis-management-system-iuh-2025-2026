@@ -1341,7 +1341,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public Flux<ResGetAllInstructorsDTO> getAvailableCommitteeMembers(String facultyId, String committeeId, String sortBy, Sort.Direction direction, String keyword, String degrees) {
+    public Flux<ResCommitteeMemberDTO> getAvailableCommitteeMembers(String facultyId, String committeeId, String sortBy, Sort.Direction direction, String keyword, String degrees) {
         log.info("[GET-AVAILABLE-COMMITTEE-MEMBERS] facultyId={}, committeeId={}, keyword={}, degrees={}", 
                 facultyId, committeeId, keyword, degrees);
 
@@ -1352,6 +1352,24 @@ public class UserServiceImpl implements UserService {
                 .map(response -> new HashSet<>(response.getMemberIdsList()))
                 .onErrorReturn(new HashSet<>())
                 .flatMapMany(currentMemberIds -> {
+                    return committeeGrpcClientService.getCommitteeInfo(committeeId)
+                            .map(committeeInfo -> committeeInfo.getPeriodId())
+                            .onErrorReturn("unknown")
+                            .flatMapMany(currentPeriodId -> {
+                                return committeeGrpcClientService.getAllCommitteesWithMembersByPeriod(currentPeriodId)
+                                        .map(response -> {
+                                            Map<String, String> memberToCommitteeMap = new HashMap<>();
+                                            for (CommitteeWithMembers committee : response.getCommitteesList()) {
+                                                if (!committee.getId().equals(committeeId)) {
+                                                    for (String memberId : committee.getMemberIdsList()) {
+                                                        memberToCommitteeMap.put(memberId, committee.getName());
+                                                    }
+                                                }
+                                            }
+                                            return memberToCommitteeMap;
+                                        })
+                                        .onErrorReturn(new HashMap<>())
+                                        .flatMapMany(memberToCommitteeMap -> {
                     log.info("[GET-AVAILABLE-COMMITTEE-MEMBERS] Current members in committee {}: {}", committeeId, currentMemberIds);
 
                     Flux<User> availableMembers = allCommitteeMembers
@@ -1386,13 +1404,25 @@ public class UserServiceImpl implements UserService {
                                     .anyMatch(degree -> degree.name().toLowerCase().contains(degrees.toLowerCase())));
                     }
 
-                    return availableMembers.flatMapSequential(user -> 
-                        facultyContextUtil.getFacultyName(user.getFacultyId(), "Unknown Faculty")
-                            .map(facultyName -> {
-                                ResGetAllInstructorsDTO dto = userMapper.toResGetAllInstructorsDTO(user);
-                                dto.setFacultyName(facultyName);
-                                return dto;
-                            }))
+                    return availableMembers.map(user -> {
+                        String committeeName = memberToCommitteeMap.get(user.getId());
+                        boolean inOtherCommittee = committeeName != null;
+                        
+                        ResCommitteeMemberDTO dto = ResCommitteeMemberDTO.builder()
+                                .id(user.getId())
+                                .username(user.getUsername())
+                                .fullName(user.getFullName())
+                                .email(user.getEmail())
+                                .isInternal(user.getIsInternal())
+                                .organization(user.getOrganization())
+                                .degrees(user.getDegrees())
+                                .phoneNumber(user.getPhoneNumber())
+                                .inOtherCommittee(inOtherCommittee)
+                                .committeeName(committeeName)
+                                .build();
+                        
+                        return dto;
+                    })
                             .sort((a, b) -> {
                                 if ("firstName".equals(sortBy)) {
                                     String nameA = NameUtils.extractFirstName(a.getFullName());
@@ -1404,6 +1434,8 @@ public class UserServiceImpl implements UserService {
                                 return direction == Sort.Direction.ASC ? 
                                     a.getFullName().compareToIgnoreCase(b.getFullName()) : 
                                     b.getFullName().compareToIgnoreCase(a.getFullName());
+                            });
+                                        });
                             });
                 })
                 .doOnError(error -> log.error("[GET-AVAILABLE-COMMITTEE-MEMBERS] Error: {}", error.getMessage()));
@@ -1432,6 +1464,14 @@ public class UserServiceImpl implements UserService {
                 .doOnError(error -> 
                         log.error("Error updating committee member status: {}", error.getMessage()))
                 .onErrorReturn(false);
+    }
+
+    @Override
+    public Mono<Boolean> checkUsersExistByCohortId(String cohortId) {
+        log.info("Checking if users exist with cohortId: {}", cohortId);
+        return userRepository.existsByCohortId(cohortId)
+                .doOnNext(exists -> log.info("Users exist with cohortId {}: {}", cohortId, exists))
+                .doOnError(error -> log.error("Error checking users by cohortId {}: {}", cohortId, error.getMessage()));
     }
 
 
