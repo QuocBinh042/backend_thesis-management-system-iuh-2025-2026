@@ -3,9 +3,6 @@ package vn.fit.iuh.thesis_service.domain.committee;
 import lombok.*;
 import vn.fit.iuh.thesis_service.constants.enums.DecisionStatus;
 import vn.fit.iuh.thesis_service.constants.enums.DecisionType;
-import com.fasterxml.jackson.annotation.JsonProperty;
-import org.springframework.data.mongodb.core.mapping.Field;
-
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;

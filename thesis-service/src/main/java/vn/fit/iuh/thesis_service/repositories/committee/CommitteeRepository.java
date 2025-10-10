@@ -3,6 +3,7 @@ package vn.fit.iuh.thesis_service.repositories.committee;
 
 import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.data.mongodb.repository.Query;
+import org.springframework.stereotype.Repository;
 import vn.fit.iuh.thesis_service.domain.committee.Committee;
 import java.util.List;
 
@@ -15,6 +16,7 @@ import java.util.List;
  * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
  * @since 1.0
  */
+@Repository
 public interface CommitteeRepository extends MongoRepository<Committee, String> {
 
     List<Committee> findByPeriodId(String periodId);

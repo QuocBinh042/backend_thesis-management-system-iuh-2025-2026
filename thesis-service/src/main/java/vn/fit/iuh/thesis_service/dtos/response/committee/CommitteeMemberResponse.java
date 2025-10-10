@@ -7,6 +7,7 @@ import lombok.Setter;
 import vn.fit.iuh.thesis_service.constants.enums.MemberStatus;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * @author IUH Software Development Team
@@ -22,8 +23,10 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @NoArgsConstructor
 public class CommitteeMemberResponse {
+    private String committeeId;
     private String memberId;
     private MemberStatus status;
     private LocalDateTime invitedAt;
     private String notes;
+    private List<String> availableSchedules;
 }

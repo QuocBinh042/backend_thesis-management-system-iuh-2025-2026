@@ -7,6 +7,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.fit.iuh.thesis_service.domain.committee.CommitteeSession;
+import vn.fit.iuh.thesis_service.domain.committee.RoleAssignment;
+import vn.fit.iuh.thesis_service.constants.enums.MemberStatus;
 import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeSessionCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeSessionUpdateRequest;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeSessionResponse;
@@ -14,6 +16,7 @@ import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;
 import vn.fit.iuh.thesis_service.mappers.committee.CommitteeSessionMapper;
 import vn.fit.iuh.thesis_service.repositories.committee.CommitteeSessionRepository;
+import vn.fit.iuh.thesis_service.repositories.committee.CommitteeMemberRepository;
 import vn.fit.iuh.thesis_service.services.PaginationService;
 
 import java.util.List;
@@ -32,66 +35,66 @@ import java.util.List;
 public class CommitteeSessionServiceImpl implements CommitteeSessionService {
 
     private final CommitteeSessionRepository committeeSessionRepository;
+    private final CommitteeMemberRepository committeeMemberRepository;
     private final CommitteeSessionMapper committeeSessionMapper;
     private final PaginationService paginationService;
 
     @Override
     @Transactional
     public CommitteeSessionResponse create(CommitteeSessionCreateRequest request) {
-        log.info("[CREATE-SESSION] Creating committee session, committeeId={}, studentId={}",
-                request.getCommitteeId(), request.getStudentId());
+        log.info("[CREATE-SESSION] Creating committee session, studentId={}", request.getStudentId());
 
-        CommitteeSession session = committeeSessionMapper.toEntity(request);
-        CommitteeSession saved = committeeSessionRepository.save(session);
+        CommitteeSession newSession = committeeSessionMapper.toEntity(request);
+        CommitteeSession savedSession = committeeSessionRepository.save(newSession);
+
+        for (RoleAssignment assignment : request.getRoleAssignments()) {
+            committeeMemberRepository.updateStatusByMemberId(assignment.getCommitteeMemberId(), MemberStatus.ACTIVE);
+            log.info("[CREATE-SESSION] Updated member status to ACTIVE, memberId={}", 
+                    assignment.getCommitteeMemberId());
+        }
 
         log.info("[CREATE-SESSION] Successfully created committee session, sessionId={}, status={}",
-                saved.getId(), saved.getStatus());
+                savedSession.getId(), savedSession.getStatus());
 
-        return committeeSessionMapper.toResponse(saved);
+        return committeeSessionMapper.toResponse(savedSession);
     }
 
     @Override
     @Transactional
-    public CommitteeSessionResponse update(String id, CommitteeSessionUpdateRequest request) {
-        log.info("[UPDATE-SESSION] Updating committee session, sessionId={}", id);
+    public CommitteeSessionResponse update(String sessionId, CommitteeSessionUpdateRequest request) {
+        log.info("[UPDATE-SESSION] Updating committee session, sessionId={}", sessionId);
 
-        CommitteeSession existingSession = committeeSessionRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("CommitteeSession", "id", id));
+        CommitteeSession existingSession = committeeSessionRepository.findById(sessionId)
+                .orElseThrow(() -> new ResourceNotFoundException("CommitteeSession", "id", sessionId));
 
-        if (request.getStudentId() != null) {
-            existingSession.setStudentId(request.getStudentId());
-        }
-        if (request.getScheduleInfo() != null) {
-            existingSession.setScheduleInfo(request.getScheduleInfo());
-        }
-        existingSession.setStatus(request.getStatus());
+        committeeSessionMapper.updateEntity(existingSession, request);
 
-        CommitteeSession saved = committeeSessionRepository.save(existingSession);
+        CommitteeSession updatedSession = committeeSessionRepository.save(existingSession);
 
-        log.info("[UPDATE-SESSION] Successfully updated committee session, sessionId={}", id);
-        return committeeSessionMapper.toResponse(saved);
+        log.info("[UPDATE-SESSION] Successfully updated committee session, sessionId={}", sessionId);
+        return committeeSessionMapper.toResponse(updatedSession);
     }
 
     @Override
     @Transactional
-    public void delete(String id) {
-        log.info("[DELETE-SESSION] Deleting committee session, sessionId={}", id);
+    public void delete(String sessionId) {
+        log.info("[DELETE-SESSION] Deleting committee session, sessionId={}", sessionId);
 
-        if (!committeeSessionRepository.existsById(id)) {
-            throw new ResourceNotFoundException("CommitteeSession", "id", id);
+        if (!committeeSessionRepository.existsById(sessionId)) {
+            throw new ResourceNotFoundException("CommitteeSession", "id", sessionId);
         }
 
-        committeeSessionRepository.deleteById(id);
-        log.info("[DELETE-SESSION] Successfully deleted committee session, sessionId={}", id);
+        committeeSessionRepository.deleteById(sessionId);
+        log.info("[DELETE-SESSION] Successfully deleted committee session, sessionId={}", sessionId);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public CommitteeSessionResponse findById(String id) {
-        log.info("[FIND-SESSION-BY-ID] Finding committee session, sessionId={}", id);
+    public CommitteeSessionResponse findById(String sessionId) {
+        log.info("[FIND-SESSION-BY-ID] Finding committee session, sessionId={}", sessionId);
 
-        CommitteeSession session = committeeSessionRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("CommitteeSession", "id", id));
+        CommitteeSession session = committeeSessionRepository.findById(sessionId)
+                .orElseThrow(() -> new ResourceNotFoundException("CommitteeSession", "id", sessionId));
 
         return committeeSessionMapper.toResponse(session);
     }
@@ -111,10 +114,10 @@ public class CommitteeSessionServiceImpl implements CommitteeSessionService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<CommitteeSessionResponse> findByCommitteeId(String committeeId) {
-        log.info("[FIND-BY-COMMITTEE] Finding sessions by committee, committeeId={}", committeeId);
+    public List<CommitteeSessionResponse> findByStudentId(String studentId) {
+        log.info("[FIND-BY-STUDENT] Finding sessions by student, studentId={}", studentId);
 
-        List<CommitteeSession> sessions = committeeSessionRepository.findByCommitteeId(committeeId);
+        List<CommitteeSession> sessions = committeeSessionRepository.findByStudentId(studentId);
 
         return sessions.stream()
                 .map(committeeSessionMapper::toResponse)
@@ -123,15 +126,44 @@ public class CommitteeSessionServiceImpl implements CommitteeSessionService {
 
     @Override
     @Transactional(readOnly = true)
-    public PaginationResponse<CommitteeSessionResponse> findByCommitteeId(String committeeId, int page, int pageSize) {
-        log.info("[FIND-BY-COMMITTEE-PAGINATED] Finding sessions by committee, committeeId={}, page={}, pageSize={}",
-                committeeId, page, pageSize);
+    public PaginationResponse<CommitteeSessionResponse> findByStudentId(String studentId, int page, int pageSize) {
+        log.info("[FIND-BY-STUDENT-PAGINATED] Finding sessions by student, studentId={}, page={}, pageSize={}",
+                studentId, page, pageSize);
 
         Pageable pageable = paginationService.createPageable(page, pageSize);
-        Page<CommitteeSession> sessions = committeeSessionRepository.findByCommitteeId(committeeId, pageable);
+        Page<CommitteeSession> sessions = committeeSessionRepository.findByStudentId(studentId, pageable);
 
         return paginationService.paginate(
                 sessions.map(committeeSessionMapper::toResponse)
         );
+    }
+
+    @Override
+    @Transactional
+    public CommitteeSessionResponse updateRoleAssignments(String committeeId, String studentId, List<RoleAssignment> roleAssignments) {
+        log.info("[UPDATE-ROLE-ASSIGNMENTS] Updating role assignments for student, studentId={}", studentId);
+
+        List<CommitteeSession> sessions = committeeSessionRepository.findByStudentId(studentId);
+        if (sessions.isEmpty()) {
+            throw new ResourceNotFoundException("CommitteeSession", "studentId", studentId);
+        }
+
+        CommitteeSession session = sessions.get(sessions.size() - 1);
+
+        session.setRoleAssignments(roleAssignments);
+
+        CommitteeSession updatedSession = committeeSessionRepository.save(session);
+
+        for (RoleAssignment assignment : roleAssignments) {
+            committeeMemberRepository.updateStatusAndCommitteeIdByMemberId(
+                    assignment.getCommitteeMemberId(), MemberStatus.ACTIVE, committeeId);
+            log.info("[UPDATE-ROLE-ASSIGNMENTS] Updated member status to ACTIVE, memberId={}, committeeId={}", 
+                    assignment.getCommitteeMemberId(), committeeId);
+        }
+
+        log.info("[UPDATE-ROLE-ASSIGNMENTS] Successfully updated role assignments for student, studentId={}, sessionId={}", 
+                studentId, updatedSession.getId());
+
+        return committeeSessionMapper.toResponse(updatedSession);
     }
 }

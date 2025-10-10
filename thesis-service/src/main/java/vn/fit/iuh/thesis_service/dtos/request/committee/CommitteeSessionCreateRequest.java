@@ -6,7 +6,9 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import vn.fit.iuh.thesis_service.constants.enums.SessionStatus;
-import vn.fit.iuh.thesis_service.domain.committee.ScheduleInfo;
+import vn.fit.iuh.thesis_service.domain.committee.RoleAssignment;
+
+import java.util.List;
 
 /**
  * @author IUH Software Development Team
@@ -22,13 +24,9 @@ import vn.fit.iuh.thesis_service.domain.committee.ScheduleInfo;
 @AllArgsConstructor
 public class CommitteeSessionCreateRequest {
 
-    @NotBlank(message = "Committee ID is required")
-    private String committeeId;
-
     private String studentId;
 
-    private ScheduleInfo scheduleInfo;
+    private List<RoleAssignment> roleAssignments;
 
-    @NotNull(message = "Status is required")
     private SessionStatus status;
 }

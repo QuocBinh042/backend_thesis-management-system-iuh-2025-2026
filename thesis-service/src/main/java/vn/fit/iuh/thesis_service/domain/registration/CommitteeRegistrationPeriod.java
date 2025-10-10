@@ -8,10 +8,8 @@ import org.springframework.data.mongodb.core.mapping.Field;
 import vn.fit.iuh.thesis_service.constants.enums.CommitteeType;
 import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
 import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
-import vn.fit.iuh.thesis_service.domain.Auditable;
 
 import java.time.Instant;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -60,7 +58,7 @@ public class CommitteeRegistrationPeriod {
     private Boolean enabled;
 
     @Field(name = "students")
-    private List<String> studentIds = new ArrayList<>();
+    private List<String> studentIds;
 
     @CreatedDate
     @Field("created_at")

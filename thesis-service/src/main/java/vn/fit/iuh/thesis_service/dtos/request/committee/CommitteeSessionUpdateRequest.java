@@ -4,8 +4,11 @@ import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import vn.fit.iuh.thesis_service.constants.enums.SessionResult;
 import vn.fit.iuh.thesis_service.constants.enums.SessionStatus;
-import vn.fit.iuh.thesis_service.domain.committee.ScheduleInfo;
+import vn.fit.iuh.thesis_service.domain.committee.RoleAssignment;
+
+import java.util.List;
 /**
  * @author IUH Software Development Team
  * @version 1.0
@@ -22,8 +25,14 @@ public class CommitteeSessionUpdateRequest {
 
     private String studentId;
 
-    private ScheduleInfo scheduleInfo;
+    private List<RoleAssignment> roleAssignments;
+
+    private String scheduleInfoId;
 
     @NotNull(message = "Status is required")
     private SessionStatus status;
+
+    private Double finalScore;
+
+    private SessionResult finalResult;
 }

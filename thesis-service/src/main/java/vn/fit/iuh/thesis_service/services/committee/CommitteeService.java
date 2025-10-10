@@ -14,6 +14,10 @@ import vn.fit.iuh.thesis_service.dtos.response.user.StudentRegistrationDetailRes
 import vn.fit.iuh.thesis_service.dtos.response.user.InstructorInfoResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeBasicInfo;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeWithMembersResponse;
+import vn.fit.iuh.thesis_service.dtos.request.committee.UpdateAvailableSchedulesRequest;
+import vn.fit.iuh.thesis_service.dtos.request.committee.BulkUpdateAvailableSchedulesRequest;
+import vn.fit.iuh.thesis_service.dtos.response.committee.BulkUpdateAvailableSchedulesResponse;
+import vn.fit.iuh.thesis_service.dtos.response.committee.ActiveCommitteeMemberResponse;
 
 import java.util.List;
 
@@ -69,4 +73,10 @@ public interface CommitteeService {
     List<CommitteeBasicInfo> getCommitteesByMemberId(String memberId);
     
     List<CommitteeWithMembersResponse> getAllCommitteesWithMembersByPeriod(String periodId);
+    
+    CommitteeMemberResponse updateAvailableSchedules(String memberId, UpdateAvailableSchedulesRequest request);
+    
+    List<ActiveCommitteeMemberResponse> getActiveCommitteeMembers(String committeeId);
+    
+    BulkUpdateAvailableSchedulesResponse bulkUpdateAvailableSchedules(BulkUpdateAvailableSchedulesRequest request);
 }
