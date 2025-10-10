@@ -16,7 +16,10 @@ import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeMemberResponse
 import vn.fit.iuh.thesis_service.dtos.response.user.InstructorInfoResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeStatisticsResponse;
+import vn.fit.iuh.thesis_service.dtos.response.common.DeleteResponse;
 import vn.fit.iuh.thesis_service.dtos.response.user.StudentRegistrationDetailResponse;
+import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeBasicInfo;
+import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeWithMembersResponse;
 import vn.fit.iuh.thesis_service.domain.registration.StudentRegistration;
 import vn.fit.iuh.thesis_service.repositories.registration.StudentRegistrationRepository;
 import vn.fit.iuh.thesis_service.services.UserTransformationService;
@@ -85,15 +88,43 @@ public class CommitteeServiceImpl implements CommitteeService {
 
     @Override
     @Transactional
-    public void delete(String id) {
+    public DeleteResponse delete(String id) {
         log.info("[DELETE-COMMITTEE] Deleting committee, committeeId={}", id);
 
         if (!committeeRepository.existsById(id)) {
-            throw new ResourceNotFoundException("Committee", "id", id);
+            log.error("[DELETE-COMMITTEE] Committee not found, committeeId={}", id);
+            return DeleteResponse.builder()
+                    .success(false)
+                    .canDelete(false)
+                    .message("Không tìm thấy hội đồng")
+                    .reason("Không tìm thấy hội đồng")
+                    .build();
+        }
+
+        Committee committeeWithStudents = committeeRepository.findByIdWithStudentIds(id);
+        boolean hasStudents = committeeWithStudents != null && 
+                             committeeWithStudents.getStudentIds() != null && 
+                             !committeeWithStudents.getStudentIds().isEmpty();
+        
+        if (hasStudents) {
+            log.warn("[DELETE-COMMITTEE] Cannot delete committee, students are still assigned, committeeId={}", id);
+            return DeleteResponse.builder()
+                    .success(false)
+                    .canDelete(false)
+                    .message("Không thể xóa hội đồng")
+                    .reason("Vẫn còn sinh viên được phân công vào hội đồng này")
+                    .build();
         }
 
         committeeRepository.deleteById(id);
         log.info("[DELETE-COMMITTEE] Successfully deleted committee, committeeId={}", id);
+        
+        return DeleteResponse.builder()
+                .success(true)
+                .canDelete(true)
+                .message("Xóa hội đồng thành công")
+                .reason("")
+                .build();
     }
 
     @Override
@@ -395,6 +426,36 @@ public class CommitteeServiceImpl implements CommitteeService {
                 .map(transformationService::buildStudentRegistrationDetailResponse)
                 .filter(java.util.Objects::nonNull)
                 .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<CommitteeBasicInfo> getCommitteesByMemberId(String memberId) {
+        log.info("[GET-COMMITTEES-BY-MEMBER] Getting committees for member {}", memberId);
+        
+        List<Committee> committees = committeeRepository.findByMembersContaining(memberId);
+        return committees.stream()
+                .map(committee -> CommitteeBasicInfo.builder()
+                        .id(committee.getId())
+                        .name(committee.getName())
+                        .periodId(committee.getPeriodId())
+                        .build())
+                .collect(Collectors.toList());
+    }
+    
+    @Override
+    @Transactional(readOnly = true)
+    public List<CommitteeWithMembersResponse> getAllCommitteesWithMembersByPeriod(String periodId) {
+        log.info("[GET-ALL-COMMITTEES-WITH-MEMBERS-BY-PERIOD] Getting all committees with members for period {}", periodId);
+        
+        List<Committee> committees = committeeRepository.findByPeriodId(periodId);
+        return committees.stream()
+                .map(committee -> CommitteeWithMembersResponse.builder()
+                        .id(committee.getId())
+                        .name(committee.getName())
+                        .memberIds(committee.getMembers())
+                        .build())
+                .collect(Collectors.toList());
     }
 
     private Committee findCommitteeByIdInternal(String committeeId) {

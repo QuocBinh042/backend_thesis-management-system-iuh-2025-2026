@@ -12,6 +12,7 @@ import vn.fit.iuh.thesis_service.dtos.request.academic.ClassGroupFindByCohortIdA
 import vn.fit.iuh.thesis_service.dtos.request.academic.ClassGroupFindByCohortIdRequest;
 import vn.fit.iuh.thesis_service.dtos.request.academic.ClassGroupRequest;
 import vn.fit.iuh.thesis_service.dtos.response.academic.*;
+import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 import vn.fit.iuh.thesis_service.services.academic.ClassGroupService;
 
 import java.util.List;

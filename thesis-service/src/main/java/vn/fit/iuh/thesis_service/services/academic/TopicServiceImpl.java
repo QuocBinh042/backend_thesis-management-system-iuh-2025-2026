@@ -7,7 +7,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import vn.fit.iuh.thesis_service.domain.academic.Topic;
 import vn.fit.iuh.thesis_service.dtos.request.academic.TopicRequest;
-import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.TopicResponse;
 import vn.fit.iuh.thesis_service.mappers.academic.TopicMapper;
 import vn.fit.iuh.thesis_service.repositories.academic.TopicRepository;

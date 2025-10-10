@@ -3,7 +3,7 @@ package vn.fit.iuh.thesis_service.services.committee;
 import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeSessionCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeSessionUpdateRequest;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeSessionResponse;
-import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 
 import java.util.List;
 

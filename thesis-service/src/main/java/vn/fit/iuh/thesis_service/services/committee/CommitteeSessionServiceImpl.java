@@ -10,7 +10,7 @@ import vn.fit.iuh.thesis_service.domain.committee.CommitteeSession;
 import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeSessionCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeSessionUpdateRequest;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeSessionResponse;
-import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;
 import vn.fit.iuh.thesis_service.mappers.committee.CommitteeSessionMapper;
 import vn.fit.iuh.thesis_service.repositories.committee.CommitteeSessionRepository;

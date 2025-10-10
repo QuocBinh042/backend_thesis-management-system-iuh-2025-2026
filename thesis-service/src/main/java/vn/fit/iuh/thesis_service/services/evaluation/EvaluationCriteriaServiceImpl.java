@@ -9,7 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
 import vn.fit.iuh.thesis_service.dtos.request.evaluation.EvaluationCriteriaRequest;
 import vn.fit.iuh.thesis_service.dtos.request.evaluation.EvaluationCriteriaSearchRequest;
-import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.evaluation.EvaluationCriteriaResponse;
 import vn.fit.iuh.thesis_service.domain.evaluation.EvaluationCriteria;
 import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;

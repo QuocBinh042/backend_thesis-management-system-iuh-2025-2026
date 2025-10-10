@@ -1,4 +1,4 @@
-package vn.fit.iuh.thesis_service.controllers.comittee;
+package vn.fit.iuh.thesis_service.controllers.committee;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -9,7 +9,9 @@ import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeStatisticsReque
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeDetailResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeStatisticsResponse;
+import vn.fit.iuh.thesis_service.dtos.response.common.DeleteResponse;
 import vn.fit.iuh.thesis_service.dtos.response.user.InstructorInfoResponse;
+import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeBasicInfo;
 import vn.fit.iuh.thesis_service.dtos.response.user.StudentRegistrationDetailResponse;
 import vn.fit.iuh.thesis_service.services.committee.CommitteeService;
 
@@ -44,9 +46,9 @@ public class CommitteeController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable("id") String id) {
-        committeeService.delete(id);
-        return ResponseEntity.noContent().build();
+    public ResponseEntity<DeleteResponse> delete(@PathVariable("id") String id) {
+        DeleteResponse response = committeeService.delete(id);
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/{id}")
@@ -114,5 +116,12 @@ public class CommitteeController {
             @PathVariable("id") String id
     ) {
         return ResponseEntity.ok(committeeService.getCommitteeMemberDetails(id));
+    }
+    
+    @GetMapping("/members/{memberId}")
+    public ResponseEntity<List<CommitteeBasicInfo>> getCommitteesByMemberId(
+            @PathVariable("memberId") String memberId
+    ) {
+        return ResponseEntity.ok(committeeService.getCommitteesByMemberId(memberId));
     }
 }

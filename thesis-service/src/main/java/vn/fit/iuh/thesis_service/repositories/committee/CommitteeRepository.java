@@ -2,6 +2,7 @@ package vn.fit.iuh.thesis_service.repositories.committee;
 
 
 import org.springframework.data.mongodb.repository.MongoRepository;
+import org.springframework.data.mongodb.repository.Query;
 import vn.fit.iuh.thesis_service.domain.committee.Committee;
 import java.util.List;
 
@@ -17,4 +18,10 @@ import java.util.List;
 public interface CommitteeRepository extends MongoRepository<Committee, String> {
 
     List<Committee> findByPeriodId(String periodId);
+    
+    @Query(value = "{ '_id': ?0 }", fields = "{ 'studentIds': 1 }")
+    Committee findByIdWithStudentIds(String id);
+    
+    @Query(value = "{ 'members': ?0 }", fields = "{ '_id': 1, 'name': 1 }")
+    List<Committee> findByMembersContaining(String memberId);
 }

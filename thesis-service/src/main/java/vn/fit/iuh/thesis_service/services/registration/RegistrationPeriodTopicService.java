@@ -2,9 +2,8 @@ package vn.fit.iuh.thesis_service.services.registration;
 
 
 import vn.fit.iuh.thesis_service.dtos.request.registration.RegistrationPeriodTopicCreateRequest;
-import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.RegistrationPeriodTopicCreateResponse;
-import vn.fit.iuh.thesis_service.dtos.response.registration.RegistrationPeriodTopicsGetUserByFacultyResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.RegistrationPeriodTopicsResponse;
 
 import javax.annotation.Nullable;

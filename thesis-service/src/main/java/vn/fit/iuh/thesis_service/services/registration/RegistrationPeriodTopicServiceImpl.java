@@ -14,7 +14,7 @@ import vn.fit.iuh.thesis_service.domain.registration.RegistrationPeriodTopic;
 import vn.fit.iuh.thesis_service.domain.registration.TopicRegistration;
 import vn.fit.iuh.thesis_service.dtos.request.registration.RegistrationPeriodTopicCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.response.academic.FacultyResponse;
-import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.RegistrationPeriodTopicCreateResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.RegistrationPeriodTopicsResponse;
 import vn.fit.iuh.thesis_service.exceptions.ConflictException;

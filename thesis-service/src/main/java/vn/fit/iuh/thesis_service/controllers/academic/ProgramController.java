@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.*;
 import vn.fit.iuh.thesis_service.constants.AppConstants;
 import vn.fit.iuh.thesis_service.dtos.request.academic.ProgramRequest;
 import vn.fit.iuh.thesis_service.dtos.request.academic.ProgramSelectByCohortRequest;
-import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.ProgramResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.ProgramSelectAllResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.ProgramSelectByCohortResponse;
