@@ -43,6 +43,8 @@ public class ApiGatewayApplication {
                                                 .uri("lb://file-service:8082"))
                                 .route(r -> r.path("/api/v1/document-types/**")
                                                 .uri("lb://file-service:8082"))
+                                .route(r -> r.path("/api/v1/folders/**")
+                                                .uri("lb://file-service:8082"))
                                 .build();
         }
 

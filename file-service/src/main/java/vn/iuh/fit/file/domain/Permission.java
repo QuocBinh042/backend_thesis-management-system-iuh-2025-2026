@@ -4,11 +4,13 @@ import java.time.Instant;
 import java.util.UUID;
 
 import org.springframework.data.annotation.Id;
-import org.springframework.data.relational.core.mapping.Column;
-import org.springframework.data.relational.core.mapping.Table;
 
 import com.fasterxml.jackson.databind.JsonNode;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -22,24 +24,25 @@ import vn.iuh.fit.file.enums.PrincipalType;
 @Getter
 @Setter
 @Builder
-@Table("permissions")
+@Table(name = "permissions")
 public class Permission extends AuditableEntity {
     @Id
     private UUID id;
-    @Column("document_id")
+    @Column(name = "document_id")
     private UUID documentId;
-    @Column("object_id")
+    @Column(name = "object_id")
     private UUID objectId;
-    @Column("entity_type")
+    @Column(name = "entity_type")
     private EntityType entityType;
-    @Column("entity_id")
+    @Column(name = "entity_id")
     private UUID entityId;
-    @Column("principal_type")
+    @Column(name = "principal_type")
+    @Enumerated(EnumType.STRING)
     private PrincipalType principalType;
-    @Column("principal_id")
+    @Column(name = "principal_id")
     private UUID principalId;
     private JsonNode rights;
-    @Column("grantor_id")
+    @Column(name = "grantor_id")
     private String grantorId;
     private Instant grantedAt;
     private Instant expiredAt;
