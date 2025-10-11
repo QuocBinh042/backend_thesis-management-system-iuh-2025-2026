@@ -1,6 +1,7 @@
 package vn.fit.iuh.thesis_service.domain.committee;
 
 import lombok.*;
+import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
 import vn.fit.iuh.thesis_service.constants.enums.MemberStatus;
@@ -25,6 +26,9 @@ import java.util.List;
 @Builder
 @Document(collection = "committee_members")
 public class CommitteeMember {
+    @Id
+    private String id;
+
     @Field(name = "committee_id")
     private String committeeId;
 

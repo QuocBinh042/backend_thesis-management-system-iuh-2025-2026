@@ -549,7 +549,8 @@ public class CommitteeServiceImpl implements CommitteeService {
     @Override
     @Transactional
     public BulkUpdateAvailableSchedulesResponse bulkUpdateAvailableSchedules(BulkUpdateAvailableSchedulesRequest request) {
-        log.info("[BULK-UPDATE-AVAILABLE-SCHEDULES] Bulk updating available schedules for {} members", request.getMemberSchedules().size());
+        log.info("[BULK-UPDATE-AVAILABLE-SCHEDULES] Bulk updating available schedules for {} members in committee {}", 
+                request.getMemberSchedules().size(), request.getCommitteeId());
 
         List<BulkUpdateAvailableSchedulesResponse.UpdateResult> results = new ArrayList<>();
         int totalUpdated = 0;
@@ -557,9 +558,20 @@ public class CommitteeServiceImpl implements CommitteeService {
 
         for (BulkUpdateAvailableSchedulesRequest.MemberScheduleUpdate memberSchedule : request.getMemberSchedules()) {
             try {
-                CommitteeMember member = committeeMemberRepository.findByMemberId(memberSchedule.getMemberId())
-                        .orElseThrow(() -> new ResourceNotFoundException("CommitteeMember", "memberId", memberSchedule.getMemberId()));
+                log.info("[BULK-UPDATE-AVAILABLE-SCHEDULES] Looking for CommitteeMember with committeeId={} and memberId={}", 
+                        request.getCommitteeId(), memberSchedule.getMemberId());
+                
+                CommitteeMember member = committeeMemberRepository.findByCommitteeIdAndMemberId(request.getCommitteeId(), memberSchedule.getMemberId())
+                        .orElseThrow(() -> {
+                            log.error("[BULK-UPDATE-AVAILABLE-SCHEDULES] CommitteeMember not found for committeeId={} and memberId={}", 
+                                    request.getCommitteeId(), memberSchedule.getMemberId());
+                            return new ResourceNotFoundException("CommitteeMember", 
+                                    "committeeId and memberId", 
+                                    request.getCommitteeId() + " and " + memberSchedule.getMemberId());
+                        });
 
+                log.info("[BULK-UPDATE-AVAILABLE-SCHEDULES] Found existing CommitteeMember with id={}, committeeId={} and memberId={}, updating availableSchedules", 
+                        member.getId(), member.getCommitteeId(), member.getMemberId());
                 member.setAvailableSchedules(memberSchedule.getAvailableSchedules());
                 CommitteeMember updatedMember = committeeMemberRepository.save(member);
 
@@ -580,7 +592,8 @@ public class CommitteeServiceImpl implements CommitteeService {
                 totalUpdated++;
 
             } catch (Exception e) {
-                log.error("[BULK-UPDATE-AVAILABLE-SCHEDULES] Failed to update member {}: {}", memberSchedule.getMemberId(), e.getMessage());
+                log.error("[BULK-UPDATE-AVAILABLE-SCHEDULES] Failed to update member {} in committee {}: {}", 
+                        memberSchedule.getMemberId(), request.getCommitteeId(), e.getMessage());
                 results.add(new BulkUpdateAvailableSchedulesResponse.UpdateResult(
                         memberSchedule.getMemberId(),
                         false,
@@ -598,9 +611,9 @@ public class CommitteeServiceImpl implements CommitteeService {
 
     @Override
     public List<ActiveCommitteeMemberResponse> getActiveCommitteeMembers(String committeeId) {
-        log.info("[GET-ACTIVE-COMMITTEE-MEMBERS] Getting active committee members for committee {}", committeeId);
+        log.info("[GET-ACTIVE-COMMITTEE-MEMBERS] Getting committee members for committee {}", committeeId);
 
-        List<CommitteeMember> activeMembers = committeeMemberRepository.findByCommitteeIdAndStatus(committeeId, MemberStatus.ACTIVE);
+        List<CommitteeMember> activeMembers = committeeMemberRepository.findByCommitteeId(committeeId);
 
         List<ActiveCommitteeMemberResponse> responses = activeMembers.stream()
                 .map(member -> {
