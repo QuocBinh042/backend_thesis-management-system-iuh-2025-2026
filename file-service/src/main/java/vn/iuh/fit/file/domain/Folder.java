@@ -3,9 +3,11 @@ package vn.iuh.fit.file.domain;
 import java.util.UUID;
 
 import org.springframework.data.annotation.Id;
-import org.springframework.data.relational.core.mapping.Column;
-import org.springframework.data.relational.core.mapping.Table;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -18,16 +20,17 @@ import vn.iuh.fit.file.enums.VisibilityType;
 @Getter
 @Setter
 @Builder
-@Table("folders")
+@Table(name = "folders")
 public class Folder extends AuditableEntity {
     @Id
     private UUID id;
     private String name;
-    @Column("parent_id")
+    @Column(name = "parent_id")
     private UUID parentId;
-    @Column("owner_id")
-    private UUID ownerId;
-    private VisibilityType visibility;
-    @Column("path")
-    private String path;
+    @Column(name = "owner_id")
+    private String ownerId;
+    @Builder.Default
+    @Column(name = "visibility")
+    @Enumerated(EnumType.STRING)
+    private VisibilityType visibility = VisibilityType.PRIVATE;
 }

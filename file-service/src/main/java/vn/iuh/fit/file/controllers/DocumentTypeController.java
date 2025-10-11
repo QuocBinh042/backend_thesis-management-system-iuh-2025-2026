@@ -27,21 +27,4 @@ import org.springframework.web.bind.annotation.RequestBody;
 public class DocumentTypeController {
     private final DocumentTypeService documentTypeService;
 
-    @GetMapping("/{id}")
-    public Mono<DocumentTypeDetailsResponse> getDocumentType(@PathVariable("id") UUID id) {
-        return documentTypeService.getDocumentTypeById(id);
-    }
-
-    @PostMapping()
-    public Mono<DocumentTypeCreateResponse> createDocumentType(@RequestBody DocumentTypeCreateRequest request) {
-        return documentTypeService.createDocumentType(request);
-    }
-
-    @GetMapping()
-    public Mono<PaginationResponse<DocumentTypeResponse>> getAllDocumentTypes(
-            Pageable pageable,
-            @RequestParam(value = "global_filter", required = false) String globalFilter) {
-        return documentTypeService.getAllDocumentTypes(pageable, globalFilter);
-    }
-
 }

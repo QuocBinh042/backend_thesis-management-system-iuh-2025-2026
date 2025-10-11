@@ -2,8 +2,7 @@ package vn.iuh.fit.file.repositories;
 
 import java.util.UUID;
 
-import org.springframework.data.r2dbc.repository.R2dbcRepository;
-import org.springframework.data.repository.reactive.ReactiveCrudRepository;
+import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import vn.iuh.fit.file.domain.Document;
@@ -19,5 +18,6 @@ import vn.iuh.fit.file.domain.Document;
  * @since 1.0
  */
 
-public interface DocumentRepository extends ReactiveCrudRepository<Document, UUID> {
+@Repository
+public interface DocumentRepository extends JpaRepository<Document, UUID> {
 }
