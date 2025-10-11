@@ -83,6 +83,8 @@ public interface UserService {
 
         Flux<ResUserByIdDTO> getAllUsers(String sortBy, Sort.Direction direction);
 
+        Mono<Boolean> checkUsersExistByCohortId(String cohortId);
+
         Flux<ResGetAllInstructorsDTO> getInstructorsNotInRegistrationPeriod(
                         String periodId,
                         String facultyId,
@@ -97,7 +99,7 @@ public interface UserService {
 
         Flux<ResGetAllInstructorsDTO> getCommitteeMembers(String facultyId, String sortBy, Sort.Direction direction, String keyword, String degrees);
 
-        Flux<ResGetAllInstructorsDTO> getAvailableCommitteeMembers(String facultyId, String committeeId, String sortBy, Sort.Direction direction, String keyword, String degrees);
+        Flux<ResCommitteeMemberDTO> getAvailableCommitteeMembers(String facultyId, String committeeId, String sortBy, Sort.Direction direction, String keyword, String degrees);
 
         Mono<ResUserByIdDTO> updateUser(String userId, ReqUpdateUserDTO reqUpdateUserDTO);
 

@@ -13,7 +13,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 
 import java.util.Collections;
 import java.util.List;

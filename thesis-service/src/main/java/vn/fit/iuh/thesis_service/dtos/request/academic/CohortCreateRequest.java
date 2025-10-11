@@ -6,7 +6,6 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import vn.fit.iuh.thesis_service.constants.enums.CohortStatus;
 import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
-import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
 
 /**
  * @author IUH Software Development Team
@@ -33,9 +32,6 @@ public class CohortCreateRequest {
 
    @NotNull(message = "Bậc học không được để trống")
    private DegreeLevel degreeLevel;
-
-   @NotNull(message = "Định hướng không được để trống")
-   private MasterTrack masterTrack;
 
    @NotNull(message = "Khóa không được để trống")
    private Integer batch;

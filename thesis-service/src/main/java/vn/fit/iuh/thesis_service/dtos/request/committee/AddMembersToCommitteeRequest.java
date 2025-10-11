@@ -21,6 +21,5 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class AddMembersToCommitteeRequest {
-    @NotEmpty(message = "Members list cannot be empty")
     private List<CommitteeMemberRequest> members;
 }

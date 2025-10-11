@@ -13,5 +13,6 @@ public enum MemberStatus {
     INVITED,
     CONFIRMED,
     DECLINED,
-    REPLACED
+    REPLACED,
+    ACTIVE,
 }

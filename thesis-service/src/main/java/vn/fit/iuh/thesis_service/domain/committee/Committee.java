@@ -42,12 +42,6 @@ public class Committee {
     @Builder.Default
     private List<String> members = new ArrayList<>();
 
-    @Field(name = "establishment_decision")
-    private DecisionInfo establishmentDecision;
-
-    @Field(name = "result_decision")
-    private DecisionInfo resultDecision;
-
     private CommitteeStatus status;
 
     private String note;

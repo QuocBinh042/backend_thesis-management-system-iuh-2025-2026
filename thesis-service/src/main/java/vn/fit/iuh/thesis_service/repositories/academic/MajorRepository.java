@@ -4,6 +4,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.data.mongodb.repository.Query;
+import org.springframework.stereotype.Repository;
 import vn.fit.iuh.thesis_service.domain.academic.Major;
 
 import java.util.List;
@@ -18,6 +19,7 @@ import java.util.List;
  *            (IUH). All rights reserved.
  * @since 1.0
  */
+@Repository
 public interface MajorRepository extends MongoRepository<Major, String> {
     Major findByCode(String code);
 

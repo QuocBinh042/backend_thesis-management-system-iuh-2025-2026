@@ -9,8 +9,15 @@ import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeDetailResponse
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeMemberResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeStatisticsResponse;
+import vn.fit.iuh.thesis_service.dtos.response.common.DeleteResponse;
 import vn.fit.iuh.thesis_service.dtos.response.user.StudentRegistrationDetailResponse;
 import vn.fit.iuh.thesis_service.dtos.response.user.InstructorInfoResponse;
+import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeBasicInfo;
+import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeWithMembersResponse;
+import vn.fit.iuh.thesis_service.dtos.request.committee.UpdateAvailableSchedulesRequest;
+import vn.fit.iuh.thesis_service.dtos.request.committee.BulkUpdateAvailableSchedulesRequest;
+import vn.fit.iuh.thesis_service.dtos.response.committee.BulkUpdateAvailableSchedulesResponse;
+import vn.fit.iuh.thesis_service.dtos.response.committee.ActiveCommitteeMemberResponse;
 
 import java.util.List;
 
@@ -29,7 +36,7 @@ public interface CommitteeService {
 
     CommitteeResponse update(String id, CommitteeCreateRequest request);
 
-    void delete(String id);
+    DeleteResponse delete(String id);
 
     CommitteeResponse findById(String id);
 
@@ -62,4 +69,14 @@ public interface CommitteeService {
     CommitteeMemberResponse getCommitteeMember(String committeeId, String memberId);
 
     List<StudentRegistrationDetailResponse> getStudentDetails(String committeeId);
+    
+    List<CommitteeBasicInfo> getCommitteesByMemberId(String memberId);
+    
+    List<CommitteeWithMembersResponse> getAllCommitteesWithMembersByPeriod(String periodId);
+    
+    CommitteeMemberResponse updateAvailableSchedules(String memberId, UpdateAvailableSchedulesRequest request);
+    
+    List<ActiveCommitteeMemberResponse> getActiveCommitteeMembers(String committeeId);
+    
+    BulkUpdateAvailableSchedulesResponse bulkUpdateAvailableSchedules(BulkUpdateAvailableSchedulesRequest request);
 }

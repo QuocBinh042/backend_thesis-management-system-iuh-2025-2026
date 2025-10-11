@@ -3,7 +3,6 @@ package vn.fit.iuh.thesis_service.domain.committee;
 import lombok.*;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
-import vn.fit.iuh.thesis_service.constants.enums.CommitteeRole;
 import vn.fit.iuh.thesis_service.constants.enums.MemberStatus;
 
 import java.time.LocalDateTime;
@@ -26,6 +25,9 @@ import java.util.List;
 @Builder
 @Document(collection = "committee_members")
 public class CommitteeMember {
+    @Field(name = "committee_id")
+    private String committeeId;
+
     @Field(name = "member_id")
     private String memberId;
 
@@ -35,4 +37,8 @@ public class CommitteeMember {
     private MemberStatus status;
 
     private String notes;
+
+    @Field(name = "available_schedules")
+    @Builder.Default
+    private List<String> availableSchedules = new ArrayList<>();
 }

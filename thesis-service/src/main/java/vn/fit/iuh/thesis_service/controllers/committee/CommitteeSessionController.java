@@ -1,4 +1,4 @@
-package vn.fit.iuh.thesis_service.controllers.comittee;
+package vn.fit.iuh.thesis_service.controllers.committee;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -9,7 +9,8 @@ import vn.fit.iuh.thesis_service.constants.AppConstants;
 import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeSessionCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeSessionUpdateRequest;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeSessionResponse;
-import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
+import vn.fit.iuh.thesis_service.domain.committee.RoleAssignment;
 import vn.fit.iuh.thesis_service.services.committee.CommitteeSessionService;
 
 import java.util.List;
@@ -33,7 +34,7 @@ public class CommitteeSessionController {
 
     @PostMapping
     public ResponseEntity<CommitteeSessionResponse> create(@Valid @RequestBody CommitteeSessionCreateRequest request) {
-        log.info("Creating new committee session for committee: {}", request.getCommitteeId());
+        log.info("Creating new committee session for student: {}", request.getStudentId());
         return ResponseEntity.ok(committeeSessionService.create(request));
     }
 
@@ -66,20 +67,29 @@ public class CommitteeSessionController {
         return ResponseEntity.ok(committeeSessionService.findAll(page, pageSize));
     }
 
-    @GetMapping("/committee/{committeeId}")
-    public ResponseEntity<List<CommitteeSessionResponse>> findByCommitteeId(
-            @PathVariable String committeeId) {
-        log.info("Finding committee sessions for committee: {}", committeeId);
-        return ResponseEntity.ok(committeeSessionService.findByCommitteeId(committeeId));
+    @GetMapping("/student/{studentId}")
+    public ResponseEntity<List<CommitteeSessionResponse>> findByStudentId(
+            @PathVariable String studentId) {
+        log.info("Finding committee sessions for student: {}", studentId);
+        return ResponseEntity.ok(committeeSessionService.findByStudentId(studentId));
     }
 
-    @GetMapping("/committee/{committeeId}/paginated")
-    public ResponseEntity<PaginationResponse<CommitteeSessionResponse>> findByCommitteeIdPaginated(
-            @PathVariable String committeeId,
+    @GetMapping("/student/{studentId}/paginated")
+    public ResponseEntity<PaginationResponse<CommitteeSessionResponse>> findByStudentIdPaginated(
+            @PathVariable String studentId,
             @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
             @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
-        log.info("Finding committee sessions for committee: {} with page: {}, size: {}",
-                committeeId, page, pageSize);
-        return ResponseEntity.ok(committeeSessionService.findByCommitteeId(committeeId, page, pageSize));
+        log.info("Finding committee sessions for student: {} with page: {}, size: {}",
+                studentId, page, pageSize);
+        return ResponseEntity.ok(committeeSessionService.findByStudentId(studentId, page, pageSize));
+    }
+
+    @PutMapping("/committee/{committeeId}/student/{studentId}/role-assignments")
+    public ResponseEntity<CommitteeSessionResponse> updateRoleAssignments(
+            @PathVariable String committeeId,
+            @PathVariable String studentId,
+            @Valid @RequestBody List<RoleAssignment> roleAssignments) {
+        log.info("Updating role assignments for student: {} in committee: {}", studentId, committeeId);
+        return ResponseEntity.ok(committeeSessionService.updateRoleAssignments(committeeId, studentId, roleAssignments));
     }
 }

@@ -3,7 +3,7 @@ package vn.fit.iuh.thesis_service.services.evaluation;
 import vn.fit.iuh.thesis_service.dtos.request.evaluation.StudentResultCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.request.evaluation.StudentResultUpdateRequest;
 import vn.fit.iuh.thesis_service.dtos.response.evaluation.StudentResultResponse;
-import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 
 import java.util.List;
 /**
