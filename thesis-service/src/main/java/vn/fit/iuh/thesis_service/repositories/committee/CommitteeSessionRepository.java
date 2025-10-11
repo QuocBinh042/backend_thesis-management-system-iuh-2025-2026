@@ -22,11 +22,11 @@ import java.util.List;
 @Repository
 public interface CommitteeSessionRepository extends MongoRepository<CommitteeSession, String> {
 
-    List<CommitteeSession> findByCommitteeId(String committeeId);
+    List<CommitteeSession> findByStudentId(String studentId);
 
-    List<CommitteeSession> findByCommitteeIdAndStatus(String committeeId, SessionStatus status);
+    List<CommitteeSession> findByStudentIdAndStatus(String studentId, SessionStatus status);
 
-    Page<CommitteeSession> findByCommitteeId(String committeeId, Pageable pageable);
+    Page<CommitteeSession> findByStudentId(String studentId, Pageable pageable);
 
     List<CommitteeSession> findByStatus(SessionStatus status);
 }

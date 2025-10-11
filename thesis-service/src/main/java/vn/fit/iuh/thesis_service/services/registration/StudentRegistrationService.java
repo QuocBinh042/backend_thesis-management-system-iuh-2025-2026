@@ -1,7 +1,7 @@
 package vn.fit.iuh.thesis_service.services.registration;
 
-import vn.fit.iuh.thesis_service.dtos.request.end.StudentRegistrationCreateRequest;
-import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.request.registration.StudentRegistrationCreateRequest;
+import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationInstructorDetailResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationResponse;
 

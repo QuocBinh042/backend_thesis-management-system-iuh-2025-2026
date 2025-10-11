@@ -1,0 +1,18 @@
+package vn.fit.iuh.thesis_service.dtos.request.committee;
+
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import vn.fit.iuh.thesis_service.constants.enums.ScheduleStatus;
+
+import java.time.LocalDate;
+
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class ScheduleInfoUpdateRequest {
+
+    private LocalDate scheduledDate;
+
+    private ScheduleStatus status;
+}

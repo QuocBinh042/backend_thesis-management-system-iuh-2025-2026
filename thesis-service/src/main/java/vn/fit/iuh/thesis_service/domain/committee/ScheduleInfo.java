@@ -1,6 +1,9 @@
 package vn.fit.iuh.thesis_service.domain.committee;
 
 import lombok.*;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.Field;
 import vn.fit.iuh.thesis_service.constants.enums.ScheduleStatus;
 
 import java.time.LocalDate;
@@ -19,7 +22,13 @@ import java.time.LocalDate;
 @Getter
 @Setter
 @Builder
+@Document(collection = "schedule_info")
 public class ScheduleInfo {
+    @Id
+    private String id;
+
+    @Field(name = "scheduled_date")
     private LocalDate scheduledDate;
+
     private ScheduleStatus status;
 }

@@ -3,7 +3,8 @@ package vn.fit.iuh.thesis_service.services.committee;
 import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeSessionCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeSessionUpdateRequest;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeSessionResponse;
-import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
+import vn.fit.iuh.thesis_service.domain.committee.RoleAssignment;
 
 import java.util.List;
 
@@ -21,15 +22,17 @@ public interface CommitteeSessionService {
 
     CommitteeSessionResponse create(CommitteeSessionCreateRequest request);
 
-    CommitteeSessionResponse update(String id, CommitteeSessionUpdateRequest request);
+    CommitteeSessionResponse update(String sessionId, CommitteeSessionUpdateRequest request);
 
-    void delete(String id);
+    void delete(String sessionId);
 
-    CommitteeSessionResponse findById(String id);
+    CommitteeSessionResponse findById(String sessionId);
 
     PaginationResponse<CommitteeSessionResponse> findAll(int page, int pageSize);
 
-    List<CommitteeSessionResponse> findByCommitteeId(String committeeId);
+    List<CommitteeSessionResponse> findByStudentId(String studentId);
 
-    PaginationResponse<CommitteeSessionResponse> findByCommitteeId(String committeeId, int page, int pageSize);
+    PaginationResponse<CommitteeSessionResponse> findByStudentId(String studentId, int page, int pageSize);
+
+    CommitteeSessionResponse updateRoleAssignments(String committeeId, String studentId, List<RoleAssignment> roleAssignments);
 }

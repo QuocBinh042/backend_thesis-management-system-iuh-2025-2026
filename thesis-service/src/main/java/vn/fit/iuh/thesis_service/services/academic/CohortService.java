@@ -6,13 +6,14 @@ import vn.fit.iuh.thesis_service.dtos.request.academic.CohortCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.request.academic.CohortFindByNameRequest;
 import vn.fit.iuh.thesis_service.dtos.request.academic.CohortRequest;
 import vn.fit.iuh.thesis_service.dtos.request.academic.UpdateStageTimingRequest;
+import vn.fit.iuh.thesis_service.dtos.response.common.DeleteResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.CohortCreateResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.CohortFindByNameResponse;
 
 import vn.fit.iuh.thesis_service.dtos.response.academic.CohortResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.CohortSelectAllOptionResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.CohortStageTimingsResponse;
-import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.ProgramFindByCohortResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.CohortFindByDegreeLevelResponse;
 
@@ -34,7 +35,7 @@ public interface CohortService {
 
     CohortResponse update(String id, CohortRequest request);
 
-    void delete(String id);
+    DeleteResponse delete(String id);
 
     CohortResponse findById(String id);
 

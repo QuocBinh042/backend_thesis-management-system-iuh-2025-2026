@@ -1,26 +1,27 @@
-package vn.fit.iuh.thesis_service.dtos.request.end;
+package vn.fit.iuh.thesis_service.dtos.request.registration;
 
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 import vn.fit.iuh.thesis_service.constants.enums.AssignmentStatus;
 import vn.fit.iuh.thesis_service.constants.enums.GuidanceMode;
 
 /**
  * @author IUH Software Development Team
  * @version 1.0
- * @file SupervisorAssignmentUpdateRequest.java
- * @date 7/4/2025 4:11 PM
+ * @file SupervisorAssignmentRequest.java
+ * @date 6/11/2025 2:55 PM
  * @project Thesis Management System
  * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
  * @since 1.0
  */
-@Getter
-@Setter
-@AllArgsConstructor
+
+@Data
 @NoArgsConstructor
-@Builder
-public class InstructorAssignmentUpdateRequest {
+@AllArgsConstructor
+public class InstructorAssignmentCreateRequest {
+    private String studentId;
+    private String instructorId;
     private GuidanceMode mode;
     private AssignmentStatus status;
-    private String updatedBy;
-    private String note;
 }
