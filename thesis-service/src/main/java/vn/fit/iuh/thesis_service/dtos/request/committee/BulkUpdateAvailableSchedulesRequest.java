@@ -10,6 +10,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class BulkUpdateAvailableSchedulesRequest {
+    private String committeeId;
     private List<MemberScheduleUpdate> memberSchedules;
     
     @Data
