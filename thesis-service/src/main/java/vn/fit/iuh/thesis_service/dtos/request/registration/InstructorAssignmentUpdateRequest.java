@@ -1,4 +1,4 @@
-package vn.fit.iuh.thesis_service.dtos.request.end;
+package vn.fit.iuh.thesis_service.dtos.request.registration;
 
 import lombok.*;
 import vn.fit.iuh.thesis_service.constants.enums.AssignmentStatus;

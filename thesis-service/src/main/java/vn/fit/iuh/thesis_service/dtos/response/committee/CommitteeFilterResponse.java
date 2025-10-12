@@ -8,7 +8,6 @@ import vn.fit.iuh.thesis_service.constants.enums.CommitteeStatus;
 import vn.fit.iuh.thesis_service.constants.enums.CommitteeType;
 import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
 import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
-import vn.fit.iuh.thesis_service.domain.committee.DecisionInfo;
 
 import java.util.List;
 /**

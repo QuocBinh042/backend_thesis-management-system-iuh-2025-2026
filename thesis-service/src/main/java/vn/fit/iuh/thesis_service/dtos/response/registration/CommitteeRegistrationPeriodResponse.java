@@ -4,10 +4,8 @@ import lombok.*;
 import vn.fit.iuh.thesis_service.constants.enums.CommitteeType;
 import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
 import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
-import vn.fit.iuh.thesis_service.domain.Auditable;
 
 import java.time.Instant;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -25,7 +23,7 @@ import java.util.List;
 @Getter
 @Setter
 @Builder
-public class CommitteeRegistrationPeriodResponse extends Auditable {
+public class CommitteeRegistrationPeriodResponse {
     private String id;
 
     private String name;
@@ -46,6 +44,9 @@ public class CommitteeRegistrationPeriodResponse extends Auditable {
 
     private Boolean enabled;
 
-    private List<String> studentIds = new ArrayList<>();
+    private List<String> studentIds;
+
+    private Instant createdAt;
+
 
 }

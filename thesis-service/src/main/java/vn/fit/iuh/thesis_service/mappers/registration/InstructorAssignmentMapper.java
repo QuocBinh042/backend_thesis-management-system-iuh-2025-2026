@@ -2,8 +2,8 @@ package vn.fit.iuh.thesis_service.mappers.registration;
 
 import org.mapstruct.*;
 import vn.fit.iuh.thesis_service.domain.registration.InstructorAssignment;
-import vn.fit.iuh.thesis_service.dtos.request.end.InstructorAssignmentCreateRequest;
-import vn.fit.iuh.thesis_service.dtos.request.end.InstructorAssignmentUpdateRequest;
+import vn.fit.iuh.thesis_service.dtos.request.registration.InstructorAssignmentCreateRequest;
+import vn.fit.iuh.thesis_service.dtos.request.registration.InstructorAssignmentUpdateRequest;
 import vn.fit.iuh.thesis_service.dtos.response.registration.InstructorAssignmentResponse;
 
 /**
@@ -35,6 +35,6 @@ public interface InstructorAssignmentMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "histories", ignore = true)
     @Mapping(target = "studentId", ignore = true)
-    @Mapping(target = "supervisorId", ignore = true)
+    @Mapping(target = "instructorId", ignore = true)
     void updateEntityFromUpdateRequest(@MappingTarget InstructorAssignment entity, InstructorAssignmentUpdateRequest request);
 }

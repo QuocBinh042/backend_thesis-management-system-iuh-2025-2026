@@ -7,10 +7,11 @@ import org.springframework.data.mongodb.core.mapping.Document;
 import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
 import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
 import org.springframework.data.mongodb.core.mapping.Field;
-import vn.fit.iuh.thesis_service.domain.Auditable;
+import org.springframework.data.annotation.CreatedDate;
 import vn.fit.iuh.thesis_service.domain.committee.CommitteeRulesByStage;
 import vn.fit.iuh.thesis_service.constants.enums.GuidanceModeValue;
 
+import java.time.Instant;
 import java.util.Map;
 
 /**
@@ -28,7 +29,7 @@ import java.util.Map;
 @Getter
 @Setter
 @Builder
-public class ProgramVersion extends Auditable {
+public class ProgramVersion {
     @Id
     private String id;
 
@@ -67,4 +68,8 @@ public class ProgramVersion extends Auditable {
 
     @Field(name = "guidance_values")
     private Map<GuidanceModeValue, GuidanceValue> guidanceValues;
+
+    @CreatedDate
+    @Field("created_at")
+    private Instant createdAt;
 }

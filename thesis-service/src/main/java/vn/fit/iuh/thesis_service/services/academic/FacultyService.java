@@ -5,7 +5,7 @@ import vn.fit.iuh.thesis_service.dtos.request.academic.FacultyRequest;
 import vn.fit.iuh.thesis_service.dtos.response.academic.FacultyFindByNameResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.FacultyResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.FacultySelectOptionsResponse;
-import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 
 import java.util.List;
 

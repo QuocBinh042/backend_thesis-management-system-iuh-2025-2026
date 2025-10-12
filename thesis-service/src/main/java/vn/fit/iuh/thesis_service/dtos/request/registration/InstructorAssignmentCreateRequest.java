@@ -1,4 +1,4 @@
-package vn.fit.iuh.thesis_service.dtos.request.end;
+package vn.fit.iuh.thesis_service.dtos.request.registration;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -21,7 +21,7 @@ import vn.fit.iuh.thesis_service.constants.enums.GuidanceMode;
 @AllArgsConstructor
 public class InstructorAssignmentCreateRequest {
     private String studentId;
-    private String supervisorId;
+    private String instructorId;
     private GuidanceMode mode;
     private AssignmentStatus status;
 }

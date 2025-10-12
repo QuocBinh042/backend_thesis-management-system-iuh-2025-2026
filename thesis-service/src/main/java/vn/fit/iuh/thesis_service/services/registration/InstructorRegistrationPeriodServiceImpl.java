@@ -8,27 +8,31 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import vn.fit.iuh.thesis_service.domain.registration.InstructorRegistrationPeriod;
+import vn.fit.iuh.thesis_service.domain.registration.StudentRegistration;
 import vn.fit.iuh.thesis_service.dtos.request.registration.InstructorAppendInstructorsToPeriodRequest;
 import vn.fit.iuh.thesis_service.dtos.request.registration.InstructorRegistrationPeriodCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.request.registration.InstructorRegistrationPeriodUpdateRequest;
 import vn.fit.iuh.thesis_service.dtos.request.registration.InstructorRemoveInstructorsToPeriodRequest;
 import vn.fit.iuh.thesis_service.dtos.request.registration.InstructorAppendStudentsToPeriodRequest;
 import vn.fit.iuh.thesis_service.dtos.request.registration.InstructorRemoveStudentsFromPeriodRequest;
-import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.*;
 import vn.fit.iuh.thesis_service.dtos.response.registration.InstructorAssignmentPeriodResponse;
 import vn.fit.iuh.thesis_service.dtos.response.user.InstructorInfoResponse;
-import vn.fit.iuh.thesis_service.dtos.response.user.StudentInfoResponse;
+import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationInstructorDetailResponse;
 import vn.fit.iuh.thesis_service.exceptions.ConflictException;
 import vn.fit.iuh.thesis_service.exceptions.NotFoundException;
+import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;
 import vn.fit.iuh.thesis_service.exceptions.RegistrationPeriodClosedException;
 import vn.fit.iuh.thesis_service.mappers.registration.InstructorRegistrationPeriodMapper;
 import vn.fit.iuh.thesis_service.repositories.registration.InstructorRegistrationPeriodRepository;
+import vn.fit.iuh.thesis_service.repositories.registration.StudentRegistrationRepository;
 import vn.fit.iuh.thesis_service.services.UserTransformationService;
 import vn.fit.iuh.thesis_service.services.PaginationService;
 
 import java.time.Instant;
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * @author IUH Software Development Team
@@ -46,7 +50,7 @@ import java.util.*;
 public class InstructorRegistrationPeriodServiceImpl implements InstructorRegistrationPeriodService {
     private final InstructorRegistrationPeriodRepository instructorRegistrationPeriodRepository;
     private final InstructorRegistrationPeriodMapper instructorRegistrationPeriodMapper;
-    
+    private final StudentRegistrationRepository studentRegistrationRepository;
     private final UserTransformationService transformationService;
     private final PaginationService paginationService;
 
@@ -129,21 +133,36 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
     }
 
     @Override
-    public PaginationResponse<StudentInfoResponse> getStudentDetailsByPeriodId(String periodId, int page, int pageSize) {
-        InstructorRegistrationPeriod instructorPeriod = instructorRegistrationPeriodRepository.findById(periodId)
-                .orElseThrow(() -> new NotFoundException("Không tìm thấy đợt đăng ký giảng viên với ID: " + periodId));
-        List<String> studentIds = instructorPeriod.getStudentIds();
+    public PaginationResponse<StudentRegistrationInstructorDetailResponse> getStudentDetailsByPeriodId(String periodId, int page, int pageSize) {
+        log.info("[GET-STUDENT-DETAILS] Getting student details for instructor period id={}, page={}, pageSize={}", periodId, page, pageSize);
+
+        InstructorRegistrationPeriod period = instructorRegistrationPeriodRepository.findById(periodId)
+                .orElseThrow(() -> new ResourceNotFoundException("InstructorRegistrationPeriod", "id", periodId));
+
+        List<String> studentIds = period.getStudentIds();
         if (studentIds == null || studentIds.isEmpty()) {
+            log.info("[GET-STUDENT-DETAILS] No student IDs found in instructor period id={}", periodId);
             return paginationService.paginate(Collections.emptyList(), page, pageSize);
         }
 
-        List<StudentInfoResponse> studentInfoResponses = new ArrayList<>();
-        for (String studentId : studentIds) {
-            StudentInfoResponse studentInfo = transformationService.getStudentInfoById(studentId);
-            if (studentInfo != null) studentInfoResponses.add(studentInfo);
+        log.info("[GET-STUDENT-DETAILS] Found {} student IDs in instructor period id={}", studentIds.size(), periodId);
+
+        List<StudentRegistration> registrations = studentRegistrationRepository.findByStudentIdIn(studentIds);
+
+        if (registrations.isEmpty()) {
+            log.info("[GET-STUDENT-DETAILS] No registrations found for student IDs in instructor period id={}", periodId);
+            return paginationService.paginate(Collections.emptyList(), page, pageSize);
         }
 
-        return paginationService.paginate(studentInfoResponses, page, pageSize);
+        log.info("[GET-STUDENT-DETAILS] Found {} registrations for student IDs in instructor period id={}", registrations.size(), periodId);
+
+        List<StudentRegistrationInstructorDetailResponse> studentDetails = registrations.stream()
+                .map(transformationService::buildStudentRegistrationResponse)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+
+        log.info("[GET-STUDENT-DETAILS] Retrieved {} student details for instructor period id={}", studentDetails.size(), periodId);
+        return paginationService.paginate(studentDetails, page, pageSize);
     }
 
     @Override

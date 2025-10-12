@@ -202,4 +202,19 @@ public class StudentGrpcServer extends StudentServiceGrpc.StudentServiceImplBase
                     responseObserver.onCompleted();
                 });
     }
+
+    @Override
+    public void checkUsersExistByCohortId(CheckUsersExistByCohortIdRequest request, StreamObserver<CheckUsersExistByCohortIdResponse> responseObserver) {
+        log.info("Checking users exist by cohortId: {}", request.getCohortId());
+        
+        userService.checkUsersExistByCohortId(request.getCohortId())
+                .subscribe(exists -> {
+                    responseObserver.onNext(CheckUsersExistByCohortIdResponse.newBuilder().setExists(exists).build());
+                    responseObserver.onCompleted();
+                }, error -> {
+                    log.error("Error checking users by cohortId: {}", error.getMessage());
+                    responseObserver.onNext(CheckUsersExistByCohortIdResponse.newBuilder().setExists(false).build());
+                    responseObserver.onCompleted();
+                });
+    }
 }

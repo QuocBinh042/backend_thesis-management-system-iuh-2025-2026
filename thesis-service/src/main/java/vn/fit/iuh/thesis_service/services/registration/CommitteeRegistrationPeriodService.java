@@ -4,7 +4,7 @@ import vn.fit.iuh.thesis_service.constants.enums.CommitteeType;
 import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
 import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
 import vn.fit.iuh.thesis_service.dtos.request.registration.CommitteeRegistrationPeriodCreateRequest;
-import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistrationPeriodCreateResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistrationPeriodResponse;
 import vn.fit.iuh.thesis_service.dtos.response.user.StudentInfoResponse;
@@ -31,24 +31,31 @@ public interface CommitteeRegistrationPeriodService {
 
     CommitteeRegistrationPeriodResponse findById(String id);
 
-    void addStudentToPeriod(String periodId, String studentId);
+    void addStudentToPeriod(String id, String studentId);
 
-    void removeStudentFromPeriod(String periodId, String studentId);
+    void removeStudentFromPeriod(String id, String studentId);
 
     PaginationResponse<CommitteeRegistrationPeriodResponse> searchPeriods(
             int page, int pageSize, String sortBy, String sortDir,
             String majorId, DegreeLevel degreeLevel, CommitteeType type, MasterTrack masterTrack);
 
-    PaginationResponse<StudentInfoResponse> getStudents(String periodId, int page, int pageSize, String search);
+    PaginationResponse<StudentInfoResponse> getStudents(String id, int page, int pageSize, String search);
 
-    List<CommitteeRegistrationPeriodSelectOptionsResponse> findSelectOptionsByMajorAndCohort(String majorId, String cohortId);
+    List<CommitteeRegistrationPeriodSelectOptionsResponse> findSelectOptionsByMajorAndCohort(String majorId, String cohortId, CommitteeType type);
 
-    List<String> getStudentIdsByPeriodId(String periodId);
+    List<String> getStudentIdsById(String id);
 
-    List<StudentInfoResponse> getStudentDetailsByPeriodId(String periodId);
+    List<StudentRegistrationDetailResponse> getStudentDetailsById(String id);
 
-    PaginationResponse<StudentRegistrationDetailResponse> getStudentRegistrationDetailsByPeriodId(
+    PaginationResponse<StudentRegistrationDetailResponse> getStudentRegistrationDetailsById(
+            String id,
+            int page,
+            int pageSize,
+            String search);
+
+    PaginationResponse<StudentRegistrationDetailResponse> getAvailableStudentRegistrationDetailsById(
             String periodId,
+            String excludeCommitteeId,
             int page,
             int pageSize,
             String search);

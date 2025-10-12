@@ -10,6 +10,7 @@ service StudentService {
   rpc FetcherUserById (FetcherUserByIdRequest) returns (FetcherUserByIdResponse);
   rpc getUserByIdAnyRole (GetUserByIdRequest) returns (FetcherUserByIdResponse);
   rpc IncrementSupervisorStudentCount (IncrementSupervisorStudentCountRequest) returns (IncrementSupervisorStudentCountResponse);
+  rpc CheckUsersExistByCohortId (CheckUsersExistByCohortIdRequest) returns (CheckUsersExistByCohortIdResponse);
 }
 
 message StudentRequest {
@@ -112,4 +113,12 @@ message IncrementSupervisorStudentCountRequest {
 
 message IncrementSupervisorStudentCountResponse {
   bool success = 1;
+}
+
+message CheckUsersExistByCohortIdRequest {
+  string cohortId = 1;
+}
+
+message CheckUsersExistByCohortIdResponse {
+  bool exists = 1;
 }

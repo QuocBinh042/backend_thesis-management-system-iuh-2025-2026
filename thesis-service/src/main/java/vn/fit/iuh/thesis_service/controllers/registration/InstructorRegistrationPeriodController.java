@@ -13,10 +13,10 @@ import vn.fit.iuh.thesis_service.dtos.request.registration.InstructorRegistratio
 import vn.fit.iuh.thesis_service.dtos.request.registration.InstructorRemoveInstructorsToPeriodRequest;
 import vn.fit.iuh.thesis_service.dtos.request.registration.InstructorAppendStudentsToPeriodRequest;
 import vn.fit.iuh.thesis_service.dtos.request.registration.InstructorRemoveStudentsFromPeriodRequest;
-import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.*;
 import vn.fit.iuh.thesis_service.dtos.response.registration.InstructorAssignmentPeriodResponse;
-import vn.fit.iuh.thesis_service.dtos.response.user.StudentInfoResponse;
+import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationInstructorDetailResponse;
 import vn.fit.iuh.thesis_service.services.registration.InstructorRegistrationPeriodService;
 
 import java.util.List;
@@ -35,7 +35,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/instructor-registration-periods")
 @RequiredArgsConstructor
-public class InstructorRegistrationPeriodController {
+public class    InstructorRegistrationPeriodController {
     private final InstructorRegistrationPeriodService instructorRegistrationPeriodService;
 
     @PostMapping
@@ -100,8 +100,8 @@ public class InstructorRegistrationPeriodController {
         return ResponseEntity.ok(instructorRegistrationPeriodService.getStudentsByPeriodId(periodId));
     }
 
-    @GetMapping("/{id}/students/details")
-    public ResponseEntity<PaginationResponse<StudentInfoResponse>> getStudentDetailsByPeriodId(
+    @GetMapping("/{id}/student-details")
+    public ResponseEntity<PaginationResponse<StudentRegistrationInstructorDetailResponse>> getStudentDetailsByPeriodId(
             @PathVariable("id") String periodId,
             @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
             @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize

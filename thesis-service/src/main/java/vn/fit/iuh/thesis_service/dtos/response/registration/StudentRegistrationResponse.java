@@ -3,8 +3,6 @@ package vn.fit.iuh.thesis_service.dtos.response.registration;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import vn.fit.iuh.thesis_service.constants.enums.AssignmentStatus;
-import vn.fit.iuh.thesis_service.domain.registration.AssignmentHistory;
 
 import java.time.LocalDate;
 import java.util.List;

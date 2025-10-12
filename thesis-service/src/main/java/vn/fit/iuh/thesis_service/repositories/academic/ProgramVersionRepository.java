@@ -33,6 +33,10 @@ public interface ProgramVersionRepository extends MongoRepository<ProgramVersion
 
     List<ProgramVersion> findProgramVersionByDegreeLevelAndActive(DegreeLevel degreeLevel, boolean active);
 
+    Page<ProgramVersion> findByDegreeLevelAndActive(DegreeLevel degreeLevel, boolean active, Pageable pageable);
+
+    Page<ProgramVersion> findByDegreeLevel(DegreeLevel degreeLevel, Pageable pageable);
+
     Optional<ProgramVersion> findFirstByActiveTrueAndDegreeLevelAndTrackOrderByCreatedAtDesc(
             DegreeLevel degreeLevel, MasterTrack track
     );

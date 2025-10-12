@@ -15,8 +15,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vn.fit.iuh.thesis_service.constants.AppConstants;
 import vn.fit.iuh.thesis_service.dtos.request.academic.ProgramVersionRequest;
-import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.academic.ProgramVersionListResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.ProgramVersionResponse;
+import vn.fit.iuh.thesis_service.dtos.response.common.DeleteResponse;
 import vn.fit.iuh.thesis_service.services.academic.ProgramVersionService;
 
 @RestController
@@ -36,9 +38,9 @@ public class ProgramVersionController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable String id) {
-        programVersionService.delete(id);
-        return ResponseEntity.noContent().build();
+    public ResponseEntity<DeleteResponse> delete(@PathVariable String id) {
+        DeleteResponse response = programVersionService.delete(id);
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/{id}")
@@ -47,14 +49,14 @@ public class ProgramVersionController {
     }
 
     @GetMapping
-    public ResponseEntity<PaginationResponse<ProgramVersionResponse>> findAll(
+    public ResponseEntity<PaginationResponse<ProgramVersionListResponse>> findAll(
             @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
             @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
         return ResponseEntity.ok(programVersionService.findAll(page, pageSize));
     }
 
     @GetMapping("/program/{programId}")
-    public ResponseEntity<PaginationResponse<ProgramVersionResponse>> findByProgramId(
+    public ResponseEntity<PaginationResponse<ProgramVersionListResponse>> findByProgramId(
             @PathVariable String programId,
             @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
             @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
@@ -66,5 +68,13 @@ public class ProgramVersionController {
             @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
             @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
         return ResponseEntity.ok(programVersionService.findActiveVersions(page, pageSize));
+    }
+
+    @GetMapping("/degree-level/{degreeLevel}")
+    public ResponseEntity<PaginationResponse<ProgramVersionListResponse>> findByDegreeLevel(
+            @PathVariable String degreeLevel,
+            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
+        return ResponseEntity.ok(programVersionService.findByDegreeLevel(degreeLevel, page, pageSize));
     }
 }

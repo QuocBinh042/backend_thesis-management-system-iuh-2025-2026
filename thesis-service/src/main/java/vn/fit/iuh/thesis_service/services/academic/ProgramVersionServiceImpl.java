@@ -1,14 +1,19 @@
 package vn.fit.iuh.thesis_service.services.academic;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import vn.fit.iuh.thesis_service.domain.academic.ProgramVersion;
+import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
 import vn.fit.iuh.thesis_service.dtos.request.academic.ProgramVersionRequest;
-import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.ProgramVersionResponse;
+import vn.fit.iuh.thesis_service.dtos.response.academic.ProgramVersionListResponse;
+import vn.fit.iuh.thesis_service.dtos.response.common.DeleteResponse;
 import vn.fit.iuh.thesis_service.mappers.academic.ProgramVersionMapper;
+import vn.fit.iuh.thesis_service.repositories.academic.CohortRepository;
 import vn.fit.iuh.thesis_service.repositories.academic.ProgramVersionRepository;
 import vn.fit.iuh.thesis_service.services.PaginationService;
 
@@ -21,6 +26,7 @@ import vn.fit.iuh.thesis_service.services.PaginationService;
  * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
  * @since 1.0
  */
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class ProgramVersionServiceImpl implements ProgramVersionService {
@@ -28,6 +34,7 @@ public class ProgramVersionServiceImpl implements ProgramVersionService {
     private final ProgramVersionMapper programVersionMapper;
     private final PaginationService paginationService;
     private final SupervisorConstraintService supervisorConstraintService;
+    private final CohortRepository cohortRepository;
 
     @Override
     public ProgramVersionResponse create(ProgramVersionRequest request) {
@@ -41,7 +48,7 @@ public class ProgramVersionServiceImpl implements ProgramVersionService {
 
     @Override
     public ProgramVersionResponse update(String id, ProgramVersionRequest request) {
-        ProgramVersion entity = programVersionRepository.findById(id)
+        programVersionRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("ProgramVersion not found"));
         ProgramVersion updated = programVersionMapper.toEntity(request);
         updated.setId(id);
@@ -50,11 +57,39 @@ public class ProgramVersionServiceImpl implements ProgramVersionService {
     }
 
     @Override
-    public void delete(String id) {
+    public DeleteResponse delete(String id) {
+        log.info("[DELETE-PROGRAM-VERSION] Deleting program version, id={}", id);
+        
         if (!programVersionRepository.existsById(id)) {
-            throw new RuntimeException("ProgramVersion not found");
+            log.error("[DELETE-PROGRAM-VERSION] Program version not found, id={}", id);
+            return DeleteResponse.builder()
+                    .success(false)
+                    .canDelete(false)
+                    .message("Không tìm thấy phiên bản chương trình")
+                    .reason("ProgramVersion not found")
+                    .build();
         }
+
+        boolean isUsedByCohort = cohortRepository.existsByProgramVersionId(id);
+        if (isUsedByCohort) {
+            log.warn("[DELETE-PROGRAM-VERSION] Cannot delete program version, cohorts are still using it, id={}", id);
+            return DeleteResponse.builder()
+                    .success(false)
+                    .canDelete(false)
+                    .message("Không thể xóa phiên bản chương trình")
+                    .reason("Vẫn còn niên khóa đang sử dụng phiên bản này")
+                    .build();
+        }
+
         programVersionRepository.deleteById(id);
+        log.info("[DELETE-PROGRAM-VERSION] Successfully deleted program version, id={}", id);
+        
+        return DeleteResponse.builder()
+                .success(true)
+                .canDelete(true)
+                .message("Xóa phiên bản chương trình thành công")
+                .reason("")
+                .build();
     }
 
     @Override
@@ -69,13 +104,12 @@ public class ProgramVersionServiceImpl implements ProgramVersionService {
     }
 
     @Override
-    public PaginationResponse<ProgramVersionResponse> findAll(int page, int pageSize) {
+    public PaginationResponse<ProgramVersionListResponse> findAll(int page, int pageSize) {
         Pageable pageable = paginationService.createPageable(page, pageSize);
         Page<ProgramVersion> programVersionPage = programVersionRepository.findAll(pageable);
         
-        Page<ProgramVersionResponse> responsePage = programVersionPage.map(programVersion -> {
-            ProgramVersionResponse response = programVersionMapper.toResponse(programVersion);
-            populateSupervisorConstraint(programVersion, response);
+        Page<ProgramVersionListResponse> responsePage = programVersionPage.map(programVersion -> {
+            ProgramVersionListResponse response = programVersionMapper.toListResponse(programVersion);
             return response;
         });
         
@@ -83,13 +117,12 @@ public class ProgramVersionServiceImpl implements ProgramVersionService {
     }
 
     @Override
-    public PaginationResponse<ProgramVersionResponse> findByProgramId(String programId, int page, int pageSize) {
+    public PaginationResponse<ProgramVersionListResponse> findByProgramId(String programId, int page, int pageSize) {
         Pageable pageable = paginationService.createPageable(page, pageSize);
         Page<ProgramVersion> programVersionPage = programVersionRepository.findByProgramId(programId, pageable);
         
-        Page<ProgramVersionResponse> responsePage = programVersionPage.map(programVersion -> {
-            ProgramVersionResponse response = programVersionMapper.toResponse(programVersion);
-            populateSupervisorConstraint(programVersion, response);
+        Page<ProgramVersionListResponse> responsePage = programVersionPage.map(programVersion -> {
+            ProgramVersionListResponse response = programVersionMapper.toListResponse(programVersion);
             return response;
         });
         
@@ -109,10 +142,21 @@ public class ProgramVersionServiceImpl implements ProgramVersionService {
         
         return paginationService.paginate(responsePage);
     }
-    
-    /**
-     * Helper method to populate SupervisorConstraint object in ProgramVersionResponse
-     */
+
+    @Override
+    public PaginationResponse<ProgramVersionListResponse> findByDegreeLevel(String degreeLevel, int page, int pageSize) {
+        Pageable pageable = paginationService.createPageable(page, pageSize);
+        Page<ProgramVersion> programVersionPage = programVersionRepository
+                .findByDegreeLevel(DegreeLevel.valueOf(degreeLevel), pageable);
+
+        Page<ProgramVersionListResponse> responsePage = programVersionPage.map(programVersion -> {
+            ProgramVersionListResponse response = programVersionMapper.toListResponse(programVersion);
+            return response;
+        });
+
+        return paginationService.paginate(responsePage);
+    }
+
     private void populateSupervisorConstraint(ProgramVersion programVersion, ProgramVersionResponse response) {
         if (programVersion.getSupervisorConstraintId() != null && !programVersion.getSupervisorConstraintId().isEmpty()) {
             var supervisorConstraint = supervisorConstraintService.findById(programVersion.getSupervisorConstraintId());
