@@ -12,6 +12,13 @@ ON documents (owner_id);
 -- Tìm kiếm theo folder
 CREATE INDEX IF NOT EXISTS idx_documents_folder_id
 ON documents (folder_id);
+CREATE INDEX IF NOT EXISTS idx_folders_parent_id ON folders(parent_id);
+CREATE INDEX IF NOT EXISTS idx_folder_hierarchy_ancestor_depth
+ON folder_hierarchy (ancestor_id, depth);
+
+CREATE INDEX idx_folder_hierarchy_descendant_depth
+ON folder_hierarchy (descendant_id, depth);
+
 
 -- Tìm kiếm theo trạng thái và visibility
 CREATE INDEX IF NOT EXISTS idx_documents_status_visibility
