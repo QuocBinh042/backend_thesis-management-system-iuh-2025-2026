@@ -1,8 +1,10 @@
 package vn.fit.iuh.thesis_service.services.academic;
 
 import vn.fit.iuh.thesis_service.dtos.request.academic.ProgramVersionRequest;
-import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.ProgramVersionResponse;
+import vn.fit.iuh.thesis_service.dtos.response.academic.ProgramVersionListResponse;
+import vn.fit.iuh.thesis_service.dtos.response.common.DeleteResponse;
 
 /**
  * @author IUH Software Development Team
@@ -20,13 +22,15 @@ public interface ProgramVersionService {
 
     ProgramVersionResponse update(String id, ProgramVersionRequest request);
 
-    void delete(String id);
+    DeleteResponse delete(String id);
 
     ProgramVersionResponse findById(String id);
 
-    PaginationResponse<ProgramVersionResponse> findAll(int page, int pageSize);
+    PaginationResponse<ProgramVersionListResponse> findAll(int page, int pageSize);
 
-    PaginationResponse<ProgramVersionResponse> findByProgramId(String programId, int page, int pageSize);
+    PaginationResponse<ProgramVersionListResponse> findByProgramId(String programId, int page, int pageSize);
 
     PaginationResponse<ProgramVersionResponse> findActiveVersions(int page, int pageSize);
+
+    PaginationResponse<ProgramVersionListResponse> findByDegreeLevel(String degreeLevel, int page, int pageSize);
 }

@@ -9,7 +9,7 @@ import vn.fit.iuh.thesis_service.constants.AppConstants;
 import vn.fit.iuh.thesis_service.dtos.request.evaluation.StudentResultCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.request.evaluation.StudentResultUpdateRequest;
 import vn.fit.iuh.thesis_service.dtos.response.evaluation.StudentResultResponse;
-import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 import vn.fit.iuh.thesis_service.services.evaluation.StudentResultService;
 
 import java.util.List;

@@ -24,11 +24,11 @@ public class GrpcUtil {
     @GrpcClient("identity-service")
     private StudentServiceGrpc.StudentServiceBlockingStub userGrpcClient;
 
-    public void incrementSupervisorStudentCount(String supervisorId, double addValue, boolean isDoctoral) {
-        log.debug("[INCREMENT-COUNT] supervisorId={}, addValue={}, isDoctoral={}", supervisorId, addValue, isDoctoral);
+    public void incrementSupervisorStudentCount(String instructorId, double addValue, boolean isDoctoral) {
+        log.debug("[INCREMENT-COUNT] instructorId={}, addValue={}, isDoctoral={}", instructorId, addValue, isDoctoral);
 
         IncrementSupervisorStudentCountRequest request = IncrementSupervisorStudentCountRequest.newBuilder()
-                .setSupervisorId(supervisorId)
+                .setSupervisorId(instructorId)
                 .setAddValue(addValue)
                 .setIsDoctoral(isDoctoral)
                 .build();

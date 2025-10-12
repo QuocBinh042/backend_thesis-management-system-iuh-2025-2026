@@ -6,12 +6,12 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vn.fit.iuh.thesis_service.constants.AppConstants;
-import vn.fit.iuh.thesis_service.dtos.request.end.InstructorAssignmentCreateRequest;
-import vn.fit.iuh.thesis_service.dtos.request.registration.BulkDecideSupervisorAssignmentByIdsRequest;
-import vn.fit.iuh.thesis_service.dtos.request.end.InstructorAssignmentUpdateRequest;
+import vn.fit.iuh.thesis_service.dtos.request.registration.InstructorAssignmentCreateRequest;
+import vn.fit.iuh.thesis_service.dtos.request.registration.BulkDecideInstructorAssignmentByIdsRequest;
+import vn.fit.iuh.thesis_service.dtos.request.registration.InstructorAssignmentUpdateRequest;
 import vn.fit.iuh.thesis_service.dtos.response.registration.InstructorAssignmentResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.InstructorAssignmentInfoResponse;
-import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 import vn.fit.iuh.thesis_service.services.registration.InstructorAssignmentService;
 
 import java.util.List;
@@ -73,14 +73,14 @@ public class InstructorAssignmentController {
     @GetMapping("/instructors/{instructorId}")
     public ResponseEntity<List<InstructorAssignmentInfoResponse>> findByInstructorId(
             @PathVariable("instructorId") String instructorId) {
-        return ResponseEntity.ok(instructorAssignmentService.findBySupervisorId(instructorId));
+        return ResponseEntity.ok(instructorAssignmentService.findByInstructorId(instructorId));
     }
 
     @GetMapping("/students/{studentId}/instructors/{instructorId}")
     public ResponseEntity<List<InstructorAssignmentResponse>> findByStudentIdAndInstructorId(
             @PathVariable String studentId,
             @PathVariable String instructorId) {
-        return ResponseEntity.ok(instructorAssignmentService.findByStudentIdAndSupervisorId(studentId, instructorId));
+        return ResponseEntity.ok(instructorAssignmentService.findByStudentIdAndInstructorId(studentId, instructorId));
     }
 
     @GetMapping("/periods/{periodId}")
@@ -96,7 +96,7 @@ public class InstructorAssignmentController {
 
     @PutMapping("/bulk-decision")
     public ResponseEntity<Integer> bulkDecideByIds(
-            @RequestBody @Valid BulkDecideSupervisorAssignmentByIdsRequest request
+            @RequestBody @Valid BulkDecideInstructorAssignmentByIdsRequest request
     ) {
         int updatedCount = instructorAssignmentService.bulkDecideByIds(request);
         return ResponseEntity.ok(updatedCount);

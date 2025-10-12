@@ -24,7 +24,7 @@ import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
 import vn.fit.iuh.thesis_service.domain.registration.CommitteeRegistrationPeriod;
 import vn.fit.iuh.thesis_service.domain.registration.StudentRegistration;
 import vn.fit.iuh.thesis_service.dtos.request.registration.CommitteeRegistrationPeriodCreateRequest;
-import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistrationPeriodCreateResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistrationPeriodResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistrationPeriodSelectOptionsResponse;
@@ -35,6 +35,7 @@ import vn.fit.iuh.thesis_service.exceptions.NotFoundException;
 import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;
 import vn.fit.iuh.thesis_service.mappers.registration.CommitteeRegistrationPeriodMapper;
 import vn.fit.iuh.thesis_service.repositories.registration.CommitteeRegistrationPeriodRepository;
+import vn.fit.iuh.thesis_service.repositories.committee.CommitteeRepository;
 import vn.fit.iuh.thesis_service.repositories.registration.StudentRegistrationRepository;
 import vn.fit.iuh.thesis_service.services.PaginationService;
 import vn.fit.iuh.thesis_service.services.UserTransformationService;
@@ -57,6 +58,7 @@ public class CommitteeRegistrationPeriodServiceImpl implements CommitteeRegistra
     private final PaginationService paginationService;
     private final UserTransformationService transformationService;
     private final StudentRegistrationRepository studentRegistrationRepository;
+    private final CommitteeRepository committeeRepository;
 
     @Override
     @Transactional
@@ -160,42 +162,42 @@ public class CommitteeRegistrationPeriodServiceImpl implements CommitteeRegistra
 
     @Override
     @Transactional
-    public void addStudentToPeriod(String periodId, String studentId) {
-        log.info("[ADD-STUDENT] periodId={}, studentId={}", periodId, studentId);
+    public void addStudentToPeriod(String id, String studentId) {
+        log.info("[ADD-STUDENT] id={}, studentId={}", id, studentId);
 
-        CommitteeRegistrationPeriod committeePeriod = committeeRegistrationPeriodRepository.findById(periodId)
+        CommitteeRegistrationPeriod committeePeriod = committeeRegistrationPeriodRepository.findById(id)
                 .orElseThrow(() -> {
-                    log.error("[ADD-STUDENT] not_found periodId={}", periodId);
-                    return new NotFoundException("Không tìm thấy đợt: " + periodId);
+                    log.error("[ADD-STUDENT] not_found id={}", id);
+                    return new NotFoundException("Không tìm thấy đợt: " + id);
                 });
         if (committeePeriod.getStudentIds() == null) {
             committeePeriod.setStudentIds(new ArrayList<>());
         }
         if (committeePeriod.getStudentIds().contains(studentId)) {
-            log.info("[ADD-STUDENT] existed periodId={}, studentId={}", periodId, studentId);
+            log.info("[ADD-STUDENT] existed id={}, studentId={}", id, studentId);
             return;
         }
         committeePeriod.getStudentIds().add(studentId);
         committeeRegistrationPeriodRepository.save(committeePeriod);
-        log.info("[ADD-STUDENT] success periodId={}, total={}", periodId, committeePeriod.getStudentIds().size());
+        log.info("[ADD-STUDENT] success id={}, total={}", id, committeePeriod.getStudentIds().size());
     }
 
     @Override
     @Transactional
-    public void removeStudentFromPeriod(String periodId, String studentId) {
-        log.info("[REMOVE-STUDENT] periodId={}, studentId={}", periodId, studentId);
+    public void removeStudentFromPeriod(String id, String studentId) {
+        log.info("[REMOVE-STUDENT] id={}, studentId={}", id, studentId);
 
-        CommitteeRegistrationPeriod committeePeriod = committeeRegistrationPeriodRepository.findById(periodId)
+        CommitteeRegistrationPeriod committeePeriod = committeeRegistrationPeriodRepository.findById(id)
                 .orElseThrow(() -> {
-                    log.error("[REMOVE-STUDENT] not_found periodId={}", periodId);
-                    return new NotFoundException("Không tìm thấy đợt: " + periodId);
+                    log.error("[REMOVE-STUDENT] not_found id={}", id);
+                    return new NotFoundException("Không tìm thấy đợt: " + id);
                 });
         if (committeePeriod.getStudentIds() == null || !committeePeriod.getStudentIds().remove(studentId)) {
-            log.info("[REMOVE-STUDENT] not_in_period periodId={}, studentId={}", periodId, studentId);
+            log.info("[REMOVE-STUDENT] not_in_period id={}, studentId={}", id, studentId);
             return;
         }
         committeeRegistrationPeriodRepository.save(committeePeriod);
-        log.info("[REMOVE-STUDENT] success periodId={}, total={}", periodId, committeePeriod.getStudentIds().size());
+        log.info("[REMOVE-STUDENT] success id={}, total={}", id, committeePeriod.getStudentIds().size());
     }
 
     @Override
@@ -226,15 +228,15 @@ public class CommitteeRegistrationPeriodServiceImpl implements CommitteeRegistra
     }
     @Override
     @Transactional(readOnly = true)
-    public PaginationResponse<StudentInfoResponse> getStudents(String periodId, int page, int pageSize, String search) {
-        log.info("[STUDENTS] periodId={}, page={}, size={}, q={}", periodId, page, pageSize, search);
+    public PaginationResponse<StudentInfoResponse> getStudents(String id, int page, int pageSize, String search) {
+        log.info("[STUDENTS] id={}, page={}, size={}, q={}", id, page, pageSize, search);
 
-        CommitteeRegistrationPeriod committeePeriod = committeeRegistrationPeriodRepository.findById(periodId)
-                .orElseThrow(() -> new ResourceNotFoundException("Committee Registration Period", "id", periodId));
+        CommitteeRegistrationPeriod committeePeriod = committeeRegistrationPeriodRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Committee Registration Period", "id", id));
 
         List<String> studentIds = Optional.ofNullable(committeePeriod.getStudentIds()).orElseGet(ArrayList::new);
         if (studentIds.isEmpty()) {
-            log.info("[STUDENTS] empty periodId={}", periodId);
+            log.info("[STUDENTS] empty id={}", id);
             return paginationService.paginate(Collections.emptyList(), page, pageSize);
         }
 
@@ -256,7 +258,7 @@ public class CommitteeRegistrationPeriodServiceImpl implements CommitteeRegistra
     }
 
     @Override
-    public List<CommitteeRegistrationPeriodSelectOptionsResponse> findSelectOptionsByMajorAndCohort(String majorId, String cohortId) {
+    public List<CommitteeRegistrationPeriodSelectOptionsResponse> findSelectOptionsByMajorAndCohort(String majorId, String cohortId, CommitteeType type) {
         List<CommitteeRegistrationPeriod> periods = committeeRegistrationPeriodRepository
                 .findByMajorIdAndCohortId(majorId, cohortId);
 
@@ -264,6 +266,7 @@ public class CommitteeRegistrationPeriodServiceImpl implements CommitteeRegistra
                 Comparator.nullsLast(Comparator.naturalOrder())).reversed());
 
         return periods.stream()
+                .filter(p -> p.getType() == type)
                 .map(p -> new CommitteeRegistrationPeriodSelectOptionsResponse(p.getId(), p.getName()))
                 .toList();
     }
@@ -274,8 +277,6 @@ public class CommitteeRegistrationPeriodServiceImpl implements CommitteeRegistra
             throw new IllegalArgumentException("endDate must be after startDate");
         }
     }
-
-    // repository-level existence checks are used instead of manual scans
 
     private boolean hasScopeChanged(CommitteeRegistrationPeriod current,
                                     CommitteeRegistrationPeriodCreateRequest request,
@@ -291,53 +292,62 @@ public class CommitteeRegistrationPeriodServiceImpl implements CommitteeRegistra
 
     @Override
     @Transactional(readOnly = true)
-    public List<String> getStudentIdsByPeriodId(String periodId) {
-        log.info("[GET-STUDENT-IDS] Getting student IDs for periodId={}", periodId);
-        
-        CommitteeRegistrationPeriod period = committeeRegistrationPeriodRepository.findById(periodId)
-                .orElseThrow(() -> new ResourceNotFoundException("CommitteeRegistrationPeriod", "id", periodId));
-        
+    public List<String> getStudentIdsById(String id) {
+        log.info("[GET-STUDENT-IDS] Getting student IDs for id={}", id);
+
+        CommitteeRegistrationPeriod period = committeeRegistrationPeriodRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("CommitteeRegistrationPeriod", "id", id));
+
         List<String> studentIds = period.getStudentIds() != null ? period.getStudentIds() : new ArrayList<>();
-        
-        log.info("[GET-STUDENT-IDS] Found {} students for periodId={}", studentIds.size(), periodId);
+
+        log.info("[GET-STUDENT-IDS] Found {} students for id={}", studentIds.size(), id);
         return studentIds;
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<StudentInfoResponse> getStudentDetailsByPeriodId(String periodId) {
-        log.info("[GET-STUDENT-DETAILS] Getting student details for periodId={}", periodId);
-        
-        CommitteeRegistrationPeriod period = committeeRegistrationPeriodRepository.findById(periodId)
-                .orElseThrow(() -> new ResourceNotFoundException("CommitteeRegistrationPeriod", "id", periodId));
-        
-        List<String> studentIds = period.getStudentIds() != null ? period.getStudentIds() : new ArrayList<>();
-        
-        if (studentIds.isEmpty()) {
-            log.info("[GET-STUDENT-DETAILS] No students found for periodId={}", periodId);
+    public List<StudentRegistrationDetailResponse> getStudentDetailsById(String id) {
+        log.info("[GET-STUDENT-DETAILS] Getting student details for id={}", id);
+        CommitteeRegistrationPeriod period = committeeRegistrationPeriodRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("CommitteeRegistrationPeriod", "id", id));
+
+        List<String> studentIds = period.getStudentIds();
+        if (studentIds == null || studentIds.isEmpty()) {
+            log.info("[GET-STUDENT-DETAILS] No student IDs found in period id={}", id);
             return new ArrayList<>();
         }
-        
-        List<StudentInfoResponse> studentDetails = studentIds.stream()
-                .map(transformationService::getStudentInfoById)
+
+        log.info("[GET-STUDENT-DETAILS] Found {} student IDs in period id={}", studentIds.size(), id);
+
+        List<StudentRegistration> registrations = studentRegistrationRepository.findByStudentIdIn(studentIds);
+
+        if (registrations.isEmpty()) {
+            log.info("[GET-STUDENT-DETAILS] No registrations found for student IDs in period id={}", id);
+            return new ArrayList<>();
+        }
+
+        log.info("[GET-STUDENT-DETAILS] Found {} registrations for student IDs in period id={}", registrations.size(), id);
+
+        List<StudentRegistrationDetailResponse> studentDetails = registrations.stream()
+                .map(transformationService::buildStudentRegistrationDetailResponse)
                 .filter(Objects::nonNull)
                 .collect(Collectors.toList());
-        
-        log.info("[GET-STUDENT-DETAILS] Retrieved {} student details for periodId={}", studentDetails.size(), periodId);
+
+        log.info("[GET-STUDENT-DETAILS] Retrieved {} student details for id={}", studentDetails.size(), id);
         return studentDetails;
     }
 
     @Override
     @Transactional(readOnly = true)
-    public PaginationResponse<StudentRegistrationDetailResponse> getStudentRegistrationDetailsByPeriodId(
-            String periodId,
+    public PaginationResponse<StudentRegistrationDetailResponse> getStudentRegistrationDetailsById(
+            String id,
             int page,
             int pageSize,
             String search) {
-        log.info("[GET-REGISTRATION-DETAILS] Getting registration details for periodId={}, page={}, pageSize={}, search={}",
-                periodId, page, pageSize, search);
+        log.info("[GET-REGISTRATION-DETAILS] Getting registration details for id={}, page={}, pageSize={}, search={}",
+                id, page, pageSize, search);
 
-        List<StudentRegistration> registrations = studentRegistrationRepository.findByRegistrationPeriodId(periodId);
+        List<StudentRegistration> registrations = studentRegistrationRepository.findByRegistrationPeriodId(id);
 
         if (registrations.isEmpty()) {
             return paginationService.paginate(Collections.emptyList(), page, pageSize);
@@ -358,6 +368,63 @@ public class CommitteeRegistrationPeriodServiceImpl implements CommitteeRegistra
                     .collect(Collectors.toList());
         }
 
+        return paginationService.paginate(mapped, page, pageSize);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PaginationResponse<StudentRegistrationDetailResponse> getAvailableStudentRegistrationDetailsById(
+            String periodId,
+            String excludeCommitteeId,
+            int page,
+            int pageSize,
+            String search) {
+        log.info("[GET-AVAILABLE-REGISTRATIONS] periodId={}, excludeCommitteeId={}, page={}, pageSize={}, search={}",
+                periodId, excludeCommitteeId, page, pageSize, search);
+        
+        CommitteeRegistrationPeriod period = committeeRegistrationPeriodRepository.findById(periodId)
+                .orElseThrow(() -> new ResourceNotFoundException("CommitteeRegistrationPeriod", "id", periodId));
+        List<String> periodStudentIds = Optional.ofNullable(period.getStudentIds()).orElseGet(ArrayList::new);
+        if (periodStudentIds.isEmpty()) {
+            return paginationService.paginate(Collections.emptyList(), page, pageSize);
+        }
+        
+        List<String> studentsAlreadyInCommittees = committeeRepository.findByPeriodId(periodId)
+                .stream()
+                .map(c -> Optional.ofNullable(c.getStudentIds()).orElseGet(ArrayList::new))
+                .flatMap(List::stream)
+                .distinct()
+                .toList();
+
+        List<String> studentsAvailableForAssignment = periodStudentIds.stream()
+                .filter(studentId -> studentsAlreadyInCommittees.isEmpty() || !studentsAlreadyInCommittees.contains(studentId))
+                .toList();
+
+        if (studentsAvailableForAssignment.isEmpty()) {
+            return paginationService.paginate(Collections.emptyList(), page, pageSize);
+        }
+        
+        List<StudentRegistration> registrations = studentRegistrationRepository.findByStudentIdIn(studentsAvailableForAssignment);
+
+        if (registrations.isEmpty()) {
+            return paginationService.paginate(Collections.emptyList(), page, pageSize);
+        }
+        
+        List<StudentRegistrationDetailResponse> mapped = registrations.stream()
+                .map(transformationService::buildStudentRegistrationDetailResponse)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+        
+        if (search != null && !search.trim().isEmpty()) {
+            String q = search.trim().toLowerCase();
+            mapped = mapped.stream()
+                    .filter(s ->
+                            (s.getFullName() != null && s.getFullName().toLowerCase().contains(q)) ||
+                            (s.getPersonCode() != null && s.getPersonCode().toLowerCase().contains(q))
+                    )
+                    .collect(Collectors.toList());
+        }
+        
         return paginationService.paginate(mapped, page, pageSize);
     }
 

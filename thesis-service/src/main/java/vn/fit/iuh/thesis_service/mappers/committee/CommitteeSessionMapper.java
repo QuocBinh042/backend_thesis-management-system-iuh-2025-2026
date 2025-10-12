@@ -3,6 +3,7 @@ package vn.fit.iuh.thesis_service.mappers.committee;
 import org.mapstruct.*;
 import vn.fit.iuh.thesis_service.domain.committee.CommitteeSession;
 import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeSessionCreateRequest;
+import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeSessionUpdateRequest;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeSessionResponse;
 
 /**
@@ -17,17 +18,12 @@ import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeSessionRespons
 @Mapper(componentModel = "spring")
 public interface CommitteeSessionMapper {
 
-    @Mapping(target = "roleAssignment", ignore = true)
-    @Mapping(target = "finalScore", ignore = true)
-    @Mapping(target = "finalResult", ignore = true)
+    @Mapping(target = "id", ignore = true)
     CommitteeSession toEntity(CommitteeSessionCreateRequest request);
 
     CommitteeSessionResponse toResponse(CommitteeSession entity);
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     @Mapping(target = "id", ignore = true)
-    @Mapping(target = "roleAssignment", ignore = true)
-    @Mapping(target = "finalScore", ignore = true)
-    @Mapping(target = "finalResult", ignore = true)
-    void updateEntity(@MappingTarget CommitteeSession entity, CommitteeSessionCreateRequest request);
+    void updateEntity(@MappingTarget CommitteeSession entity, CommitteeSessionUpdateRequest request);
 }

@@ -23,7 +23,7 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class BulkDecideSupervisorAssignmentByIdsRequest {
+public class BulkDecideInstructorAssignmentByIdsRequest {
 
     @NotEmpty(message = "Danh sách ID không được để trống")
     private List<String> ids;

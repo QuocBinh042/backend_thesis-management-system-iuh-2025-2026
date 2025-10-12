@@ -24,7 +24,7 @@ public class ApiGatewayApplication {
                                                                 c -> c.setRateLimiter(redisRateLimiter())
                                                                                 .setKeyResolver(userIdKeyResolver())))
                                                 .uri("lb://identity-service:8081"))
-                                .route(r -> r.path("/api/v1/user/**")
+                                .route(r -> r.path("/api/v1/users/**")
                                                 .filters(f -> f.requestRateLimiter(
                                                                 c -> c.setRateLimiter(redisRateLimiter())
                                                                                 .setKeyResolver(userIdKeyResolver())))

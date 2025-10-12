@@ -8,14 +8,11 @@ import org.springframework.http.MediaType;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.stereotype.Component;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.web.reactive.function.server.ServerRequest;
 import org.springframework.web.reactive.function.server.ServerResponse;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import vn.iuh.fit.identity.configurations.RequestValidator;
-import vn.iuh.fit.identity.domain.User;
-import vn.iuh.fit.identity.domain.request.ReqAssignInstructorRoleToLecturerDTO;
 import vn.iuh.fit.identity.domain.request.ReqCreateAccountDepartmentDTO;
 import vn.iuh.fit.identity.domain.request.ReqCreateInstructor;
 import vn.iuh.fit.identity.domain.request.ReqCreateUserDto;
@@ -32,10 +29,8 @@ import vn.iuh.fit.identity.services.PaginationService;
 import vn.iuh.fit.identity.services.UserService;
 import vn.iuh.fit.identity.utils.FacultyContextUtil;
 
-import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Optional;
 
 /**
  * @author IUH Software Development Team
@@ -288,6 +283,18 @@ public class UserHandler {
                 return authenticateAndExecute(request, currentUser -> 
                         paginationService.paginateReactive(
                                 userService.getCommitteeMembers(params.facultyId, params.sortBy, params.direction, keyword, degrees),
+                                params.page, params.size));
+        }
+
+        public Mono<ServerResponse> getAvailableCommitteeMembers(ServerRequest request) {
+                PaginationParams params = extractPaginationParams(request);
+                String keyword = request.queryParam("keyword").orElse(null);
+                String degrees = request.queryParam("degrees").orElse(null);
+                String committeeId = request.pathVariable("committeeId");
+                
+                return authenticateAndExecute(request, currentUser -> 
+                        paginationService.paginateReactive(
+                                userService.getAvailableCommitteeMembers(params.facultyId, committeeId, params.sortBy, params.direction, keyword, degrees),
                                 params.page, params.size));
         }
 

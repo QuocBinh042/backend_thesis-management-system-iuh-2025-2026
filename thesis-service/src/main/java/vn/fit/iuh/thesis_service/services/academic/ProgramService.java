@@ -2,7 +2,7 @@ package vn.fit.iuh.thesis_service.services.academic;
 
 import vn.fit.iuh.thesis_service.dtos.request.academic.ProgramRequest;
 import vn.fit.iuh.thesis_service.dtos.request.academic.ProgramSelectByCohortRequest;
-import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.ProgramResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.ProgramSelectAllResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.ProgramSelectByCohortResponse;

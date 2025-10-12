@@ -9,7 +9,7 @@ import vn.fit.iuh.thesis_service.constants.enums.CommitteeType;
 import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
 import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
 import vn.fit.iuh.thesis_service.dtos.request.registration.CommitteeRegistrationPeriodCreateRequest;
-import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.user.StudentInfoResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistrationPeriodCreateResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistrationPeriodResponse;
@@ -98,19 +98,20 @@ public class CommitteeRegistrationPeriodController {
     @GetMapping("/select-options")
     public List<CommitteeRegistrationPeriodSelectOptionsResponse> findSelectOptionsByMajorAndCohort(
             @RequestParam String majorId,
-            @RequestParam String cohortId
+            @RequestParam String cohortId,
+            @RequestParam CommitteeType type
     ) {
-        return committeeRegistrationPeriodService.findSelectOptionsByMajorAndCohort(majorId, cohortId);
+        return committeeRegistrationPeriodService.findSelectOptionsByMajorAndCohort(majorId, cohortId, type);
     }
 
     @GetMapping("/{id}/student-ids")
     public ResponseEntity<List<String>> getStudentIds(@PathVariable("id") String id) {
-        return ResponseEntity.ok(committeeRegistrationPeriodService.getStudentIdsByPeriodId(id));
+        return ResponseEntity.ok(committeeRegistrationPeriodService.getStudentIdsById(id));
     }
 
     @GetMapping("/{id}/student-details")
-    public ResponseEntity<List<StudentInfoResponse>> getStudentDetails(@PathVariable("id") String id) {
-        return ResponseEntity.ok(committeeRegistrationPeriodService.getStudentDetailsByPeriodId(id));
+    public ResponseEntity<List<StudentRegistrationDetailResponse>> getStudentDetails(@PathVariable("id") String id) {
+        return ResponseEntity.ok(committeeRegistrationPeriodService.getStudentDetailsById(id));
     }
 
     @GetMapping("/{id}/student-registrations")
@@ -120,6 +121,17 @@ public class CommitteeRegistrationPeriodController {
             @RequestParam(defaultValue = "12") int pageSize,
             @RequestParam(required = false) String search) {
         return ResponseEntity.ok(committeeRegistrationPeriodService
-                .getStudentRegistrationDetailsByPeriodId(id, page, pageSize, search));
+                .getStudentRegistrationDetailsById(id, page, pageSize, search));
+    }
+
+    @GetMapping("/{id}/available-student-registrations")
+    public ResponseEntity<PaginationResponse<StudentRegistrationDetailResponse>> getAvailableStudentRegistrationDetails(
+            @PathVariable("id") String id,
+            @RequestParam String excludeCommitteeId,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "12") int pageSize,
+            @RequestParam(required = false) String search) {
+        return ResponseEntity.ok(committeeRegistrationPeriodService
+                .getAvailableStudentRegistrationDetailsById(id, excludeCommitteeId, page, pageSize, search));
     }
 }

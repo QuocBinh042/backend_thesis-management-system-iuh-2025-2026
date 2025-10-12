@@ -1,0 +1,59 @@
+syntax = "proto3";
+
+package vn.iuh.grpc;
+
+option java_multiple_files = true;
+option java_package = "vn.iuh.grpc";
+
+service CommitteeService {
+  rpc getCommitteeMembers(CommitteeMembersRequest) returns (CommitteeMembersResponse);
+  rpc getCommitteesByMember(CommitteesByMemberRequest) returns (CommitteesByMemberResponse);
+  rpc getCommitteeInfo(CommitteeInfoRequest) returns (CommitteeInfoResponse);
+  rpc getAllCommitteesWithMembersByPeriod(AllCommitteesWithMembersByPeriodRequest) returns (AllCommitteesWithMembersByPeriodResponse);
+}
+
+message CommitteeMembersRequest {
+  string committee_id = 1;
+}
+
+message CommitteeMembersResponse {
+  repeated string member_ids = 1;
+}
+
+message CommitteesByMemberRequest {
+  string member_id = 1;
+}
+
+message CommitteesByMemberResponse {
+  repeated CommitteeBasicInfo committees = 1;
+}
+
+message CommitteeBasicInfo {
+  string id = 1;
+  string name = 2;
+  string period_id = 3;
+}
+
+message CommitteeInfoRequest {
+  string committee_id = 1;
+}
+
+message CommitteeInfoResponse {
+  string id = 1;
+  string name = 2;
+  string period_id = 3;
+}
+
+message AllCommitteesWithMembersByPeriodRequest {
+  string period_id = 1;
+}
+
+message AllCommitteesWithMembersByPeriodResponse {
+  repeated CommitteeWithMembers committees = 1;
+}
+
+message CommitteeWithMembers {
+  string id = 1;
+  string name = 2;
+  repeated string member_ids = 3;
+}

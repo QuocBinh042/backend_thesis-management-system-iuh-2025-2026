@@ -1,13 +1,10 @@
 package vn.iuh.fit.identity.domain.response;
 
-import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
 
 import org.springframework.data.annotation.Id;
-import org.springframework.data.mongodb.core.mapping.Field;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;

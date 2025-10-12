@@ -1,11 +1,11 @@
 package vn.fit.iuh.thesis_service.services.registration;
 
-import vn.fit.iuh.thesis_service.dtos.request.end.InstructorAssignmentCreateRequest;
-import vn.fit.iuh.thesis_service.dtos.request.registration.BulkDecideSupervisorAssignmentByIdsRequest;
-import vn.fit.iuh.thesis_service.dtos.request.end.InstructorAssignmentUpdateRequest;
+import vn.fit.iuh.thesis_service.dtos.request.registration.InstructorAssignmentCreateRequest;
+import vn.fit.iuh.thesis_service.dtos.request.registration.BulkDecideInstructorAssignmentByIdsRequest;
+import vn.fit.iuh.thesis_service.dtos.request.registration.InstructorAssignmentUpdateRequest;
 import vn.fit.iuh.thesis_service.dtos.response.registration.InstructorAssignmentInfoResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.InstructorAssignmentResponse;
-import vn.fit.iuh.thesis_service.dtos.response.academic.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 
 import java.util.List;
 
@@ -21,7 +21,6 @@ import java.util.List;
  * @since 1.0
  */
 public interface InstructorAssignmentService {
-    // ==================== CRUD OPERATIONS ====================
     InstructorAssignmentResponse create(InstructorAssignmentCreateRequest request);
 
     InstructorAssignmentResponse update(String id, InstructorAssignmentUpdateRequest request);
@@ -32,17 +31,15 @@ public interface InstructorAssignmentService {
 
     PaginationResponse<InstructorAssignmentResponse> findAll(int page, int pageSize);
 
-    // ==================== QUERY OPERATIONS ====================
     List<InstructorAssignmentInfoResponse> findByStudentId(String studentId);
 
-    List<InstructorAssignmentInfoResponse> findBySupervisorId(String supervisorId);
+    List<InstructorAssignmentInfoResponse> findByInstructorId(String instructorId);
 
-    List<InstructorAssignmentResponse> findByStudentIdAndSupervisorId(String studentId, String supervisorId);
+    List<InstructorAssignmentResponse> findByStudentIdAndInstructorId(String studentId, String instructorId);
 
     PaginationResponse<InstructorAssignmentInfoResponse> findByRegistrationPeriod(String registrationPeriodId, int page, int size);
 
-    // ==================== DECISION OPERATIONS ====================
-    int bulkDecideByIds(BulkDecideSupervisorAssignmentByIdsRequest request);
+    int bulkDecideByIds(BulkDecideInstructorAssignmentByIdsRequest request);
 
     boolean decideAndUpdateStatus(String assignmentId, InstructorAssignmentUpdateRequest updateRequest);
 }

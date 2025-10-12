@@ -13,6 +13,8 @@ import vn.fit.iuh.thesis_service.dtos.request.academic.CohortFindByNameRequest;
 import vn.fit.iuh.thesis_service.dtos.request.academic.CohortRequest;
 import vn.fit.iuh.thesis_service.dtos.request.academic.UpdateStageTimingRequest;
 import vn.fit.iuh.thesis_service.dtos.response.academic.*;
+import vn.fit.iuh.thesis_service.dtos.response.common.DeleteResponse;
+import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 import vn.fit.iuh.thesis_service.services.academic.CohortService;
 
 import java.util.List;
@@ -49,9 +51,9 @@ public class CohortController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable("id") String id) {
-        cohortService.delete(id);
-        return ResponseEntity.noContent().build();
+    public ResponseEntity<DeleteResponse> delete(@PathVariable("id") String id) {
+        DeleteResponse response = cohortService.delete(id);
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/{id}")
