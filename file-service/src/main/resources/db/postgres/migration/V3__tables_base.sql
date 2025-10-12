@@ -78,16 +78,35 @@ CREATE TABLE "permissions" (
 
 CREATE TABLE "folders" (
   "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  "name" varchar unique,
   "parent_id" uuid,
+  "name" varchar,
   "owner_id" varchar,
   "visibility" varchar,
-  "path" varchar,
-  "status" status,
+  "inherit_permissions" boolean default true,
+  "folder_type" varchar, -- '(NORMAL','SHARED','SYSTEM','ARCHIVE') default 'NORMAL'
+  "doc_count" int default 0 Check (doc_count >= 0),
+  "total_size_bytes" bigint default 0 Check (total_size_bytes >= 0),
+  "status" varchar,
   "created_at" timestamptz,
   "created_by" uuid,
   "updated_at" timestamptz,
-  "updated_by" uuid
+  "updated_by" uuid,
+  CONSTRAINT unique_parent_name UNIQUE (parent_id, name)
+);
+
+
+CREATE TABLE "folder_hierarchy" (
+  "ancestor_id" uuid,
+  "descendant_id" uuid,
+  "depth" int,
+  "status" varchar,
+  "created_at" timestamptz,
+  "created_by" uuid,
+  "updated_at" timestamptz,
+  "updated_by" uuid,
+  PRIMARY KEY (ancestor_id, descendant_id),
+  FOREIGN KEY (ancestor_id) REFERENCES folders(id) ON DELETE CASCADE,
+  FOREIGN KEY (descendant_id) REFERENCES folders(id) ON DELETE CASCADE
 );
 
 -- CREATE TABLE "shared_links" (

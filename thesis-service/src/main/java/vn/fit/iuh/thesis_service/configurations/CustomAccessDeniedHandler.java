@@ -1,7 +1,6 @@
 package vn.fit.iuh.thesis_service.configurations;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -22,7 +21,8 @@ import java.util.Map;
  * @file CustomAccessDeniedHandler.java
  * @date 6/9/2025 3:18 PM
  * @project Thesis Management System
- * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
+ * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City
+ *            (IUH). All rights reserved.
  * @since 1.0
  */
 
@@ -33,7 +33,7 @@ public class CustomAccessDeniedHandler implements AccessDeniedHandler {
 
     @Override
     public void handle(HttpServletRequest request, HttpServletResponse response,
-                       AccessDeniedException accessDeniedException) throws IOException {
+            AccessDeniedException accessDeniedException) throws IOException {
 
         ProblemDetail problemDetail = ProblemDetail.forStatus(HttpStatus.FORBIDDEN);
         problemDetail.setTitle("Access Denied");
@@ -42,8 +42,7 @@ public class CustomAccessDeniedHandler implements AccessDeniedHandler {
         problemDetail.setProperty("timestamp", Instant.now());
         problemDetail.setProperty("errors", Map.of(
                 "code", "ACCESS_DENIED",
-                "message", "Your role does not have the required authority."
-        ));
+                "message", "Your role does not have the required authority."));
 
         byte[] bytes;
         try {

@@ -40,9 +40,8 @@ public class ApiGatewayApplication {
                                 .route(r -> r.path("/api/v1/notification/**")
                                                 .uri("lb://notification-service:8084"))
                                 .route(r -> r.path("/api/v1/documents/**")
-                                                .uri("lb://file-service:8082"))
-                                .route(r -> r.path("/api/v1/document-types/**")
-                                                .uri("lb://file-service:8082"))
+                                                .uri("lb://document-service:8082"))
+
                                 .build();
         }
 

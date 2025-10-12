@@ -11,7 +11,6 @@ import org.springframework.security.oauth2.server.resource.web.BearerTokenAuthen
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.stereotype.Component;
 
-import javax.naming.AuthenticationException;
 import java.io.IOException;
 import java.net.URI;
 import java.time.Instant;
@@ -24,7 +23,8 @@ import java.util.Optional;
  * @file CustomAuthenticationEntryPoint.java
  * @date 6/9/2025 3:14 PM
  * @project Thesis Management System
- * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
+ * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City
+ *            (IUH). All rights reserved.
  * @since 1.0
  */
 
@@ -38,9 +38,11 @@ public class CustomAuthenticationEntryPoint implements AuthenticationEntryPoint 
     public CustomAuthenticationEntryPoint(ObjectMapper mapper) {
         this.mapper = mapper;
     }
-    
+
     @Override
-    public void commence(HttpServletRequest request, HttpServletResponse response, org.springframework.security.core.AuthenticationException authException) throws IOException, ServletException {
+    public void commence(HttpServletRequest request, HttpServletResponse response,
+            org.springframework.security.core.AuthenticationException authException)
+            throws IOException, ServletException {
 
         response.setStatus(HttpStatus.UNAUTHORIZED.value());
 
@@ -70,4 +72,3 @@ public class CustomAuthenticationEntryPoint implements AuthenticationEntryPoint 
         response.getOutputStream().write(bytes);
     }
 }
-
