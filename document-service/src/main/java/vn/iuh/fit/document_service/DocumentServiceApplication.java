@@ -1,4 +1,4 @@
-package vn.iuh.fit.iuh.document_service;
+package vn.iuh.fit.document_service;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
