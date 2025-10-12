@@ -7,4 +7,4 @@ include("service-registry")
 include("document-service")
 include("identity-service") ;
 include("notification-service")
-include(":thesis-service"); 
+include("thesis-service"); 

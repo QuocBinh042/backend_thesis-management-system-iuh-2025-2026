@@ -5,7 +5,7 @@ spring:
     ansi:
       enabled: ALWAYS
   datasource:
-    url: jdbc:postgresql://pg-270312ad-hoangkinboy-0de3.l.aivencloud.com:20478/file_db_dev?sslMode=require
+    url: jdbc:postgresql://pg-270312ad-hoangkinboy-0de3.l.aivencloud.com:20478/document_db_dev?sslMode=require
     username: avnadmin
     password: AVNS_mUjel1pVfqOs02lj7do
     driver-class-name: org.postgresql.Driver
@@ -29,6 +29,14 @@ spring:
           "[batch_size]": 20
         "[order_inserts]": true
         "[order_updates]": true
+  eureka:
+    instance:
+      lease-renewal-interval-in-seconds: 5 # Gửi heartbeat mỗi 5 giây
+      lease-expiration-duration-in-seconds: 10 # Xóa instance nếu không nhận heartbeat trong 10 giây
+    client:
+      registry-fetch-interval-seconds: 5
+      service-url:
+        defaultZone: http://localhost:8761/eureka
 management:
   endpoints:
     web:
@@ -40,11 +48,22 @@ management:
 logging:
   level:
     root: info
+
 minio:
   access:
     name: minioadmin
     secret: minio12345
     endpoint: https://minio-q0zj.onrender.com
-  bucket: file-storage
+  bucket: document-storage
 server:
   port: 8082
+grpc:
+  server:
+    port: 9090
+  client:
+    thesis-service:
+      address: "static://localhost:9999"
+      negotiationType: plaintext
+    identity-service:
+      address: "static://localhost:9998"
+      negotiationType: plaintext

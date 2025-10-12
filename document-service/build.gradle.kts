@@ -5,7 +5,7 @@ plugins {
     id("com.google.protobuf") version "0.9.4"
 }
 
-group = "vn.iuh.fit.iuh"
+group = "vn.iuh.fit"
 version = "0.0.1-SNAPSHOT"
 description = "Demo project for Spring Boot"
 
@@ -14,6 +14,7 @@ java {
 		languageVersion = JavaLanguageVersion.of(17)
 	}
 }
+extra["springCloudVersion"] = "2024.0.0"
 
 configurations {
 	compileOnly {
@@ -46,7 +47,24 @@ dependencies {
     annotationProcessor("org.mapstruct:mapstruct-processor:1.5.5.Final")
 	implementation("io.minio:minio:8.5.17")
     implementation(project(":common-library"))
+	implementation("io.hypersistence:hypersistence-utils-hibernate-60:3.9.4")
+	implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310")
 }
+
+dependencyManagement {
+    imports {
+        mavenBom("org.springframework.cloud:spring-cloud-dependencies:${property("springCloudVersion")}")
+    }
+}
+
+
+tasks.named<org.springframework.boot.gradle.tasks.run.BootRun>("bootRun") {
+    if (project.hasProperty("rebelAgent")) {
+        jvmArgs = (jvmArgs ?: mutableListOf()) + project.property("rebelAgent").toString()
+    }
+}
+
+
 
 tasks.withType<Test> {
 	useJUnitPlatform()
