@@ -1,6 +1,0 @@
-{
-  "java.debug.settings.hotCodeReplace": "auto",
-  "java.configuration.updateBuildConfiguration": "automatic",
-  "java.compile.nullAnalysis.mode": "automatic",
-  "java.autobuild.enabled": true
-}

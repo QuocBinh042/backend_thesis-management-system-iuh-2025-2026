@@ -8,6 +8,6 @@ import org.springframework.web.bind.annotation.RestController;
 public class HomeController {
     @RequestMapping
     public String home() {
-        return "Document Service is running...";
+        return "Document Service is up and running...";
     }
 }
