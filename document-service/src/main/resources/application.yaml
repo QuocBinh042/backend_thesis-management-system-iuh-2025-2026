@@ -5,7 +5,7 @@ spring:
     ansi:
       enabled: ALWAYS
   datasource:
-    url: jdbc:postgresql://pg-270312ad-hoangkinboy-0de3.l.aivencloud.com:20478/document_db_dev?sslMode=require
+    url: jdbc:postgresql://pg-270312ad-hoangkinboy-0de3.l.aivencloud.com:20478/file_db_dev?sslMode=require
     username: avnadmin
     password: AVNS_mUjel1pVfqOs02lj7do
     driver-class-name: org.postgresql.Driver

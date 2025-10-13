@@ -14,8 +14,8 @@ import java.util.UUID;
 @Setter
 @Builder
 @Entity
-@Table(name = "folders",
-        uniqueConstraints = @UniqueConstraint(name = "unique_parent_name", columnNames = {"parent_id", "name"}))
+@Table(name = "folders", uniqueConstraints = @UniqueConstraint(name = "unique_parent_name", columnNames = { "parent_id",
+        "name" }))
 public class Folder extends AuditableEntity {
 
     @Id
@@ -36,6 +36,7 @@ public class Folder extends AuditableEntity {
     private String ownerId;
 
     @Column(name = "inherit_permissions")
+    @Builder.Default
     private Boolean inheritPermissions = true;
 
     @Enumerated(EnumType.STRING)

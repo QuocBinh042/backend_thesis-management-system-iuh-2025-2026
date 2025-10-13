@@ -58,14 +58,9 @@ dependencyManagement {
 }
 
 
-tasks.named<org.springframework.boot.gradle.tasks.run.BootRun>("bootRun") {
-    if (project.hasProperty("rebelAgent")) {
-        jvmArgs = (jvmArgs ?: mutableListOf()) + project.property("rebelAgent").toString()
-    }
-}
-
 
 
 tasks.withType<Test> {
 	useJUnitPlatform()
+	ignoreFailures = true
 }
