@@ -24,7 +24,7 @@ import java.util.List;
 @NoArgsConstructor
 public class CommitteeMemberResponse {
     private String committeeId;
-    private String memberId;
+    private String userId;
     private MemberStatus status;
     private LocalDateTime invitedAt;
     private String notes;

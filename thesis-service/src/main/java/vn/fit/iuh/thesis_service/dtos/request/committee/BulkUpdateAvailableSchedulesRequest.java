@@ -17,7 +17,7 @@ public class BulkUpdateAvailableSchedulesRequest {
     @NoArgsConstructor
     @AllArgsConstructor
     public static class MemberScheduleUpdate {
-        private String memberId;
+        private String userId;
         private List<String> availableSchedules;
     }
 }

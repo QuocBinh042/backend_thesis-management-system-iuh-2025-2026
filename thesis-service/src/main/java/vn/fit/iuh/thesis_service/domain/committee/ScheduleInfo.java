@@ -27,6 +27,9 @@ public class ScheduleInfo {
     @Id
     private String id;
 
+    @Field(name = "committee_id")
+    private String committeeId;
+
     @Field(name = "scheduled_date")
     private LocalDate scheduledDate;
 

@@ -36,7 +36,7 @@ public class CommitteeGrpcService extends CommitteeServiceGrpc.CommitteeServiceI
             
             List<String> memberIds = committeeService.getCommitteeMembers(request.getCommitteeId())
                     .stream()
-                    .map(member -> member.getMemberId())
+                    .map(member -> member.getUserId())
                     .toList();
 
             CommitteeMembersResponse response = CommitteeMembersResponse.newBuilder()
@@ -56,7 +56,7 @@ public class CommitteeGrpcService extends CommitteeServiceGrpc.CommitteeServiceI
     @Override
     public void getCommitteesByMember(CommitteesByMemberRequest request, StreamObserver<CommitteesByMemberResponse> responseObserver) {
         try {
-            log.info("Getting committees for member: {}", request.getMemberId());
+            log.info("Getting committees for user: {}", request.getMemberId());
             
             List<CommitteeBasicInfo> committees = committeeService.getCommitteesByMemberId(request.getMemberId());
 
@@ -75,9 +75,9 @@ public class CommitteeGrpcService extends CommitteeServiceGrpc.CommitteeServiceI
             responseObserver.onNext(response);
             responseObserver.onCompleted();
             
-            log.info("Successfully returned {} committees for member: {}", committees.size(), request.getMemberId());
+            log.info("Successfully returned {} committees for user: {}", committees.size(), request.getMemberId());
         } catch (Exception e) {
-            log.error("Error getting committees for member {}: {}", request.getMemberId(), e.getMessage());
+            log.error("Error getting committees for user {}: {}", request.getMemberId(), e.getMessage());
             responseObserver.onError(e);
         }
     }

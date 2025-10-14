@@ -32,8 +32,8 @@ public class CommitteeMember {
     @Field(name = "committee_id")
     private String committeeId;
 
-    @Field(name = "member_id")
-    private String memberId;
+    @Field(name = "user_id")
+    private String userId;
 
     @Field(name = "invited_at")
     private LocalDateTime invitedAt;
