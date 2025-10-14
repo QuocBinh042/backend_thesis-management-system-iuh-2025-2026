@@ -20,7 +20,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 public class CommitteeMemberRequest {
-    private String memberId;
+    private String userId;
 
     private LocalDateTime invitedAt;
 

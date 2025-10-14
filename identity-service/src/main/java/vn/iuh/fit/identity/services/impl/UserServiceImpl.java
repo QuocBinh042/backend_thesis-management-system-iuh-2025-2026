@@ -1231,6 +1231,9 @@ public class UserServiceImpl implements UserService {
             String normalizedKeyword = NameUtils.normalizeVietnamese(keyword);
             users = userRepository.findAllByRolesAndFacultyId(Roles.LECTURER.toString(), facultyId, sort)
                     .filter(user -> {
+                        boolean notInstructor = !user.getRoles().contains(Roles.INSTRUCTOR.toString());
+                        if (!notInstructor) return false;
+                        
                         String normalizedFullName = NameUtils.normalizeVietnamese(user.getFullName());
                         String normalizedUsername = NameUtils.normalizeVietnamese(user.getUsername());
                         boolean matchesKeyword = normalizedFullName.contains(normalizedKeyword) || 
@@ -1245,6 +1248,9 @@ public class UserServiceImpl implements UserService {
             String normalizedKeyword = NameUtils.normalizeVietnamese(keyword);
             users = userRepository.findAllByRolesAndFacultyId(Roles.LECTURER.toString(), facultyId, sort)
                     .filter(user -> {
+                        boolean notInstructor = !user.getRoles().contains(Roles.INSTRUCTOR.toString());
+                        if (!notInstructor) return false;
+                        
                         String normalizedFullName = NameUtils.normalizeVietnamese(user.getFullName());
                         String normalizedUsername = NameUtils.normalizeVietnamese(user.getUsername());
                         return normalizedFullName.contains(normalizedKeyword) || 
@@ -1253,10 +1259,12 @@ public class UserServiceImpl implements UserService {
         }
         else if (degrees != null && !degrees.trim().isEmpty()) {
             users = userRepository.findAllByRolesAndFacultyIdAndDegreesContaining(
-                    Roles.LECTURER.toString(), facultyId, degrees, sort);
+                    Roles.LECTURER.toString(), facultyId, degrees, sort)
+                    .filter(user -> !user.getRoles().contains(Roles.INSTRUCTOR.toString()));
         }
         else {
-            users = userRepository.findAllByRolesAndFacultyId(Roles.LECTURER.toString(), facultyId, sort);
+            users = userRepository.findAllByRolesAndFacultyId(Roles.LECTURER.toString(), facultyId, sort)
+                    .filter(user -> !user.getRoles().contains(Roles.INSTRUCTOR.toString()));
         }
 
         return users.flatMapSequential(user -> facultyContextUtil.getFacultyName(user.getFacultyId(), "Unknown Faculty")
@@ -1351,29 +1359,29 @@ public class UserServiceImpl implements UserService {
         return committeeGrpcClientService.getCommitteeMembers(committeeId)
                 .map(response -> new HashSet<>(response.getMemberIdsList()))
                 .onErrorReturn(new HashSet<>())
-                .flatMapMany(currentMemberIds -> {
+                .flatMapMany(currentUserIds -> {
                     return committeeGrpcClientService.getCommitteeInfo(committeeId)
                             .map(committeeInfo -> committeeInfo.getPeriodId())
                             .onErrorReturn("unknown")
                             .flatMapMany(currentPeriodId -> {
                                 return committeeGrpcClientService.getAllCommitteesWithMembersByPeriod(currentPeriodId)
                                         .map(response -> {
-                                            Map<String, String> memberToCommitteeMap = new HashMap<>();
+                                            Map<String, String> userToCommitteeMap = new HashMap<>();
                                             for (CommitteeWithMembers committee : response.getCommitteesList()) {
                                                 if (!committee.getId().equals(committeeId)) {
-                                                    for (String memberId : committee.getMemberIdsList()) {
-                                                        memberToCommitteeMap.put(memberId, committee.getName());
+                                                    for (String userId : committee.getMemberIdsList()) {
+                                                        userToCommitteeMap.put(userId, committee.getName());
                                                     }
                                                 }
                                             }
-                                            return memberToCommitteeMap;
+                                            return userToCommitteeMap;
                                         })
                                         .onErrorReturn(new HashMap<>())
-                                        .flatMapMany(memberToCommitteeMap -> {
-                    log.info("[GET-AVAILABLE-COMMITTEE-MEMBERS] Current members in committee {}: {}", committeeId, currentMemberIds);
+                                        .flatMapMany(userToCommitteeMap -> {
+                    log.info("[GET-AVAILABLE-COMMITTEE-MEMBERS] Current members in committee {}: {}", committeeId, currentUserIds);
 
                     Flux<User> availableMembers = allCommitteeMembers
-                            .filter(user -> !currentMemberIds.contains(user.getId()));
+                            .filter(user -> !currentUserIds.contains(user.getId()));
 
                     if (keyword != null && !keyword.trim().isEmpty() && degrees != null && !degrees.trim().isEmpty()) {
                         String normalizedKeyword = NameUtils.normalizeVietnamese(keyword);
@@ -1405,7 +1413,7 @@ public class UserServiceImpl implements UserService {
                     }
 
                     return availableMembers.map(user -> {
-                        String committeeName = memberToCommitteeMap.get(user.getId());
+                        String committeeName = userToCommitteeMap.get(user.getId());
                         boolean inOtherCommittee = committeeName != null;
                         
                         ResCommitteeMemberDTO dto = ResCommitteeMemberDTO.builder()

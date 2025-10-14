@@ -12,6 +12,8 @@ import java.time.LocalDate;
 @AllArgsConstructor
 public class ScheduleInfoCreateRequest {
 
+    private String committeeId;
+
     private LocalDate scheduledDate;
 
     private ScheduleStatus status;

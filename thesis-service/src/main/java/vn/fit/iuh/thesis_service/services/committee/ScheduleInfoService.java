@@ -19,4 +19,6 @@ public interface ScheduleInfoService {
     List<ScheduleInfoResponse> findAll();
 
     List<ScheduleInfoResponse> findByStatus(String status);
+
+    List<ScheduleInfoResponse> findByCommitteeId(String committeeId);
 }
