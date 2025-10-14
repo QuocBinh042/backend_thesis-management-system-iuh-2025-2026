@@ -300,7 +300,6 @@ public class CommitteeServiceImpl implements CommitteeService {
         List<String> newCommitteeMemberIds = new ArrayList<>();
         
         for (String userId : userIds) {
-            // Tạo CommitteeMember record trước
             CommitteeMember committeeMember = CommitteeMember.builder()
                     .committeeId(committeeId)
                     .userId(userId)
@@ -313,7 +312,6 @@ public class CommitteeServiceImpl implements CommitteeService {
                     committeeId, userId, savedMember.getId());
         }
         
-        // Lưu CommitteeMember IDs vào Committee.members
         Set<String> merged = new HashSet<>(committee.getMembers());
         merged.addAll(newCommitteeMemberIds);
         committee.setMembers(new ArrayList<>(merged));
@@ -335,11 +333,9 @@ public class CommitteeServiceImpl implements CommitteeService {
             return;
         }
         
-        // Xóa CommitteeMember IDs khỏi Committee.members
         committee.getMembers().removeAll(committeeMemberIds);
         committeeRepository.save(committee);
 
-        // Xóa CommitteeMember records
         for (String committeeMemberId : committeeMemberIds) {
             committeeMemberRepository.findById(committeeMemberId)
                     .ifPresent(committeeMember -> {

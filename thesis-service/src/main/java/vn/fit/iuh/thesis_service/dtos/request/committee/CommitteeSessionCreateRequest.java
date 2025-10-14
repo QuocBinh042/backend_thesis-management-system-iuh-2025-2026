@@ -26,6 +26,8 @@ public class CommitteeSessionCreateRequest {
 
     private String studentId;
 
+    private String committeeId;
+
     private List<RoleAssignment> roleAssignments;
 
     private SessionStatus status;
