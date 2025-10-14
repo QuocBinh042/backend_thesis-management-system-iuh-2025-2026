@@ -6,12 +6,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.fit.iuh.thesis_service.constants.enums.CommitteeStatus;
 import vn.fit.iuh.thesis_service.constants.enums.MemberStatus;
+import vn.fit.iuh.thesis_service.constants.enums.SessionStatus;
+import vn.fit.iuh.thesis_service.constants.enums.SessionResult;
 import vn.fit.iuh.thesis_service.domain.committee.Committee;
 import vn.fit.iuh.thesis_service.domain.committee.CommitteeMember;
+import vn.fit.iuh.thesis_service.domain.committee.CommitteeSession;
 import vn.fit.iuh.thesis_service.dtos.request.committee.AddMembersToCommitteeRequest;
 import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeMemberRequest;
-import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeStatisticsRequest;
 import vn.fit.iuh.thesis_service.dtos.request.committee.UpdateMemberStatusRequest;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeDetailResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeMemberResponse;
@@ -20,12 +22,14 @@ import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeStatisticsResponse;
 import vn.fit.iuh.thesis_service.dtos.response.common.DeleteResponse;
 import vn.fit.iuh.thesis_service.dtos.response.user.StudentRegistrationDetailResponse;
+import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationInstructorDetailResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeBasicInfo;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeWithMembersResponse;
 import vn.fit.iuh.thesis_service.dtos.request.committee.UpdateAvailableSchedulesRequest;
 import vn.fit.iuh.thesis_service.dtos.request.committee.BulkUpdateAvailableSchedulesRequest;
 import vn.fit.iuh.thesis_service.dtos.response.committee.BulkUpdateAvailableSchedulesResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.ActiveCommitteeMemberResponse;
+import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeExportDataResponse;
 import vn.fit.iuh.thesis_service.domain.registration.StudentRegistration;
 import vn.fit.iuh.thesis_service.repositories.registration.StudentRegistrationRepository;
 import vn.fit.iuh.thesis_service.services.UserTransformationService;
@@ -34,6 +38,8 @@ import vn.fit.iuh.thesis_service.exceptions.ValidationException;
 import vn.fit.iuh.thesis_service.mappers.committee.CommitteeMapper;
 import vn.fit.iuh.thesis_service.repositories.committee.CommitteeRepository;
 import vn.fit.iuh.thesis_service.repositories.committee.CommitteeMemberRepository;
+import vn.fit.iuh.thesis_service.repositories.committee.CommitteeSessionRepository;
+import vn.fit.iuh.thesis_service.services.registration.CommitteeRegistrationPeriodService;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -60,6 +66,8 @@ public class CommitteeServiceImpl implements CommitteeService {
     private final CommitteeMapper committeeMapper;
     private final StudentRegistrationRepository studentRegistrationRepository;
     private final UserTransformationService transformationService;
+    private final CommitteeSessionRepository committeeSessionRepository;
+    private final CommitteeRegistrationPeriodService committeeRegistrationPeriodService;
 
     @Override
     @Transactional
@@ -152,11 +160,11 @@ public class CommitteeServiceImpl implements CommitteeService {
 
     @Override
     @Transactional(readOnly = true)
-    public CommitteeStatisticsResponse getStatistics(CommitteeStatisticsRequest request) {
-        log.info("[COMMITTEE-STATISTICS] Getting statistics for request={}", request);
+    public CommitteeStatisticsResponse getStatistics(String period) {
+        log.info("[COMMITTEE-STATISTICS] Getting statistics for period={}", period);
 
         try {
-            List<Committee> committees = committeeRepository.findByPeriodId(request.getPeriod());
+            List<Committee> committees = committeeRepository.findByPeriodId(period);
 
             int totalCommittees = committees.size();
 
@@ -168,19 +176,40 @@ public class CommitteeServiceImpl implements CommitteeService {
                     .filter(c -> CommitteeStatus.COMPLETED.equals(c.getStatus()))
                     .count();
 
-            int totalStudents = (int) committees.stream()
+            int totalStudents = 0;
+            if (period != null) {
+                try {
+                    totalStudents = committeeRegistrationPeriodService.getStudentIdsById(period).size();
+                } catch (Exception e) {
+                    log.warn("[COMMITTEE-STATISTICS] Could not get students in period: {}", e.getMessage());
+                }
+            }
+
+            List<String> allStudentIds = committees.stream()
                     .flatMap(c -> c.getStudentIds().stream())
                     .distinct()
+                    .toList();
+            
+            List<CommitteeSession> allSessions = new ArrayList<>();
+            for (String studentId : allStudentIds) {
+                allSessions.addAll(committeeSessionRepository.findByStudentId(studentId));
+            }
+            
+            int passedStudents = (int) allSessions.stream()
+                    .filter(s -> SessionStatus.COMPLETED.equals(s.getStatus()) && 
+                               (SessionResult.PASS.equals(s.getFinalResult()) || SessionResult.CONDITIONAL_PASS.equals(s.getFinalResult())))
+                    .count();
+            int failedStudents = (int) allSessions.stream()
+                    .filter(s -> SessionStatus.COMPLETED.equals(s.getStatus()) && SessionResult.FAIL.equals(s.getFinalResult()))
                     .count();
 
-            int passedStudents = Math.round(totalStudents * 0.9f);
-            int failedStudents = totalStudents - passedStudents;
-
-            int totalSessions = Math.round(totalCommittees * 1.2f);
-            int upcomingSessions = Math.round(activeCommittees * 0.5f);
-            int completedSessions = totalSessions - upcomingSessions;
-
-            int totalDecisions = totalCommittees * 2;
+            int totalSessions = allSessions.size();
+            int scheduledSessions = (int) allSessions.stream()
+                    .filter(s -> SessionStatus.DRAFT.equals(s.getStatus()) || SessionStatus.SCHEDULED.equals(s.getStatus()))
+                    .count();
+            int completedSessions = (int) allSessions.stream()
+                    .filter(s -> SessionStatus.SCHEDULED.equals(s.getStatus()))
+                    .count();
 
             CommitteeStatisticsResponse response = CommitteeStatisticsResponse.builder()
                     .totalCommittees(totalCommittees)
@@ -190,11 +219,8 @@ public class CommitteeServiceImpl implements CommitteeService {
                     .passedStudents(passedStudents)
                     .failedStudents(failedStudents)
                     .totalSessions(totalSessions)
-                    .upcomingSessions(upcomingSessions)
+                    .scheduledSessions(scheduledSessions)
                     .completedSessions(completedSessions)
-                    .totalDecisions(totalDecisions)
-                    .establishmentDecisions(totalCommittees)
-                    .resultDecisions(completedCommittees)
                     .build();
 
             log.info("[COMMITTEE-STATISTICS] Statistics calculated successfully");
@@ -712,5 +738,89 @@ public class CommitteeServiceImpl implements CommitteeService {
 
         log.info("[GET-ACTIVE-COMMITTEE-MEMBERS] Found {} active members for committee {}", responses.size(), committeeId);
         return responses;
+    }
+
+    @Override
+    public List<CommitteeExportDataResponse> getExportData(String periodId) {
+        log.info("[GET-EXPORT-DATA] Getting export data for period: {}", periodId);
+        
+        List<Committee> committees = committeeRepository.findByPeriodId(periodId);
+        List<CommitteeExportDataResponse> exportData = new ArrayList<>();
+        
+        for (int i = 0; i < committees.size(); i++) {
+            Committee committee = committees.get(i);
+            
+            List<CommitteeMember> committeeMembers = committeeMemberRepository.findByCommitteeId(committee.getId());
+            List<CommitteeExportDataResponse.CommitteeMemberExport> members = committeeMembers.stream()
+                    .map(member -> {
+                        try {
+                            InstructorInfoResponse instructorInfo = transformationService.getInstructorInfoById(member.getUserId());
+                            return CommitteeExportDataResponse.CommitteeMemberExport.builder()
+                                    .name(instructorInfo.getFullName())
+                                    .role("Thành viên")
+                                    .build();
+                        } catch (Exception e) {
+                            log.warn("Failed to get instructor info for userId: {}, error: {}", member.getUserId(), e.getMessage());
+                            return CommitteeExportDataResponse.CommitteeMemberExport.builder()
+                                    .name("N/A")
+                                    .role("Thành viên")
+                                    .build();
+                        }
+                    })
+                    .toList();
+
+            List<StudentRegistration> studentRegistrations = studentRegistrationRepository.findByRegistrationPeriodId(periodId);
+            List<String> committeeStudentIds = committee.getStudentIds();
+            
+            if (committeeStudentIds != null && !committeeStudentIds.isEmpty()) {
+                List<StudentRegistration> committeeStudents = studentRegistrations.stream()
+                        .filter(reg -> committeeStudentIds.contains(reg.getStudentId()))
+                        .toList();
+                
+                for (StudentRegistration studentReg : committeeStudents) {
+                    try {
+                        StudentRegistrationInstructorDetailResponse studentDetail = transformationService.buildStudentRegistrationResponse(studentReg);
+                        exportData.add(CommitteeExportDataResponse.builder()
+                                .stt(exportData.size() + 1)
+                                .members(members)
+                                .topicVn(studentDetail.getTopic() != null ? studentDetail.getTopic().getTitle() : "")
+                                .topicEn(studentDetail.getTopic() != null ? studentDetail.getTopic().getTitleEn() : "")
+                                .instructor(studentDetail.getInstructorDetailAssignments().stream()
+                                        .map(assignment -> assignment.getInstructor().getFullName())
+                                        .toList())
+                                .student(studentDetail.getStudent().getFullName())
+                                .classGroup(studentDetail.getStudent().getClassGroup())
+                                .note(committee.getNote())
+                                .build());
+                    } catch (Exception e) {
+                        log.warn("Failed to get student detail for registrationId: {}, error: {}", studentReg.getId(), e.getMessage());
+                        exportData.add(CommitteeExportDataResponse.builder()
+                                .stt(exportData.size() + 1)
+                                .members(members)
+                                .topicVn("")
+                                .topicEn("")
+                                .instructor(List.of())
+                                .student("N/A")
+                                .classGroup("")
+                                .note(committee.getNote())
+                                .build());
+                    }
+                }
+            } else {
+                exportData.add(CommitteeExportDataResponse.builder()
+                        .stt(exportData.size() + 1)
+                        .members(members)
+                        .topicVn("")
+                        .topicEn("")
+                        .instructor(List.of())
+                        .student("")
+                        .classGroup("")
+                        .note(committee.getNote())
+                        .build());
+            }
+        }
+        
+        log.info("[GET-EXPORT-DATA] Generated {} export records for period {}", exportData.size(), periodId);
+        return exportData;
     }
 }

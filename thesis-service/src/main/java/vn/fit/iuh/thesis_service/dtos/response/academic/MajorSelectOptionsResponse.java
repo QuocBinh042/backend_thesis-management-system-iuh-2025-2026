@@ -21,7 +21,5 @@ public class MajorSelectOptionsResponse {
     private String id;
     private String facultyId;
     private String facultyName;
-    private String code;
     private String name;
-    private boolean isActive;
 }

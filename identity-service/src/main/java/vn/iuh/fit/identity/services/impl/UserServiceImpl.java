@@ -1231,6 +1231,9 @@ public class UserServiceImpl implements UserService {
             String normalizedKeyword = NameUtils.normalizeVietnamese(keyword);
             users = userRepository.findAllByRolesAndFacultyId(Roles.LECTURER.toString(), facultyId, sort)
                     .filter(user -> {
+                        boolean notInstructor = !user.getRoles().contains(Roles.INSTRUCTOR.toString());
+                        if (!notInstructor) return false;
+                        
                         String normalizedFullName = NameUtils.normalizeVietnamese(user.getFullName());
                         String normalizedUsername = NameUtils.normalizeVietnamese(user.getUsername());
                         boolean matchesKeyword = normalizedFullName.contains(normalizedKeyword) || 
@@ -1245,6 +1248,9 @@ public class UserServiceImpl implements UserService {
             String normalizedKeyword = NameUtils.normalizeVietnamese(keyword);
             users = userRepository.findAllByRolesAndFacultyId(Roles.LECTURER.toString(), facultyId, sort)
                     .filter(user -> {
+                        boolean notInstructor = !user.getRoles().contains(Roles.INSTRUCTOR.toString());
+                        if (!notInstructor) return false;
+                        
                         String normalizedFullName = NameUtils.normalizeVietnamese(user.getFullName());
                         String normalizedUsername = NameUtils.normalizeVietnamese(user.getUsername());
                         return normalizedFullName.contains(normalizedKeyword) || 
@@ -1253,10 +1259,12 @@ public class UserServiceImpl implements UserService {
         }
         else if (degrees != null && !degrees.trim().isEmpty()) {
             users = userRepository.findAllByRolesAndFacultyIdAndDegreesContaining(
-                    Roles.LECTURER.toString(), facultyId, degrees, sort);
+                    Roles.LECTURER.toString(), facultyId, degrees, sort)
+                    .filter(user -> !user.getRoles().contains(Roles.INSTRUCTOR.toString()));
         }
         else {
-            users = userRepository.findAllByRolesAndFacultyId(Roles.LECTURER.toString(), facultyId, sort);
+            users = userRepository.findAllByRolesAndFacultyId(Roles.LECTURER.toString(), facultyId, sort)
+                    .filter(user -> !user.getRoles().contains(Roles.INSTRUCTOR.toString()));
         }
 
         return users.flatMapSequential(user -> facultyContextUtil.getFacultyName(user.getFacultyId(), "Unknown Faculty")

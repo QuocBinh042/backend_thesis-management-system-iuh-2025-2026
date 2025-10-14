@@ -27,9 +27,6 @@ public class CommitteeStatisticsResponse {
     private int passedStudents;
     private int failedStudents;
     private int totalSessions;
-    private int upcomingSessions;
+    private int scheduledSessions;
     private int completedSessions;
-    private int totalDecisions;
-    private int establishmentDecisions;
-    private int resultDecisions;
 }

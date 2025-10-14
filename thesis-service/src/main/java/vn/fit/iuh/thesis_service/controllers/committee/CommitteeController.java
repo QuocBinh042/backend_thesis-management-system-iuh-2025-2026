@@ -5,7 +5,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeCreateRequest;
-import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeStatisticsRequest;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeDetailResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeStatisticsResponse;
@@ -18,6 +17,7 @@ import vn.fit.iuh.thesis_service.dtos.request.committee.BulkUpdateAvailableSched
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeMemberResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.BulkUpdateAvailableSchedulesResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.ActiveCommitteeMemberResponse;
+import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeExportDataResponse;
 import vn.fit.iuh.thesis_service.services.committee.CommitteeService;
 
 import java.util.List;
@@ -61,10 +61,10 @@ public class CommitteeController {
         return ResponseEntity.ok(committeeService.findById(id));
     }
 
-    @PostMapping("/statistics")
+    @GetMapping("/statistics")
     public ResponseEntity<CommitteeStatisticsResponse> getStatistics(
-            @RequestBody CommitteeStatisticsRequest request) {
-        return ResponseEntity.ok(committeeService.getStatistics(request));
+            @RequestParam String period) {
+        return ResponseEntity.ok(committeeService.getStatistics(period));
     }
 
     @GetMapping("/period/{periodId}")
@@ -150,5 +150,12 @@ public class CommitteeController {
             @PathVariable("id") String id
     ) {
         return ResponseEntity.ok(committeeService.getActiveCommitteeMembers(id));
+    }
+
+    @GetMapping("/export/{periodId}")
+    public ResponseEntity<List<CommitteeExportDataResponse>> getExportData(
+            @PathVariable("periodId") String periodId
+    ) {
+        return ResponseEntity.ok(committeeService.getExportData(periodId));
     }
 }
