@@ -123,19 +123,19 @@ public class CommitteeController {
         return ResponseEntity.ok(committeeService.getCommitteeMemberDetails(id));
     }
     
-    @GetMapping("/members/{memberId}")
+    @GetMapping("/members/{userId}")
     public ResponseEntity<List<CommitteeBasicInfo>> getCommitteesByMemberId(
-            @PathVariable("memberId") String memberId
+            @PathVariable("userId") String userId
     ) {
-        return ResponseEntity.ok(committeeService.getCommitteesByMemberId(memberId));
+        return ResponseEntity.ok(committeeService.getCommitteesByMemberId(userId));
     }
 
-    @PutMapping("/members/{memberId}/available-schedules")
+    @PutMapping("/members/{userId}/available-schedules")
     public ResponseEntity<CommitteeMemberResponse> updateAvailableSchedules(
-            @PathVariable("memberId") String memberId,
+            @PathVariable("userId") String userId,
             @Valid @RequestBody UpdateAvailableSchedulesRequest request
     ) {
-        return ResponseEntity.ok(committeeService.updateAvailableSchedules(memberId, request));
+        return ResponseEntity.ok(committeeService.updateAvailableSchedules(userId, request));
     }
 
     @PutMapping("/members/bulk-available-schedules")

@@ -48,8 +48,8 @@ public class CommitteeSessionServiceImpl implements CommitteeSessionService {
         CommitteeSession savedSession = committeeSessionRepository.save(newSession);
 
         for (RoleAssignment assignment : request.getRoleAssignments()) {
-            committeeMemberRepository.updateStatusByMemberId(assignment.getCommitteeMemberId(), MemberStatus.ACTIVE);
-            log.info("[CREATE-SESSION] Updated member status to ACTIVE, memberId={}", 
+            committeeMemberRepository.updateStatusByUserId(assignment.getCommitteeMemberId(), MemberStatus.ACTIVE);
+            log.info("[CREATE-SESSION] Updated member status to ACTIVE, userId={}", 
                     assignment.getCommitteeMemberId());
         }
 
@@ -155,9 +155,9 @@ public class CommitteeSessionServiceImpl implements CommitteeSessionService {
         CommitteeSession updatedSession = committeeSessionRepository.save(session);
 
         for (RoleAssignment assignment : roleAssignments) {
-            committeeMemberRepository.updateStatusAndCommitteeIdByMemberId(
+            committeeMemberRepository.updateStatusAndCommitteeIdByUserId(
                     assignment.getCommitteeMemberId(), MemberStatus.ACTIVE, committeeId);
-            log.info("[UPDATE-ROLE-ASSIGNMENTS] Updated member status to ACTIVE, memberId={}, committeeId={}", 
+            log.info("[UPDATE-ROLE-ASSIGNMENTS] Updated member status to ACTIVE, userId={}, committeeId={}", 
                     assignment.getCommitteeMemberId(), committeeId);
         }
 

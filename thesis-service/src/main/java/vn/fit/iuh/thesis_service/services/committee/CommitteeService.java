@@ -66,15 +66,15 @@ public interface CommitteeService {
 
     List<InstructorInfoResponse> getCommitteeMemberDetails(String committeeId);
 
-    CommitteeMemberResponse getCommitteeMember(String committeeId, String memberId);
+    CommitteeMemberResponse getCommitteeMember(String committeeId, String committeeMemberId);
 
     List<StudentRegistrationDetailResponse> getStudentDetails(String committeeId);
     
-    List<CommitteeBasicInfo> getCommitteesByMemberId(String memberId);
+    List<CommitteeBasicInfo> getCommitteesByMemberId(String userId);
     
     List<CommitteeWithMembersResponse> getAllCommitteesWithMembersByPeriod(String periodId);
     
-    CommitteeMemberResponse updateAvailableSchedules(String memberId, UpdateAvailableSchedulesRequest request);
+    CommitteeMemberResponse updateAvailableSchedules(String userId, UpdateAvailableSchedulesRequest request);
     
     List<ActiveCommitteeMemberResponse> getActiveCommitteeMembers(String committeeId);
     
