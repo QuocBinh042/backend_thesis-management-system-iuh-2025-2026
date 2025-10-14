@@ -31,6 +31,5 @@ public interface MajorMapper {
     @Mapping(target = "isActive", source = "active")
     MajorFindByFacultyIdResponse toFindByFacultyIdResponse(Major entity) ;
 
-    @Mapping(target = "isActive", source = "active")
     MajorSelectOptionsResponse toSelectOptionsResponse(Major response);
 }
