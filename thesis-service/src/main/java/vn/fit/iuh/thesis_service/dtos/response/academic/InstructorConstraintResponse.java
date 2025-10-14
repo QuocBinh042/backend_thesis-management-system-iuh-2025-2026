@@ -9,9 +9,9 @@ import java.util.Map;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class SupervisorConstraintResponse {
+public class InstructorConstraintResponse {
     private String id;
-    private Integer maxSupervisorsPerStudent;
-    private Boolean internalSupervisorRequired;
+    private Integer maxInstructorsPerStudent;
+    private Boolean internalInstructorRequired;
     private Map<AcademicDegree, Integer> maxStudentsPerDegree;
 }

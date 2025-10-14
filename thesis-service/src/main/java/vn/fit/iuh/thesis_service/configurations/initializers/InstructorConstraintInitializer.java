@@ -3,7 +3,7 @@ package vn.fit.iuh.thesis_service.configurations.initializers;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import vn.fit.iuh.thesis_service.constants.enums.AcademicDegree;
-import vn.fit.iuh.thesis_service.domain.academic.SupervisorConstraint;
+import vn.fit.iuh.thesis_service.domain.academic.InstructorConstraint;
 
 import java.util.EnumMap;
 import java.util.Map;
@@ -11,7 +11,7 @@ import java.util.Map;
 /**
  * @author IUH Software Development Team
  * @version 1.0
- * @file SupervisorConstraintInitializer.java
+ * @file InstructorConstraintInitializer.java
  * @date 6/8/2025 2:58 PM
  * @project Thesis Management System
  * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
@@ -19,7 +19,7 @@ import java.util.Map;
  */
 @Slf4j
 @Component
-public class SupervisorConstraintInitializer {
+public class InstructorConstraintInitializer {
 
     /**
      * Thạc sĩ:
@@ -30,16 +30,15 @@ public class SupervisorConstraintInitializer {
      * * PROFESSOR:           7
      * * DOCTOR:              5
      */
-    public SupervisorConstraint initMasterSupervisorConstraint() {
-        SupervisorConstraint constraint = new SupervisorConstraint();
-        // Xóa các trường không còn trong domain
+    public InstructorConstraint initMasterInstructorConstraint() {
+        InstructorConstraint constraint = new InstructorConstraint();
         Map<AcademicDegree, Integer> masterLimits = new EnumMap<>(AcademicDegree.class);
         masterLimits.put(AcademicDegree.ASSOCIATE_PROFESSOR, 5);
         masterLimits.put(AcademicDegree.PROFESSOR, 7);
         masterLimits.put(AcademicDegree.DOCTOR_OF_SCIENCE, 5);
         masterLimits.put(AcademicDegree.DOCTOR, 5);
         constraint.setMaxStudentsPerDegree(masterLimits);
-        log.info("SupervisorConstraint init masterSupervisorConstraint {}", constraint.getMaxStudentsPerDegree());
+        log.info("InstructorConstraint init masterInstructorConstraint {}", constraint.getMaxStudentsPerDegree());
         return constraint;
     }
 
@@ -52,8 +51,8 @@ public class SupervisorConstraintInitializer {
      * * PROFESSOR:           5
      * * DOCTOR_OF_SCIENCE:   4
      */
-    public SupervisorConstraint initDoctoralSupervisorConstraint() {
-        SupervisorConstraint constraint = new SupervisorConstraint();
+    public InstructorConstraint initDoctoralInstructorConstraint() {
+        InstructorConstraint constraint = new InstructorConstraint();
         // Xóa các trường không còn trong domain
         Map<AcademicDegree, Integer> doctoralLimits = new EnumMap<>(AcademicDegree.class);
         doctoralLimits.put(AcademicDegree.PROFESSOR, 7);
@@ -64,4 +63,3 @@ public class SupervisorConstraintInitializer {
         return constraint;
     }
 }
-

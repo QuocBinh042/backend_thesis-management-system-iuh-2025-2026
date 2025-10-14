@@ -11,11 +11,11 @@ package vn.fit.iuh.thesis_service.constants.enums;
  */
 public enum GuidanceModeValue {
     INDEPENDENT(1.0),
-    CO_SUPERVISOR(0.5),
+    CO_INSTRUCTOR(0.5),
     PRIMARY(0.6),
     SECONDARY(0.4),
-    INTERNAL_SUPERVISOR(1.0),
-    EXTERNAL_SUPERVISOR(1.0);
+    INTERNAL_INSTRUCTOR(1.0),
+    EXTERNAL_INSTRUCTOR(1.0);
 
     private final double value;
     GuidanceModeValue(double value) {

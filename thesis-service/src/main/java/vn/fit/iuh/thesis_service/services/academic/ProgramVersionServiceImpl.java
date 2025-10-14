@@ -33,7 +33,7 @@ public class ProgramVersionServiceImpl implements ProgramVersionService {
     private final ProgramVersionRepository programVersionRepository;
     private final ProgramVersionMapper programVersionMapper;
     private final PaginationService paginationService;
-    private final SupervisorConstraintService supervisorConstraintService;
+    private final InstructorConstraintService instructorConstraintService;
     private final CohortRepository cohortRepository;
 
     @Override
@@ -42,7 +42,7 @@ public class ProgramVersionServiceImpl implements ProgramVersionService {
             throw new IllegalArgumentException("Program version name already exists for this program");
         }
         ProgramVersion entity = programVersionMapper.toEntity(request);
-        entity.setSupervisorConstraintId(request.getSupervisorConstraintId());
+        entity.setInstructorConstraintId(request.getInstructorConstraintId());
         return programVersionMapper.toResponse(programVersionRepository.save(entity));
     }
 
@@ -52,7 +52,7 @@ public class ProgramVersionServiceImpl implements ProgramVersionService {
                 .orElseThrow(() -> new RuntimeException("ProgramVersion not found"));
         ProgramVersion updated = programVersionMapper.toEntity(request);
         updated.setId(id);
-        updated.setSupervisorConstraintId(request.getSupervisorConstraintId());
+        updated.setInstructorConstraintId(request.getInstructorConstraintId());
         return programVersionMapper.toResponse(programVersionRepository.save(updated));
     }
 
@@ -98,7 +98,7 @@ public class ProgramVersionServiceImpl implements ProgramVersionService {
                 .orElseThrow(() -> new RuntimeException("ProgramVersion not found"));
         
         ProgramVersionResponse response = programVersionMapper.toResponse(programVersion);
-        populateSupervisorConstraint(programVersion, response);
+        populateInstructorConstraint(programVersion, response);
         
         return response;
     }
@@ -136,7 +136,7 @@ public class ProgramVersionServiceImpl implements ProgramVersionService {
         
         Page<ProgramVersionResponse> responsePage = programVersionPage.map(programVersion -> {
             ProgramVersionResponse response = programVersionMapper.toResponse(programVersion);
-            populateSupervisorConstraint(programVersion, response);
+            populateInstructorConstraint(programVersion, response);
             return response;
         });
         
@@ -157,11 +157,11 @@ public class ProgramVersionServiceImpl implements ProgramVersionService {
         return paginationService.paginate(responsePage);
     }
 
-    private void populateSupervisorConstraint(ProgramVersion programVersion, ProgramVersionResponse response) {
-        if (programVersion.getSupervisorConstraintId() != null && !programVersion.getSupervisorConstraintId().isEmpty()) {
-            var supervisorConstraint = supervisorConstraintService.findById(programVersion.getSupervisorConstraintId());
-            if (supervisorConstraint != null) {
-                response.setSupervisorConstraint(supervisorConstraint);
+    private void populateInstructorConstraint(ProgramVersion programVersion, ProgramVersionResponse response) {
+        if (programVersion.getInstructorConstraintId() != null && !programVersion.getInstructorConstraintId().isEmpty()) {
+            var instructorConstraint = instructorConstraintService.findById(programVersion.getInstructorConstraintId());
+            if (instructorConstraint != null) {
+                response.setInstructorConstraint(instructorConstraint);
             }
         }
     }

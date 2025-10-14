@@ -4,7 +4,7 @@ import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
-import vn.fit.iuh.thesis_service.repositories.academic.SupervisorConstraintRepository;
+import vn.fit.iuh.thesis_service.repositories.academic.InstructorConstraintRepository;
 import vn.fit.iuh.thesis_service.repositories.academic.ProgramRepository;
 
 @Slf4j
@@ -21,8 +21,8 @@ public class DataInitializer {
     private final FacultyInitializer facultyInitializer;
     private final ClassGroupInitializer classGroupInitializer;
     private final TopicInitializer topicInitializer;
-    private final SupervisorConstraintInitializer supervisorConstraintInitializer;
-    private final SupervisorConstraintRepository supervisorConstraintRepository;
+    private final InstructorConstraintInitializer instructorConstraintInitializer;
+    private final InstructorConstraintRepository instructorConstraintRepository;
 
     @PostConstruct
     public void init() {
@@ -52,17 +52,17 @@ public class DataInitializer {
             var reviewPolicyMasterApplication = reviewPolicyInitializer.initMasterApplicationReviewPolicy();
             var reviewPolicyDoctoral = reviewPolicyInitializer.initDoctoralReviewPolicy();
 
-            log.info("Khởi tạo SupervisorConstraint...");
-            var supervisorConstraintMaster = supervisorConstraintInitializer.initMasterSupervisorConstraint();
-            var supervisorConstraintDoctoral = supervisorConstraintInitializer.initDoctoralSupervisorConstraint();
+            log.info("Khởi tạo InstructorConstraint...");
+            var instructorConstraintMaster = instructorConstraintInitializer.initMasterInstructorConstraint();
+            var instructorConstraintDoctoral = instructorConstraintInitializer.initDoctoralInstructorConstraint();
             // Lưu vào database nếu chưa có
-            if (supervisorConstraintRepository.count() == 0) {
-                supervisorConstraintMaster = supervisorConstraintRepository.save(supervisorConstraintMaster);
-                supervisorConstraintDoctoral = supervisorConstraintRepository.save(supervisorConstraintDoctoral);
+            if (instructorConstraintRepository.count() == 0) {
+                instructorConstraintMaster = instructorConstraintRepository.save(instructorConstraintMaster);
+                instructorConstraintDoctoral = instructorConstraintRepository.save(instructorConstraintDoctoral);
             } else {
                 // Nếu đã có, lấy lại bản ghi đầu tiên cho mỗi loại (giả sử chỉ có 1 bản ghi cho mỗi loại)
-                supervisorConstraintMaster = supervisorConstraintRepository.findAll().stream().findFirst().orElse(supervisorConstraintMaster);
-                supervisorConstraintDoctoral = supervisorConstraintRepository.findAll().stream().skip(1).findFirst().orElse(supervisorConstraintDoctoral);
+                instructorConstraintMaster = instructorConstraintRepository.findAll().stream().findFirst().orElse(instructorConstraintMaster);
+                instructorConstraintDoctoral = instructorConstraintRepository.findAll().stream().skip(1).findFirst().orElse(instructorConstraintDoctoral);
             }
 
             // Phase 3: Khởi tạo chương trình đào tạo
@@ -73,8 +73,8 @@ public class DataInitializer {
             log.info("Khởi tạo ProgramVersion...");
             programInitializer.initProgramVersions(
                     committeeRulesMap,
-                    supervisorConstraintMaster,
-                    supervisorConstraintDoctoral,
+                    instructorConstraintMaster,
+                    instructorConstraintDoctoral,
                     reviewPolicyMasterResearch,
                     reviewPolicyMasterApplication,
                     reviewPolicyDoctoral

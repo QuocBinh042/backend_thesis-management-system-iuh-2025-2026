@@ -171,7 +171,7 @@ public class CohortInitializer {
 
     private Map<String, StageTiming> createStageTimingsForMasterResearch(int intakeYear) {
         Map<String, StageTiming> timings = new LinkedHashMap<>();
-        timings.put(StageKey.SUPERVISOR_REGISTRATION.name(),
+        timings.put(StageKey.INSTRUCTOR_REGISTRATION.name(),
                 new StageTiming("Đăng ký người hướng dẫn",
                         LocalDate.of(intakeYear + 1, 3, 1), LocalDate.of(intakeYear + 1, 3, 15),
                         ""));
@@ -214,7 +214,7 @@ public class CohortInitializer {
         Map<String, StageTiming> timings = new LinkedHashMap<>();
         
         if (intakeYear == 2025) {
-            timings.put(StageKey.SUPERVISOR_REGISTRATION.name(),
+            timings.put(StageKey.INSTRUCTOR_REGISTRATION.name(),
                     new StageTiming("Đăng ký người hướng dẫn",
                             LocalDate.of(2025, 4, 10), LocalDate.of(2025, 4, 25),
                             ""));
@@ -251,7 +251,7 @@ public class CohortInitializer {
                             LocalDate.of(2025, 11, 11), LocalDate.of(2025, 11, 15),
                             ""));
         } else {
-            timings.put(StageKey.SUPERVISOR_REGISTRATION.name(),
+            timings.put(StageKey.INSTRUCTOR_REGISTRATION.name(),
                     new StageTiming("Đăng ký người hướng dẫn",
                             LocalDate.of(intakeYear + 1, 3, 1), LocalDate.of(intakeYear + 1, 3, 15),
                             ""));
@@ -293,7 +293,7 @@ public class CohortInitializer {
 
     private Map<String, StageTiming> createStageTimingsForDoctoral(int intakeYear) {
         Map<String, StageTiming> timings = new LinkedHashMap<>();
-        timings.put(StageKey.SUPERVISOR_REGISTRATION.name(),
+        timings.put(StageKey.INSTRUCTOR_REGISTRATION.name(),
                 new StageTiming("Đăng ký GV hướng dẫn",
                         LocalDate.of(intakeYear + 2, 6, 1), LocalDate.of(intakeYear + 2, 6, 30),
                         ""));

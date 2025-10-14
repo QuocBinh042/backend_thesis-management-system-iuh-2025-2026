@@ -76,7 +76,6 @@ public class RegistrationPeriodTopicsGetUserByFacultyResponse {
         private String proposalId;
         private String thesisId;
 
-        //supervisor
         private String organization;
         private String position;
         private List<AcademicDegree> degrees;

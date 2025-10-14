@@ -10,8 +10,8 @@ import vn.fit.iuh.thesis_service.domain.academic.ProgramVersion;
 import vn.fit.iuh.thesis_service.domain.committee.CommitteeRulesByStage;
 import vn.fit.iuh.thesis_service.domain.academic.ReviewPolicy;
 import vn.fit.iuh.thesis_service.domain.academic.StageMeta;
-import vn.fit.iuh.thesis_service.domain.academic.SupervisorAssignmentRule;
-import vn.fit.iuh.thesis_service.domain.academic.SupervisorConstraint;
+import vn.fit.iuh.thesis_service.domain.academic.InstructorAssignmentRule;
+import vn.fit.iuh.thesis_service.domain.academic.InstructorConstraint;
 import vn.fit.iuh.thesis_service.repositories.academic.ProgramRepository;
 import vn.fit.iuh.thesis_service.repositories.academic.ProgramVersionRepository;
 
@@ -59,30 +59,30 @@ public class ProgramInitializer {
 
     public void initProgramVersions(
             Map<MasterTrack, CommitteeRulesByStage> committeeRulesMap,
-            SupervisorConstraint supConMaster,
-            SupervisorConstraint supConDoctoral,
+            InstructorConstraint supConMaster,
+            InstructorConstraint supConDoctoral,
             ReviewPolicy reviewPolicyMasterResearch,
             ReviewPolicy reviewPolicyMasterApplication,
             ReviewPolicy reviewPolicyDoctoral
     ) {
         // Khởi tạo rule cho từng loại chương trình
-        SupervisorAssignmentRule ruleMasterResearch = new SupervisorAssignmentRule();
-        ruleMasterResearch.setMaxSupervisorsPerStudent(2);
-        ruleMasterResearch.setMinInternalSupervisors(1);
-        ruleMasterResearch.setMaxInternalSupervisors(1);
-        ruleMasterResearch.setAllowExternalSupervisors(true);
+        InstructorAssignmentRule ruleMasterResearch = new InstructorAssignmentRule();
+        ruleMasterResearch.setMaxInstructorsPerStudent(2);
+        ruleMasterResearch.setMinInternalInstructors(1);
+        ruleMasterResearch.setMaxInternalInstructors(1);
+        ruleMasterResearch.setAllowExternalInstructors(true);
 
-        SupervisorAssignmentRule ruleMasterApplication = new SupervisorAssignmentRule();
-        ruleMasterApplication.setMaxSupervisorsPerStudent(2);
-        ruleMasterApplication.setMinInternalSupervisors(1);
-        ruleMasterApplication.setMaxInternalSupervisors(1);
-        ruleMasterApplication.setAllowExternalSupervisors(true);
+        InstructorAssignmentRule ruleMasterApplication = new InstructorAssignmentRule();
+        ruleMasterApplication.setMaxInstructorsPerStudent(2);
+        ruleMasterApplication.setMinInternalInstructors(1);
+        ruleMasterApplication.setMaxInternalInstructors(1);
+        ruleMasterApplication.setAllowExternalInstructors(true);
 
-        SupervisorAssignmentRule ruleDoctoral = new SupervisorAssignmentRule();
-        ruleDoctoral.setMaxSupervisorsPerStudent(2);
-        ruleDoctoral.setMinInternalSupervisors(1);
-        ruleDoctoral.setMaxInternalSupervisors(2);
-        ruleDoctoral.setAllowExternalSupervisors(true);
+        InstructorAssignmentRule ruleDoctoral = new InstructorAssignmentRule();
+        ruleDoctoral.setMaxInstructorsPerStudent(2);
+        ruleDoctoral.setMinInternalInstructors(1);
+        ruleDoctoral.setMaxInternalInstructors(2);
+        ruleDoctoral.setAllowExternalInstructors(true);
 
         String progMasterResearchId = programRepository
                 .findByDegreeLevelAndTrack(DegreeLevel.MASTER, MasterTrack.RESEARCH)
@@ -108,8 +108,8 @@ public class ProgramInitializer {
                         .regulationDocument("Thông tư 23/2021/TT-BGDĐT và Quyết định 1052/QĐ-ĐHCN ngày 19/6/2023")
                         .active(true)
                         .committeeRulesByStage(committeeRulesMap.get(MasterTrack.RESEARCH))
-                        .supervisorConstraintId(supConMaster.getId())
-                        .supervisorAssignmentRule(ruleMasterResearch)
+                        .instructorConstraintId(supConMaster.getId())
+                        .instructorAssignmentRule(ruleMasterResearch)
                         .reviewPolicy(reviewPolicyMasterResearch)
                         .stageMeta(createStageMetaForMasterResearch())
                         .build(),
@@ -122,8 +122,8 @@ public class ProgramInitializer {
                         .regulationDocument("Thông tư 23/2021/TT-BGDĐT và Quyết định 1052/QĐ-ĐHCN ngày 19/6/2023")
                         .active(true)
                         .committeeRulesByStage(committeeRulesMap.get(MasterTrack.APPLICATION))
-                        .supervisorConstraintId(supConMaster.getId())
-                        .supervisorAssignmentRule(ruleMasterApplication)
+                        .instructorConstraintId(supConMaster.getId())
+                        .instructorAssignmentRule(ruleMasterApplication)
                         .reviewPolicy(reviewPolicyMasterApplication)
                         .stageMeta(createStageMetaForMasterApplication())
                         .build(),
@@ -136,8 +136,8 @@ public class ProgramInitializer {
                         .regulationDocument("Thông tư 18/2021/TT-BGDĐT và Quyết định 1053/QĐ-ĐHCN ngày 19/6/2023")
                         .active(true)
                         .committeeRulesByStage(committeeRulesMap.get(null))
-                        .supervisorConstraintId(supConDoctoral.getId())
-                        .supervisorAssignmentRule(ruleDoctoral)
+                        .instructorConstraintId(supConDoctoral.getId())
+                        .instructorAssignmentRule(ruleDoctoral)
                         .reviewPolicy(reviewPolicyDoctoral)
                         .stageMeta(createStageMetaForDoctoral())
                         .build()
@@ -147,7 +147,7 @@ public class ProgramInitializer {
 
     private Map<String, StageMeta> createStageMetaForMasterResearch() {
         Map<String, StageMeta> meta = new LinkedHashMap<>();
-        meta.put(StageKey.SUPERVISOR_REGISTRATION.name(),
+        meta.put(StageKey.INSTRUCTOR_REGISTRATION.name(),
                 new StageMeta("Đăng ký người hướng dẫn", true, null, 14));
         meta.put(StageKey.TOPIC_REGISTRATION.name(),
                 new StageMeta("Đăng ký đề tài", true, null, 30));
@@ -170,7 +170,7 @@ public class ProgramInitializer {
 
     private Map<String, StageMeta> createStageMetaForMasterApplication() {
         Map<String, StageMeta> meta = new LinkedHashMap<>();
-        meta.put(StageKey.SUPERVISOR_REGISTRATION.name(),
+        meta.put(StageKey.INSTRUCTOR_REGISTRATION.name(),
                 new StageMeta("Đăng ký người hướng dẫn", true, null, 14));
         meta.put(StageKey.TOPIC_REGISTRATION.name(),
                 new StageMeta("Đăng ký đề tài", true, null, 30));
@@ -193,7 +193,7 @@ public class ProgramInitializer {
 
     private Map<String, StageMeta> createStageMetaForDoctoral() {
         Map<String, StageMeta> meta = new LinkedHashMap<>();
-        meta.put(StageKey.SUPERVISOR_REGISTRATION.name(),
+        meta.put(StageKey.INSTRUCTOR_REGISTRATION.name(),
                 new StageMeta("Đăng ký Giảng viên hướng dẫn", true, null, 30));
         meta.put(StageKey.TOPIC_REGISTRATION.name(),
                 new StageMeta("Đăng ký đề tài nghiên cứu", true, null, 31));

@@ -9,7 +9,7 @@ service StudentService {
   rpc GetUserById  (GetUserByIdRequest) returns (GetUserByIdResponse);
   rpc FetcherUserById (FetcherUserByIdRequest) returns (FetcherUserByIdResponse);
   rpc getUserByIdAnyRole (GetUserByIdRequest) returns (FetcherUserByIdResponse);
-  rpc IncrementSupervisorStudentCount (IncrementSupervisorStudentCountRequest) returns (IncrementSupervisorStudentCountResponse);
+  rpc IncrementInstructorStudentCount (IncrementInstructorStudentCountRequest) returns (IncrementInstructorStudentCountResponse);
   rpc CheckUsersExistByCohortId (CheckUsersExistByCohortIdRequest) returns (CheckUsersExistByCohortIdResponse);
 }
 
@@ -105,13 +105,13 @@ message AcademicRecord {
   string position = 3;
   repeated string degrees = 4;
 }
-message IncrementSupervisorStudentCountRequest {
-  string supervisorId = 1;
+message IncrementInstructorStudentCountRequest {
+  string instructorId = 1;
   double addValue = 2;
   bool isDoctoral = 3;
 }
 
-message IncrementSupervisorStudentCountResponse {
+message IncrementInstructorStudentCountResponse {
   bool success = 1;
 }
 

@@ -192,13 +192,13 @@ public class StudentGrpcServer extends StudentServiceGrpc.StudentServiceImplBase
     }
 
     @Override
-    public void incrementSupervisorStudentCount(IncrementSupervisorStudentCountRequest request, StreamObserver<IncrementSupervisorStudentCountResponse> responseObserver) {
-        userService.incrementSupervisorStudentCount(request.getSupervisorId(), request.getAddValue(), request.getIsDoctoral())
+    public void incrementInstructorStudentCount(IncrementInstructorStudentCountRequest request, StreamObserver<IncrementInstructorStudentCountResponse> responseObserver) {
+        userService.incrementInstructorStudentCount(request.getInstructorId(), request.getAddValue(), request.getIsDoctoral())
                 .subscribe(success -> {
-                    responseObserver.onNext(IncrementSupervisorStudentCountResponse.newBuilder().setSuccess(success).build());
+                    responseObserver.onNext(IncrementInstructorStudentCountResponse.newBuilder().setSuccess(success).build());
                     responseObserver.onCompleted();
                 }, error -> {
-                    responseObserver.onNext(IncrementSupervisorStudentCountResponse.newBuilder().setSuccess(false).build());
+                    responseObserver.onNext(IncrementInstructorStudentCountResponse.newBuilder().setSuccess(false).build());
                     responseObserver.onCompleted();
                 });
     }
