@@ -38,14 +38,26 @@ public class ProgramVersionGrpcServer extends ProgramVersionServiceGrpc.ProgramV
             log.info("Find program version by id: {}", grpcDegreeLevel);
             log.info("Find program version by id: {}", grpcTrack);
 
-            ProgramVersionByIdResponse response = ProgramVersionByIdResponse.newBuilder()
+            ProgramVersionByIdResponse.Builder responseBuilder = ProgramVersionByIdResponse.newBuilder()
                     .setId(programVersionResponse.getId())
                     .setName(programVersionResponse.getName())
                     .setProgramId(programVersionResponse.getProgramId())
                     .setTrack(grpcTrack)
                     .setDegreeLevel(grpcDegreeLevel)
-                    .setActive(programVersionResponse.isActive())
-                    .build();
+                    .setActive(programVersionResponse.isActive());
+
+            // TODO: Add guidance values after proto file is generated
+            // if (programVersionResponse.getGuidanceValues() != null) {
+            //     for (var entry : programVersionResponse.getGuidanceValues().entrySet()) {
+            //         vn.iuh.grpc.GuidanceValue guidanceValue = vn.iuh.grpc.GuidanceValue.newBuilder()
+            //                 .setValue(entry.getValue().getValue())
+            //                 .setLabel(entry.getValue().getLabel())
+            //                 .build();
+            //         responseBuilder.putGuidanceValues(entry.getKey().name(), guidanceValue);
+            //     }
+            // }
+
+            ProgramVersionByIdResponse response = responseBuilder.build();
 
             responseObserver.onNext(response);
             responseObserver.onCompleted();

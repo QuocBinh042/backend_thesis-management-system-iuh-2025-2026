@@ -1458,11 +1458,10 @@ public class UserServiceImpl implements UserService {
                         .switchIfEmpty(Mono.error(new UserNotFoundException("User not found with ID: " + userId)))
                         .flatMap(user -> {
                             Boolean currentStatus = user.getIsCommitteeMember();
-                            Boolean newStatus = (currentStatus == null || !currentStatus) ? true : false;
-                            user.setIsCommitteeMember(newStatus);
+                            user.setIsCommitteeMember(false);
                             
-                            log.info("Updating user {} committee member status from {} to {}", 
-                                    userId, currentStatus, newStatus);
+                            log.info("Updating user {} committee member status from {} to false", 
+                                    userId, currentStatus);
                             
                             return userRepository.save(user);
                         }))

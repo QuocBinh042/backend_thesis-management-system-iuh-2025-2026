@@ -11,6 +11,8 @@ import vn.fit.iuh.thesis_service.domain.academic.ReviewPolicy;
 import vn.fit.iuh.thesis_service.domain.academic.StageMeta;
 import vn.fit.iuh.thesis_service.domain.academic.InstructorAssignmentRule;
 import vn.fit.iuh.thesis_service.domain.academic.InstructorConstraint;
+import vn.fit.iuh.thesis_service.domain.academic.GuidanceValue;
+import vn.fit.iuh.thesis_service.constants.enums.GuidanceModeValue;
 
 import java.time.Instant;
 import java.util.Map;
@@ -42,6 +44,7 @@ public class ProgramVersionResponse{
     private InstructorAssignmentRule instructorAssignmentRule;
     private ReviewPolicy reviewPolicy;
     private Map<String, StageMeta> stageMeta;
+    private Map<GuidanceModeValue, GuidanceValue> guidanceValues;
 
     private Instant createdAt;
 
