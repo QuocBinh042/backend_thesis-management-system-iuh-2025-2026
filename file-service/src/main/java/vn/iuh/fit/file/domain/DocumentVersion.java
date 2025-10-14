@@ -4,11 +4,13 @@ import java.time.Instant;
 import java.util.UUID;
 
 import org.springframework.data.annotation.Id;
-import org.springframework.data.relational.core.mapping.Column;
-import org.springframework.data.relational.core.mapping.Table;
 
 import com.fasterxml.jackson.databind.JsonNode;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -22,31 +24,33 @@ import vn.iuh.fit.file.enums.VirusScanStatus;
 @Getter
 @Setter
 @Builder
-@Table("document_version")
+@Table(name = "document_version")
 public class DocumentVersion extends AuditableEntity {
     @Id
     private UUID id;
-    @Column("document_id")
+    @Column(name = "document_id")
     private UUID documentId;
-    @Column("object_id")
+    @Column(name = "object_id")
     private UUID objectId;
-    @Column("version_no")
+    @Column(name = "version_no")
     private Integer versionNo;
-    @Column("file_name")
+    @Column(name = "file_name")
     private String fileName;
-    @Column("extract_text")
+    @Column(name = "extract_text")
     private String extractText;
-    @Column("uploaded_by")
+    @Column(name = "uploaded_by")
     private UUID uploadedBy;
-    @Column("uploaded_at")
+    @Column(name = "uploaded_at")
     private Instant uploadedAt;
-    @Column("mime_type")
+    @Column(name = "mime_type")
     private String mimeType;
-    @Column("size_bytes")
+    @Column(name = "size_bytes")
     private Long sizeBytes;
     private JsonNode metadata;
-    @Column("virus_scan_status")
+    @Column(name = "virus_scan_status")
+    @Enumerated(EnumType.STRING)
     private VirusScanStatus virusScanStatus;
-    @Column("lifecycle_state")
+    @Column(name = "lifecycle_state")
+    @Enumerated(EnumType.STRING)
     private LifecycleState lifecycle;
 }
