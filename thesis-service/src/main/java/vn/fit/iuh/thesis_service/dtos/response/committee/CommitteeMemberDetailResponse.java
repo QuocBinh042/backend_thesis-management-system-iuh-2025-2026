@@ -22,7 +22,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @NoArgsConstructor
 public class CommitteeMemberDetailResponse {
-    private String memberId;
+    private String userId;
     private MemberStatus status;
     private LocalDateTime invitedAt;
     private String notes;
