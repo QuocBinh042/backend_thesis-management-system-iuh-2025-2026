@@ -31,6 +31,9 @@ public class CommitteeSession {
     @Field(name = "student_id")
     private String studentId;
 
+    @Field(name = "committee_id")
+    private String committeeId;
+
     @Field(name = "role_assignments")
     private List<RoleAssignment> roleAssignments;
 
