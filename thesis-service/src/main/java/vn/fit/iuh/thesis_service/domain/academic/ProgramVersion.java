@@ -54,11 +54,11 @@ public class ProgramVersion {
     @Field(name = "committee_rules_by_stage")
     private CommitteeRulesByStage committeeRulesByStage;
 
-    @Field(name = "supervisor_constraint_id")
-    private String supervisorConstraintId;
+    @Field(name = "instructor_constraint_id")
+    private String instructorConstraintId;
 
-    @Field(name ="supervisor_assignment_rule")
-    private SupervisorAssignmentRule supervisorAssignmentRule;
+    @Field(name ="instructor_assignment_rule")
+    private InstructorAssignmentRule instructorAssignmentRule;
 
     @Field(name = "review_policy")
     private ReviewPolicy reviewPolicy;

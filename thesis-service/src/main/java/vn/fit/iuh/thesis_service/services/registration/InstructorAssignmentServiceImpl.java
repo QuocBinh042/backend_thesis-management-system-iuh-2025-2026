@@ -28,7 +28,7 @@ import vn.fit.iuh.thesis_service.repositories.academic.CohortRepository;
 import vn.fit.iuh.thesis_service.repositories.academic.ProgramVersionRepository;
 import vn.fit.iuh.thesis_service.repositories.registration.InstructorAssignmentRepository;
 import vn.fit.iuh.thesis_service.services.PaginationService;
-import vn.fit.iuh.thesis_service.services.academic.SupervisorConstraintService;
+import vn.fit.iuh.thesis_service.services.academic.InstructorConstraintService;
 import vn.fit.iuh.thesis_service.services.UserTransformationService;
 import vn.fit.iuh.thesis_service.utils.AcademicDegreeUtil;
 import vn.fit.iuh.thesis_service.utils.GrpcUtil;
@@ -50,7 +50,7 @@ public class InstructorAssignmentServiceImpl implements InstructorAssignmentServ
     private final ProgramVersionRepository programVersionRepository;
     private final CohortRepository cohortRepository;
     private final PaginationService paginationService;
-    private final SupervisorConstraintService supervisorConstraintService;
+    private final InstructorConstraintService instructorConstraintService;
     private final UserTransformationService userTransformationService;
     private final GrpcUtil grpcUtil;
     @GrpcClient("identity-service")
@@ -70,10 +70,10 @@ public class InstructorAssignmentServiceImpl implements InstructorAssignmentServ
 
         validateNoActiveAssignment(request.getStudentId(), request.getInstructorId());
         
-        var supervisorInfo = fetchUserById(request.getInstructorId());
+        var instructorInfo = fetchUserById(request.getInstructorId());
         var studentInfo = fetchUserById(request.getStudentId());
         
-        validatePreApproval(request, studentInfo.getCohortId(), supervisorInfo);
+        validatePreApproval(request, studentInfo.getCohortId(), instructorInfo);
 
         InstructorAssignment assignment = buildNewAssignment(request);
         InstructorAssignment savedAssignment = instructorAssignmentRepository.save(assignment);
@@ -89,7 +89,7 @@ public class InstructorAssignmentServiceImpl implements InstructorAssignmentServ
 
         if (!instructorAssignmentRepository.existsById(id)) {
             log.warn("[DELETE] Assignment not found, assignmentId={}", id);
-            throw new ResourceNotFoundException("Supervisor assignment", "id", id);
+            throw new ResourceNotFoundException("Instructor assignment", "id", id);
         }
 
         instructorAssignmentRepository.deleteById(id);
@@ -99,10 +99,10 @@ public class InstructorAssignmentServiceImpl implements InstructorAssignmentServ
     @Override
     @Transactional(readOnly = true)
     public InstructorAssignmentResponse findById(String id) {
-        log.info("[FIND-ASSIGNMENT-BY-ID] Finding supervisor assignment, assignmentId={}", id);
+        log.info("[FIND-ASSIGNMENT-BY-ID] Finding instructor assignment, assignmentId={}", id);
 
         InstructorAssignment assignment = instructorAssignmentRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Supervisor assignment", "id", id));
+                .orElseThrow(() -> new ResourceNotFoundException("Instructor assignment", "id", id));
 
         log.debug("[FIND-ASSIGNMENT-BY-ID] Found assignment, assignmentId={}, status={}", id, assignment.getStatus());
         return instructorAssignmentMapper.toResponse(assignment);
@@ -111,7 +111,7 @@ public class InstructorAssignmentServiceImpl implements InstructorAssignmentServ
     @Override
     @Transactional(readOnly = true)
     public PaginationResponse<InstructorAssignmentResponse> findAll(int page, int pageSize) {
-        log.info("[FIND-ALL-ASSIGNMENTS] Finding all supervisor assignments, page={}, pageSize={}", page, pageSize);
+        log.info("[FIND-ALL-ASSIGNMENTS] Finding all instructor assignments, page={}, pageSize={}", page, pageSize);
 
         Pageable pageable = paginationService.createPageable(page, pageSize);
         Page<InstructorAssignment> assignments =
@@ -128,19 +128,19 @@ public class InstructorAssignmentServiceImpl implements InstructorAssignmentServ
     @Override
     @Transactional(readOnly = true)
     public List<InstructorAssignmentInfoResponse> findByStudentId(String studentId) {
-        log.info("[FIND-BY-STUDENT] Finding supervisor assignments by student, studentId={}", studentId);
+        log.info("[FIND-BY-STUDENT] Finding instructor assignments by student, studentId={}", studentId);
 
         List<InstructorAssignment> assignments =
                 instructorAssignmentRepository.findByStudentId(studentId);
 
         if (assignments.isEmpty()) {
-            log.info("[FIND-BY-STUDENT] No supervisor assignments found, studentId={}", studentId);
+            log.info("[FIND-BY-STUDENT] No instructor assignments found, studentId={}", studentId);
         } else {
             log.info("[FIND-BY-STUDENT] Found assignments, studentId={}, count={}", studentId, assignments.size());
         }
 
         return assignments.stream()
-                .map(a -> mapToInfo(a, Role.SUPERVISOR))
+                .map(a -> mapToInfo(a, Role.INSTRUCTOR))
                 .collect(Collectors.toList());
     }
 
@@ -219,7 +219,7 @@ public class InstructorAssignmentServiceImpl implements InstructorAssignmentServ
         log.info("[UPDATE] assignmentId={}, status={}", id, request.getStatus());
 
         InstructorAssignment assignment = instructorAssignmentRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Supervisor assignment", "id", id));
+                .orElseThrow(() -> new ResourceNotFoundException("Instructor assignment", "id", id));
 
         updateAssignmentFields(assignment, request);
         InstructorAssignment updatedAssignment = instructorAssignmentRepository.save(assignment);
@@ -252,7 +252,7 @@ public class InstructorAssignmentServiceImpl implements InstructorAssignmentServ
     public ApprovalResultResponse preApproveAssignment(
             InstructorAssignment assignment,
             String studentCohortId,
-            FetcherUserByIdResponse supervisorInfo) {
+            FetcherUserByIdResponse instructorInfo) {
 
         log.info("[PRE-APPROVE] Checking approval conditions, assignmentId={}, mode={}, instructorId={}, cohortId={}",
                 assignment.getId(), assignment.getMode(), assignment.getInstructorId(), studentCohortId);
@@ -283,34 +283,34 @@ public class InstructorAssignmentServiceImpl implements InstructorAssignmentServ
         var programVersion = programVersionOpt.get();
         log.debug("[PRE-APPROVE] Retrieved program version, programVersionId={}, name={}, degreeLevel={}, constraintId={}, allowExternal={}",
                 programVersion.getId(), programVersion.getName(), programVersion.getDegreeLevel(),
-                programVersion.getSupervisorConstraintId(),
-                programVersion.getSupervisorAssignmentRule().getAllowExternalSupervisors());
+                programVersion.getInstructorConstraintId(),
+                programVersion.getInstructorAssignmentRule().getAllowExternalInstructors());
 
-        var supervisorConstraint = supervisorConstraintService.findById(programVersion.getSupervisorConstraintId());
-        if (supervisorConstraint == null
-                || supervisorConstraint.getMaxStudentsPerDegree() == null) {
-            log.warn("[PRE-APPROVE] Missing supervisor constraint, programVersionId={}, constraintId={}",
-                    programVersionId, programVersion.getSupervisorConstraintId());
-            return ApprovalResultResponse.rejected("Không có thông tin ràng buộc supervisor");
+        var instructorConstraint = instructorConstraintService.findById(programVersion.getInstructorConstraintId());
+        if (instructorConstraint == null
+                || instructorConstraint.getMaxStudentsPerDegree() == null) {
+            log.warn("[PRE-APPROVE] Missing instructor constraint, programVersionId={}, constraintId={}",
+                    programVersionId, programVersion.getInstructorConstraintId());
+            return ApprovalResultResponse.rejected("Không có thông tin ràng buộc instructor");
         }
 
-        log.debug("[PRE-APPROVE] Supervisor constraint loaded, maxStudentsPerDegree={}",
-                supervisorConstraint.getMaxStudentsPerDegree());
+        log.debug("[PRE-APPROVE] Instructor constraint loaded, maxStudentsPerDegree={}",
+                instructorConstraint.getMaxStudentsPerDegree());
 
         // Lấy rule phân công từ ProgramVersion
-        var assignmentRule = programVersion.getSupervisorAssignmentRule();
-        if (assignmentRule == null || assignmentRule.getMaxSupervisorsPerStudent() == null) {
+        var assignmentRule = programVersion.getInstructorAssignmentRule();
+        if (assignmentRule == null || assignmentRule.getMaxInstructorsPerStudent() == null) {
             log.warn("[PRE-APPROVE] Missing assignment rule, programVersionId={}", programVersion.getId());
             return ApprovalResultResponse.rejected("Không có thông tin ràng buộc số lượng người hướng dẫn cho sinh viên");
         }
 
-        log.debug("[PRE-APPROVE] Assignment rule loaded, maxSupervisorsPerStudent={}, minInternal={}, maxInternal={}, allowExternal={}",
-                assignmentRule.getMaxSupervisorsPerStudent(),
-                assignmentRule.getMinInternalSupervisors(),
-                assignmentRule.getMaxInternalSupervisors(),
-                assignmentRule.getAllowExternalSupervisors());
+        log.debug("[PRE-APPROVE] Assignment rule loaded, maxInstructorsPerStudent={}, minInternal={}, maxInternal={}, allowExternal={}",
+                assignmentRule.getMaxInstructorsPerStudent(),
+                assignmentRule.getMinInternalInstructors(),
+                assignmentRule.getMaxInternalInstructors(),
+                assignmentRule.getAllowExternalInstructors());
 
-        int maxSupervisorsPerStudent = assignmentRule.getMaxSupervisorsPerStudent();
+        int maxInstructorsPerStudent = assignmentRule.getMaxInstructorsPerStudent();
 
         List<InstructorAssignment> currentAssignments = instructorAssignmentRepository.findByStudentId(assignment.getStudentId());
 
@@ -319,47 +319,47 @@ public class InstructorAssignmentServiceImpl implements InstructorAssignmentServ
                 .count();
 
         log.debug("[PRE-APPROVE] Student assignment check, studentId={}, maxAllowed={}, currentActive={}",
-                assignment.getStudentId(), maxSupervisorsPerStudent, activeCount);
+                assignment.getStudentId(), maxInstructorsPerStudent, activeCount);
 
-        if (activeCount >= maxSupervisorsPerStudent) {
-            log.warn("[PRE-APPROVE] Student exceeded max supervisors, studentId={}, activeCount={}, maxAllowed={}",
-                    assignment.getStudentId(), activeCount, maxSupervisorsPerStudent);
+        if (activeCount >= maxInstructorsPerStudent) {
+            log.warn("[PRE-APPROVE] Student exceeded max instructors, studentId={}, activeCount={}, maxAllowed={}",
+                    assignment.getStudentId(), activeCount, maxInstructorsPerStudent);
             return ApprovalResultResponse.rejected(
-                    String.format("Không thể đăng ký thêm người hướng dẫn. Số lượng tối đa cho phép là %d.", maxSupervisorsPerStudent)
+                    String.format("Không thể đăng ký thêm người hướng dẫn. Số lượng tối đa cho phép là %d.", maxInstructorsPerStudent)
             );
         }
 
         log.debug("[PRE-APPROVE] Instructor degrees check, instructorId={}, degrees={}",
-                assignment.getInstructorId(), supervisorInfo.getDegreesList());
-        AcademicDegree supervisorDegree = AcademicDegreeUtil.getHighestDegree(supervisorInfo.getDegreesList());
-        if (supervisorDegree == null) {
+                assignment.getInstructorId(), instructorInfo.getDegreesList());
+        AcademicDegree instructorDegree = AcademicDegreeUtil.getHighestDegree(instructorInfo.getDegreesList());
+        if (instructorDegree == null) {
             log.warn("[PRE-APPROVE] Instructor has no valid degree, assignmentId={}, instructorId={}",
                     assignment.getId(), assignment.getInstructorId());
-            return ApprovalResultResponse.rejected("Supervisor không có degree hợp lệ");
+            return ApprovalResultResponse.rejected("Instructor không có degree hợp lệ");
         }
 
-        log.debug("[PRE-APPROVE] Using supervisor degree for constraint check, degree={}", supervisorDegree);
+        log.debug("[PRE-APPROVE] Using instructor degree for constraint check, degree={}", instructorDegree);
 
         boolean isDoctoral = programVersion.getDegreeLevel() == DegreeLevel.DOCTORAL;
-        Integer maxCount = supervisorConstraint.getMaxStudentsPerDegree().get(supervisorDegree);
+        Integer maxCount = instructorConstraint.getMaxStudentsPerDegree().get(instructorDegree);
 
         if (maxCount == null) {
             log.warn("[PRE-APPROVE] No max count for degree, assignmentId={}, degree={}, isDoctoral={}",
-                    assignment.getId(), supervisorDegree, isDoctoral);
+                    assignment.getId(), instructorDegree, isDoctoral);
             return ApprovalResultResponse.rejected(
-                    String.format("Không có giới hạn cho degree %s", supervisorDegree)
+                    String.format("Không có giới hạn cho degree %s", instructorDegree)
             );
         }
 
         double currentCount = isDoctoral
-                ? supervisorInfo.getDoctoralStudentCount()
-                : supervisorInfo.getMasterStudentCount();
+                ? instructorInfo.getDoctoralStudentCount()
+                : instructorInfo.getMasterStudentCount();
         double addValue = isDoctoral
                 ? GuidanceModeValue.fromGuidanceMode(assignment.getMode())
                 : 1.0;
 
         log.info("[PRE-APPROVE] Instructor capacity check, instructorId={}, level={}, currentCount={}, addValue={}, maxCount={}, degree={}",
-                assignment.getInstructorId(), isDoctoral ? "DOCTORAL" : "MASTER", currentCount, addValue, maxCount, supervisorDegree);
+                assignment.getInstructorId(), isDoctoral ? "DOCTORAL" : "MASTER", currentCount, addValue, maxCount, instructorDegree);
 
         if ((currentCount + addValue) <= maxCount) {
             log.info("[PRE-APPROVE] Assignment approved - capacity available, assignmentId={}, totalAfter={}, maxAllowed={}",
@@ -367,13 +367,13 @@ public class InstructorAssignmentServiceImpl implements InstructorAssignmentServ
             return ApprovalResultResponse.approved(addValue, isDoctoral);
         } else {
             log.info("[PRE-APPROVE] Assignment rejected - capacity exceeded, assignmentId={}, totalAfter={}, maxAllowed={}, degree={}",
-                    assignment.getId(), (currentCount + addValue), maxCount, supervisorDegree);
+                    assignment.getId(), (currentCount + addValue), maxCount, instructorDegree);
             return ApprovalResultResponse.rejected(
                     String.format(
                             "Vượt quá giới hạn: %.1f/%d cho degree %s",
                             (currentCount + addValue),
                             maxCount,
-                            supervisorDegree
+                            instructorDegree
                     )
             );
         }
@@ -390,7 +390,7 @@ public class InstructorAssignmentServiceImpl implements InstructorAssignmentServ
 
         InstructorAssignment assignment = instructorAssignmentRepository.findById(assignmentId)
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "Supervisor assignment", "id", assignmentId
+                        "Instructor assignment", "id", assignmentId
                 ));
 
         log.debug("[DECIDE-STATUS] Retrieved assignment, assignmentId={}, currentStatus={}",
@@ -449,7 +449,7 @@ public class InstructorAssignmentServiceImpl implements InstructorAssignmentServ
         update(assignmentId, req);
 
         if (canApprove) {
-            grpcUtil.incrementSupervisorStudentCount(
+            grpcUtil.incrementInstructorStudentCount(
                     assignment.getInstructorId(),
                     approvalResult.getAddValue(),
                     approvalResult.isDoctoral()
@@ -475,7 +475,7 @@ public class InstructorAssignmentServiceImpl implements InstructorAssignmentServ
             studentInfo = userTransformationService.getStudentInfoById(assignment.getStudentId());
         }
 
-        if (role == Role.SUPERVISOR || role == Role.BOTH) {
+        if (role == Role.INSTRUCTOR || role == Role.BOTH) {
             instructorInfo = userTransformationService.getInstructorInfoById(assignment.getInstructorId());
         }
 
@@ -508,12 +508,12 @@ public class InstructorAssignmentServiceImpl implements InstructorAssignmentServ
         );
     }
     
-    private void validatePreApproval(InstructorAssignmentCreateRequest request, String cohortId, FetcherUserByIdResponse supervisorInfo) {
+    private void validatePreApproval(InstructorAssignmentCreateRequest request, String cohortId, FetcherUserByIdResponse instructorInfo) {
         InstructorAssignment temp = new InstructorAssignment();
         temp.setMode(request.getMode());
         temp.setStudentId(request.getStudentId());
 
-        var approvalResult = preApproveAssignment(temp, cohortId, supervisorInfo);
+        var approvalResult = preApproveAssignment(temp, cohortId, instructorInfo);
         if (!approvalResult.isApproved()) {
             String reason = formatRejectionReason(approvalResult.getReason());
             log.warn("[CREATE] Pre-approval failed, studentId={}, instructorId={}, reason={}",
@@ -547,16 +547,16 @@ public class InstructorAssignmentServiceImpl implements InstructorAssignmentServ
     
     private InstructorAssignment processBulkDecision(InstructorAssignment assignment, String actorId, String note) {
         try {
-            FetcherUserByIdResponse supervisorInfo = fetchUserById(assignment.getInstructorId());
+            FetcherUserByIdResponse instructorInfo = fetchUserById(assignment.getInstructorId());
             FetcherUserByIdResponse studentInfo = fetchUserById(assignment.getStudentId());
             
-            ApprovalResultResponse approvalResult = preApproveAssignment(assignment, studentInfo.getCohortId(), supervisorInfo);
+            ApprovalResultResponse approvalResult = preApproveAssignment(assignment, studentInfo.getCohortId(), instructorInfo);
             boolean isApproved = approvalResult.isApproved();
             
             updateAssignmentStatusAndHistory(assignment, isApproved, actorId, note, approvalResult.getReason());
             
             if (isApproved) {
-                grpcUtil.incrementSupervisorStudentCount(assignment.getInstructorId(), 
+                grpcUtil.incrementInstructorStudentCount(assignment.getInstructorId(), 
                         approvalResult.getAddValue(), approvalResult.isDoctoral());
             }
             
@@ -608,5 +608,5 @@ public class InstructorAssignmentServiceImpl implements InstructorAssignmentServ
         instructorAssignmentMapper.updateEntityFromUpdateRequest(assignment, request);
     }
 
-    private enum Role {STUDENT, SUPERVISOR, BOTH}
+    private enum Role {STUDENT, INSTRUCTOR, BOTH}
 }

@@ -49,7 +49,7 @@ public class RegistrationPeriodTopicServiceImpl implements RegistrationPeriodTop
     private final ProgramRepository programRepository;
     private final TopicRegistrationRepository topicRegistrationRepository;
     private final FacultyService facultyService;
-    private final InstructorAssignmentService supervisorAssignmentService;
+    private final InstructorAssignmentService instructorAssignmentService;
     private final RegistrationPeriodTopicMapper periodTopicMapper;
 
     @Override
@@ -159,13 +159,13 @@ public class RegistrationPeriodTopicServiceImpl implements RegistrationPeriodTop
     }
 
 //    public RegistrationPeriodTopicsGetUserByFacultyResponse getRegistrationPeriodTopicsByFacultyId(String facultyId, String sub) {
-//        List<InstructorAssignmentInfoResponse> supervisorAssignmentInfoResponses = supervisorAssignmentService.findByStudentId(sub);
-//        if (supervisorAssignmentInfoResponses.isEmpty()) {
+//        List<InstructorAssignmentInfoResponse> instructorAssignmentInfoResponses = instructorAssignmentService.findByStudentId(sub);
+//        if (instructorAssignmentInfoResponses.isEmpty()) {
 //            log.warn("Không tìm thấy thông tin phân công giảng viên cho sinh viên với ID: {}", sub);
 //            throw new NotFoundException("Không tìm thấy thông tin phân công giảng viên cho sinh viên với ID: " + sub);
 //        }
 //        log.info("Thông tin phân công giảng viên cho sinh viên {}: ", sub);
-//        supervisorAssignmentInfoResponses.forEach(info -> log.info("Supervisor Assignment: {}", info.getSupervisorId()));
+//        instructorAssignmentInfoResponses.forEach(info -> log.info("Instructor Assignment: {}", info.getInstructorId()));
 //        RegistrationPeriodTopic latestActivePeriod = registrationPeriodTopicRepository
 //                .findFirstByFacultyIdAndActiveOrderByEndTimeDesc(facultyId, true);
 //
@@ -181,13 +181,13 @@ public class RegistrationPeriodTopicServiceImpl implements RegistrationPeriodTop
 //        }
 //        RegistrationPeriodTopicsGetUserByFacultyResponse response =
 //                periodTopicMapper.toGetUserByFacultyResponse(latestActivePeriod);
-//        Optional<InstructorAssignmentInfoResponse> latestAssignment = supervisorAssignmentInfoResponses.stream()
+//        Optional<InstructorAssignmentInfoResponse> latestAssignment = instructorAssignmentInfoResponses.stream()
 //                .filter(a -> a.getStatus() == AssignmentStatus.APPROVED)
 //                .findFirst();
 //        latestAssignment.ifPresent(assignment -> {
-//            log.info("Đợt đăng ký mới nhất cho sinh viên {}: {}", sub, assignment.getSupervisorId());
+//            log.info("Đợt đăng ký mới nhất cho sinh viên {}: {}", sub, assignment.getInstructorId());
 //
-//            InstructorAssignmentInfoResponse.InstructorInfo sup = assignment.getSupervisor();
+//            InstructorAssignmentInfoResponse.InstructorInfo instructor = assignment.getInstructor();
 //
 //            RegistrationPeriodTopicsGetUserByFacultyResponse.Instructor mappedInstructor =
 //                    RegistrationPeriodTopicsGetUserByFacultyResponse.Instructor.builder()

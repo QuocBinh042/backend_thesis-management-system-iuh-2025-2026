@@ -52,33 +52,11 @@ public interface CommitteeService {
 
     void removeMembers(String committeeId, List<String> memberIds);
 
-    CommitteeResponse addMembersToCommittee(String committeeId, AddMembersToCommitteeRequest request);
-
-    CommitteeResponse addMemberToCommittee(String committeeId, CommitteeMemberRequest memberRequest);
-
-    CommitteeResponse removeMemberFromCommittee(String committeeId, String memberId);
-
-    CommitteeResponse updateMemberStatus(String committeeId, UpdateMemberStatusRequest request);
-
-    CommitteeResponse replaceMember(String committeeId, String oldMemberId, CommitteeMemberRequest newMemberRequest, String reason);
-
-    List<CommitteeMemberResponse> getCommitteeMembers(String committeeId);
-
-    List<InstructorInfoResponse> getCommitteeMemberDetails(String committeeId);
-
-    CommitteeMemberResponse getCommitteeMember(String committeeId, String committeeMemberId);
-
     List<StudentRegistrationDetailResponse> getStudentDetails(String committeeId);
     
     List<CommitteeBasicInfo> getCommitteesByMemberId(String userId);
     
     List<CommitteeWithMembersResponse> getAllCommitteesWithMembersByPeriod(String periodId);
-    
-    CommitteeMemberResponse updateAvailableSchedules(String userId, UpdateAvailableSchedulesRequest request);
-    
-    List<ActiveCommitteeMemberResponse> getActiveCommitteeMembers(String committeeId);
-    
-    BulkUpdateAvailableSchedulesResponse bulkUpdateAvailableSchedules(BulkUpdateAvailableSchedulesRequest request);
 
     List<CommitteeExportDataResponse> getExportData(String periodId);
 }

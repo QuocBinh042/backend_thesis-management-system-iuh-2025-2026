@@ -106,7 +106,6 @@ public class CommitteeController {
         return ResponseEntity.noContent().build();
     }
 
-
     @DeleteMapping("/{id}/members")
     public ResponseEntity<Void> removeMembers(
             @PathVariable("id") String id,
@@ -115,41 +114,12 @@ public class CommitteeController {
         committeeService.removeMembers(id, memberIds);
         return ResponseEntity.noContent().build();
     }
-
-    @GetMapping("/{id}/member-details")
-    public ResponseEntity<List<InstructorInfoResponse>> getCommitteeMemberDetails(
-            @PathVariable("id") String id
-    ) {
-        return ResponseEntity.ok(committeeService.getCommitteeMemberDetails(id));
-    }
     
     @GetMapping("/members/{userId}")
     public ResponseEntity<List<CommitteeBasicInfo>> getCommitteesByMemberId(
             @PathVariable("userId") String userId
     ) {
         return ResponseEntity.ok(committeeService.getCommitteesByMemberId(userId));
-    }
-
-    @PutMapping("/members/{userId}/available-schedules")
-    public ResponseEntity<CommitteeMemberResponse> updateAvailableSchedules(
-            @PathVariable("userId") String userId,
-            @Valid @RequestBody UpdateAvailableSchedulesRequest request
-    ) {
-        return ResponseEntity.ok(committeeService.updateAvailableSchedules(userId, request));
-    }
-
-    @PutMapping("/members/bulk-available-schedules")
-    public ResponseEntity<BulkUpdateAvailableSchedulesResponse> bulkUpdateAvailableSchedules(
-            @Valid @RequestBody BulkUpdateAvailableSchedulesRequest request
-    ) {
-        return ResponseEntity.ok(committeeService.bulkUpdateAvailableSchedules(request));
-    }
-
-    @GetMapping("/{id}/active-members")
-    public ResponseEntity<List<ActiveCommitteeMemberResponse>> getActiveCommitteeMembers(
-            @PathVariable("id") String id
-    ) {
-        return ResponseEntity.ok(committeeService.getActiveCommitteeMembers(id));
     }
 
     @GetMapping("/export/{periodId}")

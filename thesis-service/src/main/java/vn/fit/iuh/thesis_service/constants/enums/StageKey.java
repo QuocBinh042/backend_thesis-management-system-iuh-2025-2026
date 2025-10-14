@@ -16,7 +16,7 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum StageKey {
     //Chung cho thạc sĩ và tiến sĩ
-    SUPERVISOR_REGISTRATION("Đăng ký Giảng viên hướng dẫn"),
+    INSTRUCTOR_REGISTRATION("Đăng ký Giảng viên hướng dẫn"),
     TOPIC_REGISTRATION("Đăng ký đề tài nghiên cứu"),
     PROPOSAL_SUBMISSION("Nộp đề cương luận văn/luận án"),
     PROPOSAL_APPROVAL("Xét duyệt đề cương"),

@@ -721,8 +721,8 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public Mono<Boolean> incrementSupervisorStudentCount(String supervisorId, double addValue, boolean isDoctoral) {
-        return userRepository.findById(supervisorId)
+    public Mono<Boolean> incrementInstructorStudentCount(String instructorId, double addValue, boolean isDoctoral) {
+        return userRepository.findById(instructorId)
                 .flatMap(user -> {
                     if (isDoctoral) {
                         double current = user.getDoctoralStudentCount() != null ? user.getDoctoralStudentCount() : 0.0;

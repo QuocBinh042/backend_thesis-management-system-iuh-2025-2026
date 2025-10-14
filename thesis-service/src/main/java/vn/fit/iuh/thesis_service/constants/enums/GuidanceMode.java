@@ -14,9 +14,9 @@ public enum GuidanceMode {
     INDEPENDENT,        // Hướng dẫn độc lập
     PRIMARY,            // Chính trong mô hình chính–phụ
     SECONDARY,          // Phụ trong mô hình chính–phụ
-    CO_SUPERVISOR,      // Đồng hướng dẫn (cùng vai trò)
+    CO_INSTRUCTOR,      // Đồng hướng dẫn (cùng vai trò)
 
     // Các mode chỉ dành cho Thạc sĩ
-    INTERNAL_SUPERVISOR, // Người hướng dẫn trong trường
-    EXTERNAL_SUPERVISOR  // Người hướng dẫn ngoài trường (đề xuất)
+    INTERNAL_INSTRUCTOR, // Người hướng dẫn trong trường
+    EXTERNAL_INSTRUCTOR  // Người hướng dẫn ngoài trường (đề xuất)
 }
