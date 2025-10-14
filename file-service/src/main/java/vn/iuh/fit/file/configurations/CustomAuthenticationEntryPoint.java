@@ -2,15 +2,18 @@ package vn.iuh.fit.file.configurations;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
-import org.springframework.http.ProblemDetail;
-import org.springframework.security.core.AuthenticationException;
-import org.springframework.security.web.server.ServerAuthenticationEntryPoint;
-import org.springframework.stereotype.Component;
-import org.springframework.web.server.ServerWebExchange;
-import reactor.core.publisher.Mono;
 
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
+import org.springframework.security.oauth2.server.resource.web.BearerTokenAuthenticationEntryPoint;
+import org.springframework.security.web.AuthenticationEntryPoint;
+import org.springframework.stereotype.Component;
+
+import java.io.IOException;
 import java.net.URI;
 import java.time.Instant;
 import java.util.List;
@@ -22,12 +25,16 @@ import java.util.Optional;
  * @file CustomAuthenticationEntryPoint.java
  * @date 6/4/2025 3:28 PM
  * @project Thesis Management System
- * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
+ * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City
+ *            (IUH). All rights reserved.
  * @since 1.0
  */
 
 @Component
-public class CustomAuthenticationEntryPoint implements ServerAuthenticationEntryPoint {
+public class CustomAuthenticationEntryPoint implements AuthenticationEntryPoint {
+
+    private final AuthenticationEntryPoint delegate = new BearerTokenAuthenticationEntryPoint();
+
     private final ObjectMapper mapper;
 
     public CustomAuthenticationEntryPoint(ObjectMapper mapper) {
@@ -35,7 +42,12 @@ public class CustomAuthenticationEntryPoint implements ServerAuthenticationEntry
     }
 
     @Override
-    public Mono<Void> commence(ServerWebExchange exchange, AuthenticationException authException) {
+    public void commence(HttpServletRequest request, HttpServletResponse response,
+            org.springframework.security.core.AuthenticationException authException)
+            throws IOException, ServletException {
+
+        response.setStatus(HttpStatus.UNAUTHORIZED.value());
+
         ProblemDetail problemDetail = ProblemDetail.forStatus(HttpStatus.UNAUTHORIZED);
         problemDetail.setTitle("Unauthorized");
         problemDetail.setType(URI.create("https://example.com/errors/unauthorized"));
@@ -52,14 +64,13 @@ public class CustomAuthenticationEntryPoint implements ServerAuthenticationEntry
         try {
             bytes = mapper.writeValueAsBytes(problemDetail);
         } catch (JsonProcessingException e) {
-            throw new RuntimeException("Failed to serialize ProblemDetail", e);
+            throw new ServletException("Failed to serialize ProblemDetail", e);
         }
 
-        exchange.getResponse().setStatusCode(HttpStatus.UNAUTHORIZED);
-        exchange.getResponse().getHeaders().setContentType(MediaType.APPLICATION_PROBLEM_JSON);
+        response.setContentLength(bytes.length);
+        response.setCharacterEncoding("UTF-8");
+        response.setHeader("Content-Type", "application/problem+json");
 
-        return exchange.getResponse().writeWith(
-                Mono.just(exchange.getResponse().bufferFactory().wrap(bytes))
-        );
+        response.getOutputStream().write(bytes);
     }
 }
