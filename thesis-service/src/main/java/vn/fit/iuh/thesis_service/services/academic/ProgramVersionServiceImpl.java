@@ -43,7 +43,11 @@ public class ProgramVersionServiceImpl implements ProgramVersionService {
         }
         ProgramVersion entity = programVersionMapper.toEntity(request);
         entity.setInstructorConstraintId(request.getInstructorConstraintId());
-        return programVersionMapper.toResponse(programVersionRepository.save(entity));
+        ProgramVersion saved = programVersionRepository.save(entity);
+        
+        ProgramVersionResponse response = programVersionMapper.toResponse(saved);
+        populateInstructorConstraint(saved, response);
+        return response;
     }
 
     @Override
@@ -53,7 +57,11 @@ public class ProgramVersionServiceImpl implements ProgramVersionService {
         ProgramVersion updated = programVersionMapper.toEntity(request);
         updated.setId(id);
         updated.setInstructorConstraintId(request.getInstructorConstraintId());
-        return programVersionMapper.toResponse(programVersionRepository.save(updated));
+        ProgramVersion saved = programVersionRepository.save(updated);
+        
+        ProgramVersionResponse response = programVersionMapper.toResponse(saved);
+        populateInstructorConstraint(saved, response);
+        return response;
     }
 
     @Override

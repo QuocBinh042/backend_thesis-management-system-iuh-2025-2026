@@ -5,18 +5,13 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.fit.iuh.thesis_service.constants.enums.CommitteeStatus;
-import vn.fit.iuh.thesis_service.constants.enums.MemberStatus;
 import vn.fit.iuh.thesis_service.constants.enums.SessionStatus;
 import vn.fit.iuh.thesis_service.constants.enums.SessionResult;
 import vn.fit.iuh.thesis_service.domain.committee.Committee;
 import vn.fit.iuh.thesis_service.domain.committee.CommitteeMember;
 import vn.fit.iuh.thesis_service.domain.committee.CommitteeSession;
-import vn.fit.iuh.thesis_service.dtos.request.committee.AddMembersToCommitteeRequest;
 import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeCreateRequest;
-import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeMemberRequest;
-import vn.fit.iuh.thesis_service.dtos.request.committee.UpdateMemberStatusRequest;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeDetailResponse;
-import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeMemberResponse;
 import vn.fit.iuh.thesis_service.dtos.response.user.InstructorInfoResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeStatisticsResponse;
@@ -25,16 +20,11 @@ import vn.fit.iuh.thesis_service.dtos.response.user.StudentRegistrationDetailRes
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationInstructorDetailResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeBasicInfo;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeWithMembersResponse;
-import vn.fit.iuh.thesis_service.dtos.request.committee.UpdateAvailableSchedulesRequest;
-import vn.fit.iuh.thesis_service.dtos.request.committee.BulkUpdateAvailableSchedulesRequest;
-import vn.fit.iuh.thesis_service.dtos.response.committee.BulkUpdateAvailableSchedulesResponse;
-import vn.fit.iuh.thesis_service.dtos.response.committee.ActiveCommitteeMemberResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeExportDataResponse;
 import vn.fit.iuh.thesis_service.domain.registration.StudentRegistration;
 import vn.fit.iuh.thesis_service.repositories.registration.StudentRegistrationRepository;
 import vn.fit.iuh.thesis_service.services.UserTransformationService;
 import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;
-import vn.fit.iuh.thesis_service.exceptions.ValidationException;
 import vn.fit.iuh.thesis_service.mappers.committee.CommitteeMapper;
 import vn.fit.iuh.thesis_service.repositories.committee.CommitteeRepository;
 import vn.fit.iuh.thesis_service.repositories.committee.CommitteeMemberRepository;
@@ -44,7 +34,6 @@ import vn.fit.iuh.thesis_service.services.registration.CommitteeRegistrationPeri
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.Map;
@@ -65,6 +54,7 @@ import java.util.HashMap;
 public class CommitteeServiceImpl implements CommitteeService {
     private final CommitteeRepository committeeRepository;
     private final CommitteeMemberRepository committeeMemberRepository;
+    private final CommitteeMemberService committeeMemberService;
     private final CommitteeMapper committeeMapper;
     private final StudentRegistrationRepository studentRegistrationRepository;
     private final UserTransformationService transformationService;
@@ -288,64 +278,17 @@ public class CommitteeServiceImpl implements CommitteeService {
     @Override
     @Transactional
     public void addMembers(String committeeId, List<String> userIds) {
-        log.info("[ADD-MEMBERS] Adding {} members to committee {}",
-                userIds.size(), committeeId);
-        Committee committee = committeeRepository.findById(committeeId)
-                .orElseThrow(() -> new ResourceNotFoundException("Committee", "id", committeeId));
-
-        if (committee.getMembers() == null) {
-            committee.setMembers(new ArrayList<>());
-        }
-        
-        List<String> newCommitteeMemberIds = new ArrayList<>();
-        
-        for (String userId : userIds) {
-            CommitteeMember committeeMember = CommitteeMember.builder()
-                    .committeeId(committeeId)
-                    .userId(userId)
-                    .status(MemberStatus.DRAFT)
-                    .build();
-            CommitteeMember savedMember = committeeMemberRepository.save(committeeMember);
-            newCommitteeMemberIds.add(savedMember.getId());
-            
-            log.info("[ADD-MEMBERS] Created CommitteeMember record, committeeId={}, userId={}, committeeMemberId={}, status=DRAFT", 
-                    committeeId, userId, savedMember.getId());
-        }
-        
-        Set<String> merged = new HashSet<>(committee.getMembers());
-        merged.addAll(newCommitteeMemberIds);
-        committee.setMembers(new ArrayList<>(merged));
-        committeeRepository.save(committee);
-        
-        log.info("[ADD-MEMBERS] Successfully added {} members to committee {}", userIds.size(), committeeId);
+        log.info("[ADD-MEMBERS] Adding {} members to committee {}", userIds.size(), committeeId);
+        committeeMemberService.addMembersInternal(committeeId, userIds);
+        log.info("[ADD-MEMBERS] Successfully added members to committee {}", committeeId);
     }
 
     @Override
     @Transactional
     public void removeMembers(String committeeId, List<String> committeeMemberIds) {
         log.info("[REMOVE-MEMBERS] Removing {} members from committee {}", committeeMemberIds.size(), committeeId);
-        
-        Committee committee = committeeRepository.findById(committeeId)
-                .orElseThrow(() -> new ResourceNotFoundException("Committee", "id", committeeId));
-
-        if (committee.getMembers() == null) {
-            log.warn("[REMOVE-MEMBERS] Committee {} has no members to remove", committeeId);
-            return;
-        }
-        
-        committee.getMembers().removeAll(committeeMemberIds);
-        committeeRepository.save(committee);
-
-        for (String committeeMemberId : committeeMemberIds) {
-            committeeMemberRepository.findById(committeeMemberId)
-                    .ifPresent(committeeMember -> {
-                        committeeMemberRepository.delete(committeeMember);
-                        log.info("[REMOVE-MEMBERS] Deleted CommitteeMember record, committeeId={}, committeeMemberId={}, userId={}", 
-                                committeeId, committeeMemberId, committeeMember.getUserId());
-                    });
-        }
-        
-        log.info("[REMOVE-MEMBERS] Successfully removed {} members from committee {}", committeeMemberIds.size(), committeeId);
+        committeeMemberService.deleteMembersInternal(committeeId, committeeMemberIds);
+        log.info("[REMOVE-MEMBERS] Successfully removed members from committee {}", committeeId);
     }
 
 
@@ -418,14 +361,6 @@ public class CommitteeServiceImpl implements CommitteeService {
                 });
     }
 
-    private void validateMemberNotExists(Committee committee, String userId) {
-        boolean memberExists = committeeMemberRepository.findByCommitteeIdAndUserId(committee.getId(), userId).isPresent();
-        if (memberExists) {
-            log.warn("[VALIDATE-MEMBER] User {} already exists in committee {}", userId, committee.getId());
-            throw new ValidationException("User " + userId + " already exists in committee");
-        }
-        log.debug("[VALIDATE-MEMBER] User {} validation passed for committee {}", userId, committee.getId());
-    }
 
 
     @Override

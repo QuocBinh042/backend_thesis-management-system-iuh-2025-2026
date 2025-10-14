@@ -2,6 +2,7 @@ package vn.fit.iuh.thesis_service.controllers.committee;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeMemberRequest;
@@ -25,6 +26,7 @@ import java.util.List;
  * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
  * @since 1.0
  */
+@Slf4j
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/committee-members")

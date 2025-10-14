@@ -45,4 +45,9 @@ public interface CommitteeMemberService {
     BulkUpdateAvailableSchedulesResponse bulkUpdateAvailableSchedules(BulkUpdateAvailableSchedulesRequest request);
 
     List<CommitteeMemberResponse> findByUserId(String userId);
+
+    // Internal methods for sharing logic with CommitteeService
+    void addMembersInternal(String committeeId, List<String> userIds);
+    
+    void deleteMembersInternal(String committeeId, List<String> committeeMemberIds);
 }

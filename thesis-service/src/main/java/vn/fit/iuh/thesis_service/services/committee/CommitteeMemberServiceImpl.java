@@ -22,8 +22,10 @@ import vn.fit.iuh.thesis_service.repositories.committee.CommitteeMemberRepositor
 import vn.fit.iuh.thesis_service.services.UserTransformationService;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 /**
  * @author IUH Software Development Team
@@ -128,26 +130,91 @@ public class CommitteeMemberServiceImpl implements CommitteeMemberService {
     @Transactional
     public void deleteMultiple(String committeeId, List<String> memberIds) {
         log.info("[DELETE-MULTIPLE-MEMBERS] Deleting {} members from committee {}", memberIds.size(), committeeId);
+        log.info("[DELETE-MULTIPLE-MEMBERS] Member IDs to delete: {}", memberIds);
+        deleteMembersInternal(committeeId, memberIds);
+        log.info("[DELETE-MULTIPLE-MEMBERS] Successfully deleted members from committee {}", committeeId);
+    }
+
+    @Transactional
+    public void addMembersInternal(String committeeId, List<String> userIds) {
+        log.info("[ADD-MEMBERS-INTERNAL] Adding {} members to committee {}", userIds.size(), committeeId);
+        
+        Committee committee = committeeRepository.findById(committeeId)
+                .orElseThrow(() -> new ResourceNotFoundException("Committee", "id", committeeId));
+
+        if (committee.getMembers() == null) {
+            committee.setMembers(new ArrayList<>());
+        }
+        
+        List<String> newCommitteeMemberIds = new ArrayList<>();
+        
+        for (String userId : userIds) {
+            boolean memberExists = committeeMemberRepository.findByCommitteeIdAndUserId(committeeId, userId).isPresent();
+            if (memberExists) {
+                log.warn("[ADD-MEMBERS-INTERNAL] User {} already exists in committee {}, skipping", userId, committeeId);
+                continue;
+            }
+            
+            CommitteeMember committeeMember = CommitteeMember.builder()
+                    .committeeId(committeeId)
+                    .userId(userId)
+                    .status(MemberStatus.DRAFT)
+                    .build();
+            CommitteeMember savedMember = committeeMemberRepository.save(committeeMember);
+            newCommitteeMemberIds.add(savedMember.getId());
+            
+            log.info("[ADD-MEMBERS-INTERNAL] Created CommitteeMember record, committeeId={}, userId={}, committeeMemberId={}, status=DRAFT", 
+                    committeeId, userId, savedMember.getId());
+        }
+        
+        if (!newCommitteeMemberIds.isEmpty()) {
+            Set<String> merged = new HashSet<>(committee.getMembers());
+            merged.addAll(newCommitteeMemberIds);
+            committee.setMembers(new ArrayList<>(merged));
+            committeeRepository.save(committee);
+            
+            log.info("[ADD-MEMBERS-INTERNAL] Updated committee.members with {} new member IDs", newCommitteeMemberIds.size());
+        }
+        
+        log.info("[ADD-MEMBERS-INTERNAL] Successfully added {} members to committee {}", newCommitteeMemberIds.size(), committeeId);
+    }
+
+    @Transactional
+    public void deleteMembersInternal(String committeeId, List<String> committeeMemberIds) {
+        log.info("[DELETE-MEMBERS-INTERNAL] Deleting {} members from committee {}", committeeMemberIds.size(), committeeId);
 
         Committee committee = committeeRepository.findById(committeeId)
                 .orElseThrow(() -> new ResourceNotFoundException("Committee", "id", committeeId));
 
-        // Xóa member IDs khỏi committee
-        committee.getMembers().removeAll(memberIds);
-        committeeRepository.save(committee);
+        if (committee.getMembers() == null) {
+            log.warn("[DELETE-MEMBERS-INTERNAL] Committee {} has no members to remove", committeeId);
+            return;
+        }
 
-        // Xóa member records
-        for (String memberId : memberIds) {
-            committeeMemberRepository.findById(memberId)
+        List<String> deletedMemberIds = new ArrayList<>();
+        for (String committeeMemberId : committeeMemberIds) {
+            committeeMemberRepository.findById(committeeMemberId)
                     .ifPresent(committeeMember -> {
                         if (committeeId.equals(committeeMember.getCommitteeId())) {
                             committeeMemberRepository.delete(committeeMember);
-                            log.info("[DELETE-MULTIPLE-MEMBERS] Deleted member {}", memberId);
+                            deletedMemberIds.add(committeeMemberId);
+                            log.info("[DELETE-MEMBERS-INTERNAL] Deleted CommitteeMember record, committeeId={}, committeeMemberId={}, userId={}", 
+                                    committeeId, committeeMemberId, committeeMember.getUserId());
+                        } else {
+                            log.warn("[DELETE-MEMBERS-INTERNAL] CommitteeMember {} does not belong to committee {}, skipping", 
+                                    committeeMemberId, committeeId);
                         }
                     });
         }
 
-        log.info("[DELETE-MULTIPLE-MEMBERS] Successfully deleted {} members from committee {}", memberIds.size(), committeeId);
+        // Step 2: Remove committeeMemberIds from committee.members
+        if (!deletedMemberIds.isEmpty()) {
+            committee.getMembers().removeAll(deletedMemberIds);
+            committeeRepository.save(committee);
+            log.info("[DELETE-MEMBERS-INTERNAL] Removed {} member IDs from committee.members", deletedMemberIds.size());
+        }
+
+        log.info("[DELETE-MEMBERS-INTERNAL] Successfully deleted {} members from committee {}", deletedMemberIds.size(), committeeId);
     }
 
     @Override
