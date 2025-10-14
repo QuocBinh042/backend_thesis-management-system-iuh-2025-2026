@@ -47,6 +47,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.Map;
+import java.util.HashMap;
 
 /**
  * @author IUH Software Development Team
@@ -434,83 +436,110 @@ public class CommitteeServiceImpl implements CommitteeService {
     public List<CommitteeExportDataResponse> getExportData(String periodId) {
         log.info("[GET-EXPORT-DATA] Getting export data for period: {}", periodId);
         
-        List<Committee> committees = committeeRepository.findByPeriodId(periodId);
-        List<CommitteeExportDataResponse> exportData = new ArrayList<>();
+        List<Committee> committeesInPeriod = committeeRepository.findByPeriodId(periodId);
+        List<CommitteeExportDataResponse> exportDataList = new ArrayList<>();
         
-        for (int i = 0; i < committees.size(); i++) {
-            Committee committee = committees.get(i);
+        for (Committee committee : committeesInPeriod) {
+            List<String> studentIdsInCommittee = committee.getStudentIds();
             
-            List<CommitteeMember> committeeMembers = committeeMemberRepository.findByCommitteeId(committee.getId());
-            List<CommitteeExportDataResponse.CommitteeMemberExport> members = committeeMembers.stream()
-                    .map(member -> {
-                        try {
-                            InstructorInfoResponse instructorInfo = transformationService.getInstructorInfoById(member.getUserId());
-                            return CommitteeExportDataResponse.CommitteeMemberExport.builder()
-                                    .name(instructorInfo.getFullName())
-                                    .role("Thành viên")
-                                    .build();
-                        } catch (Exception e) {
-                            log.warn("Failed to get instructor info for userId: {}, error: {}", member.getUserId(), e.getMessage());
-                            return CommitteeExportDataResponse.CommitteeMemberExport.builder()
-                                    .name("N/A")
-                                    .role("Thành viên")
-                                    .build();
-                        }
-                    })
-                    .toList();
-
-            List<StudentRegistration> studentRegistrations = studentRegistrationRepository.findByRegistrationPeriodId(periodId);
-            List<String> committeeStudentIds = committee.getStudentIds();
+            if (studentIdsInCommittee == null || studentIdsInCommittee.isEmpty()) {
+                log.warn("[GET-EXPORT-DATA] Committee {} has no students", committee.getId());
+                continue;
+            }
             
-            if (committeeStudentIds != null && !committeeStudentIds.isEmpty()) {
-                List<StudentRegistration> committeeStudents = studentRegistrations.stream()
-                        .filter(reg -> committeeStudentIds.contains(reg.getStudentId()))
-                        .toList();
-                
-                for (StudentRegistration studentReg : committeeStudents) {
-                    try {
-                        StudentRegistrationInstructorDetailResponse studentDetail = transformationService.buildStudentRegistrationResponse(studentReg);
-                        exportData.add(CommitteeExportDataResponse.builder()
-                                .stt(exportData.size() + 1)
-                                .members(members)
-                                .topicVn(studentDetail.getTopic() != null ? studentDetail.getTopic().getTitle() : "")
-                                .topicEn(studentDetail.getTopic() != null ? studentDetail.getTopic().getTitleEn() : "")
-                                .instructor(studentDetail.getInstructorDetailAssignments().stream()
-                                        .map(assignment -> assignment.getInstructor().getFullName())
-                                        .toList())
-                                .student(studentDetail.getStudent().getFullName())
-                                .classGroup(studentDetail.getStudent().getClassGroup())
-                                .note(committee.getNote())
-                                .build());
-                    } catch (Exception e) {
-                        log.warn("Failed to get student detail for registrationId: {}, error: {}", studentReg.getId(), e.getMessage());
-                        exportData.add(CommitteeExportDataResponse.builder()
-                                .stt(exportData.size() + 1)
-                                .members(members)
-                                .topicVn("")
-                                .topicEn("")
-                                .instructor(List.of())
-                                .student("N/A")
-                                .classGroup("")
-                                .note(committee.getNote())
-                                .build());
+            for (String studentId : studentIdsInCommittee) {
+                try {
+                    List<CommitteeSession> committeeSessionsForStudent = committeeSessionRepository.findByStudentId(studentId);
+                    if (committeeSessionsForStudent.isEmpty()) {
+                        log.warn("[GET-EXPORT-DATA] No session found for studentId: {}", studentId);
+                        continue;
                     }
+                    
+                    CommitteeSession committeeSessionForStudent = committeeSessionsForStudent.get(0);
+                    
+                    List<CommitteeExportDataResponse.CommitteeMember> committeeMembersWithRoles = buildCommitteeMembersFromSession(committeeSessionForStudent);
+                    
+                    List<StudentRegistration> studentRegistrations = studentRegistrationRepository.findByStudentId(studentId);
+                    if (studentRegistrations.isEmpty()) {
+                        log.warn("[GET-EXPORT-DATA] Student registration not found for studentId: {}", studentId);
+                        continue;
+                    }
+                    StudentRegistration studentRegistration = studentRegistrations.get(0);
+                    
+                    StudentRegistrationInstructorDetailResponse studentDetailWithInstructors = transformationService.buildStudentRegistrationResponse(studentRegistration);
+                    
+                    exportDataList.add(CommitteeExportDataResponse.builder()
+                            .name(committee.getName())
+                            .members(committeeMembersWithRoles)
+                            .note(committee.getNote())
+                            .topicTitle(studentDetailWithInstructors.getTopic() != null ? studentDetailWithInstructors.getTopic().getTitle() : "")
+                            .topicTitleEn(studentDetailWithInstructors.getTopic() != null ? studentDetailWithInstructors.getTopic().getTitleEn() : "")
+                            .instructors(studentDetailWithInstructors.getInstructorDetailAssignments().stream()
+                                    .map(instructorAssignment -> CommitteeExportDataResponse.Instructor.builder()
+                                            .fullName(instructorAssignment.getInstructor().getFullName())
+                                            .degrees(instructorAssignment.getInstructor().getDegrees() != null 
+                                                    ? instructorAssignment.getInstructor().getDegrees() 
+                                                    : List.of())
+                                            .build())
+                                    .toList())
+                            .personCode(studentDetailWithInstructors.getStudent().getPersonCode())
+                            .fullName(studentDetailWithInstructors.getStudent().getFullName())
+                            .classGroup(studentDetailWithInstructors.getStudent().getClassGroup())
+                            .build());
+                    
+                } catch (Exception e) {
+                    log.error("[GET-EXPORT-DATA] Error processing studentId: {}, error: {}", studentId, e.getMessage(), e);
                 }
-            } else {
-                exportData.add(CommitteeExportDataResponse.builder()
-                        .stt(exportData.size() + 1)
-                        .members(members)
-                        .topicVn("")
-                        .topicEn("")
-                        .instructor(List.of())
-                        .student("")
-                        .classGroup("")
-                        .note(committee.getNote())
-                        .build());
             }
         }
         
-        log.info("[GET-EXPORT-DATA] Generated {} export records for period {}", exportData.size(), periodId);
-        return exportData;
+        log.info("[GET-EXPORT-DATA] Generated {} export records for period {}", exportDataList.size(), periodId);
+        return exportDataList;
+    }
+    
+    private List<CommitteeExportDataResponse.CommitteeMember> buildCommitteeMembersFromSession(CommitteeSession committeeSession) {
+        if (committeeSession.getRoleAssignments() == null || committeeSession.getRoleAssignments().isEmpty()) {
+            log.warn("[BUILD-COMMITTEE-MEMBERS] No role assignments in session: {}", committeeSession.getId());
+            return List.of();
+        }
+        Map<String, InstructorInfoResponse> instructorInfoCache = new HashMap<>();
+
+        return committeeSession.getRoleAssignments().stream()
+                .map(roleAssignment -> {
+                    try {
+                        String userId = null;
+                        CommitteeMember committeeMember = committeeMemberRepository.findById(roleAssignment.getCommitteeMemberId()).orElse(null);
+                        if (committeeMember != null) {
+                            userId = committeeMember.getUserId();
+                        } else {
+                            userId = roleAssignment.getCommitteeMemberId();
+                            log.warn("[BUILD-COMMITTEE-MEMBERS] Committee member not found by id: {}. Fallback to treat as userId.", roleAssignment.getCommitteeMemberId());
+                        }
+
+                        if (userId == null || userId.isBlank()) {
+                            log.warn("[BUILD-COMMITTEE-MEMBERS] Missing userId for committeeMemberId={}", roleAssignment.getCommitteeMemberId());
+                            return null;
+                        }
+
+                        InstructorInfoResponse instructorInfo = instructorInfoCache.computeIfAbsent(userId, k -> transformationService.getInstructorInfoById(k));
+                        if (instructorInfo == null) {
+                            log.warn("[BUILD-COMMITTEE-MEMBERS] Instructor info not found for userId: {}", userId);
+                            return null;
+                        }
+                        
+                        return CommitteeExportDataResponse.CommitteeMember.builder()
+                                .fullName(instructorInfo.getFullName())
+                                .role(roleAssignment.getRole().getLabel())
+                                .degrees(instructorInfo.getDegrees() != null ? instructorInfo.getDegrees() : List.of())
+                                .build();
+                                
+                    } catch (Exception e) {
+                        log.error("[BUILD-COMMITTEE-MEMBERS] Error building member for roleAssignment: {}, error: {}", 
+                                roleAssignment.getCommitteeMemberId(), e.getMessage());
+                        return null;
+                    }
+                })
+                .filter(java.util.Objects::nonNull)
+                .toList();
     }
 }
