@@ -2,7 +2,6 @@ package vn.fit.iuh.thesis_service.controllers.committee;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vn.fit.iuh.thesis_service.constants.AppConstants;
@@ -24,7 +23,6 @@ import java.util.List;
  * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
  * @since 1.0
  */
-@Slf4j
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/committee-sessions")
@@ -34,7 +32,6 @@ public class CommitteeSessionController {
 
     @PostMapping
     public ResponseEntity<CommitteeSessionResponse> create(@Valid @RequestBody CommitteeSessionCreateRequest request) {
-        log.info("Creating new committee session for student: {}", request.getStudentId());
         return ResponseEntity.ok(committeeSessionService.create(request));
     }
 
@@ -42,20 +39,17 @@ public class CommitteeSessionController {
     public ResponseEntity<CommitteeSessionResponse> update(
             @PathVariable("id") String id,
             @Valid @RequestBody CommitteeSessionUpdateRequest request) {
-        log.info("Updating committee session with id: {}", id);
         return ResponseEntity.ok(committeeSessionService.update(id, request));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable("id") String id) {
-        log.info("Deleting committee session with id: {}", id);
         committeeSessionService.delete(id);
         return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<CommitteeSessionResponse> findById(@PathVariable("id") String id) {
-        log.info("Finding committee session with id: {}", id);
         return ResponseEntity.ok(committeeSessionService.findById(id));
     }
 
@@ -63,14 +57,12 @@ public class CommitteeSessionController {
     public ResponseEntity<PaginationResponse<CommitteeSessionResponse>> findAll(
             @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
             @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
-        log.info("Finding all committee sessions with page: {}, size: {}", page, pageSize);
         return ResponseEntity.ok(committeeSessionService.findAll(page, pageSize));
     }
 
     @GetMapping("/student/{studentId}")
     public ResponseEntity<List<CommitteeSessionResponse>> findByStudentId(
             @PathVariable String studentId) {
-        log.info("Finding committee sessions for student: {}", studentId);
         return ResponseEntity.ok(committeeSessionService.findByStudentId(studentId));
     }
 
@@ -79,8 +71,6 @@ public class CommitteeSessionController {
             @PathVariable String studentId,
             @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
             @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
-        log.info("Finding committee sessions for student: {} with page: {}, size: {}",
-                studentId, page, pageSize);
         return ResponseEntity.ok(committeeSessionService.findByStudentId(studentId, page, pageSize));
     }
 
@@ -89,7 +79,20 @@ public class CommitteeSessionController {
             @PathVariable String committeeId,
             @PathVariable String studentId,
             @Valid @RequestBody List<RoleAssignment> roleAssignments) {
-        log.info("Updating role assignments for student: {} in committee: {}", studentId, committeeId);
         return ResponseEntity.ok(committeeSessionService.updateRoleAssignments(committeeId, studentId, roleAssignments));
+    }
+
+    @GetMapping("/committee/{committeeId}/student/{studentId}/exists")
+    public ResponseEntity<Boolean> existsByCommitteeAndStudent(
+            @PathVariable String committeeId,
+            @PathVariable String studentId) {
+        return ResponseEntity.ok(committeeSessionService.existsByCommitteeAndStudent(committeeId, studentId));
+    }
+
+    @GetMapping("/committee/{committeeId}/student/{studentId}")
+    public ResponseEntity<CommitteeSessionResponse> findByCommitteeAndStudent(
+            @PathVariable String committeeId,
+            @PathVariable String studentId) {
+        return ResponseEntity.ok(committeeSessionService.findByCommitteeAndStudent(committeeId, studentId));
     }
 }

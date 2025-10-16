@@ -47,4 +47,6 @@ public class CommitteeSession {
 
     @Field(name = "final_result")
     private SessionResult finalResult;
+    
+    private String notes;
 }

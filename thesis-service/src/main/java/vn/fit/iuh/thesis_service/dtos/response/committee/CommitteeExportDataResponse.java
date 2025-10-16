@@ -12,31 +12,47 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class CommitteeExportDataResponse {
-    // Committee info
     private String name;
     private List<CommitteeMember> members;
-    private String note;
     
-    // Topic info
-    private String topicTitle;
-    private String topicTitleEn;
-        
-    // Instructor info
-    private List<Instructor> instructors;
-    
-    // Student info
-    private String personCode;
-    private String fullName;
-    private String classGroup;
+    private List<StudentSession> students;
 
     @Data
     @Builder
     @NoArgsConstructor
     @AllArgsConstructor
     public static class CommitteeMember {
+        private String committeeMemberId;
         private String fullName;
-        private String role;
         private List<String> degrees;
+        private String organization;
+        private String notes;
+    }
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class MemberRole {
+        private String committeeMemberId;
+        private String fullName;
+        private List<String> degrees;
+        private String role;
+    }
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class StudentSession {
+        private String personCode;
+        private String fullName;
+        private String classGroup;
+        private String topicTitle;
+        private String topicTitleEn;
+        private List<Instructor> instructors;
+        private String notes;
+        private List<MemberRole> memberRoles;
     }
 
     @Data
@@ -46,5 +62,6 @@ public class CommitteeExportDataResponse {
     public static class Instructor {
         private String fullName;
         private List<String> degrees;
+        private String guideMode;
     }
 }

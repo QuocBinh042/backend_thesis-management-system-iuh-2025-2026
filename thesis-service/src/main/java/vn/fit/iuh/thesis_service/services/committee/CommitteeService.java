@@ -1,22 +1,13 @@
 package vn.fit.iuh.thesis_service.services.committee;
 
-import vn.fit.iuh.thesis_service.dtos.request.committee.AddMembersToCommitteeRequest;
 import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeCreateRequest;
-import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeMemberRequest;
-import vn.fit.iuh.thesis_service.dtos.request.committee.UpdateMemberStatusRequest;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeDetailResponse;
-import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeMemberResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeStatisticsResponse;
 import vn.fit.iuh.thesis_service.dtos.response.common.DeleteResponse;
 import vn.fit.iuh.thesis_service.dtos.response.user.StudentRegistrationDetailResponse;
-import vn.fit.iuh.thesis_service.dtos.response.user.InstructorInfoResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeBasicInfo;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeWithMembersResponse;
-import vn.fit.iuh.thesis_service.dtos.request.committee.UpdateAvailableSchedulesRequest;
-import vn.fit.iuh.thesis_service.dtos.request.committee.BulkUpdateAvailableSchedulesRequest;
-import vn.fit.iuh.thesis_service.dtos.response.committee.BulkUpdateAvailableSchedulesResponse;
-import vn.fit.iuh.thesis_service.dtos.response.committee.ActiveCommitteeMemberResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeExportDataResponse;
 
 import java.util.List;

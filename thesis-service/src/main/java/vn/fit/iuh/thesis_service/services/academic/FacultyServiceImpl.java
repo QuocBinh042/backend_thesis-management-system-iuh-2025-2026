@@ -13,6 +13,7 @@ import vn.fit.iuh.thesis_service.dtos.request.academic.FacultyRequest;
 import vn.fit.iuh.thesis_service.dtos.response.academic.FacultyFindByNameResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.FacultyResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.FacultySelectOptionsResponse;
+import vn.fit.iuh.thesis_service.dtos.response.common.DeleteResponse;
 import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 import vn.fit.iuh.thesis_service.exceptions.DuplicateResourceException;
 import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;
@@ -21,6 +22,10 @@ import vn.fit.iuh.thesis_service.mappers.academic.FacultyMapper;
 import vn.fit.iuh.thesis_service.repositories.academic.FacultyRepository;
 import vn.fit.iuh.thesis_service.services.PaginationService;
 import vn.fit.iuh.thesis_service.utils.UserContextUtil;
+import vn.iuh.grpc.CheckUsersExistByFacultyIdRequest;
+import vn.iuh.grpc.CheckUsersExistByFacultyIdResponse;
+import vn.iuh.grpc.StudentServiceGrpc;
+import net.devh.boot.grpc.client.inject.GrpcClient;
 
 import java.util.*;
 
@@ -42,8 +47,10 @@ public class FacultyServiceImpl implements FacultyService {
     private final FacultyRepository facultyRepository;
     private final FacultyMapper facultyMapper;
     private final UserContextUtil userContextUtil;
-
     private final PaginationService paginationService;
+    
+    @GrpcClient("identity-service")
+    private StudentServiceGrpc.StudentServiceBlockingStub userGrpcClient;
 
     @Override
     public FacultyResponse create(FacultyRequest request) {
@@ -83,21 +90,78 @@ public class FacultyServiceImpl implements FacultyService {
     }
 
     @Override
-    public void delete(String id) {
-        Faculty faculty = facultyRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Faculty", "id", id));
+    public DeleteResponse delete(String id) {
+        log.info("[DELETE-FACULTY] Deleting faculty, id={}", id);
 
-        // Check if faculty has any majors
-        if (faculty.getMajors() != null && !faculty.getMajors().isEmpty()) {
-            List<Map<String, String>> errors = new ArrayList<>();
-            Map<String, String> error = new HashMap<>();
-            error.put("field", "majors");
-            error.put("error", "Không thể xóa khoa vì đang có ngành học");
-            errors.add(error);
-            throw new ValidationException("Không thể xóa khoa", errors);
+        try {
+            Faculty faculty = facultyRepository.findById(id)
+                    .orElse(null);
+            
+            if (faculty == null) {
+                log.error("[DELETE-FACULTY] Faculty not found, id={}", id);
+                return DeleteResponse.builder()
+                        .success(false)
+                        .canDelete(false)
+                        .message("Không tìm thấy khoa")
+                        .reason("Faculty not found")
+                        .build();
+            }
+
+            // Check if faculty has any majors
+            if (faculty.getMajors() != null && !faculty.getMajors().isEmpty()) {
+                log.warn("[DELETE-FACULTY] Cannot delete faculty, majors exist, id={}", id);
+                return DeleteResponse.builder()
+                        .success(false)
+                        .canDelete(false)
+                        .message("Không thể xóa khoa")
+                        .reason("Vẫn còn chuyên ngành thuộc khoa này")
+                        .build();
+            }
+
+            try {
+                CheckUsersExistByFacultyIdRequest request = CheckUsersExistByFacultyIdRequest.newBuilder()
+                        .setFacultyId(id)
+                        .build();
+                CheckUsersExistByFacultyIdResponse response = userGrpcClient.checkUsersExistByFacultyId(request);
+                
+                if (response.getExists()) {
+                    log.warn("[DELETE-FACULTY] Cannot delete faculty, users exist, id={}", id);
+                    return DeleteResponse.builder()
+                            .success(false)
+                            .canDelete(false)
+                            .message("Không thể xóa khoa")
+                            .reason("Vẫn còn người dùng đang sử dụng khoa này")
+                            .build();
+                }
+            } catch (Exception e) {
+                log.error("[DELETE-FACULTY] Error checking users, id={}, error={}", id, e.getMessage());
+                return DeleteResponse.builder()
+                        .success(false)
+                        .canDelete(false)
+                        .message("Không thể kiểm tra người dùng")
+                        .reason("Lỗi khi kiểm tra người dùng đang sử dụng khoa")
+                        .build();
+            }
+
+            facultyRepository.deleteById(id);
+            log.info("[DELETE-FACULTY] Deleted faculty, id={}", id);
+            
+            return DeleteResponse.builder()
+                    .success(true)
+                    .canDelete(true)
+                    .message("Xóa khoa thành công")
+                    .reason("")
+                    .build();
+
+        } catch (Exception e) {
+            log.error("[DELETE-FACULTY] Failed to delete faculty, id={}, error={}", id, e.getMessage());
+            return DeleteResponse.builder()
+                    .success(false)
+                    .canDelete(false)
+                    .message("Không thể xóa khoa")
+                    .reason("Có lỗi xảy ra khi xóa khoa")
+                    .build();
         }
-
-        facultyRepository.deleteById(id);
     }
 
     @Override

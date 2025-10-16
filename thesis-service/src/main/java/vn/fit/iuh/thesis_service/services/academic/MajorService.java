@@ -2,6 +2,7 @@ package vn.fit.iuh.thesis_service.services.academic;
 
 import vn.fit.iuh.thesis_service.dtos.request.academic.MajorRequest;
 import vn.fit.iuh.thesis_service.dtos.response.academic.*;
+import vn.fit.iuh.thesis_service.dtos.response.common.DeleteResponse;
 import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 
 import java.util.List;
@@ -21,7 +22,7 @@ public interface MajorService {
 
     MajorResponse update(String id, MajorRequest request);
 
-    void delete(String id);
+    DeleteResponse delete(String id);
 
     MajorResponse findById(String id);
 

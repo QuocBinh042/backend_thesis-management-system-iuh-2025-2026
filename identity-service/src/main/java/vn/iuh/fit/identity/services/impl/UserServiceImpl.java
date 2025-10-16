@@ -1481,5 +1481,21 @@ public class UserServiceImpl implements UserService {
                 .doOnError(error -> log.error("Error checking users by cohortId {}: {}", cohortId, error.getMessage()));
     }
 
+    @Override
+    public Mono<Boolean> checkUsersExistByMajorId(String majorId) {
+        log.info("Checking if users exist with majorId: {}", majorId);
+        return userRepository.existsByMajorId(majorId)
+                .doOnNext(exists -> log.info("Users exist with majorId {}: {}", majorId, exists))
+                .doOnError(error -> log.error("Error checking users by majorId {}: {}", majorId, error.getMessage()));
+    }
+
+    @Override
+    public Mono<Boolean> checkUsersExistByFacultyId(String facultyId) {
+        log.info("Checking if users exist with facultyId: {}", facultyId);
+        return userRepository.existsByFacultyId(facultyId)
+                .doOnNext(exists -> log.info("Users exist with facultyId {}: {}", facultyId, exists))
+                .doOnError(error -> log.error("Error checking users by facultyId {}: {}", facultyId, error.getMessage()));
+    }
+
 
 }
