@@ -11,6 +11,8 @@ service StudentService {
   rpc getUserByIdAnyRole (GetUserByIdRequest) returns (FetcherUserByIdResponse);
   rpc IncrementInstructorStudentCount (IncrementInstructorStudentCountRequest) returns (IncrementInstructorStudentCountResponse);
   rpc CheckUsersExistByCohortId (CheckUsersExistByCohortIdRequest) returns (CheckUsersExistByCohortIdResponse);
+  rpc CheckUsersExistByMajorId (CheckUsersExistByMajorIdRequest) returns (CheckUsersExistByMajorIdResponse);
+  rpc CheckUsersExistByFacultyId (CheckUsersExistByFacultyIdRequest) returns (CheckUsersExistByFacultyIdResponse);
 }
 
 message StudentRequest {
@@ -120,5 +122,21 @@ message CheckUsersExistByCohortIdRequest {
 }
 
 message CheckUsersExistByCohortIdResponse {
+  bool exists = 1;
+}
+
+message CheckUsersExistByMajorIdRequest {
+  string majorId = 1;
+}
+
+message CheckUsersExistByMajorIdResponse {
+  bool exists = 1;
+}
+
+message CheckUsersExistByFacultyIdRequest {
+  string facultyId = 1;
+}
+
+message CheckUsersExistByFacultyIdResponse {
   bool exists = 1;
 }

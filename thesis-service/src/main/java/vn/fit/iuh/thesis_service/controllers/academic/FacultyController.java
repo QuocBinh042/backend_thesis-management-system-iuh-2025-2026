@@ -9,12 +9,11 @@ import vn.fit.iuh.thesis_service.constants.AppConstants;
 import vn.fit.iuh.thesis_service.dtos.request.academic.FacultyRequest;
 import vn.fit.iuh.thesis_service.dtos.response.academic.FacultyResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.FacultySelectOptionsResponse;
+import vn.fit.iuh.thesis_service.dtos.response.common.DeleteResponse;
 import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 import vn.fit.iuh.thesis_service.services.academic.FacultyService;
 
-import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 
 /**
  * @author IUH Software Development Team
@@ -48,11 +47,10 @@ public class FacultyController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Map<String,String>> delete(@PathVariable("id") String id) {
+    public ResponseEntity<DeleteResponse> delete(@PathVariable("id") String id) {
         log.info("Deleting faculty with id: {}", id);
-        facultyService.delete(id);
-        Map<String,String> body = Collections.singletonMap("message", "Xóa khoa thành công");
-        return ResponseEntity.ok() .body(body);
+        DeleteResponse response = facultyService.delete(id);
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/{id}")

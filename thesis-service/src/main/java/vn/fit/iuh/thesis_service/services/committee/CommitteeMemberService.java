@@ -3,6 +3,7 @@ package vn.fit.iuh.thesis_service.services.committee;
 import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeMemberRequest;
 import vn.fit.iuh.thesis_service.dtos.request.committee.UpdateMemberStatusRequest;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeMemberResponse;
+import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeMemberWithDetailsResponse;
 import vn.fit.iuh.thesis_service.dtos.response.user.InstructorInfoResponse;
 import vn.fit.iuh.thesis_service.dtos.request.committee.UpdateAvailableSchedulesRequest;
 import vn.fit.iuh.thesis_service.dtos.request.committee.BulkUpdateAvailableSchedulesRequest;
@@ -35,6 +36,8 @@ public interface CommitteeMemberService {
     List<CommitteeMemberResponse> findByCommitteeId(String committeeId);
 
     List<InstructorInfoResponse> getMemberDetails(String committeeId);
+
+    List<CommitteeMemberWithDetailsResponse> getMemberDetailsWithIds(String committeeId);
 
     List<ActiveCommitteeMemberResponse> getActiveMembers(String committeeId);
 

@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.*;
 import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeMemberRequest;
 import vn.fit.iuh.thesis_service.dtos.request.committee.UpdateMemberStatusRequest;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeMemberResponse;
+import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeMemberWithDetailsResponse;
 import vn.fit.iuh.thesis_service.dtos.response.user.InstructorInfoResponse;
 import vn.fit.iuh.thesis_service.dtos.request.committee.UpdateAvailableSchedulesRequest;
 import vn.fit.iuh.thesis_service.dtos.request.committee.BulkUpdateAvailableSchedulesRequest;
@@ -82,6 +83,12 @@ public class CommitteeMemberController {
     public ResponseEntity<List<InstructorInfoResponse>> getMemberDetails(
             @PathVariable("committeeId") String committeeId) {
         return ResponseEntity.ok(committeeMemberService.getMemberDetails(committeeId));
+    }
+
+    @GetMapping("/committees/{committeeId}/details-with-ids")
+    public ResponseEntity<List<CommitteeMemberWithDetailsResponse>> getMemberDetailsWithIds(
+            @PathVariable("committeeId") String committeeId) {
+        return ResponseEntity.ok(committeeMemberService.getMemberDetailsWithIds(committeeId));
     }
 
     @GetMapping("/committees/{committeeId}/active")

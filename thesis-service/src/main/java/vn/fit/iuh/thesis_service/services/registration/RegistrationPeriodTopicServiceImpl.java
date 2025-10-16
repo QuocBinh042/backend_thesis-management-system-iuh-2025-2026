@@ -49,7 +49,6 @@ public class RegistrationPeriodTopicServiceImpl implements RegistrationPeriodTop
     private final ProgramRepository programRepository;
     private final TopicRegistrationRepository topicRegistrationRepository;
     private final FacultyService facultyService;
-    private final InstructorAssignmentService instructorAssignmentService;
     private final RegistrationPeriodTopicMapper periodTopicMapper;
 
     @Override

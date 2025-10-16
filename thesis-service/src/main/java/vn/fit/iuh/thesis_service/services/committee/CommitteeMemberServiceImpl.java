@@ -10,6 +10,7 @@ import vn.fit.iuh.thesis_service.domain.committee.CommitteeMember;
 import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeMemberRequest;
 import vn.fit.iuh.thesis_service.dtos.request.committee.UpdateMemberStatusRequest;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeMemberResponse;
+import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeMemberWithDetailsResponse;
 import vn.fit.iuh.thesis_service.dtos.response.user.InstructorInfoResponse;
 import vn.fit.iuh.thesis_service.dtos.request.committee.UpdateAvailableSchedulesRequest;
 import vn.fit.iuh.thesis_service.dtos.request.committee.BulkUpdateAvailableSchedulesRequest;
@@ -113,14 +114,12 @@ public class CommitteeMemberServiceImpl implements CommitteeMemberService {
             throw new ValidationException("Member does not belong to this committee");
         }
 
-        // Xóa member ID khỏi committee
         Committee committee = committeeRepository.findById(committeeId)
                 .orElseThrow(() -> new ResourceNotFoundException("Committee", "id", committeeId));
 
         committee.getMembers().remove(memberId);
         committeeRepository.save(committee);
 
-        // Xóa member record
         committeeMemberRepository.delete(member);
 
         log.info("[DELETE-MEMBER] Successfully deleted member {} from committee {}", memberId, committeeId);
@@ -264,6 +263,39 @@ public class CommitteeMemberServiceImpl implements CommitteeMemberService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
+    public List<CommitteeMemberWithDetailsResponse> getMemberDetailsWithIds(String committeeId) {
+        log.info("[GET-MEMBER-DETAILS-WITH-IDS] Getting member details with IDs for committee {}", committeeId);
+
+        List<CommitteeMember> members = committeeMemberRepository.findByCommitteeId(committeeId);
+
+        return members.stream()
+                .map(member -> {
+                    InstructorInfoResponse instructorInfo = transformationService.getInstructorInfoById(member.getUserId());
+                    if (instructorInfo == null) {
+                        log.warn("[GET-MEMBER-DETAILS-WITH-IDS] Instructor info not found for userId={}", member.getUserId());
+                        return null;
+                    }
+                    
+                    return CommitteeMemberWithDetailsResponse.builder()
+                            .committeeMemberId(member.getId())
+                            .userId(member.getUserId())
+                            .fullName(instructorInfo.getFullName())
+                            .organization(instructorInfo.getOrganization())
+                            .email(instructorInfo.getEmail())
+                            .phoneNumber(instructorInfo.getPhoneNumber())
+                            .degrees(instructorInfo.getDegrees())
+                            .isInternal(instructorInfo.getIsInternal())
+                            .status(member.getStatus())
+                            .invitedAt(member.getInvitedAt())
+                            .notes(member.getNotes())
+                            .availableSchedules(member.getAvailableSchedules())
+                            .build();
+                })
+                .filter(Objects::nonNull)
+                .toList();
+    }
+
     @Override
     @Transactional(readOnly = true)
     public List<ActiveCommitteeMemberResponse> getActiveMembers(String committeeId) {
@@ -281,7 +313,7 @@ public class CommitteeMemberServiceImpl implements CommitteeMemberService {
                     }
                     
                     ActiveCommitteeMemberResponse response = new ActiveCommitteeMemberResponse();
-                    response.setId(instructorInfo.getId());
+                    response.setId(member.getId());
                     response.setFullName(instructorInfo.getFullName());
                     response.setEmail(instructorInfo.getEmail());
                     response.setPhoneNumber(instructorInfo.getPhoneNumber());

@@ -4,7 +4,6 @@ import org.springframework.data.domain.Sort;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import vn.iuh.fit.identity.domain.User;
-import vn.iuh.fit.identity.domain.request.ReqAssignInstructorRoleToLecturerDTO;
 import vn.iuh.fit.identity.domain.request.ReqCreateAccountDepartmentDTO;
 import vn.iuh.fit.identity.domain.request.ReqCreateInstructor;
 import vn.iuh.fit.identity.domain.request.ReqCreateUserDto;
@@ -17,7 +16,6 @@ import vn.iuh.fit.identity.domain.request.ReqUpdateUserDTO;
 import vn.iuh.fit.identity.domain.request.ReqUpdateCommitteeMemberDTO;
 import vn.iuh.fit.identity.domain.response.*;
 
-import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 
@@ -84,6 +82,10 @@ public interface UserService {
         Flux<ResUserByIdDTO> getAllUsers(String sortBy, Sort.Direction direction);
 
         Mono<Boolean> checkUsersExistByCohortId(String cohortId);
+
+        Mono<Boolean> checkUsersExistByMajorId(String majorId);
+
+        Mono<Boolean> checkUsersExistByFacultyId(String facultyId);
 
         Flux<ResGetAllInstructorsDTO> getInstructorsNotInRegistrationPeriod(
                         String periodId,

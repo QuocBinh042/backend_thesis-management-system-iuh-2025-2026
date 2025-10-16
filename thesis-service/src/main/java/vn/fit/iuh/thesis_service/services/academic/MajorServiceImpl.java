@@ -12,12 +12,17 @@ import org.springframework.stereotype.Service;
 import vn.fit.iuh.thesis_service.domain.academic.Major;
 import vn.fit.iuh.thesis_service.dtos.request.academic.MajorRequest;
 import vn.fit.iuh.thesis_service.dtos.response.academic.*;
+import vn.fit.iuh.thesis_service.dtos.response.common.DeleteResponse;
 import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;
 import vn.fit.iuh.thesis_service.mappers.academic.MajorMapper;
 import vn.fit.iuh.thesis_service.repositories.academic.MajorRepository;
 import vn.fit.iuh.thesis_service.services.PaginationService;
 import vn.fit.iuh.thesis_service.utils.UserContextUtil;
+import vn.iuh.grpc.CheckUsersExistByMajorIdRequest;
+import vn.iuh.grpc.CheckUsersExistByMajorIdResponse;
+import vn.iuh.grpc.StudentServiceGrpc;
+import net.devh.boot.grpc.client.inject.GrpcClient;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -44,6 +49,9 @@ public class MajorServiceImpl implements MajorService {
     private final FacultyService facultyService;
     private final MongoTemplate mongo;
     private final UserContextUtil userContextUtil;
+    
+    @GrpcClient("identity-service")
+    private StudentServiceGrpc.StudentServiceBlockingStub userGrpcClient;
 
     @Override
     public MajorResponse create(MajorRequest request) {
@@ -89,12 +97,64 @@ public class MajorServiceImpl implements MajorService {
     }
 
     @Override
-    public void delete(String id) {
-        if (!majorRepository.existsById(id)) {
-            throw new ResourceNotFoundException("Major", "id", id);
+    public DeleteResponse delete(String id) {
+        log.info("[DELETE-MAJOR] Deleting major, id={}", id);
+
+        try {
+            if (!majorRepository.existsById(id)) {
+                log.error("[DELETE-MAJOR] Major not found, id={}", id);
+                return DeleteResponse.builder()
+                        .success(false)
+                        .canDelete(false)
+                        .message("Không tìm thấy chuyên ngành")
+                        .reason("Major not found")
+                        .build();
+            }
+
+            try {
+                CheckUsersExistByMajorIdRequest request = CheckUsersExistByMajorIdRequest.newBuilder()
+                        .setMajorId(id)
+                        .build();
+                CheckUsersExistByMajorIdResponse response = userGrpcClient.checkUsersExistByMajorId(request);
+                
+                if (response.getExists()) {
+                    log.warn("[DELETE-MAJOR] Cannot delete major, users exist, id={}", id);
+                    return DeleteResponse.builder()
+                            .success(false)
+                            .canDelete(false)
+                            .message("Không thể xóa chuyên ngành")
+                            .reason("Vẫn còn người dùng đang sử dụng chuyên ngành này")
+                            .build();
+                }
+            } catch (Exception e) {
+                log.error("[DELETE-MAJOR] Error checking users, id={}, error={}", id, e.getMessage());
+                return DeleteResponse.builder()
+                        .success(false)
+                        .canDelete(false)
+                        .message("Không thể kiểm tra người dùng")
+                        .reason("Lỗi khi kiểm tra người dùng đang sử dụng chuyên ngành")
+                        .build();
+            }
+
+            majorRepository.deleteById(id);
+            log.info("[DELETE-MAJOR] Deleted major, id={}", id);
+            
+            return DeleteResponse.builder()
+                    .success(true)
+                    .canDelete(true)
+                    .message("Xóa chuyên ngành thành công")
+                    .reason("")
+                    .build();
+
+        } catch (Exception e) {
+            log.error("[DELETE-MAJOR] Failed to delete major, id={}, error={}", id, e.getMessage());
+            return DeleteResponse.builder()
+                    .success(false)
+                    .canDelete(false)
+                    .message("Không thể xóa chuyên ngành")
+                    .reason("Có lỗi xảy ra khi xóa chuyên ngành")
+                    .build();
         }
-        majorRepository.deleteById(id);
-        log.info("Deleted major with id: {}", id);
     }
 
     @Override
