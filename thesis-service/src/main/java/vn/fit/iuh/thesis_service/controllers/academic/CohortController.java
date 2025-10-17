@@ -73,15 +73,15 @@ public class CohortController {
 
     @GetMapping("/search")
     public ResponseEntity<PaginationResponse<CohortResponse>> search(
-            @RequestParam(required = false) Integer intakeFrom,
-            @RequestParam(required = false) Integer intakeTo,
             @RequestParam(required = false) DegreeLevel degreeLevel,
             @RequestParam(required = false) CohortStatus status,
+            @RequestParam(required = false) String name,
+            @RequestParam(required = false) Integer batch,
             @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
             @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize
     ) {
         PaginationResponse<CohortResponse> response = cohortService.search(
-                intakeFrom, intakeTo, degreeLevel, status, page, pageSize
+                degreeLevel, status, name, batch, page, pageSize
         );
         return ResponseEntity.ok(response);
     }

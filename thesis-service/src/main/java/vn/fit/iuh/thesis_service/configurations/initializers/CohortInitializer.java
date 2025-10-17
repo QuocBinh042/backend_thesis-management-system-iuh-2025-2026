@@ -46,27 +46,27 @@ public class CohortInitializer {
 
         List<Cohort> cohorts = List.of(
                 Cohort.builder()
-                        .name("2024-2026")
-                        .intakeYear(2024)
-                        .graduationYear(2026)
+                        .name("2022-2023")
+                        .intakeYear(2022)
+                        .graduationYear(2023)
                         .batch(1)
                         .status(CohortStatus.IN_PROGRESS)
                         .programVersionInfo(List.of(
                                 ProgramVersionInfo.builder()
                                         .programVersionId(masterApplicationId)
-                                        .stageTimings(createStageTimingsForMasterApplication(2024))
+                                        .stageTimings(createStageTimingsForMasterApplication(2022))
                                         .build(),
                                 ProgramVersionInfo.builder()
                                         .programVersionId(masterResearchId)
-                                        .stageTimings(createStageTimingsForMasterResearch(2024))
+                                        .stageTimings(createStageTimingsForMasterResearch(2022))
                                         .build()
                         ))
                         .build(),
 
                 Cohort.builder()
-                        .name("2025-2027")
+                        .name("2025-2026")
                         .intakeYear(2025)
-                        .graduationYear(2027)
+                        .graduationYear(2026)
                         .batch(2)
                         .status(CohortStatus.IN_PROGRESS)
                         .programVersionInfo(List.of(
@@ -82,9 +82,9 @@ public class CohortInitializer {
                         .build(),
 
                 Cohort.builder()
-                        .name("2023-2027")
+                        .name("2023-2026")
                         .intakeYear(2023)
-                        .graduationYear(2027)
+                        .graduationYear(2026)
                         .batch(1)
                         .status(CohortStatus.IN_PROGRESS)
                         .programVersionInfo(List.of(ProgramVersionInfo.builder()
@@ -94,9 +94,9 @@ public class CohortInitializer {
                         .build(),
 
                 Cohort.builder()
-                        .name("2024-2028")
+                        .name("2024-2027")
                         .intakeYear(2024)
-                        .graduationYear(2028)
+                        .graduationYear(2027)
                         .batch(2)
                         .status(CohortStatus.IN_PROGRESS)
                         .programVersionInfo(List.of(ProgramVersionInfo.builder()

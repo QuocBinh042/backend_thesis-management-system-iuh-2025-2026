@@ -1,6 +1,7 @@
 package vn.fit.iuh.thesis_service.domain.academic;
 
 import lombok.*;
+import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
@@ -38,6 +39,7 @@ public class Topic {
 
     private List<TopicHistory> histories;
 
+    @CreatedDate
     @Field("created_at")
     private Instant createdAt;
 }

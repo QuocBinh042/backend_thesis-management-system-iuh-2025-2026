@@ -3,6 +3,7 @@ package vn.fit.iuh.thesis_service.domain.academic;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import lombok.*;
+import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Field;
 import org.springframework.data.mongodb.core.mapping.Document;
@@ -52,6 +53,7 @@ public class Cohort {
     @Field(name = "program_version_info")
     private List<ProgramVersionInfo> programVersionInfo;
 
+    @CreatedDate
     @Field("created_at")
     private Instant createdAt;
 

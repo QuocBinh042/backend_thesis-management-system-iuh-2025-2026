@@ -139,7 +139,7 @@ public class MajorInitializer {
                             .facultyId(facultyCodeToId.get("COMMERCE"))
                             .facultyName("Khoa Thương mại – Du lịch")
                             .code("8340101")
-                            .name("Chuyên ngành Thương mại Điện tử")
+                            .name("Thương mại Điện tử")
                             .active(true)
                             .build(),
                     Major.builder()
