@@ -41,7 +41,7 @@ public class ProgramVersionGrpcServer extends ProgramVersionServiceGrpc.ProgramV
             ProgramVersionByIdResponse.Builder responseBuilder = ProgramVersionByIdResponse.newBuilder()
                     .setId(programVersionResponse.getId())
                     .setName(programVersionResponse.getName())
-                    .setProgramId(programVersionResponse.getProgramId())
+                    .setProgramName(programVersionResponse.getProgramName())
                     .setTrack(grpcTrack)
                     .setDegreeLevel(grpcDegreeLevel)
                     .setActive(programVersionResponse.isActive());

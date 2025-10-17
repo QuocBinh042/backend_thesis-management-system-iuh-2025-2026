@@ -2,16 +2,17 @@ package vn.fit.iuh.thesis_service.domain.academic;
 
 import lombok.*;
 import org.springframework.data.annotation.Id;
-import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
 import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
 import org.springframework.data.mongodb.core.mapping.Field;
 import org.springframework.data.annotation.CreatedDate;
-import vn.fit.iuh.thesis_service.domain.committee.CommitteeRulesByStage;
+
+import vn.fit.iuh.thesis_service.domain.committee.CommitteeRules;
 import vn.fit.iuh.thesis_service.constants.enums.GuidanceModeValue;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -33,26 +34,30 @@ public class ProgramVersion {
     @Id
     private String id;
 
-    @Indexed
-    @Field(name = "program_id")
-    private String programId;
-
     @Field("degree_level")
     private DegreeLevel degreeLevel;
 
-    @Field("track")
     private MasterTrack track;
 
     private String name;
 
-    @Field(name = "active")
+    @Field("program_name")
+    private String programName;
+
     private boolean active;
 
     @Field(name = "regulation_document")
     private String regulationDocument;
+   
+    @CreatedDate
+    @Field("created_at")
+    private Instant createdAt;
 
-    @Field(name = "committee_rules_by_stage")
-    private CommitteeRulesByStage committeeRulesByStage;
+    @Field(name = "stage_meta")
+    private List<StageMeta> stageMeta;
+
+    @Field(name = "committee_rules")
+    private List<CommitteeRules> committeeRules;
 
     @Field(name = "instructor_constraint_id")
     private String instructorConstraintId;
@@ -60,16 +65,10 @@ public class ProgramVersion {
     @Field(name ="instructor_assignment_rule")
     private InstructorAssignmentRule instructorAssignmentRule;
 
-    @Field(name = "review_policy")
-    private ReviewPolicy reviewPolicy;
-
-    @Field(name = "stage_meta")
-    private Map<String, StageMeta> stageMeta;
-
     @Field(name = "guidance_values")
     private Map<GuidanceModeValue, GuidanceValue> guidanceValues;
 
-    @CreatedDate
-    @Field("created_at")
-    private Instant createdAt;
+    @Field(name = "review_policy")
+    private ReviewPolicy reviewPolicy;
+
 }

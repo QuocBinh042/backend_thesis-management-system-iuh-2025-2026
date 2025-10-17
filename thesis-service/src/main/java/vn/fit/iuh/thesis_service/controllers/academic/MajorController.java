@@ -84,13 +84,13 @@ public class MajorController {
         return ResponseEntity.ok(majorService.findAll(page, pageSize));
     }
 
-    @GetMapping("/active/{isActive}")
-    public ResponseEntity<PaginationResponse<MajorResponse>> findByIsActive(
-            @PathVariable("isActive") Boolean isActive,
+    @GetMapping("/active/{active}")
+    public ResponseEntity<PaginationResponse<MajorResponse>> findByActive(
+            @PathVariable("active") Boolean active,
             @RequestParam(name = "page", defaultValue = AppConstants.PAGE_NUMBER) int page,
             @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
-        log.info("Finding majors with isActive: {}", isActive);
-        return ResponseEntity.ok(majorService.findByIsActive(isActive, page, pageSize));
+        log.info("Finding majors with active: {}", active);
+        return ResponseEntity.ok(majorService.findByActive(active, page, pageSize));
     }
 
     @GetMapping("/select-options/faculty/{facultyId}")

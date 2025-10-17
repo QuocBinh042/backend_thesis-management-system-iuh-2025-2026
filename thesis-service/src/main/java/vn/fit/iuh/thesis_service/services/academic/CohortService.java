@@ -14,7 +14,6 @@ import vn.fit.iuh.thesis_service.dtos.response.academic.CohortResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.CohortSelectAllOptionResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.CohortStageTimingsResponse;
 import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
-import vn.fit.iuh.thesis_service.dtos.response.academic.ProgramFindByCohortResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.CohortFindByDegreeLevelResponse;
 
 import java.util.List;
@@ -42,8 +41,6 @@ public interface CohortService {
     PaginationResponse<CohortResponse> findAll(int page, int pageSize);
 
     List<CohortFindByNameResponse> findByName(CohortFindByNameRequest request);
-
-    ProgramFindByCohortResponse findByProgramByCohortId(String cohortId);
 
     PaginationResponse<CohortResponse> search(
             Integer intakeFrom,

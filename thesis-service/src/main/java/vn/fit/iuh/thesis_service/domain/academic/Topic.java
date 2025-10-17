@@ -5,9 +5,9 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
 import vn.fit.iuh.thesis_service.constants.enums.AssignmentStatus;
-import vn.fit.iuh.thesis_service.domain.Auditable;
 import vn.fit.iuh.thesis_service.domain.registration.TopicHistory;
 
+import java.time.Instant;
 import java.util.List;
 
 /**
@@ -25,7 +25,7 @@ import java.util.List;
 @Getter
 @Setter
 @Builder
-public class Topic extends Auditable {
+public class Topic {
     @Id
     private String id;
 
@@ -37,4 +37,7 @@ public class Topic extends Auditable {
     private AssignmentStatus status;
 
     private List<TopicHistory> histories;
+
+    @Field("created_at")
+    private Instant createdAt;
 }

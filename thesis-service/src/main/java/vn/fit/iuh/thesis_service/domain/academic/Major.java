@@ -4,7 +4,8 @@ import lombok.*;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
-import vn.fit.iuh.thesis_service.domain.Auditable;
+
+import java.time.Instant;
 
 /**
  * @author IUH Software Development Team
@@ -21,7 +22,7 @@ import vn.fit.iuh.thesis_service.domain.Auditable;
 @Getter
 @Setter
 @Builder
-public class Major extends Auditable {
+public class Major {
     @Id
     private String id;
 
@@ -35,6 +36,9 @@ public class Major extends Auditable {
 
     private String name;
 
-    @Field(name = "is_active")
-    private boolean isActive;
+    @Field(name = "active")
+    private boolean active;
+
+    @Field("created_at")
+    private Instant createdAt;
 }

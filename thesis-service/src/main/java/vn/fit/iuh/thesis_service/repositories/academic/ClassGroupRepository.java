@@ -26,9 +26,9 @@ public interface ClassGroupRepository extends MongoRepository<ClassGroup, String
 
     Page<ClassGroup> findByMajorId(String majorId, Pageable pageable);
 
-    Page<ClassGroup> findByActive(Boolean isActive, Pageable pageable);
+    Page<ClassGroup> findByActive(Boolean active, Pageable pageable);
 
-    @Query("{'cohortId': ?0, 'majorId': ?1, 'isActive': ?2}")
+    @Query("{'cohortId': ?0, 'majorId': ?1, 'active': ?2}")
     Page<ClassGroup> findByCohortIdAndMajorIdAndActive(String cohortId, String majorId, Boolean active, Pageable pageable);
 
     @Query("{'$or': [{'code': {$regex: ?0, $options: 'i'}}, {'name': {$regex: ?0, $options: 'i'}}]}")

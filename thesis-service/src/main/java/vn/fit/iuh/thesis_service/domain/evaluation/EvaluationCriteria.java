@@ -5,8 +5,8 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
 import vn.fit.iuh.thesis_service.constants.enums.*;
-import vn.fit.iuh.thesis_service.domain.Auditable;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -25,7 +25,7 @@ import java.util.List;
 @Getter
 @Setter
 @Builder
-public class EvaluationCriteria extends Auditable {
+public class EvaluationCriteria{
 
     @Id
     private String id;
@@ -50,5 +50,8 @@ public class EvaluationCriteria extends Auditable {
     @Field(name = "criteria_list")
     @Builder.Default
     private List<CriteriaItem> criteriaList = new ArrayList<>();
+
+    @Field("created_at")
+    private Instant createdAt;
 
 }

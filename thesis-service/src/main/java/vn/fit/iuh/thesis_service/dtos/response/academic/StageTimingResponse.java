@@ -3,7 +3,6 @@ package vn.fit.iuh.thesis_service.dtos.response.academic;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import vn.fit.iuh.thesis_service.constants.enums.MilestoneStatus;
 
 import java.time.LocalDate;
 
