@@ -296,6 +296,16 @@ public class UserHandler {
                                 params.page, params.size));
         }
 
+        public Mono<ServerResponse> getAvailableCommitteeMembersByFaculty(ServerRequest request) {
+                PaginationParams params = extractPaginationParams(request);
+                String keyword = request.queryParam("keyword").orElse(null);
+                String degrees = request.queryParam("degrees").orElse(null);
+                
+                return authenticateAndExecute(request, currentUser -> 
+                        paginationService.paginateReactive(
+                                userService.getAvailableCommitteeMembersByFaculty(params.facultyId, params.sortBy, params.direction, keyword, degrees),
+                                params.page, params.size));
+        }
 
         public Mono<ServerResponse> getInstructorsNotInPeriod(ServerRequest request) {
                 String periodId = request.pathVariable("periodId");
