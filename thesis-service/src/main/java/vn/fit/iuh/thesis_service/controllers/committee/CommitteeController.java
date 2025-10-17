@@ -5,7 +5,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeCreateRequest;
-import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeStatisticsRequest;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeDetailResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeStatisticsResponse;
@@ -18,6 +17,7 @@ import vn.fit.iuh.thesis_service.dtos.request.committee.BulkUpdateAvailableSched
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeMemberResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.BulkUpdateAvailableSchedulesResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.ActiveCommitteeMemberResponse;
+import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeExportDataResponse;
 import vn.fit.iuh.thesis_service.services.committee.CommitteeService;
 
 import java.util.List;
@@ -61,10 +61,10 @@ public class CommitteeController {
         return ResponseEntity.ok(committeeService.findById(id));
     }
 
-    @PostMapping("/statistics")
+    @GetMapping("/statistics")
     public ResponseEntity<CommitteeStatisticsResponse> getStatistics(
-            @RequestBody CommitteeStatisticsRequest request) {
-        return ResponseEntity.ok(committeeService.getStatistics(request));
+            @RequestParam String period) {
+        return ResponseEntity.ok(committeeService.getStatistics(period));
     }
 
     @GetMapping("/period/{periodId}")
@@ -106,7 +106,6 @@ public class CommitteeController {
         return ResponseEntity.noContent().build();
     }
 
-
     @DeleteMapping("/{id}/members")
     public ResponseEntity<Void> removeMembers(
             @PathVariable("id") String id,
@@ -115,40 +114,18 @@ public class CommitteeController {
         committeeService.removeMembers(id, memberIds);
         return ResponseEntity.noContent().build();
     }
-
-    @GetMapping("/{id}/member-details")
-    public ResponseEntity<List<InstructorInfoResponse>> getCommitteeMemberDetails(
-            @PathVariable("id") String id
-    ) {
-        return ResponseEntity.ok(committeeService.getCommitteeMemberDetails(id));
-    }
     
-    @GetMapping("/members/{memberId}")
+    @GetMapping("/members/{userId}")
     public ResponseEntity<List<CommitteeBasicInfo>> getCommitteesByMemberId(
-            @PathVariable("memberId") String memberId
+            @PathVariable("userId") String userId
     ) {
-        return ResponseEntity.ok(committeeService.getCommitteesByMemberId(memberId));
+        return ResponseEntity.ok(committeeService.getCommitteesByMemberId(userId));
     }
 
-    @PutMapping("/members/{memberId}/available-schedules")
-    public ResponseEntity<CommitteeMemberResponse> updateAvailableSchedules(
-            @PathVariable("memberId") String memberId,
-            @Valid @RequestBody UpdateAvailableSchedulesRequest request
+    @GetMapping("/export/{periodId}")
+    public ResponseEntity<List<CommitteeExportDataResponse>> getExportData(
+            @PathVariable("periodId") String periodId
     ) {
-        return ResponseEntity.ok(committeeService.updateAvailableSchedules(memberId, request));
-    }
-
-    @PutMapping("/members/bulk-available-schedules")
-    public ResponseEntity<BulkUpdateAvailableSchedulesResponse> bulkUpdateAvailableSchedules(
-            @Valid @RequestBody BulkUpdateAvailableSchedulesRequest request
-    ) {
-        return ResponseEntity.ok(committeeService.bulkUpdateAvailableSchedules(request));
-    }
-
-    @GetMapping("/{id}/active-members")
-    public ResponseEntity<List<ActiveCommitteeMemberResponse>> getActiveCommitteeMembers(
-            @PathVariable("id") String id
-    ) {
-        return ResponseEntity.ok(committeeService.getActiveCommitteeMembers(id));
+        return ResponseEntity.ok(committeeService.getExportData(periodId));
     }
 }

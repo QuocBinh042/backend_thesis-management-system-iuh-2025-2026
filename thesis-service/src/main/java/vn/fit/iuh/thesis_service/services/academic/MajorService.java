@@ -2,6 +2,7 @@ package vn.fit.iuh.thesis_service.services.academic;
 
 import vn.fit.iuh.thesis_service.dtos.request.academic.MajorRequest;
 import vn.fit.iuh.thesis_service.dtos.response.academic.*;
+import vn.fit.iuh.thesis_service.dtos.response.common.DeleteResponse;
 import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 
 import java.util.List;
@@ -21,7 +22,7 @@ public interface MajorService {
 
     MajorResponse update(String id, MajorRequest request);
 
-    void delete(String id);
+    DeleteResponse delete(String id);
 
     MajorResponse findById(String id);
 
@@ -31,7 +32,7 @@ public interface MajorService {
 
     PaginationResponse<MajorResponse> findByFaculty(String facultyId, int page, int pageSize);
 
-    PaginationResponse<MajorResponse> findByIsActive(Boolean isActive, int page, int pageSize);
+    PaginationResponse<MajorResponse> findByActive(Boolean active, int page, int pageSize);
 
     PaginationResponse<MajorResponse> search(String keyword, int page, int pageSize);
 
@@ -39,7 +40,7 @@ public interface MajorService {
 
     List<MajorFindByFacultyIdResponse> findAllByFacultyId(String majorFindByFacultyIdRequest);
 
-    PaginationResponse<MajorResponse> search(Boolean isActive, String keyword, String facultyId, String facultyCode,
+    PaginationResponse<MajorResponse> search(Boolean active, String keyword, String facultyId, String facultyCode,
             int page, int pageSize);
 
     List<MajorResponse> findByCodeOrName(String keyword);

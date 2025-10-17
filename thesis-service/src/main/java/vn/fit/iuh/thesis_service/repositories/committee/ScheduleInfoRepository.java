@@ -11,4 +11,6 @@ import java.util.List;
 public interface ScheduleInfoRepository extends MongoRepository<ScheduleInfo, String> {
 
     List<ScheduleInfo> findByStatus(ScheduleStatus status);
+
+    List<ScheduleInfo> findByCommitteeId(String committeeId);
 }

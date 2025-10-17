@@ -13,6 +13,7 @@ import java.time.LocalDate;
 public class ScheduleInfoResponse {
 
     private String id;
+    private String committeeId;
     private LocalDate scheduledDate;
     private ScheduleStatus status;
 }

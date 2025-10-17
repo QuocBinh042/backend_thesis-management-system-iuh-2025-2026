@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * @author IUH Software Development Team
  * @version 1.0
- * @file SupervisorAssignmentInfoResponse.java
+ * @file InstructorAssignmentInfoResponse.java
  * @date 7/1/2025 11:31 PM
  * @project Thesis Management System
  * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
@@ -26,7 +26,7 @@ import java.util.List;
 public class InstructorAssignmentInfoResponse {
     private String id;
     private StudentInfoResponse student;
-    private InstructorInfoResponse supervisor;
+    private InstructorInfoResponse instructor;
     private GuidanceMode mode;
     private AssignmentStatus status;
     private List<AssignmentHistory> histories;

@@ -12,12 +12,17 @@ import org.springframework.stereotype.Service;
 import vn.fit.iuh.thesis_service.domain.academic.Major;
 import vn.fit.iuh.thesis_service.dtos.request.academic.MajorRequest;
 import vn.fit.iuh.thesis_service.dtos.response.academic.*;
+import vn.fit.iuh.thesis_service.dtos.response.common.DeleteResponse;
 import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;
 import vn.fit.iuh.thesis_service.mappers.academic.MajorMapper;
 import vn.fit.iuh.thesis_service.repositories.academic.MajorRepository;
 import vn.fit.iuh.thesis_service.services.PaginationService;
 import vn.fit.iuh.thesis_service.utils.UserContextUtil;
+import vn.iuh.grpc.CheckUsersExistByMajorIdRequest;
+import vn.iuh.grpc.CheckUsersExistByMajorIdResponse;
+import vn.iuh.grpc.StudentServiceGrpc;
+import net.devh.boot.grpc.client.inject.GrpcClient;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -44,6 +49,9 @@ public class MajorServiceImpl implements MajorService {
     private final FacultyService facultyService;
     private final MongoTemplate mongo;
     private final UserContextUtil userContextUtil;
+    
+    @GrpcClient("identity-service")
+    private StudentServiceGrpc.StudentServiceBlockingStub userGrpcClient;
 
     @Override
     public MajorResponse create(MajorRequest request) {
@@ -89,12 +97,64 @@ public class MajorServiceImpl implements MajorService {
     }
 
     @Override
-    public void delete(String id) {
-        if (!majorRepository.existsById(id)) {
-            throw new ResourceNotFoundException("Major", "id", id);
+    public DeleteResponse delete(String id) {
+        log.info("[DELETE-MAJOR] Deleting major, id={}", id);
+
+        try {
+            if (!majorRepository.existsById(id)) {
+                log.error("[DELETE-MAJOR] Major not found, id={}", id);
+                return DeleteResponse.builder()
+                        .success(false)
+                        .canDelete(false)
+                        .message("Không tìm thấy chuyên ngành")
+                        .reason("Major not found")
+                        .build();
+            }
+
+            try {
+                CheckUsersExistByMajorIdRequest request = CheckUsersExistByMajorIdRequest.newBuilder()
+                        .setMajorId(id)
+                        .build();
+                CheckUsersExistByMajorIdResponse response = userGrpcClient.checkUsersExistByMajorId(request);
+                
+                if (response.getExists()) {
+                    log.warn("[DELETE-MAJOR] Cannot delete major, users exist, id={}", id);
+                    return DeleteResponse.builder()
+                            .success(false)
+                            .canDelete(false)
+                            .message("Không thể xóa chuyên ngành")
+                            .reason("Vẫn còn người dùng đang sử dụng chuyên ngành này")
+                            .build();
+                }
+            } catch (Exception e) {
+                log.error("[DELETE-MAJOR] Error checking users, id={}, error={}", id, e.getMessage());
+                return DeleteResponse.builder()
+                        .success(false)
+                        .canDelete(false)
+                        .message("Không thể kiểm tra người dùng")
+                        .reason("Lỗi khi kiểm tra người dùng đang sử dụng chuyên ngành")
+                        .build();
+            }
+
+            majorRepository.deleteById(id);
+            log.info("[DELETE-MAJOR] Deleted major, id={}", id);
+            
+            return DeleteResponse.builder()
+                    .success(true)
+                    .canDelete(true)
+                    .message("Xóa chuyên ngành thành công")
+                    .reason("")
+                    .build();
+
+        } catch (Exception e) {
+            log.error("[DELETE-MAJOR] Failed to delete major, id={}, error={}", id, e.getMessage());
+            return DeleteResponse.builder()
+                    .success(false)
+                    .canDelete(false)
+                    .message("Không thể xóa chuyên ngành")
+                    .reason("Có lỗi xảy ra khi xóa chuyên ngành")
+                    .build();
         }
-        majorRepository.deleteById(id);
-        log.info("Deleted major with id: {}", id);
     }
 
     @Override
@@ -150,11 +210,11 @@ public class MajorServiceImpl implements MajorService {
     }
 
     @Override
-    public PaginationResponse<MajorResponse> findByIsActive(Boolean isActive, int page, int pageSize) {
+    public PaginationResponse<MajorResponse> findByActive(Boolean active, int page, int pageSize) {
         Pageable pageable = paginationService.createPageable(page, pageSize);
-        Page<Major> majors = majorRepository.findByIsActive(isActive, pageable);
+        Page<Major> majors = majorRepository.findByActive(active, pageable);
         PaginationResponse<MajorResponse> response = paginationService.paginate(majors.map(majorMapper::toResponse));
-        log.info("Listed majors by isActive={} with total={}", isActive, response.getTotalElements());
+        log.info("Listed majors by active={} with total={}", active, response.getTotalElements());
         return response;
     }
 
@@ -164,15 +224,15 @@ public class MajorServiceImpl implements MajorService {
     }
 
     @Override
-    public PaginationResponse<MajorResponse> search(Boolean isActive,
+    public PaginationResponse<MajorResponse> search(Boolean active,
             String keyword,
             String facultyId,
             String facultyCode,
             int page,
             int pageSize) {
         List<Criteria> crits = new ArrayList<>();
-        if (isActive != null) {
-            crits.add(Criteria.where("isActive").is(isActive));
+        if (active != null) {
+            crits.add(Criteria.where("active").is(active));
         }
         if (keyword != null && !keyword.trim().isEmpty()) {
             Pattern rx = Pattern.compile(Pattern.quote(keyword.trim()), Pattern.CASE_INSENSITIVE);
@@ -264,7 +324,7 @@ public class MajorServiceImpl implements MajorService {
         log.info("Effective facultyId for current" + " user: {}", effectiveFacultyId);
         List<Major> majors;
         if (effectiveFacultyId == null || effectiveFacultyId.isEmpty()) {
-            majors = majorRepository.findByIsActive(true);
+            majors = majorRepository.findByActive(true);
         } else
             majors = majorRepository.findByFacultyIdAndActive(effectiveFacultyId, true);
         List<MajorSelectOptionsResponse> items = majors.stream()

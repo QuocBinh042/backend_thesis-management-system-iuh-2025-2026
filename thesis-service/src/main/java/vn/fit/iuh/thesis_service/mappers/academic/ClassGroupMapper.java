@@ -47,10 +47,7 @@ public interface ClassGroupMapper {
             @Mapping(target = "cohortName", source = "cohort.name"),
             @Mapping(target = "majorName", source = "major.name"),
 
-            @Mapping(target = "createdBy", source = "classGroup.createdBy"),
             @Mapping(target = "createdAt", source = "classGroup.createdAt"),
-            @Mapping(target = "updatedBy", source = "classGroup.updatedBy"),
-            @Mapping(target = "updatedAt", source = "classGroup.updatedAt")
     })
     ClassGroupDetailResponse toDetailResponseWithFaculty(ClassGroup classGroup, Cohort cohort, Major major);
 

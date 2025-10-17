@@ -6,8 +6,6 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import vn.iuh.fit.identity.domain.User;
 
-import java.util.Set;
-import java.util.UUID;
 
 /**
  * @author IUH Software Development Team
@@ -54,5 +52,9 @@ public interface UserRepository extends ReactiveMongoRepository<User, String> {
     Mono<User> findByEmail(String email);
 
     Mono<Boolean> existsByCohortId(String cohortId);
+
+    Mono<Boolean> existsByMajorId(String majorId);
+
+    Mono<Boolean> existsByFacultyId(String facultyId);
 
 }

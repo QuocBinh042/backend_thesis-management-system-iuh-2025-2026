@@ -40,9 +40,9 @@ public class ClassGroupInitializer {
         Map<String, String> facultyCodeToId = facultyRepository.findAll().stream()
                 .collect(Collectors.toMap(Faculty::getCode, Faculty::getId));
 
-        String cohortAppId = getCohortIdByName("2022-2024", MasterTrack.APPLICATION);
-        String cohortResId = getCohortIdByName("2022-2024", MasterTrack.RESEARCH);
-        String cohortDocId = getCohortIdByName("2025-2029", null);
+        String cohortAppId = getCohortIdByName("2024-2026");
+        String cohortResId = getCohortIdByName("2024-2026");
+        String cohortDocId = getCohortIdByName("2023-2027");
 
         log.info("Thạc sĩ cohortId = {}, Tiến sĩ cohortId = {}", cohortAppId, cohortDocId);
         List<ClassGroup> groups = List.of(
@@ -290,25 +290,13 @@ public class ClassGroupInitializer {
         log.info("Initialized {} class groups", groups.size());
     }
 
-    private String getCohortIdByName(String name, MasterTrack track) {
-        log.info("getCohortIdByName {} track={}", name, track);
+    private String getCohortIdByName(String name) {
+        log.info("getCohortIdByName {}", name);
         List<Cohort> cohorts = cohortRepository.findCohortByName(name);
         if (cohorts == null || cohorts.isEmpty()) {
             throw new IllegalStateException("Không tìm thấy cohort với tên: " + name);
         }
-        for (Cohort cohort : cohorts) {
-            if (cohort.getProgramVersionInfo() != null && !cohort.getProgramVersionInfo().isEmpty()) {
-                String programVersionId = cohort.getProgramVersionInfo().get(0).getProgramVersionId();
-                var programVersionOpt = programVersionRepository.findById(programVersionId);
-                if (programVersionOpt.isPresent()) {
-                    ProgramVersion pv = programVersionOpt.get();
-                    if ((track == null && pv.getTrack() == null) || (track != null && track.equals(pv.getTrack()))) {
-                        return cohort.getId();
-                    }
-                }
-            }
-        }
-        throw new IllegalStateException("Không tìm thấy cohort với tên: " + name + " và track: " + track);
+        return cohorts.get(0).getId();
     }
 
     private String getMajorIdByCodeAndFaculty(String code, String facultyId) {

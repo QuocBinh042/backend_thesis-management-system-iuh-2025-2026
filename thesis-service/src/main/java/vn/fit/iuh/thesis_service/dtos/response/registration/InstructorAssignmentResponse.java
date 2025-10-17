@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * @author IUH Software Development Team
  * @version 1.0
- * @file SupervisorAssignmentResponse.java
+ * @file InstructorAssignmentResponse.java
  * @date 6/11/2025 2:57 PM
  * @project Thesis Management System
  * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.

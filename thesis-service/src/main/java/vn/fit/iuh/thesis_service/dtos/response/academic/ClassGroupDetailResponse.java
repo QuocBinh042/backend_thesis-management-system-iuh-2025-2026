@@ -2,9 +2,9 @@ package vn.fit.iuh.thesis_service.dtos.response.academic;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
-import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
-import vn.fit.iuh.thesis_service.domain.Auditable;
+
+import java.time.Instant;
 
 /**
  * @author IUH Software Development Team
@@ -18,7 +18,7 @@ import vn.fit.iuh.thesis_service.domain.Auditable;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class ClassGroupDetailResponse extends Auditable {
+public class ClassGroupDetailResponse {
     private String id;
     private String code;
     private String name;
@@ -27,4 +27,5 @@ public class ClassGroupDetailResponse extends Auditable {
     private String majorId;
     private String majorName;
     private Boolean active;
+    private Instant createdAt;
 }

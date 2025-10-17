@@ -101,4 +101,16 @@ public class ScheduleInfoServiceImpl implements ScheduleInfoService {
                 .map(scheduleInfoMapper::toResponse)
                 .toList();
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ScheduleInfoResponse> findByCommitteeId(String committeeId) {
+        log.info("[FIND-SCHEDULES-BY-COMMITTEE-ID] Finding schedules by committee ID, committeeId={}", committeeId);
+
+        List<ScheduleInfo> schedules = scheduleInfoRepository.findByCommitteeId(committeeId);
+
+        return schedules.stream()
+                .map(scheduleInfoMapper::toResponse)
+                .toList();
+    }
 }

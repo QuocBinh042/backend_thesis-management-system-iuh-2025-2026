@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.*;
 import vn.fit.iuh.thesis_service.constants.AppConstants;
 import vn.fit.iuh.thesis_service.dtos.request.academic.MajorRequest;
 import vn.fit.iuh.thesis_service.dtos.response.academic.*;
+import vn.fit.iuh.thesis_service.dtos.response.common.DeleteResponse;
 import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 import vn.fit.iuh.thesis_service.services.academic.MajorService;
 
@@ -57,10 +58,10 @@ public class MajorController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable String id) {
+    public ResponseEntity<DeleteResponse> delete(@PathVariable String id) {
         log.info("Deleting major with id: {}", id);
-        majorService.delete(id);
-        return ResponseEntity.noContent().build();
+        DeleteResponse response = majorService.delete(id);
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/{id}")
@@ -83,13 +84,13 @@ public class MajorController {
         return ResponseEntity.ok(majorService.findAll(page, pageSize));
     }
 
-    @GetMapping("/active/{isActive}")
-    public ResponseEntity<PaginationResponse<MajorResponse>> findByIsActive(
-            @PathVariable("isActive") Boolean isActive,
+    @GetMapping("/active/{active}")
+    public ResponseEntity<PaginationResponse<MajorResponse>> findByActive(
+            @PathVariable("active") Boolean active,
             @RequestParam(name = "page", defaultValue = AppConstants.PAGE_NUMBER) int page,
             @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
-        log.info("Finding majors with isActive: {}", isActive);
-        return ResponseEntity.ok(majorService.findByIsActive(isActive, page, pageSize));
+        log.info("Finding majors with active: {}", active);
+        return ResponseEntity.ok(majorService.findByActive(active, page, pageSize));
     }
 
     @GetMapping("/select-options/faculty/{facultyId}")

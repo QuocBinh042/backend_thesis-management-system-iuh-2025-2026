@@ -23,11 +23,10 @@ import java.util.Optional;
  */
 @Repository
 public interface ProgramVersionRepository extends MongoRepository<ProgramVersion, String> {
-    Page<ProgramVersion> findByProgramId(String programId, Pageable pageable);
 
     Page<ProgramVersion> findByActive(boolean isActive, Pageable pageable);
 
-    boolean existsByNameAndProgramId(String name, String programId);
+    boolean existsByName(String name);
 
     List<ProgramVersion> findProgramVersionByDegreeLevel(DegreeLevel degreeLevel);
 
@@ -47,4 +46,8 @@ public interface ProgramVersionRepository extends MongoRepository<ProgramVersion
 
     @Query("{'degree_level': ?0}")
     List<ProgramVersion> findByDegreeLevel(DegreeLevel degreeLevel);
+
+    @Query("{'degree_level': ?0, $or: [{'name': {$regex: ?1, $options: 'i'}}, {'regulation_document': {$regex: ?1, $options: 'i'}}]}")
+    Page<ProgramVersion> findByDegreeLevelAndKeywordContainingIgnoreCase(
+            DegreeLevel degreeLevel, String keyword, Pageable pageable);
 }

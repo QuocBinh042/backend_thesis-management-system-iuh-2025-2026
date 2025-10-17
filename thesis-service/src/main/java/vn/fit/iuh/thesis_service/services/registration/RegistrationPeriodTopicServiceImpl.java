@@ -20,7 +20,6 @@ import vn.fit.iuh.thesis_service.dtos.response.registration.RegistrationPeriodTo
 import vn.fit.iuh.thesis_service.exceptions.ConflictException;
 import vn.fit.iuh.thesis_service.exceptions.NotFoundException;
 import vn.fit.iuh.thesis_service.mappers.registration.RegistrationPeriodTopicMapper;
-import vn.fit.iuh.thesis_service.repositories.academic.ProgramRepository;
 import vn.fit.iuh.thesis_service.repositories.registration.RegistrationPeriodTopicRepository;
 import vn.fit.iuh.thesis_service.repositories.registration.TopicRegistrationRepository;
 import vn.fit.iuh.thesis_service.services.academic.FacultyService;
@@ -46,10 +45,8 @@ import java.util.stream.Collectors;
 @Slf4j
 public class RegistrationPeriodTopicServiceImpl implements RegistrationPeriodTopicService {
     private final RegistrationPeriodTopicRepository registrationPeriodTopicRepository;
-    private final ProgramRepository programRepository;
     private final TopicRegistrationRepository topicRegistrationRepository;
     private final FacultyService facultyService;
-    private final InstructorAssignmentService supervisorAssignmentService;
     private final RegistrationPeriodTopicMapper periodTopicMapper;
 
     @Override
@@ -63,21 +60,6 @@ public class RegistrationPeriodTopicServiceImpl implements RegistrationPeriodTop
                         .filter(id -> !id.isBlank()))
                 .orElseThrow(() -> new NotFoundException("Không xác định được khoa (facultyId)."));
 
-        List<String> programIds = request.getProgramIds();
-        List<String> validProgramIds = programRepository.findAllById(programIds)
-                .stream()
-                .map(Program::getId)
-                .toList();
-
-        List<String> invalidIds = programIds.stream()
-                .filter(id -> !validProgramIds.contains(id))
-                .toList();
-
-        if (!invalidIds.isEmpty()) {
-            log.error("Invalid program IDs: {}", invalidIds);
-            throw new NotFoundException("Không tìm thấy chương trình với ID: " + String.join(", ", invalidIds));
-        }
-
         Instant startTime = request.getStartTime();
         Instant endTime = request.getEndTime();
         List<RegistrationPeriodTopic> existingPeriods = registrationPeriodTopicRepository.findByTimeOverlap(startTime, endTime, facultyId);
@@ -89,7 +71,6 @@ public class RegistrationPeriodTopicServiceImpl implements RegistrationPeriodTop
         RegistrationPeriodTopic entity = periodTopicMapper.toEntity(request);
 
         entity.setFacultyId(facultyId);
-        entity.setProgramIds(validProgramIds);
         entity.setActive(true);
 
         RegistrationPeriodTopic saved = registrationPeriodTopicRepository.save(entity);
@@ -159,13 +140,13 @@ public class RegistrationPeriodTopicServiceImpl implements RegistrationPeriodTop
     }
 
 //    public RegistrationPeriodTopicsGetUserByFacultyResponse getRegistrationPeriodTopicsByFacultyId(String facultyId, String sub) {
-//        List<InstructorAssignmentInfoResponse> supervisorAssignmentInfoResponses = supervisorAssignmentService.findByStudentId(sub);
-//        if (supervisorAssignmentInfoResponses.isEmpty()) {
+//        List<InstructorAssignmentInfoResponse> instructorAssignmentInfoResponses = instructorAssignmentService.findByStudentId(sub);
+//        if (instructorAssignmentInfoResponses.isEmpty()) {
 //            log.warn("Không tìm thấy thông tin phân công giảng viên cho sinh viên với ID: {}", sub);
 //            throw new NotFoundException("Không tìm thấy thông tin phân công giảng viên cho sinh viên với ID: " + sub);
 //        }
 //        log.info("Thông tin phân công giảng viên cho sinh viên {}: ", sub);
-//        supervisorAssignmentInfoResponses.forEach(info -> log.info("Supervisor Assignment: {}", info.getSupervisorId()));
+//        instructorAssignmentInfoResponses.forEach(info -> log.info("Instructor Assignment: {}", info.getInstructorId()));
 //        RegistrationPeriodTopic latestActivePeriod = registrationPeriodTopicRepository
 //                .findFirstByFacultyIdAndActiveOrderByEndTimeDesc(facultyId, true);
 //
@@ -181,13 +162,13 @@ public class RegistrationPeriodTopicServiceImpl implements RegistrationPeriodTop
 //        }
 //        RegistrationPeriodTopicsGetUserByFacultyResponse response =
 //                periodTopicMapper.toGetUserByFacultyResponse(latestActivePeriod);
-//        Optional<InstructorAssignmentInfoResponse> latestAssignment = supervisorAssignmentInfoResponses.stream()
+//        Optional<InstructorAssignmentInfoResponse> latestAssignment = instructorAssignmentInfoResponses.stream()
 //                .filter(a -> a.getStatus() == AssignmentStatus.APPROVED)
 //                .findFirst();
 //        latestAssignment.ifPresent(assignment -> {
-//            log.info("Đợt đăng ký mới nhất cho sinh viên {}: {}", sub, assignment.getSupervisorId());
+//            log.info("Đợt đăng ký mới nhất cho sinh viên {}: {}", sub, assignment.getInstructorId());
 //
-//            InstructorAssignmentInfoResponse.InstructorInfo sup = assignment.getSupervisor();
+//            InstructorAssignmentInfoResponse.InstructorInfo instructor = assignment.getInstructor();
 //
 //            RegistrationPeriodTopicsGetUserByFacultyResponse.Instructor mappedInstructor =
 //                    RegistrationPeriodTopicsGetUserByFacultyResponse.Instructor.builder()
