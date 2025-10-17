@@ -1,5 +1,7 @@
 package vn.iuh.fit.document_service.controller;
 
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -11,4 +13,9 @@ import vn.iuh.fit.document_service.services.DocumentTypeService;
 @RequiredArgsConstructor
 public class DocumentTypeController {
     private final DocumentTypeService documentTypeService;
+
+    @GetMapping
+    public ResponseEntity<String> getAllDocumentTypes() {
+        return ResponseEntity.ok("Hello world");
+    }
 }

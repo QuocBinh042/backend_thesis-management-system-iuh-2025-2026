@@ -29,7 +29,8 @@ import java.util.Map;
  * @file CustomGlobalFilter.java
  * @date 6/7/2025
  * @project Thesis Management System
- * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
+ * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City
+ *            (IUH). All rights reserved.
  * @since 1.0
  */
 @Component
@@ -45,10 +46,12 @@ public class CustomGlobalFilter implements GlobalFilter, Ordered {
             "/api/v1/auth/refresh",
             "/api/v1/auth/introspect",
             "/api/v1/auth/roles-to-permissions",
+            "/api/v1/document-types.*",
     };
 
     /**
-     * Process the Web request and (optionally) delegate to the next {@code GatewayFilter}
+     * Process the Web request and (optionally) delegate to the next
+     * {@code GatewayFilter}
      * through the given {@link GatewayFilterChain}.
      *
      * @param exchange the current server exchange
@@ -125,7 +128,6 @@ public class CustomGlobalFilter implements GlobalFilter, Ordered {
                     return Mono.just(Tuples.of(false, "anonymous"));
                 });
     }
-
 
     /**
      * Kiểm tra xem request path có thuộc public endpoints hay không.
