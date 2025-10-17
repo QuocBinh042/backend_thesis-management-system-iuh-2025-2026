@@ -2,7 +2,6 @@ package vn.fit.iuh.thesis_service.domain.academic;
 
 import lombok.*;
 import org.springframework.data.mongodb.core.mapping.Field;
-import vn.fit.iuh.thesis_service.constants.enums.MilestoneStatus;
 
 import java.time.LocalDate;
 

@@ -29,9 +29,5 @@ public class CohortResponse {
     private Integer batch;
     private CohortStatus status;
     private List<ProgramVersionInfo> programVersionInfo;
-
     private Instant createdAt;
-    private Instant updatedAt;
-    private String createdBy;
-    private String updatedBy;
 } 

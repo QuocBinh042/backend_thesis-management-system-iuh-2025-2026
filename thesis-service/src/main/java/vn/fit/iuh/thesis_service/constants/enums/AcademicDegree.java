@@ -15,11 +15,12 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum AcademicDegree {
+    MASTER("ThS", "Thạc sĩ"),   
     ASSOCIATE_PROFESSOR("PGS", "Phó Giáo sư"),
     PROFESSOR("GS", "Giáo sư"),
     DOCTOR_OF_SCIENCE("TSKH", "Tiến sĩ Khoa học"),
-    DOCTOR("TS", "Tiến sĩ"),
-    MASTER("ThS", "Thạc sĩ");
+    DOCTOR("TS", "Tiến sĩ");
+    
     private final String code;
     private final String label;
 

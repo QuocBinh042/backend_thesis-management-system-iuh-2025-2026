@@ -16,6 +16,7 @@ import java.time.Instant;
 public class ProgramVersionListResponse {
     private String id;
     private String name;
+    private String programName;
     private MasterTrack track;
     private DegreeLevel degreeLevel;
     private boolean active;

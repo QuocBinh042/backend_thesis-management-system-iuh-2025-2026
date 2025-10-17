@@ -6,7 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
 import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
-import vn.fit.iuh.thesis_service.domain.committee.CommitteeRulesByStage;
+import vn.fit.iuh.thesis_service.domain.committee.CommitteeRules;
 import vn.fit.iuh.thesis_service.domain.academic.ReviewPolicy;
 import vn.fit.iuh.thesis_service.domain.academic.StageMeta;
 import vn.fit.iuh.thesis_service.domain.academic.InstructorAssignmentRule;
@@ -15,6 +15,7 @@ import vn.fit.iuh.thesis_service.domain.academic.GuidanceValue;
 import vn.fit.iuh.thesis_service.constants.enums.GuidanceModeValue;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -32,20 +33,19 @@ import java.util.Map;
 @Builder
 public class ProgramVersionResponse{
     private String id;
-    private String programId;
     private String name;
-    private MasterTrack track;
+    private String programName;
     private DegreeLevel degreeLevel;
-
+    private MasterTrack track;
     private boolean active;
     private String regulationDocument;
-    private CommitteeRulesByStage committeeRulesByStage;
+    private Instant createdAt;
+    private List<StageMeta> stageMeta;
+    private List<CommitteeRules> committeeRules;
     private InstructorConstraint instructorConstraint;
     private InstructorAssignmentRule instructorAssignmentRule;
     private ReviewPolicy reviewPolicy;
-    private Map<String, StageMeta> stageMeta;
     private Map<GuidanceModeValue, GuidanceValue> guidanceValues;
 
-    private Instant createdAt;
 
 } 

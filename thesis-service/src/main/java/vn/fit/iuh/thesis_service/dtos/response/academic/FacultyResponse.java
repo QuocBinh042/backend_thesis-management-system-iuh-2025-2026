@@ -26,10 +26,7 @@ public class FacultyResponse {
     private String code;
     private String name;
     private String description;
-    private Boolean isActive;
+    private Boolean active;
     private List<String> majors;
     private Instant createdAt;
-    private Instant updatedAt;
-    private String createdBy;
-    private String updatedBy;
 } 

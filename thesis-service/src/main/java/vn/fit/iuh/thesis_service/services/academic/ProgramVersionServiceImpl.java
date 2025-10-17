@@ -11,6 +11,7 @@ import vn.fit.iuh.thesis_service.dtos.request.academic.ProgramVersionRequest;
 import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.ProgramVersionResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.ProgramVersionListResponse;
+import vn.fit.iuh.thesis_service.dtos.response.academic.ProgramVersionBasicResponse;
 import vn.fit.iuh.thesis_service.dtos.response.common.DeleteResponse;
 import vn.fit.iuh.thesis_service.mappers.academic.ProgramVersionMapper;
 import vn.fit.iuh.thesis_service.repositories.academic.CohortRepository;
@@ -38,9 +39,6 @@ public class ProgramVersionServiceImpl implements ProgramVersionService {
 
     @Override
     public ProgramVersionResponse create(ProgramVersionRequest request) {
-        if (programVersionRepository.existsByNameAndProgramId(request.getName(), request.getProgramId())) {
-            throw new IllegalArgumentException("Program version name already exists for this program");
-        }
         ProgramVersion entity = programVersionMapper.toEntity(request);
         entity.setInstructorConstraintId(request.getInstructorConstraintId());
         ProgramVersion saved = programVersionRepository.save(entity);
@@ -68,6 +66,16 @@ public class ProgramVersionServiceImpl implements ProgramVersionService {
     public DeleteResponse delete(String id) {
         log.info("[DELETE-PROGRAM-VERSION] Deleting program version, id={}", id);
         
+        if (id == null || id.trim().isEmpty()) {
+            log.error("[DELETE-PROGRAM-VERSION] Invalid id provided, id={}", id);
+            return DeleteResponse.builder()
+                    .success(false)
+                    .canDelete(false)
+                    .message("ID phiên bản chương trình không hợp lệ")
+                    .reason("Invalid program version id")
+                    .build();
+        }
+        
         if (!programVersionRepository.existsById(id)) {
             log.error("[DELETE-PROGRAM-VERSION] Program version not found, id={}", id);
             return DeleteResponse.builder()
@@ -89,25 +97,69 @@ public class ProgramVersionServiceImpl implements ProgramVersionService {
                     .build();
         }
 
-        programVersionRepository.deleteById(id);
-        log.info("[DELETE-PROGRAM-VERSION] Successfully deleted program version, id={}", id);
+        try {
+            programVersionRepository.deleteById(id);
+            log.info("[DELETE-PROGRAM-VERSION] Successfully deleted program version, id={}", id);
+            
+            return DeleteResponse.builder()
+                    .success(true)
+                    .canDelete(true)
+                    .message("Xóa phiên bản chương trình thành công")
+                    .reason("")
+                    .build();
+        } catch (Exception e) {
+            log.error("[DELETE-PROGRAM-VERSION] Failed to delete program version, id={}, error={}", id, e.getMessage());
+            return DeleteResponse.builder()
+                    .success(false)
+                    .canDelete(false)
+                    .message("Lỗi khi xóa phiên bản chương trình")
+                    .reason("Database error: " + e.getMessage())
+                    .build();
+        }
+    }
+
+    @Override
+    public PaginationResponse<ProgramVersionBasicResponse> findByDegreeLevelWithSearch(
+            String degreeLevel, String keyword, int page, int pageSize) {
+        log.info("[FIND-BY-DEGREE-SEARCH] Searching program versions, degreeLevel={}, keyword={}", 
+                degreeLevel, keyword);
         
-        return DeleteResponse.builder()
-                .success(true)
-                .canDelete(true)
-                .message("Xóa phiên bản chương trình thành công")
-                .reason("")
-                .build();
+        Pageable pageable = paginationService.createPageable(page, pageSize);
+        DegreeLevel degreeLevelEnum = DegreeLevel.valueOf(degreeLevel);
+        Page<ProgramVersion> programVersionPage;
+        
+        if (keyword != null && !keyword.trim().isEmpty()) {
+            programVersionPage = programVersionRepository
+                    .findByDegreeLevelAndKeywordContainingIgnoreCase(degreeLevelEnum, keyword.trim(), pageable);
+        } else {
+            programVersionPage = programVersionRepository.findByDegreeLevel(degreeLevelEnum, pageable);
+        }
+        
+        Page<ProgramVersionBasicResponse> responsePage = programVersionPage.map(programVersionMapper::toBasicResponse);
+        
+        log.info("[FIND-BY-DEGREE-SEARCH] Found {} program versions", responsePage.getTotalElements());
+        return paginationService.paginate(responsePage);
     }
 
     @Override
     public ProgramVersionResponse findById(String id) {
+        log.info("[FIND-BY-ID] Finding program version by id, id={}", id);
+        
+        if (id == null || id.trim().isEmpty()) {
+            log.error("[FIND-BY-ID] Invalid id provided, id={}", id);
+            throw new IllegalArgumentException("Program version id cannot be null or empty");
+        }
+        
         ProgramVersion programVersion = programVersionRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("ProgramVersion not found"));
+                .orElseThrow(() -> {
+                    log.error("[FIND-BY-ID] Program version not found, id={}", id);
+                    return new RuntimeException("ProgramVersion not found");
+                });
         
         ProgramVersionResponse response = programVersionMapper.toResponse(programVersion);
         populateInstructorConstraint(programVersion, response);
         
+        log.info("[FIND-BY-ID] Successfully found program version, id={}, name={}", id, programVersion.getName());
         return response;
     }
 
@@ -124,18 +176,6 @@ public class ProgramVersionServiceImpl implements ProgramVersionService {
         return paginationService.paginate(responsePage);
     }
 
-    @Override
-    public PaginationResponse<ProgramVersionListResponse> findByProgramId(String programId, int page, int pageSize) {
-        Pageable pageable = paginationService.createPageable(page, pageSize);
-        Page<ProgramVersion> programVersionPage = programVersionRepository.findByProgramId(programId, pageable);
-        
-        Page<ProgramVersionListResponse> responsePage = programVersionPage.map(programVersion -> {
-            ProgramVersionListResponse response = programVersionMapper.toListResponse(programVersion);
-            return response;
-        });
-        
-        return paginationService.paginate(responsePage);
-    }
 
     @Override
     public PaginationResponse<ProgramVersionResponse> findActiveVersions(int page, int pageSize) {
@@ -163,6 +203,23 @@ public class ProgramVersionServiceImpl implements ProgramVersionService {
         });
 
         return paginationService.paginate(responsePage);
+    }
+
+    @Override
+    public ProgramVersionResponse updateStatus(String id, boolean active) {
+        log.info("[UPDATE-STATUS] Updating program version status, id={}, active={}", id, active);
+        
+        ProgramVersion programVersion = programVersionRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("ProgramVersion not found"));
+        
+        programVersion.setActive(active);
+        ProgramVersion saved = programVersionRepository.save(programVersion);
+        
+        ProgramVersionResponse response = programVersionMapper.toResponse(saved);
+        populateInstructorConstraint(saved, response);
+        
+        log.info("[UPDATE-STATUS] Successfully updated program version status, id={}, active={}", id, active);
+        return response;
     }
 
     private void populateInstructorConstraint(ProgramVersion programVersion, ProgramVersionResponse response) {

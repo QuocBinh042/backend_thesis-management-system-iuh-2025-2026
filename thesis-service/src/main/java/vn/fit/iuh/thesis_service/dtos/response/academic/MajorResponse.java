@@ -3,7 +3,8 @@ package vn.fit.iuh.thesis_service.dtos.response.academic;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import vn.fit.iuh.thesis_service.domain.Auditable;
+
+import java.time.Instant;
 
 /**
  * @author IUH Software Development Team
@@ -18,11 +19,12 @@ import vn.fit.iuh.thesis_service.domain.Auditable;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class MajorResponse extends Auditable {
+public class MajorResponse {
     private String id;
     private String facultyId;
     private String facultyName;
     private String code;
     private String name;
-    private boolean isActive;
+    private boolean active;
+    private Instant createdAt;
 } 

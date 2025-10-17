@@ -70,13 +70,13 @@ public class FacultyController {
 
     @GetMapping("/search")
     public ResponseEntity<PaginationResponse<FacultyResponse>> search(
-            @RequestParam(name = "isActive", required = false) Boolean isActive,
+            @RequestParam(name = "active", required = false) Boolean active,
             @RequestParam(name = "keyword", required = false) String keyword,
             @RequestParam(name = "page", defaultValue = AppConstants.PAGE_NUMBER) int page,
             @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
-        log.info("Searching faculties with isActive: {}, keyword: {}, page: {}, size: {}",
-                isActive, keyword, page, pageSize);
-        return ResponseEntity.ok(facultyService.search(isActive, keyword, page, pageSize));
+        log.info("Searching faculties with active: {}, keyword: {}, page: {}, size: {}",
+                active, keyword, page, pageSize);
+        return ResponseEntity.ok(facultyService.search(active, keyword, page, pageSize));
     }
 
     @GetMapping("/select-options")
