@@ -22,5 +22,5 @@ public class MajorFindByFacultyIdResponse {
     private String facultyId;
     private String code;
     private String name;
-    private boolean isActive;
+    private boolean active;
 }

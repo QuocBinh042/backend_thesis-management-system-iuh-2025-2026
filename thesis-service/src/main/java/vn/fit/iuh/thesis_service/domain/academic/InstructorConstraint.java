@@ -25,12 +25,6 @@ import java.util.Map;
 public class InstructorConstraint {
     @Id
     private String id;
-
-    /**
-     * Giới hạn số học viên theo học hàm.
-     * Với Master constraint, đây là giới hạn của Master;
-     * Với Doctoral constraint, đây là giới hạn của Doctoral.
-     */
     @Field(name = "max_students_per_degree")
     private Map<AcademicDegree, Integer> maxStudentsPerDegree;
 }

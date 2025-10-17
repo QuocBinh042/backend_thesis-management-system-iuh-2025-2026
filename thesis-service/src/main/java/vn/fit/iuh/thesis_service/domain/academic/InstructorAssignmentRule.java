@@ -22,26 +22,20 @@ import org.springframework.data.mongodb.core.mapping.Field;
 public class InstructorAssignmentRule {
 
     /**
-     * Tổng GV tối đa cho 1 hồ sơ
+     * Số lượng tối đa
      */
-    @Field(name = "max_instructors_per_student")
-    private Integer maxInstructorsPerStudent;
+    @Field(name = "max_count")
+    private Integer maxCount;
 
     /**
-     * Tối thiểu GV nội bộ
+     * Số lượng người trong trường
      */
-    @Field(name = "min_internal_instructors")
-    private Integer minInternalInstructors;
+    @Field(name = "internal_count")
+    private Integer internalCount;
 
     /**
-     * Tối đa GV nội bộ
+     * Số lượng người ngoài trường
      */
-    @Field(name = "max_internal_instructors")
-    private Integer maxInternalInstructors;
-
-    /**
-     * Cho phép GV ngoài trường
-     */
-    @Field(name = "allow_external_instructors")
-    private Boolean allowExternalInstructors;
+    @Field(name = "external_count")
+    private Integer externalCount;
 }

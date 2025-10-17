@@ -2,7 +2,6 @@ package vn.fit.iuh.thesis_service.dtos.response.academic;
 
 import lombok.*;
 import vn.fit.iuh.thesis_service.constants.enums.CohortStatus;
-import vn.fit.iuh.thesis_service.domain.Auditable;
 import vn.fit.iuh.thesis_service.domain.academic.ProgramVersionInfo;
 
 import java.time.Instant;
@@ -23,7 +22,7 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class CohortCreateResponse extends Auditable {
+public class CohortCreateResponse {
     private String id;
     private String name;
     private CohortStatus status;
@@ -31,5 +30,5 @@ public class CohortCreateResponse extends Auditable {
     private Integer graduationYear;
     private Integer batch;
     private List<ProgramVersionInfo> programVersionInfo;
-
+    private Instant createdAt;
 }

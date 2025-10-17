@@ -32,7 +32,7 @@ public interface ClassGroupService {
 
     PaginationResponse<ClassGroupResponse> findByMajorId(String majorId, int page, int pageSize);
 
-    PaginationResponse<ClassGroupResponse> findByIsActive(Boolean isActive, int page, int pageSize);
+    PaginationResponse<ClassGroupResponse> findByActive(Boolean active, int page, int pageSize);
 
     PaginationResponse<ClassGroupResponse> search(String keyword, int page, int pageSize);
 

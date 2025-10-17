@@ -24,5 +24,5 @@ message FacultyFindByIdResponse {
   string code = 2;
   string name = 3;
   string description = 4;
-  bool is_active = 5;
+  bool active = 5;
 }

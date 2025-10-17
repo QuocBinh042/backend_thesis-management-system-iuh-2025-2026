@@ -4,6 +4,7 @@ import lombok.Builder;
 import lombok.Data;
 import org.springframework.data.mongodb.core.mapping.Field;
 import vn.fit.iuh.thesis_service.constants.enums.AcademicDegree;
+import vn.fit.iuh.thesis_service.constants.enums.CommitteeRole;
 
 import java.util.List;
 
@@ -19,10 +20,10 @@ import java.util.List;
 @Data
 @Builder
 public class CommitteeRoleRule {
-    @Field(name = "min_members")
-    private int minMembers;
-    @Field(name = "max_members")
-    private int maxMembers;
+    @Field(name = "role")
+    private CommitteeRole role;
+    @Field(name = "member_count")
+    private int memberCount;
     @Field(name = "external_allowed")
     private boolean externalAllowed;
     @Field(name = "external_required")

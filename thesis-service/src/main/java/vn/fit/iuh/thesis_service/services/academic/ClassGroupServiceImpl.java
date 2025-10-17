@@ -137,10 +137,10 @@ public class ClassGroupServiceImpl implements ClassGroupService {
     }
 
     @Override
-    public PaginationResponse<ClassGroupResponse> findByIsActive(Boolean isActive, int page, int pageSize) {
-        log.info("Finding class groups with isActive: {} with page: {}, size: {}", isActive, page, pageSize);
+    public PaginationResponse<ClassGroupResponse> findByActive(Boolean active, int page, int pageSize) {
+        log.info("Finding class groups with active: {} with page: {}, size: {}", active, page, pageSize);
         Pageable pageable = paginationService.createPageable(page, pageSize);
-        Page<ClassGroup> classGroups = classGroupRepository.findByActive(isActive, pageable);
+        Page<ClassGroup> classGroups = classGroupRepository.findByActive(active, pageable);
         return paginationService.paginate(classGroups.map(classGroupMapper::toResponse));
     }
 

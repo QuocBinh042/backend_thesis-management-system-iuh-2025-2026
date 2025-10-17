@@ -13,9 +13,10 @@ message ProgramVersionByIdResponse {
   string id = 1;
   string programId = 2;
   string name = 3;
-  MasterTrack track = 4;
-  DegreeLevel degreeLevel = 5;
-  bool active = 6;
+  string programName = 4;
+  MasterTrack track = 5;
+  DegreeLevel degreeLevel = 6;
+  bool active = 7;
 }
 
 enum MasterTrack {

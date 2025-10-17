@@ -17,7 +17,6 @@ import vn.fit.iuh.thesis_service.dtos.response.common.DeleteResponse;
 import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 import vn.fit.iuh.thesis_service.exceptions.DuplicateResourceException;
 import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;
-import vn.fit.iuh.thesis_service.exceptions.ValidationException;
 import vn.fit.iuh.thesis_service.mappers.academic.FacultyMapper;
 import vn.fit.iuh.thesis_service.repositories.academic.FacultyRepository;
 import vn.fit.iuh.thesis_service.services.PaginationService;
@@ -107,7 +106,6 @@ public class FacultyServiceImpl implements FacultyService {
                         .build();
             }
 
-            // Check if faculty has any majors
             if (faculty.getMajors() != null && !faculty.getMajors().isEmpty()) {
                 log.warn("[DELETE-FACULTY] Cannot delete faculty, majors exist, id={}", id);
                 return DeleteResponse.builder()
@@ -179,17 +177,17 @@ public class FacultyServiceImpl implements FacultyService {
     }
 
     @Override
-    public PaginationResponse<FacultyResponse> search(Boolean isActive, String keyword, int page, int pageSize) {
-        log.info("Searching faculties with isActive: {}, keyword: {}, page: {}, size: {}", isActive, keyword, page,
+    public PaginationResponse<FacultyResponse> search(Boolean active, String keyword, int page, int pageSize) {
+        log.info("Searching faculties with active: {}, keyword: {}, page: {}, size: {}", active, keyword, page,
                 pageSize);
         Pageable pageable = paginationService.createPageable(page, pageSize);
 
         Page<Faculty> facultyPage;
-        if (isActive != null && keyword != null && !keyword.trim().isEmpty()) {
-            facultyPage = facultyRepository.findByIsActiveAndCodeContainingIgnoreCaseOrNameContainingIgnoreCase(
-                    isActive, keyword, keyword, pageable);
-        } else if (isActive != null) {
-            facultyPage = facultyRepository.findByIsActive(isActive, pageable);
+        if (active != null && keyword != null && !keyword.trim().isEmpty()) {
+            facultyPage = facultyRepository.findByActiveAndCodeContainingIgnoreCaseOrNameContainingIgnoreCase(
+                    active, keyword, keyword, pageable);
+        } else if (active != null) {
+            facultyPage = facultyRepository.findByActive(active, pageable);
         } else if (keyword != null && !keyword.trim().isEmpty()) {
             facultyPage = facultyRepository.search(keyword, pageable);
         } else {

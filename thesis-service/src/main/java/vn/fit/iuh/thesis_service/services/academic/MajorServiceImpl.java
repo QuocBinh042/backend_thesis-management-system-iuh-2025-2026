@@ -210,11 +210,11 @@ public class MajorServiceImpl implements MajorService {
     }
 
     @Override
-    public PaginationResponse<MajorResponse> findByIsActive(Boolean isActive, int page, int pageSize) {
+    public PaginationResponse<MajorResponse> findByActive(Boolean active, int page, int pageSize) {
         Pageable pageable = paginationService.createPageable(page, pageSize);
-        Page<Major> majors = majorRepository.findByIsActive(isActive, pageable);
+        Page<Major> majors = majorRepository.findByActive(active, pageable);
         PaginationResponse<MajorResponse> response = paginationService.paginate(majors.map(majorMapper::toResponse));
-        log.info("Listed majors by isActive={} with total={}", isActive, response.getTotalElements());
+        log.info("Listed majors by active={} with total={}", active, response.getTotalElements());
         return response;
     }
 
@@ -224,15 +224,15 @@ public class MajorServiceImpl implements MajorService {
     }
 
     @Override
-    public PaginationResponse<MajorResponse> search(Boolean isActive,
+    public PaginationResponse<MajorResponse> search(Boolean active,
             String keyword,
             String facultyId,
             String facultyCode,
             int page,
             int pageSize) {
         List<Criteria> crits = new ArrayList<>();
-        if (isActive != null) {
-            crits.add(Criteria.where("isActive").is(isActive));
+        if (active != null) {
+            crits.add(Criteria.where("active").is(active));
         }
         if (keyword != null && !keyword.trim().isEmpty()) {
             Pattern rx = Pattern.compile(Pattern.quote(keyword.trim()), Pattern.CASE_INSENSITIVE);
@@ -324,7 +324,7 @@ public class MajorServiceImpl implements MajorService {
         log.info("Effective facultyId for current" + " user: {}", effectiveFacultyId);
         List<Major> majors;
         if (effectiveFacultyId == null || effectiveFacultyId.isEmpty()) {
-            majors = majorRepository.findByIsActive(true);
+            majors = majorRepository.findByActive(true);
         } else
             majors = majorRepository.findByFacultyIdAndActive(effectiveFacultyId, true);
         List<MajorSelectOptionsResponse> items = majors.stream()

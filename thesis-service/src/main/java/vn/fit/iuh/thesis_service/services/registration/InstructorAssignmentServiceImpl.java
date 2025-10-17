@@ -281,10 +281,9 @@ public class InstructorAssignmentServiceImpl implements InstructorAssignmentServ
         }
 
         var programVersion = programVersionOpt.get();
-        log.debug("[PRE-APPROVE] Retrieved program version, programVersionId={}, name={}, degreeLevel={}, constraintId={}, allowExternal={}",
+        log.debug("[PRE-APPROVE] Retrieved program version, programVersionId={}, name={}, degreeLevel={}, constraintId={}",
                 programVersion.getId(), programVersion.getName(), programVersion.getDegreeLevel(),
-                programVersion.getInstructorConstraintId(),
-                programVersion.getInstructorAssignmentRule().getAllowExternalInstructors());
+                programVersion.getInstructorConstraintId());
 
         var instructorConstraint = instructorConstraintService.findById(programVersion.getInstructorConstraintId());
         if (instructorConstraint == null
@@ -299,18 +298,17 @@ public class InstructorAssignmentServiceImpl implements InstructorAssignmentServ
 
         // Lấy rule phân công từ ProgramVersion
         var assignmentRule = programVersion.getInstructorAssignmentRule();
-        if (assignmentRule == null || assignmentRule.getMaxInstructorsPerStudent() == null) {
+        if (assignmentRule == null || assignmentRule.getMaxCount() == null) {
             log.warn("[PRE-APPROVE] Missing assignment rule, programVersionId={}", programVersion.getId());
             return ApprovalResultResponse.rejected("Không có thông tin ràng buộc số lượng người hướng dẫn cho sinh viên");
         }
 
-        log.debug("[PRE-APPROVE] Assignment rule loaded, maxInstructorsPerStudent={}, minInternal={}, maxInternal={}, allowExternal={}",
-                assignmentRule.getMaxInstructorsPerStudent(),
-                assignmentRule.getMinInternalInstructors(),
-                assignmentRule.getMaxInternalInstructors(),
-                assignmentRule.getAllowExternalInstructors());
+        log.debug("[PRE-APPROVE] Assignment rule loaded, maxCount={}, internalCount={}, externalCount={}",
+                assignmentRule.getMaxCount(),
+                assignmentRule.getInternalCount(),
+                assignmentRule.getExternalCount());
 
-        int maxInstructorsPerStudent = assignmentRule.getMaxInstructorsPerStudent();
+        int maxInstructorsPerStudent = assignmentRule.getMaxCount();
 
         List<InstructorAssignment> currentAssignments = instructorAssignmentRepository.findByStudentId(assignment.getStudentId());
 
