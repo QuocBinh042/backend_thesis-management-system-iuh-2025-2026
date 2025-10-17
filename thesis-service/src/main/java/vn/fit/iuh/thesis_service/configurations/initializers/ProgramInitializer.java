@@ -3,15 +3,19 @@ package vn.fit.iuh.thesis_service.configurations.initializers;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
+import vn.fit.iuh.thesis_service.constants.enums.GuidanceModeValue;
 import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
 import vn.fit.iuh.thesis_service.constants.enums.StageKey;
 import vn.fit.iuh.thesis_service.domain.academic.ProgramVersion;
 import vn.fit.iuh.thesis_service.domain.academic.StageMeta;
 import vn.fit.iuh.thesis_service.domain.academic.InstructorAssignmentRule;
+import vn.fit.iuh.thesis_service.domain.academic.GuidanceValue;
 import vn.fit.iuh.thesis_service.repositories.academic.ProgramVersionRepository;
 import vn.fit.iuh.thesis_service.repositories.academic.InstructorConstraintRepository;
 
 import java.util.List;
+import java.util.Map;
+import java.util.HashMap;
 /**
  * @author IUH Software Development Team
  * @version 1.0
@@ -75,6 +79,7 @@ public class ProgramInitializer {
                         .instructorAssignmentRule(ruleMasterResearch)
                         .reviewPolicy(reviewPolicyMasterResearch)
                         .stageMeta(createStageMetaForMasterResearch())
+                        .guidanceValues(createGuidanceValuesForMaster())
                         .build(),
 
                 ProgramVersion.builder()
@@ -89,6 +94,7 @@ public class ProgramInitializer {
                         .instructorAssignmentRule(ruleMasterApplication)
                         .reviewPolicy(reviewPolicyMasterApplication)
                         .stageMeta(createStageMetaForMasterApplication())
+                        .guidanceValues(createGuidanceValuesForMaster())
                         .build(),
 
                 ProgramVersion.builder()
@@ -103,6 +109,7 @@ public class ProgramInitializer {
                         .instructorAssignmentRule(ruleDoctoral)
                         .reviewPolicy(reviewPolicyDoctoral)
                         .stageMeta(createStageMetaForDoctoral())
+                        .guidanceValues(createGuidanceValuesForDoctoral())
                         .build()
         );
         programVersionRepository.saveAll(programVersions);
@@ -261,6 +268,54 @@ public class ProgramInitializer {
                         .duration(15)
                         .build()
         );
+    }
+
+    private Map<GuidanceModeValue, GuidanceValue> createGuidanceValuesForMaster() {
+        Map<GuidanceModeValue, GuidanceValue> guidanceValues = new HashMap<>();
+        
+        guidanceValues.put(GuidanceModeValue.INTERNAL_INSTRUCTOR, 
+            GuidanceValue.builder()
+                .value(1.0)
+                .label("Trong trường")
+                .build());
+        
+        guidanceValues.put(GuidanceModeValue.EXTERNAL_INSTRUCTOR, 
+            GuidanceValue.builder()
+                .value(1.0)
+                .label("Ngoài trường")
+                .build());
+        
+        return guidanceValues;
+    }
+
+    private Map<GuidanceModeValue, GuidanceValue> createGuidanceValuesForDoctoral() {
+        Map<GuidanceModeValue, GuidanceValue> guidanceValues = new HashMap<>();
+        
+        guidanceValues.put(GuidanceModeValue.INDEPENDENT, 
+            GuidanceValue.builder()
+                .value(1.0)
+                .label("Hướng dẫn độc lập")
+                .build());
+        
+        guidanceValues.put(GuidanceModeValue.CO_INSTRUCTOR, 
+            GuidanceValue.builder()
+                .value(0.5)
+                .label("Đồng hướng dẫn")
+                .build());
+        
+        guidanceValues.put(GuidanceModeValue.PRIMARY, 
+            GuidanceValue.builder()
+                .value(0.6)
+                .label("Hướng dẫn chính")
+                .build());
+        
+        guidanceValues.put(GuidanceModeValue.SECONDARY, 
+            GuidanceValue.builder()
+                .value(0.4)
+                .label("Hướng dẫn phụ")
+                .build());        
+       
+        return guidanceValues;
     }
 
 }
