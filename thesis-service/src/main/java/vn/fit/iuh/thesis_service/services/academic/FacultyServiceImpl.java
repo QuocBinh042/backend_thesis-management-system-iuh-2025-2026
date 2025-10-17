@@ -177,18 +177,12 @@ public class FacultyServiceImpl implements FacultyService {
     }
 
     @Override
-    public PaginationResponse<FacultyResponse> search(Boolean active, String keyword, int page, int pageSize) {
-        log.info("Searching faculties with active: {}, keyword: {}, page: {}, size: {}", active, keyword, page,
-                pageSize);
+    public PaginationResponse<FacultyResponse> search(String keyword, int page, int pageSize) {
+        log.info("Searching faculties with keyword: {}, page: {}, size: {}", keyword, page, pageSize);
         Pageable pageable = paginationService.createPageable(page, pageSize);
 
         Page<Faculty> facultyPage;
-        if (active != null && keyword != null && !keyword.trim().isEmpty()) {
-            facultyPage = facultyRepository.findByActiveAndCodeContainingIgnoreCaseOrNameContainingIgnoreCase(
-                    active, keyword, keyword, pageable);
-        } else if (active != null) {
-            facultyPage = facultyRepository.findByActive(active, pageable);
-        } else if (keyword != null && !keyword.trim().isEmpty()) {
+        if (keyword != null && !keyword.trim().isEmpty()) {
             facultyPage = facultyRepository.search(keyword, pageable);
         } else {
             facultyPage = facultyRepository.findAll(pageable);

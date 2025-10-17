@@ -43,10 +43,10 @@ public interface CohortService {
     List<CohortFindByNameResponse> findByName(CohortFindByNameRequest request);
 
     PaginationResponse<CohortResponse> search(
-            Integer intakeFrom,
-            Integer intakeTo,
             DegreeLevel degreeLevel,
             CohortStatus status,
+            String name,
+            Integer batch,
             int page,
             int pageSize
     );

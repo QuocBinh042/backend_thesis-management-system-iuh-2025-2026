@@ -33,7 +33,6 @@ public class FacultyController {
 
     @PostMapping
     public ResponseEntity<FacultyResponse> create(@Valid @RequestBody FacultyRequest request) {
-        log.info("Creating new faculty with code: {}", request.getCode());
         return ResponseEntity.ok(facultyService.create(request));
     }
 
@@ -41,21 +40,18 @@ public class FacultyController {
     public ResponseEntity<FacultyResponse> update(
             @PathVariable("id") String id,
             @Valid @RequestBody FacultyRequest request) {
-        log.info("Updating faculty with id: {}", id);
         FacultyResponse updated = facultyService.update(id, request);
         return ResponseEntity.ok(updated);
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<DeleteResponse> delete(@PathVariable("id") String id) {
-        log.info("Deleting faculty with id: {}", id);
         DeleteResponse response = facultyService.delete(id);
         return ResponseEntity.ok(response);
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<FacultyResponse> findById(@PathVariable("id") String id)  {
-        log.info("Finding faculty with id: {}", id);
         return ResponseEntity.ok(facultyService.findById(id));
     }
 
@@ -63,20 +59,15 @@ public class FacultyController {
     public ResponseEntity<PaginationResponse<FacultyResponse>> findAll(
             @RequestParam(name = "page", defaultValue = AppConstants.PAGE_NUMBER) int page,
             @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
-        log.info("Finding all faculties with page: {}, size: {}", page, pageSize);
-
         return ResponseEntity.ok(facultyService.findAll(page, pageSize));
     }
 
     @GetMapping("/search")
     public ResponseEntity<PaginationResponse<FacultyResponse>> search(
-            @RequestParam(name = "active", required = false) Boolean active,
             @RequestParam(name = "keyword", required = false) String keyword,
             @RequestParam(name = "page", defaultValue = AppConstants.PAGE_NUMBER) int page,
             @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
-        log.info("Searching faculties with active: {}, keyword: {}, page: {}, size: {}",
-                active, keyword, page, pageSize);
-        return ResponseEntity.ok(facultyService.search(active, keyword, page, pageSize));
+        return ResponseEntity.ok(facultyService.search(keyword, page, pageSize));
     }
 
     @GetMapping("/select-options")

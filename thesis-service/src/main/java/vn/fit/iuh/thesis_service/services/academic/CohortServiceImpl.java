@@ -358,25 +358,18 @@ public class CohortServiceImpl implements CohortService {
     @Override
     @Transactional(readOnly = true)
     public PaginationResponse<CohortResponse> search(
-            Integer intakeFrom,
-            Integer intakeTo,
             DegreeLevel degreeLevel,
             CohortStatus status,
+            String name,
+            Integer batch,
             int page,
             int pageSize
     ) {
-        log.info("[SEARCH-COHORTS] Searching cohorts, intake={}-{}, degree={}, status={}, page={}, size={}",
-                intakeFrom, intakeTo, degreeLevel, status, page, pageSize);
+        log.info("[SEARCH-COHORTS] Searching cohorts, degree={}, status={}, name={}, batch={}, page={}, size={}",
+                degreeLevel, status, name, batch, page, pageSize);
 
         try {
             List<Criteria> crits = new ArrayList<>();
-
-            if (intakeFrom != null) {
-                crits.add(Criteria.where("intake_year").gte(intakeFrom));
-            }
-            if (intakeTo != null) {
-                crits.add(Criteria.where("intake_year").lte(intakeTo));
-            }
 
             if (degreeLevel != null) {
                 List<ProgramVersion> programVersionByDegreeLevel =
@@ -394,6 +387,14 @@ public class CohortServiceImpl implements CohortService {
 
             if (status != null) {
                 crits.add(Criteria.where("status").is(status));
+            }
+
+            if (name != null && !name.trim().isEmpty()) {
+                crits.add(Criteria.where("name").regex(name.trim(), "i"));
+            }
+
+            if (batch != null) {
+                crits.add(Criteria.where("batch").is(batch));
             }
 
             Query q = new Query();

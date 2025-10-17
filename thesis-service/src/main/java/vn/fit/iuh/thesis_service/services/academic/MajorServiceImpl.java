@@ -220,7 +220,17 @@ public class MajorServiceImpl implements MajorService {
 
     @Override
     public PaginationResponse<MajorResponse> search(String keyword, int page, int pageSize) {
-        return null;
+        log.info("Searching majors with keyword: {}, page: {}, size: {}", keyword, page, pageSize);
+        Pageable pageable = paginationService.createPageable(page, pageSize);
+
+        Page<Major> majorPage;
+        if (keyword != null && !keyword.trim().isEmpty()) {
+            majorPage = majorRepository.search(keyword, pageable);
+        } else {
+            majorPage = majorRepository.findAll(pageable);
+        }
+
+        return paginationService.paginate(majorPage.map(majorMapper::toResponse));
     }
 
     @Override
