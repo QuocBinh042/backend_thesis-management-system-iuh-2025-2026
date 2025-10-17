@@ -9,7 +9,7 @@ import vn.fit.iuh.thesis_service.constants.enums.GuidanceMode;
 /**
  * @author IUH Software Development Team
  * @version 1.0
- * @file SupervisorAssignmentRequest.java
+ * @file InstructorAssignmentRequest.java
  * @date 6/11/2025 2:55 PM
  * @project Thesis Management System
  * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.

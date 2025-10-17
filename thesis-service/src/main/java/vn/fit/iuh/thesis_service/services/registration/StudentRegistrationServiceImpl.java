@@ -29,9 +29,6 @@ public class StudentRegistrationServiceImpl implements StudentRegistrationServic
     private final StudentRegistrationMapper studentRegistrationMapper;
     private final UserTransformationService transformationService;
     private final PaginationService paginationService;
-    
-
-    
 
     @Override
     @Transactional
@@ -102,8 +99,6 @@ public class StudentRegistrationServiceImpl implements StudentRegistrationServic
         log.info("[OVERVIEW] Found overview, studentId={}", studentId);
         return Optional.of(transformed);
     }
-
-    
 
     @Override
     @Transactional(readOnly = true)

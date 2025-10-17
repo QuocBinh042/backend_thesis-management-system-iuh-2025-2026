@@ -35,4 +35,8 @@ public interface CommitteeSessionService {
     PaginationResponse<CommitteeSessionResponse> findByStudentId(String studentId, int page, int pageSize);
 
     CommitteeSessionResponse updateRoleAssignments(String committeeId, String studentId, List<RoleAssignment> roleAssignments);
+
+    boolean existsByCommitteeAndStudent(String committeeId, String studentId);
+
+    CommitteeSessionResponse findByCommitteeAndStudent(String committeeId, String studentId);
 }

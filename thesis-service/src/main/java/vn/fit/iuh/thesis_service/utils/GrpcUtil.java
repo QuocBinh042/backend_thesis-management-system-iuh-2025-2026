@@ -3,7 +3,7 @@ package vn.fit.iuh.thesis_service.utils;
 import lombok.extern.slf4j.Slf4j;
 import net.devh.boot.grpc.client.inject.GrpcClient;
 import org.springframework.stereotype.Component;
-import vn.iuh.grpc.IncrementSupervisorStudentCountRequest;
+import vn.iuh.grpc.IncrementInstructorStudentCountRequest;
 import vn.iuh.grpc.StudentServiceGrpc;
 
 /**
@@ -24,15 +24,15 @@ public class GrpcUtil {
     @GrpcClient("identity-service")
     private StudentServiceGrpc.StudentServiceBlockingStub userGrpcClient;
 
-    public void incrementSupervisorStudentCount(String instructorId, double addValue, boolean isDoctoral) {
+    public void incrementInstructorStudentCount(String instructorId, double addValue, boolean isDoctoral) {
         log.debug("[INCREMENT-COUNT] instructorId={}, addValue={}, isDoctoral={}", instructorId, addValue, isDoctoral);
 
-        IncrementSupervisorStudentCountRequest request = IncrementSupervisorStudentCountRequest.newBuilder()
-                .setSupervisorId(instructorId)
+        IncrementInstructorStudentCountRequest request = IncrementInstructorStudentCountRequest.newBuilder()
+                .setInstructorId(instructorId)
                 .setAddValue(addValue)
                 .setIsDoctoral(isDoctoral)
                 .build();
 
-        userGrpcClient.incrementSupervisorStudentCount(request);
+        userGrpcClient.incrementInstructorStudentCount(request);
     }
 }

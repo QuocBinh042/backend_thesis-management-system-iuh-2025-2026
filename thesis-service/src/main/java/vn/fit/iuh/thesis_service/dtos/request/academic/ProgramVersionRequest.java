@@ -7,6 +7,10 @@ import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
 import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
 import vn.fit.iuh.thesis_service.domain.committee.CommitteeRulesByStage;
 import vn.fit.iuh.thesis_service.domain.academic.ReviewPolicy;
+import vn.fit.iuh.thesis_service.domain.academic.GuidanceValue;
+import vn.fit.iuh.thesis_service.constants.enums.GuidanceModeValue;
+
+import java.util.Map;
 
 /**
  * @author IUH Software Development Team
@@ -28,6 +32,7 @@ public class ProgramVersionRequest {
     private boolean active;
     private String regulationDocument;
     private CommitteeRulesByStage committeeRulesByStage;
-    private String supervisorConstraintId;
+    private String instructorConstraintId;
     private ReviewPolicy reviewPolicy;
+    private Map<GuidanceModeValue, GuidanceValue> guidanceValues;
 } 
