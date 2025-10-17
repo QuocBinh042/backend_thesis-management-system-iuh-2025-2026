@@ -7,8 +7,8 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Field;
 import org.springframework.data.mongodb.core.mapping.Document;
 import vn.fit.iuh.thesis_service.constants.enums.CohortStatus;
-import vn.fit.iuh.thesis_service.domain.Auditable;
 
+import java.time.Instant;
 import java.util.List;
 
 /**
@@ -26,7 +26,7 @@ import java.util.List;
 @Getter
 @Setter
 @Builder
-public class Cohort extends Auditable {
+public class Cohort {
     @Id
     private String id;
 
@@ -51,5 +51,8 @@ public class Cohort extends Auditable {
     @Valid
     @Field(name = "program_version_info")
     private List<ProgramVersionInfo> programVersionInfo;
+
+    @Field("created_at")
+    private Instant createdAt;
 
 }

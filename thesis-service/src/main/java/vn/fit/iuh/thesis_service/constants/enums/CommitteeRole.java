@@ -19,8 +19,7 @@ public enum CommitteeRole {
     CHAIR("Chủ tịch"),
     SECRETARY("Thư ký"),
     REVIEWER("Phản biện"),
-    MEMBER("Ủy viên"),
-    OTHER("Vai trò khác");
+    MEMBER("Ủy viên");
 
     private final String label;
 

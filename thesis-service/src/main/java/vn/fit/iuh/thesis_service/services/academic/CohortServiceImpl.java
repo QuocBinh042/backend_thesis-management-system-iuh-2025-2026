@@ -14,7 +14,6 @@ import vn.fit.iuh.thesis_service.constants.enums.CohortStatus;
 import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
 import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
 import vn.fit.iuh.thesis_service.domain.academic.Cohort;
-import vn.fit.iuh.thesis_service.domain.academic.Program;
 import vn.fit.iuh.thesis_service.domain.academic.ProgramVersion;
 import vn.fit.iuh.thesis_service.domain.academic.ProgramVersionInfo;
 import vn.fit.iuh.thesis_service.domain.academic.StageTiming;
@@ -28,17 +27,14 @@ import vn.fit.iuh.thesis_service.dtos.response.academic.CohortResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.CohortSelectAllOptionResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.CohortStageTimingsResponse;
 import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
-import vn.fit.iuh.thesis_service.dtos.response.academic.ProgramFindByCohortResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.CohortFindByDegreeLevelResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.ProgramVersionInfoResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.StageTimingResponse;
 import vn.fit.iuh.thesis_service.dtos.response.common.DeleteResponse;
 import vn.fit.iuh.thesis_service.exceptions.DuplicateResourceException;
-import vn.fit.iuh.thesis_service.exceptions.NotFoundException;
 import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;
 import vn.fit.iuh.thesis_service.mappers.academic.CohortMapper;
 import vn.fit.iuh.thesis_service.repositories.academic.CohortRepository;
-import vn.fit.iuh.thesis_service.repositories.academic.ProgramRepository;
 import vn.fit.iuh.thesis_service.repositories.academic.ProgramVersionRepository;
 import vn.fit.iuh.thesis_service.services.PaginationService;
 import vn.iuh.grpc.CheckUsersExistByCohortIdRequest;
@@ -69,7 +65,6 @@ public class CohortServiceImpl implements CohortService {
     private final CohortMapper cohortMapper;
     private final PaginationService paginationService;
     private final ProgramVersionRepository programVersionRepository;
-    private final ProgramRepository programRepository;
     private final MongoTemplate mongo;
     
     @GrpcClient("identity-service")
@@ -360,66 +355,6 @@ public class CohortServiceImpl implements CohortService {
             throw new RuntimeException("Không thể tìm khóa học theo tên", e);
         }
     }
-
-    @Override
-    @Transactional(readOnly = true)
-    public ProgramFindByCohortResponse findByProgramByCohortId(String cohortId) {
-        log.info("[FIND-PROGRAM-BY-COHORT] Finding program, cohortId={}", cohortId);
-
-        try {
-            Cohort cohort = cohortRepository.findById(cohortId)
-                    .orElseThrow(() -> {
-                        log.error("[FIND-PROGRAM-BY-COHORT] Cohort not found, cohortId={}", cohortId);
-                        return new ResourceNotFoundException("Cohort", "id", cohortId);
-                    });
-
-            if (cohort.getProgramVersionInfo() == null || cohort.getProgramVersionInfo().isEmpty()) {
-                log.error("[FIND-PROGRAM-BY-COHORT] No program version info found for cohort, cohortId={}", cohortId);
-                throw new ResourceNotFoundException("ProgramVersionInfo", "cohortId", cohortId);
-            }
-            
-            String programVersionId = cohort.getProgramVersionInfo().get(0).getProgramVersionId();
-            log.debug("[FIND-PROGRAM-BY-COHORT] Found cohort, retrieving program version, programVersionId={}", programVersionId);
-
-            ProgramVersion programVersion = programVersionRepository.findById(programVersionId)
-                    .orElseThrow(() -> {
-                        log.error("[FIND-PROGRAM-BY-COHORT] Program version not found, programVersionId={}", programVersionId);
-                        return new ResourceNotFoundException("ProgramVersion", "id", programVersionId);
-                    });
-
-            if (!programVersion.isActive()) {
-                log.error("[FIND-PROGRAM-BY-COHORT] Program version is not active, programVersionId={}", programVersionId);
-                throw new RuntimeException("Program version is not active: " + programVersionId);
-            }
-
-            log.debug("[FIND-PROGRAM-BY-COHORT] Found active program version, retrieving program, programId={}", programVersion.getProgramId());
-
-            Program program = programRepository.findById(programVersion.getProgramId())
-                    .orElseThrow(() -> {
-                        log.error("[FIND-PROGRAM-BY-COHORT] Program not found, programId={}", programVersion.getProgramId());
-                        return new ResourceNotFoundException("Program", "id", programVersion.getProgramId());
-                    });
-
-            ProgramFindByCohortResponse response = ProgramFindByCohortResponse.builder()
-                    .id(program.getId())
-                    .name(program.getName())
-                    .degreeLevel(program.getDegreeLevel())
-                    .track(program.getTrack())
-                    .intakeYear(cohort.getIntakeYear())
-                    .graduationYear(cohort.getGraduationYear())
-                    .build();
-
-            log.info("[FIND-PROGRAM-BY-COHORT] Found program, cohortId={}, programId={}", cohortId, program.getId());
-            return response;
-
-        } catch (ResourceNotFoundException e) {
-            throw e;
-        } catch (Exception e) {
-            log.error("[FIND-PROGRAM-BY-COHORT] Failed to find program, cohortId={}, error={}", cohortId, e.getMessage());
-            throw new RuntimeException("Không thể tìm chương trình theo khóa học", e);
-        }
-    }
-
     @Override
     @Transactional(readOnly = true)
     public PaginationResponse<CohortResponse> search(
@@ -499,17 +434,10 @@ public class CohortServiceImpl implements CohortService {
 
             if (cohorts.isEmpty()) {
                 log.info("[SELECT-ALL-OPTIONS] No cohorts found");
-                throw new NotFoundException("Không tìm thấy khóa học nào để chọn");
+                throw new ResourceNotFoundException("Cohort", "status", CohortStatus.CLOSED.toString());
             }
-
-            log.debug("[SELECT-ALL-OPTIONS] Found {} cohorts", cohorts.size());
-
-            List<CohortSelectAllOptionResponse> responses = cohortMapper.toSelectAllOptionResponse(cohorts);
-
-            log.info("[SELECT-ALL-OPTIONS] Found options, count={}", responses.size());
-            return responses;
-
-        } catch (NotFoundException e) {
+            return cohortMapper.toSelectAllOptionResponse(cohorts);
+        } catch (ResourceNotFoundException e) {
             throw e;
         } catch (Exception e) {
             log.error("[SELECT-ALL-OPTIONS] Failed to fetch options, error={}", e.getMessage());
@@ -682,9 +610,9 @@ public class CohortServiceImpl implements CohortService {
 
     private ProgramVersionInfo createProgramVersionInfo(ProgramVersion programVersion) {
         Map<String, StageTiming> timings = new LinkedHashMap<>();
-        programVersion.getStageMeta().forEach((stageKey, meta) -> {
-            timings.put(stageKey, StageTiming.builder()
-                    .label(meta.getLabel())
+        programVersion.getStageMeta().forEach(stageMeta -> {
+            timings.put(stageMeta.getStageKey().toString(), StageTiming.builder()
+                    .label(stageMeta.getLabel())
                     .startDate(null)
                     .endDate(null)
                     .note(null)

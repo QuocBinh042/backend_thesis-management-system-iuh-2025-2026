@@ -92,13 +92,13 @@ public class ClassGroupController {
         return ResponseEntity.ok(classGroupService.findByMajorId(majorId, page, pageSize));
     }
 
-    @GetMapping("/active/{isActive}")
-    public ResponseEntity<PaginationResponse<ClassGroupResponse>> findByIsActive(
-            @PathVariable Boolean isActive,
+    @GetMapping("/active/{active}")
+    public ResponseEntity<PaginationResponse<ClassGroupResponse>> findByActive(
+            @PathVariable Boolean active,
             @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
             @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
-        log.info("Finding class groups with isActive: {}", isActive);
-        return ResponseEntity.ok(classGroupService.findByIsActive(isActive, page, pageSize));
+        log.info("Finding class groups with active: {}", active);
+        return ResponseEntity.ok(classGroupService.findByActive(active, page, pageSize));
     }
 
     @GetMapping("/search")

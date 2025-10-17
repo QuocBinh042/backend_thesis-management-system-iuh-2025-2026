@@ -4,6 +4,7 @@ import vn.fit.iuh.thesis_service.dtos.request.academic.ProgramVersionRequest;
 import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.ProgramVersionResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.ProgramVersionListResponse;
+import vn.fit.iuh.thesis_service.dtos.response.academic.ProgramVersionBasicResponse;
 import vn.fit.iuh.thesis_service.dtos.response.common.DeleteResponse;
 
 /**
@@ -24,13 +25,17 @@ public interface ProgramVersionService {
 
     DeleteResponse delete(String id);
 
+    PaginationResponse<ProgramVersionBasicResponse> findByDegreeLevelWithSearch(
+            String degreeLevel, String keyword, int page, int pageSize);
+
     ProgramVersionResponse findById(String id);
 
     PaginationResponse<ProgramVersionListResponse> findAll(int page, int pageSize);
 
-    PaginationResponse<ProgramVersionListResponse> findByProgramId(String programId, int page, int pageSize);
 
     PaginationResponse<ProgramVersionResponse> findActiveVersions(int page, int pageSize);
 
     PaginationResponse<ProgramVersionListResponse> findByDegreeLevel(String degreeLevel, int page, int pageSize);
+
+    ProgramVersionResponse updateStatus(String id, boolean active);
 }
