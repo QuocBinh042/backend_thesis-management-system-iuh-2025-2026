@@ -31,6 +31,9 @@ public class CommitteeSession {
     @Field(name = "student_id")
     private String studentId;
 
+    @Field(name = "committee_id")
+    private String committeeId;
+
     @Field(name = "role_assignments")
     private List<RoleAssignment> roleAssignments;
 
@@ -44,4 +47,6 @@ public class CommitteeSession {
 
     @Field(name = "final_result")
     private SessionResult finalResult;
+    
+    private String notes;
 }

@@ -9,6 +9,7 @@ import vn.fit.iuh.thesis_service.constants.enums.SessionStatus;
 import vn.fit.iuh.thesis_service.domain.committee.CommitteeSession;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * @author IUH Software Development Team
@@ -29,4 +30,10 @@ public interface CommitteeSessionRepository extends MongoRepository<CommitteeSes
     Page<CommitteeSession> findByStudentId(String studentId, Pageable pageable);
 
     List<CommitteeSession> findByStatus(SessionStatus status);
+
+    Optional<CommitteeSession> findByCommitteeIdAndStudentId(String committeeId, String studentId);
+
+    List<CommitteeSession> findByCommitteeId(String committeeId);
+
+    boolean existsByCommitteeIdAndStudentId(String committeeId, String studentId);
 }

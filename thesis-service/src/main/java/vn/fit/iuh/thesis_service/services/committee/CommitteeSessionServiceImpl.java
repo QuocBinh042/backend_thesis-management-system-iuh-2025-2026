@@ -166,4 +166,32 @@ public class CommitteeSessionServiceImpl implements CommitteeSessionService {
 
         return committeeSessionMapper.toResponse(updatedSession);
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean existsByCommitteeAndStudent(String committeeId, String studentId) {
+        log.info("[EXISTS-BY-COMMITTEE-AND-STUDENT] Checking if session exists, committeeId={}, studentId={}", 
+                committeeId, studentId);
+
+        boolean exists = committeeSessionRepository.existsByCommitteeIdAndStudentId(committeeId, studentId);
+        
+        log.info("[EXISTS-BY-COMMITTEE-AND-STUDENT] Session exists: {} for committeeId={}, studentId={}", 
+                exists, committeeId, studentId);
+        
+        return exists;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public CommitteeSessionResponse findByCommitteeAndStudent(String committeeId, String studentId) {
+        log.info("[FIND-BY-COMMITTEE-AND-STUDENT] Finding session, committeeId={}, studentId={}", 
+                committeeId, studentId);
+
+        CommitteeSession session = committeeSessionRepository.findByCommitteeIdAndStudentId(committeeId, studentId)
+                .orElseThrow(() -> new ResourceNotFoundException("CommitteeSession", 
+                        "committeeId and studentId", committeeId + " and " + studentId));
+
+        log.info("[FIND-BY-COMMITTEE-AND-STUDENT] Found session, sessionId={}", session.getId());
+        return committeeSessionMapper.toResponse(session);
+    }
 }

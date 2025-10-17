@@ -721,8 +721,8 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public Mono<Boolean> incrementSupervisorStudentCount(String supervisorId, double addValue, boolean isDoctoral) {
-        return userRepository.findById(supervisorId)
+    public Mono<Boolean> incrementInstructorStudentCount(String instructorId, double addValue, boolean isDoctoral) {
+        return userRepository.findById(instructorId)
                 .flatMap(user -> {
                     if (isDoctoral) {
                         double current = user.getDoctoralStudentCount() != null ? user.getDoctoralStudentCount() : 0.0;
@@ -1458,11 +1458,10 @@ public class UserServiceImpl implements UserService {
                         .switchIfEmpty(Mono.error(new UserNotFoundException("User not found with ID: " + userId)))
                         .flatMap(user -> {
                             Boolean currentStatus = user.getIsCommitteeMember();
-                            Boolean newStatus = (currentStatus == null || !currentStatus) ? true : false;
-                            user.setIsCommitteeMember(newStatus);
+                            user.setIsCommitteeMember(false);
                             
-                            log.info("Updating user {} committee member status from {} to {}", 
-                                    userId, currentStatus, newStatus);
+                            log.info("Updating user {} committee member status from {} to false", 
+                                    userId, currentStatus);
                             
                             return userRepository.save(user);
                         }))
@@ -1480,6 +1479,22 @@ public class UserServiceImpl implements UserService {
         return userRepository.existsByCohortId(cohortId)
                 .doOnNext(exists -> log.info("Users exist with cohortId {}: {}", cohortId, exists))
                 .doOnError(error -> log.error("Error checking users by cohortId {}: {}", cohortId, error.getMessage()));
+    }
+
+    @Override
+    public Mono<Boolean> checkUsersExistByMajorId(String majorId) {
+        log.info("Checking if users exist with majorId: {}", majorId);
+        return userRepository.existsByMajorId(majorId)
+                .doOnNext(exists -> log.info("Users exist with majorId {}: {}", majorId, exists))
+                .doOnError(error -> log.error("Error checking users by majorId {}: {}", majorId, error.getMessage()));
+    }
+
+    @Override
+    public Mono<Boolean> checkUsersExistByFacultyId(String facultyId) {
+        log.info("Checking if users exist with facultyId: {}", facultyId);
+        return userRepository.existsByFacultyId(facultyId)
+                .doOnNext(exists -> log.info("Users exist with facultyId {}: {}", facultyId, exists))
+                .doOnError(error -> log.error("Error checking users by facultyId {}: {}", facultyId, error.getMessage()));
     }
 
 

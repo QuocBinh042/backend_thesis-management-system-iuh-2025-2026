@@ -9,8 +9,10 @@ import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
 import vn.fit.iuh.thesis_service.domain.committee.CommitteeRulesByStage;
 import vn.fit.iuh.thesis_service.domain.academic.ReviewPolicy;
 import vn.fit.iuh.thesis_service.domain.academic.StageMeta;
-import vn.fit.iuh.thesis_service.domain.academic.SupervisorAssignmentRule;
-import vn.fit.iuh.thesis_service.domain.academic.SupervisorConstraint;
+import vn.fit.iuh.thesis_service.domain.academic.InstructorAssignmentRule;
+import vn.fit.iuh.thesis_service.domain.academic.InstructorConstraint;
+import vn.fit.iuh.thesis_service.domain.academic.GuidanceValue;
+import vn.fit.iuh.thesis_service.constants.enums.GuidanceModeValue;
 
 import java.time.Instant;
 import java.util.Map;
@@ -38,10 +40,11 @@ public class ProgramVersionResponse{
     private boolean active;
     private String regulationDocument;
     private CommitteeRulesByStage committeeRulesByStage;
-    private SupervisorConstraint supervisorConstraint;
-    private SupervisorAssignmentRule supervisorAssignmentRule;
+    private InstructorConstraint instructorConstraint;
+    private InstructorAssignmentRule instructorAssignmentRule;
     private ReviewPolicy reviewPolicy;
     private Map<String, StageMeta> stageMeta;
+    private Map<GuidanceModeValue, GuidanceValue> guidanceValues;
 
     private Instant createdAt;
 

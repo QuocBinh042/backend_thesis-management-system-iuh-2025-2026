@@ -24,7 +24,7 @@ public class StudentRegistrationResponse {
     private String registrationPeriodId;
     private String studentId;
     private String topicId;
-    private List<String> supervisorAssignmentIds;
+    private List<String> instructorAssignmentIds;
     private LocalDate assignedDate;
     private LocalDate endedDate;
 }

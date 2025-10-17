@@ -192,13 +192,13 @@ public class StudentGrpcServer extends StudentServiceGrpc.StudentServiceImplBase
     }
 
     @Override
-    public void incrementSupervisorStudentCount(IncrementSupervisorStudentCountRequest request, StreamObserver<IncrementSupervisorStudentCountResponse> responseObserver) {
-        userService.incrementSupervisorStudentCount(request.getSupervisorId(), request.getAddValue(), request.getIsDoctoral())
+    public void incrementInstructorStudentCount(IncrementInstructorStudentCountRequest request, StreamObserver<IncrementInstructorStudentCountResponse> responseObserver) {
+        userService.incrementInstructorStudentCount(request.getInstructorId(), request.getAddValue(), request.getIsDoctoral())
                 .subscribe(success -> {
-                    responseObserver.onNext(IncrementSupervisorStudentCountResponse.newBuilder().setSuccess(success).build());
+                    responseObserver.onNext(IncrementInstructorStudentCountResponse.newBuilder().setSuccess(success).build());
                     responseObserver.onCompleted();
                 }, error -> {
-                    responseObserver.onNext(IncrementSupervisorStudentCountResponse.newBuilder().setSuccess(false).build());
+                    responseObserver.onNext(IncrementInstructorStudentCountResponse.newBuilder().setSuccess(false).build());
                     responseObserver.onCompleted();
                 });
     }
@@ -214,6 +214,36 @@ public class StudentGrpcServer extends StudentServiceGrpc.StudentServiceImplBase
                 }, error -> {
                     log.error("Error checking users by cohortId: {}", error.getMessage());
                     responseObserver.onNext(CheckUsersExistByCohortIdResponse.newBuilder().setExists(false).build());
+                    responseObserver.onCompleted();
+                });
+    }
+
+    @Override
+    public void checkUsersExistByMajorId(CheckUsersExistByMajorIdRequest request, StreamObserver<CheckUsersExistByMajorIdResponse> responseObserver) {
+        log.info("Checking users exist by majorId: {}", request.getMajorId());
+        
+        userService.checkUsersExistByMajorId(request.getMajorId())
+                .subscribe(exists -> {
+                    responseObserver.onNext(CheckUsersExistByMajorIdResponse.newBuilder().setExists(exists).build());
+                    responseObserver.onCompleted();
+                }, error -> {
+                    log.error("Error checking users by majorId: {}", error.getMessage());
+                    responseObserver.onNext(CheckUsersExistByMajorIdResponse.newBuilder().setExists(false).build());
+                    responseObserver.onCompleted();
+                });
+    }
+
+    @Override
+    public void checkUsersExistByFacultyId(CheckUsersExistByFacultyIdRequest request, StreamObserver<CheckUsersExistByFacultyIdResponse> responseObserver) {
+        log.info("Checking users exist by facultyId: {}", request.getFacultyId());
+        
+        userService.checkUsersExistByFacultyId(request.getFacultyId())
+                .subscribe(exists -> {
+                    responseObserver.onNext(CheckUsersExistByFacultyIdResponse.newBuilder().setExists(exists).build());
+                    responseObserver.onCompleted();
+                }, error -> {
+                    log.error("Error checking users by facultyId: {}", error.getMessage());
+                    responseObserver.onNext(CheckUsersExistByFacultyIdResponse.newBuilder().setExists(false).build());
                     responseObserver.onCompleted();
                 });
     }
