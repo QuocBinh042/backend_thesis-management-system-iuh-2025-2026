@@ -3,8 +3,6 @@ package vn.fit.iuh.thesis_service.dtos.response.academic;
 import lombok.*;
 import vn.fit.iuh.thesis_service.constants.enums.CohortStatus;
 
-import java.util.List;
-
 /**
  * @author IUH Software Development Team
  * @version 1.0

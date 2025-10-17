@@ -51,13 +51,13 @@ public class CommitteeGrpcClientService {
         });
     }
     
-    public Mono<CommitteesByMemberResponse> getCommitteesByMemberId(String memberId) {
+    public Mono<CommitteesByMemberResponse> getCommitteesByUserId(String userId) {
         return Mono.create(sink -> {
             CommitteesByMemberRequest request = CommitteesByMemberRequest.newBuilder()
-                    .setMemberId(memberId)
+                    .setMemberId(userId)
                     .build();
 
-            log.info("Sending request to get committees for member: {}", memberId);
+            log.info("Sending request to get committees for user: {}", userId);
             committeeServiceStub.getCommitteesByMember(request, new StreamObserver<CommitteesByMemberResponse>() {
                 @Override
                 public void onNext(CommitteesByMemberResponse response) {
@@ -66,7 +66,7 @@ public class CommitteeGrpcClientService {
 
                 @Override
                 public void onError(Throwable t) {
-                    log.error("Error getting committees for member: {}", t.getMessage());
+                    log.error("Error getting committees for user: {}", t.getMessage());
                     sink.error(t);
                 }
 

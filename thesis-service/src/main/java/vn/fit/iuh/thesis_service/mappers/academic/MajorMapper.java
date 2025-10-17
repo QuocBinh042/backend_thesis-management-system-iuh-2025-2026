@@ -28,9 +28,8 @@ public interface MajorMapper {
     @Mapping(target = "id", ignore = true)
     void updateEntity(@MappingTarget Major entity, MajorRequest request);
 
-    @Mapping(target = "isActive", source = "active")
+    @Mapping(target = "active", source = "active")
     MajorFindByFacultyIdResponse toFindByFacultyIdResponse(Major entity) ;
 
-    @Mapping(target = "isActive", source = "active")
     MajorSelectOptionsResponse toSelectOptionsResponse(Major response);
 }

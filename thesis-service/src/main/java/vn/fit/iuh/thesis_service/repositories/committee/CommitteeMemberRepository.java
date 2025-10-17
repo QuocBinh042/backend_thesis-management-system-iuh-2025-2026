@@ -12,16 +12,16 @@ import java.util.Optional;
 
 @Repository
 public interface CommitteeMemberRepository extends MongoRepository<CommitteeMember, String> {
-    Optional<CommitteeMember> findByMemberId(String memberId);
+    List<CommitteeMember> findByUserId(String userId);
     List<CommitteeMember> findByCommitteeId(String committeeId);
-    Optional<CommitteeMember> findByCommitteeIdAndMemberId(String committeeId, String memberId);
+    Optional<CommitteeMember> findByCommitteeIdAndUserId(String committeeId, String userId);
     List<CommitteeMember> findByCommitteeIdAndStatus(String committeeId, MemberStatus status);
     
-    @Query("{ 'memberId': ?0 }")
+    @Query("{ 'userId': ?0 }")
     @Update("{ '$set': { 'status': ?1 } }")
-    void updateStatusByMemberId(String memberId, MemberStatus status);
+    void updateStatusByUserId(String userId, MemberStatus status);
     
-    @Query("{ 'memberId': ?0 }")
+    @Query("{ 'userId': ?0 }")
     @Update("{ '$set': { 'status': ?1, 'committeeId': ?2 } }")
-    void updateStatusAndCommitteeIdByMemberId(String memberId, MemberStatus status, String committeeId);
+    void updateStatusAndCommitteeIdByUserId(String userId, MemberStatus status, String committeeId);
 }

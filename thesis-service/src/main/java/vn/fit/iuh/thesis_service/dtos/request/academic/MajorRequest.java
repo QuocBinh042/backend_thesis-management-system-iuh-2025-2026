@@ -28,5 +28,5 @@ public class MajorRequest {
     @NotBlank(message = "Major name is required")
     private String name;
 
-    private boolean isActive;
+    private boolean active;
 } 

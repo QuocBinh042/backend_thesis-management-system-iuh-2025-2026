@@ -9,8 +9,8 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
-import vn.fit.iuh.thesis_service.domain.Auditable;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -29,7 +29,7 @@ import java.util.List;
 @Getter
 @Setter
 @Builder
-public class Faculty extends Auditable {
+public class Faculty {
     @Id
     private String id;
 
@@ -41,10 +41,13 @@ public class Faculty extends Auditable {
 
     private String description;
 
-    @Field(name = "is_active")
+    @Field(name = "active")
     @Builder.Default
-    private Boolean isActive = true;
+    private Boolean active = true;
 
     @Builder.Default
     private List<String> majors = new ArrayList<>();
+
+    @Field("created_at")
+    private Instant createdAt;
 } 

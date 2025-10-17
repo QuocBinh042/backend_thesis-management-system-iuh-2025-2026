@@ -6,9 +6,11 @@ import lombok.extern.slf4j.Slf4j;
 import net.devh.boot.grpc.server.service.GrpcService;
 import org.springframework.stereotype.Service;
 import vn.fit.iuh.thesis_service.services.committee.CommitteeService;
+import vn.fit.iuh.thesis_service.services.committee.CommitteeMemberService;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeBasicInfo;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeWithMembersResponse;
+import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeMemberResponse;
 import vn.iuh.grpc.*;
 
 import java.util.List;
@@ -28,15 +30,16 @@ import java.util.List;
 @Slf4j
 public class CommitteeGrpcService extends CommitteeServiceGrpc.CommitteeServiceImplBase {
     private final CommitteeService committeeService;
+    private final CommitteeMemberService committeeMemberService;
 
     @Override
     public void getCommitteeMembers(CommitteeMembersRequest request, StreamObserver<CommitteeMembersResponse> responseObserver) {
         try {
             log.info("Getting committee members for committee: {}", request.getCommitteeId());
             
-            List<String> memberIds = committeeService.getCommitteeMembers(request.getCommitteeId())
+            List<String> memberIds = committeeMemberService.findByCommitteeId(request.getCommitteeId())
                     .stream()
-                    .map(member -> member.getMemberId())
+                    .map(CommitteeMemberResponse::getUserId)
                     .toList();
 
             CommitteeMembersResponse response = CommitteeMembersResponse.newBuilder()
@@ -56,7 +59,7 @@ public class CommitteeGrpcService extends CommitteeServiceGrpc.CommitteeServiceI
     @Override
     public void getCommitteesByMember(CommitteesByMemberRequest request, StreamObserver<CommitteesByMemberResponse> responseObserver) {
         try {
-            log.info("Getting committees for member: {}", request.getMemberId());
+            log.info("Getting committees for user: {}", request.getMemberId());
             
             List<CommitteeBasicInfo> committees = committeeService.getCommitteesByMemberId(request.getMemberId());
 
@@ -75,9 +78,9 @@ public class CommitteeGrpcService extends CommitteeServiceGrpc.CommitteeServiceI
             responseObserver.onNext(response);
             responseObserver.onCompleted();
             
-            log.info("Successfully returned {} committees for member: {}", committees.size(), request.getMemberId());
+            log.info("Successfully returned {} committees for user: {}", committees.size(), request.getMemberId());
         } catch (Exception e) {
-            log.error("Error getting committees for member {}: {}", request.getMemberId(), e.getMessage());
+            log.error("Error getting committees for user {}: {}", request.getMemberId(), e.getMessage());
             responseObserver.onError(e);
         }
     }

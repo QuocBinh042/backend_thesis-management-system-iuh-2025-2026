@@ -25,6 +25,8 @@ public class CommitteeSessionUpdateRequest {
 
     private String studentId;
 
+    private String committeeId;
+
     private List<RoleAssignment> roleAssignments;
 
     private String scheduleInfoId;

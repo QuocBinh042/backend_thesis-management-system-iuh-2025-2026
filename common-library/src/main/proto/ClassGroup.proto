@@ -16,7 +16,7 @@ message ClassGroupResponse {
   string code = 3;
   string cohort = 4;
   string major = 5;
-  bool enabled = 6;
+  bool active = 6;
 }
 
 message  ClassGroupFIndByIdRequest {
@@ -29,5 +29,5 @@ message ClassGroupFindByIdResponse {
   string code = 3;
   string cohortId = 4;
   string majorId = 5;
-  bool enabled = 6;
+  bool active = 6;
 }

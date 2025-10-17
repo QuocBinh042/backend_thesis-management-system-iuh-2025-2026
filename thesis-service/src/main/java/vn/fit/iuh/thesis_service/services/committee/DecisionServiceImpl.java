@@ -5,12 +5,17 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import vn.fit.iuh.thesis_service.constants.enums.CommitteeStatus;
+import vn.fit.iuh.thesis_service.constants.enums.DecisionType;
+import vn.fit.iuh.thesis_service.domain.committee.Committee;
 import vn.fit.iuh.thesis_service.domain.committee.Decision;
 import vn.fit.iuh.thesis_service.dtos.request.committee.DecisionRequest;
 import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.DecisionResponse;
 import vn.fit.iuh.thesis_service.mappers.committee.DecisionMapper;
 import vn.fit.iuh.thesis_service.repositories.committee.DecisionRepository;
+import vn.fit.iuh.thesis_service.repositories.committee.CommitteeRepository;
 import vn.fit.iuh.thesis_service.services.PaginationService;
 
 import java.util.List;
@@ -31,12 +36,30 @@ public class DecisionServiceImpl implements DecisionService {
     private final DecisionRepository decisionRepository;
     private final DecisionMapper decisionMapper;
     private final PaginationService paginationService;
+    private final CommitteeRepository committeeRepository;
 
     @Override
+    @Transactional
     public DecisionResponse create(DecisionRequest request) {
         log.info("Creating new decision with decision number: {}", request.getDecisionNumber());
         Decision entity = decisionMapper.toEntity(request);
         Decision saved = decisionRepository.save(entity);
+        
+        if (DecisionType.ESTABLISHMENT.equals(request.getDecisionType())) {
+            log.info("ESTABLISHMENT decision created, updating committee status from DRAFT to ACTIVE for period: {}", request.getPeriodId());
+            try {
+                List<Committee> draftCommittees = committeeRepository.findByPeriodIdAndStatus(request.getPeriodId(), CommitteeStatus.DRAFT);
+                for (Committee committee : draftCommittees) {
+                    committee.setStatus(CommitteeStatus.ACTIVE);
+                    committeeRepository.save(committee);
+                    log.info("Updated committee {} status from DRAFT to ACTIVE", committee.getId());
+                }
+                log.info("Successfully updated {} committees status to ACTIVE", draftCommittees.size());
+            } catch (Exception e) {
+                log.error("Error updating committee status: {}", e.getMessage());
+            }
+        }
+        
         return decisionMapper.toResponse(saved);
     }
 

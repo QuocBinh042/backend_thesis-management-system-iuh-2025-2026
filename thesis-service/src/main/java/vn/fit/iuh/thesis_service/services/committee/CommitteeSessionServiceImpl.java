@@ -48,8 +48,8 @@ public class CommitteeSessionServiceImpl implements CommitteeSessionService {
         CommitteeSession savedSession = committeeSessionRepository.save(newSession);
 
         for (RoleAssignment assignment : request.getRoleAssignments()) {
-            committeeMemberRepository.updateStatusByMemberId(assignment.getCommitteeMemberId(), MemberStatus.ACTIVE);
-            log.info("[CREATE-SESSION] Updated member status to ACTIVE, memberId={}", 
+            committeeMemberRepository.updateStatusByUserId(assignment.getCommitteeMemberId(), MemberStatus.ACTIVE);
+            log.info("[CREATE-SESSION] Updated member status to ACTIVE, userId={}", 
                     assignment.getCommitteeMemberId());
         }
 
@@ -155,9 +155,9 @@ public class CommitteeSessionServiceImpl implements CommitteeSessionService {
         CommitteeSession updatedSession = committeeSessionRepository.save(session);
 
         for (RoleAssignment assignment : roleAssignments) {
-            committeeMemberRepository.updateStatusAndCommitteeIdByMemberId(
+            committeeMemberRepository.updateStatusAndCommitteeIdByUserId(
                     assignment.getCommitteeMemberId(), MemberStatus.ACTIVE, committeeId);
-            log.info("[UPDATE-ROLE-ASSIGNMENTS] Updated member status to ACTIVE, memberId={}, committeeId={}", 
+            log.info("[UPDATE-ROLE-ASSIGNMENTS] Updated member status to ACTIVE, userId={}, committeeId={}", 
                     assignment.getCommitteeMemberId(), committeeId);
         }
 
@@ -165,5 +165,33 @@ public class CommitteeSessionServiceImpl implements CommitteeSessionService {
                 studentId, updatedSession.getId());
 
         return committeeSessionMapper.toResponse(updatedSession);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean existsByCommitteeAndStudent(String committeeId, String studentId) {
+        log.info("[EXISTS-BY-COMMITTEE-AND-STUDENT] Checking if session exists, committeeId={}, studentId={}", 
+                committeeId, studentId);
+
+        boolean exists = committeeSessionRepository.existsByCommitteeIdAndStudentId(committeeId, studentId);
+        
+        log.info("[EXISTS-BY-COMMITTEE-AND-STUDENT] Session exists: {} for committeeId={}, studentId={}", 
+                exists, committeeId, studentId);
+        
+        return exists;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public CommitteeSessionResponse findByCommitteeAndStudent(String committeeId, String studentId) {
+        log.info("[FIND-BY-COMMITTEE-AND-STUDENT] Finding session, committeeId={}, studentId={}", 
+                committeeId, studentId);
+
+        CommitteeSession session = committeeSessionRepository.findByCommitteeIdAndStudentId(committeeId, studentId)
+                .orElseThrow(() -> new ResourceNotFoundException("CommitteeSession", 
+                        "committeeId and studentId", committeeId + " and " + studentId));
+
+        log.info("[FIND-BY-COMMITTEE-AND-STUDENT] Found session, sessionId={}", session.getId());
+        return committeeSessionMapper.toResponse(session);
     }
 }

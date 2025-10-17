@@ -4,10 +4,8 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import vn.fit.iuh.thesis_service.domain.registration.TopicHistory;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.time.Instant;
 
 /**
  * @author IUH Software Development Team
@@ -23,6 +21,8 @@ import java.util.List;
 @AllArgsConstructor
 @Builder
 public class TopicResponse {
+    private String id;
     private String title;
     private String titleEn;
+    private Instant createdAt;
 }

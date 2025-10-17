@@ -5,19 +5,13 @@ import org.springframework.stereotype.Component;
 import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
 import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
 import vn.fit.iuh.thesis_service.constants.enums.StageKey;
-import vn.fit.iuh.thesis_service.domain.academic.Program;
 import vn.fit.iuh.thesis_service.domain.academic.ProgramVersion;
-import vn.fit.iuh.thesis_service.domain.committee.CommitteeRulesByStage;
-import vn.fit.iuh.thesis_service.domain.academic.ReviewPolicy;
 import vn.fit.iuh.thesis_service.domain.academic.StageMeta;
-import vn.fit.iuh.thesis_service.domain.academic.SupervisorAssignmentRule;
-import vn.fit.iuh.thesis_service.domain.academic.SupervisorConstraint;
-import vn.fit.iuh.thesis_service.repositories.academic.ProgramRepository;
+import vn.fit.iuh.thesis_service.domain.academic.InstructorAssignmentRule;
 import vn.fit.iuh.thesis_service.repositories.academic.ProgramVersionRepository;
+import vn.fit.iuh.thesis_service.repositories.academic.InstructorConstraintRepository;
 
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 /**
  * @author IUH Software Development Team
  * @version 1.0
@@ -31,113 +25,82 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class ProgramInitializer {
 
-    private final ProgramRepository programRepository;
     private final ProgramVersionRepository programVersionRepository;
+    private final InstructorConstraintRepository instructorConstraintRepository;
+    private final InstructorConstraintInitializer instructorConstraintInitializer;
+    private final ReviewPolicyInitializer reviewPolicyInitializer;
+    private final CommitteeRulesInitializer committeeRulesInitializer;
+    public void initProgramVersions() {
+        var committeeRules = committeeRulesInitializer.initAllCommitteeRules();
+        
+        var reviewPolicyMasterResearch = reviewPolicyInitializer.initMasterResearchReviewPolicy();
+        var reviewPolicyMasterApplication = reviewPolicyInitializer.initMasterApplicationReviewPolicy();
+        var reviewPolicyDoctoral = reviewPolicyInitializer.initDoctoralReviewPolicy();
+        
+        var instructorConstraintMaster = instructorConstraintInitializer.initMasterInstructorConstraint();
+        var instructorConstraintDoctoral = instructorConstraintInitializer.initDoctoralInstructorConstraint();
+        
+        if (instructorConstraintRepository.count() == 0) {
+            instructorConstraintMaster = instructorConstraintRepository.save(instructorConstraintMaster);
+            instructorConstraintDoctoral = instructorConstraintRepository.save(instructorConstraintDoctoral);
+        } else {
+            instructorConstraintMaster = instructorConstraintRepository.findAll().stream().findFirst().orElse(instructorConstraintMaster);
+            instructorConstraintDoctoral = instructorConstraintRepository.findAll().stream().skip(1).findFirst().orElse(instructorConstraintDoctoral);
+        }
+        InstructorAssignmentRule ruleMasterResearch = new InstructorAssignmentRule();
+        ruleMasterResearch.setMaxCount(2);
+        ruleMasterResearch.setInternalCount(1);
+        ruleMasterResearch.setExternalCount(1);
 
-    public void initPrograms() {
-        List<Program> programs = List.of(
-                Program.builder()
-                        .degreeLevel(DegreeLevel.MASTER)
-                        .track(MasterTrack.RESEARCH)
-                        .name("Thạc sĩ - Nghiên cứu")
-                        .description("Chương trình Thạc sĩ hướng Nghiên cứu")
-                        .build(),
-                Program.builder()
-                        .degreeLevel(DegreeLevel.MASTER)
-                        .track(MasterTrack.APPLICATION)
-                        .name("Thạc sĩ - Ứng dụng")
-                        .description("Chương trình Thạc sĩ hướng Ứng dụng")
-                        .build(),
-                Program.builder()
-                        .degreeLevel(DegreeLevel.DOCTORAL)
-                        .name("Tiến sĩ")
-                        .description("Chương trình Tiến sĩ")
-                        .build()
-        );
-        programRepository.saveAll(programs);
-    }
+        InstructorAssignmentRule ruleMasterApplication = new InstructorAssignmentRule();
+        ruleMasterApplication.setMaxCount(2);
+        ruleMasterApplication.setInternalCount(1);
+        ruleMasterApplication.setExternalCount(1);
 
-    public void initProgramVersions(
-            Map<MasterTrack, CommitteeRulesByStage> committeeRulesMap,
-            SupervisorConstraint supConMaster,
-            SupervisorConstraint supConDoctoral,
-            ReviewPolicy reviewPolicyMasterResearch,
-            ReviewPolicy reviewPolicyMasterApplication,
-            ReviewPolicy reviewPolicyDoctoral
-    ) {
-        // Khởi tạo rule cho từng loại chương trình
-        SupervisorAssignmentRule ruleMasterResearch = new SupervisorAssignmentRule();
-        ruleMasterResearch.setMaxSupervisorsPerStudent(2);
-        ruleMasterResearch.setMinInternalSupervisors(1);
-        ruleMasterResearch.setMaxInternalSupervisors(1);
-        ruleMasterResearch.setAllowExternalSupervisors(true);
-
-        SupervisorAssignmentRule ruleMasterApplication = new SupervisorAssignmentRule();
-        ruleMasterApplication.setMaxSupervisorsPerStudent(2);
-        ruleMasterApplication.setMinInternalSupervisors(1);
-        ruleMasterApplication.setMaxInternalSupervisors(1);
-        ruleMasterApplication.setAllowExternalSupervisors(true);
-
-        SupervisorAssignmentRule ruleDoctoral = new SupervisorAssignmentRule();
-        ruleDoctoral.setMaxSupervisorsPerStudent(2);
-        ruleDoctoral.setMinInternalSupervisors(1);
-        ruleDoctoral.setMaxInternalSupervisors(2);
-        ruleDoctoral.setAllowExternalSupervisors(true);
-
-        String progMasterResearchId = programRepository
-                .findByDegreeLevelAndTrack(DegreeLevel.MASTER, MasterTrack.RESEARCH)
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy chương trình Master Research"))
-                .getId();
-
-        String progMasterApplicationId = programRepository
-                .findByDegreeLevelAndTrack(DegreeLevel.MASTER, MasterTrack.APPLICATION)
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy chương trình Master Application"))
-                .getId();
-
-        String progDoctoralId = programRepository
-                .findByDegreeLevelAndTrack(DegreeLevel.DOCTORAL, null)
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy chương trình Doctoral"))
-                .getId();
+        InstructorAssignmentRule ruleDoctoral = new InstructorAssignmentRule();
+        ruleDoctoral.setMaxCount(2);
+        ruleDoctoral.setInternalCount(1);
+        ruleDoctoral.setExternalCount(1);
 
         List<ProgramVersion> programVersions = List.of(
                 ProgramVersion.builder()
-                        .programId(progMasterResearchId)
                         .degreeLevel(DegreeLevel.MASTER)
                         .track(MasterTrack.RESEARCH)
                         .name("ThS Nghiên cứu – Ver 2025 (TT23/QĐ1052)")
+                        .programName("Thạc sĩ Nghiên cứu")
                         .regulationDocument("Thông tư 23/2021/TT-BGDĐT và Quyết định 1052/QĐ-ĐHCN ngày 19/6/2023")
                         .active(true)
-                        .committeeRulesByStage(committeeRulesMap.get(MasterTrack.RESEARCH))
-                        .supervisorConstraintId(supConMaster.getId())
-                        .supervisorAssignmentRule(ruleMasterResearch)
+                        .committeeRules(committeeRules)
+                        .instructorConstraintId(instructorConstraintMaster.getId())
+                        .instructorAssignmentRule(ruleMasterResearch)
                         .reviewPolicy(reviewPolicyMasterResearch)
                         .stageMeta(createStageMetaForMasterResearch())
                         .build(),
 
                 ProgramVersion.builder()
-                        .programId(progMasterApplicationId)
                         .degreeLevel(DegreeLevel.MASTER)
                         .track(MasterTrack.APPLICATION)
                         .name("ThS Ứng dụng – Ver 2025 (TT23/QĐ1052)")
+                        .programName("Thạc sĩ Ứng dụng")
                         .regulationDocument("Thông tư 23/2021/TT-BGDĐT và Quyết định 1052/QĐ-ĐHCN ngày 19/6/2023")
                         .active(true)
-                        .committeeRulesByStage(committeeRulesMap.get(MasterTrack.APPLICATION))
-                        .supervisorConstraintId(supConMaster.getId())
-                        .supervisorAssignmentRule(ruleMasterApplication)
+                        .committeeRules(committeeRules)
+                        .instructorConstraintId(instructorConstraintMaster.getId())
+                        .instructorAssignmentRule(ruleMasterApplication)
                         .reviewPolicy(reviewPolicyMasterApplication)
                         .stageMeta(createStageMetaForMasterApplication())
                         .build(),
 
                 ProgramVersion.builder()
-                        .programId(progDoctoralId)
                         .degreeLevel(DegreeLevel.DOCTORAL)
                         .track(null)
                         .name("Tiến sĩ – Ver 2025 (TT18/QĐ1053)")
+                        .programName("Tiến sĩ")
                         .regulationDocument("Thông tư 18/2021/TT-BGDĐT và Quyết định 1053/QĐ-ĐHCN ngày 19/6/2023")
                         .active(true)
-                        .committeeRulesByStage(committeeRulesMap.get(null))
-                        .supervisorConstraintId(supConDoctoral.getId())
-                        .supervisorAssignmentRule(ruleDoctoral)
+                        .committeeRules(committeeRules)
+                        .instructorConstraintId(instructorConstraintDoctoral.getId())
+                        .instructorAssignmentRule(ruleDoctoral)
                         .reviewPolicy(reviewPolicyDoctoral)
                         .stageMeta(createStageMetaForDoctoral())
                         .build()
@@ -145,79 +108,159 @@ public class ProgramInitializer {
         programVersionRepository.saveAll(programVersions);
     }
 
-    private Map<String, StageMeta> createStageMetaForMasterResearch() {
-        Map<String, StageMeta> meta = new LinkedHashMap<>();
-        meta.put(StageKey.SUPERVISOR_REGISTRATION.name(),
-                new StageMeta("Đăng ký người hướng dẫn", true, null, 14));
-        meta.put(StageKey.TOPIC_REGISTRATION.name(),
-                new StageMeta("Đăng ký đề tài", true, null, 30));
-        meta.put(StageKey.PROPOSAL_SUBMISSION.name(),
-                new StageMeta("Nộp đề cương luận văn", true, null, 30));
-        meta.put(StageKey.PROPOSAL_APPROVAL.name(),
-                new StageMeta("Xét duyệt đề cương", true, null, 20));
-        meta.put(StageKey.THESIS_EXECUTION.name(),
-                new StageMeta("Thực hiện đề tài (6 tháng)", true, null, 180));
-        meta.put(StageKey.EXTENSION.name(),
-                new StageMeta("Gia hạn", false, null, 15));
-        meta.put(StageKey.THESIS_SUBMISSION.name(),
-                new StageMeta("Nộp luận văn", true, null, 10));
-        meta.put(StageKey.DEFENSE.name(),
-                new StageMeta("Bảo vệ luận văn", true, null, 15));
-        meta.put(StageKey.FINAL_APPROVAL.name(),
-                new StageMeta("Lưu kết quả bảo vệ", true, null, 5));
-        return meta;
+    private List<StageMeta> createStageMetaForMasterResearch() {
+        return List.of(
+                StageMeta.builder()
+                        .stageKey(StageKey.INSTRUCTOR_REGISTRATION)
+                        .label("Đăng ký người hướng dẫn")
+                        .duration(14)
+                        .build(),
+                StageMeta.builder()
+                        .stageKey(StageKey.TOPIC_REGISTRATION)
+                        .label("Đăng ký đề tài")
+                        .duration(30)           
+                        .build(),
+                StageMeta.builder()
+                        .stageKey(StageKey.PROPOSAL_SUBMISSION)
+                        .label("Nộp đề cương luận văn")
+                        .duration(30)
+                        .build(),
+                StageMeta.builder()
+                        .stageKey(StageKey.PROPOSAL_APPROVAL)
+                        .label("Xét duyệt đề cương")
+                        .duration(20)
+                        .build(),
+                StageMeta.builder()
+                        .stageKey(StageKey.THESIS_EXECUTION)
+                        .label("Thực hiện đề tài (6 tháng)")
+                        .duration(180)
+                        .build(),
+                StageMeta.builder()
+                        .stageKey(StageKey.THESIS_SUBMISSION)
+                        .label("Nộp luận văn")
+                        .duration(10)
+                        .build(),
+                StageMeta.builder()
+                        .stageKey(StageKey.DEFENSE)
+                        .label("Bảo vệ luận văn")
+                        .duration(15)
+                        .build(),
+                StageMeta.builder()
+                        .stageKey(StageKey.FINAL_APPROVAL)
+                        .label("Lưu kết quả bảo vệ")
+                        .duration(5)
+                        .build()
+        );
     }
 
-    private Map<String, StageMeta> createStageMetaForMasterApplication() {
-        Map<String, StageMeta> meta = new LinkedHashMap<>();
-        meta.put(StageKey.SUPERVISOR_REGISTRATION.name(),
-                new StageMeta("Đăng ký người hướng dẫn", true, null, 14));
-        meta.put(StageKey.TOPIC_REGISTRATION.name(),
-                new StageMeta("Đăng ký đề tài", true, null, 30));
-        meta.put(StageKey.PROPOSAL_SUBMISSION.name(),
-                new StageMeta("Nộp đề cương luận văn", true, null, 30));
-        meta.put(StageKey.PROPOSAL_APPROVAL.name(),
-                new StageMeta("Xét duyệt đề cương", true, null, 20));
-        meta.put(StageKey.THESIS_EXECUTION.name(),
-                new StageMeta("Thực hiện nghiên cứu (3 tháng)", true, null, 90));
-        meta.put(StageKey.EXTENSION.name(),
-                new StageMeta("Gia hạn", false, null, 15));
-        meta.put(StageKey.THESIS_SUBMISSION.name(),
-                new StageMeta("Nộp luận văn", true, null, 10));
-        meta.put(StageKey.DEFENSE.name(),
-                new StageMeta("Bảo vệ luận văn", true, null, 15));
-        meta.put(StageKey.FINAL_APPROVAL.name(),
-                new StageMeta("Lưu kết quả bảo vệ", true, null, 5));
-        return meta;
+    private List<StageMeta> createStageMetaForMasterApplication() {
+        return List.of(
+                StageMeta.builder()
+                        .stageKey(StageKey.INSTRUCTOR_REGISTRATION)
+                        .label("Đăng ký người hướng dẫn")
+                        .duration(14)
+                        .build(),
+                StageMeta.builder()
+                        .stageKey(StageKey.TOPIC_REGISTRATION)
+                        .label("Đăng ký đề tài")
+                        .duration(30)
+                        .build(),
+                StageMeta.builder()
+                        .stageKey(StageKey.PROPOSAL_SUBMISSION)
+                        .label("Nộp đề cương luận văn")
+                        .duration(30)
+                        .build(),
+                StageMeta.builder()
+                        .stageKey(StageKey.PROPOSAL_APPROVAL)
+                        .label("Xét duyệt đề cương")
+                        .duration(20)
+                        .build(),
+                StageMeta.builder()
+                        .stageKey(StageKey.THESIS_EXECUTION)
+                        .label("Thực hiện nghiên cứu (3 tháng)")
+                        .duration(90)
+                        .build(),
+                StageMeta.builder()
+                        .stageKey(StageKey.THESIS_SUBMISSION)
+                        .label("Nộp luận văn")
+                        .duration(10)
+                        .build(),
+                StageMeta.builder()
+                        .stageKey(StageKey.DEFENSE)
+                        .label("Bảo vệ luận văn")
+                        .duration(15)
+                        .build(),
+                StageMeta.builder()
+                        .stageKey(StageKey.FINAL_APPROVAL)
+                        .label("Lưu kết quả bảo vệ")
+                        .duration(5)
+                        .build()
+        );
     }
 
-    private Map<String, StageMeta> createStageMetaForDoctoral() {
-        Map<String, StageMeta> meta = new LinkedHashMap<>();
-        meta.put(StageKey.SUPERVISOR_REGISTRATION.name(),
-                new StageMeta("Đăng ký Giảng viên hướng dẫn", true, null, 30));
-        meta.put(StageKey.TOPIC_REGISTRATION.name(),
-                new StageMeta("Đăng ký đề tài nghiên cứu", true, null, 31));
-        meta.put(StageKey.PROPOSAL_SUBMISSION.name(),
-                new StageMeta("Nộp đề cương luận án", true, null, 31));
-        meta.put(StageKey.PROPOSAL_APPROVAL.name(),
-                new StageMeta("Xét duyệt đề cương luận án", true, null, 30));
-        meta.put(StageKey.RESEARCH_PLAN_SUBMISSION.name(),
-                new StageMeta("Nộp kế hoạch nghiên cứu toàn khóa", true, null, 31));
-        meta.put(StageKey.RESEARCH_PLAN_APPROVAL.name(),
-                new StageMeta("Phê duyệt kế hoạch nghiên cứu", true, null, 30));
-        meta.put(StageKey.DISSERTATION_COMPONENT_REVIEW.name(),
-                new StageMeta("Đánh giá tiểu luận tổng quan và chuyên đề tiến sĩ", true, null, 31));
-        meta.put(StageKey.EVALUATION_AT_DEPARTMENT_LEVEL.name(),
-                new StageMeta("Đánh giá luận án cấp đơn vị chuyên môn", true, null, 31));
-        meta.put(StageKey.EXTERNAL_REVIEW.name(),
-                new StageMeta("Phản biện độc lập ngoài trường", true, null, 45));
-        meta.put(StageKey.THESIS_SUBMISSION.name(),
-                new StageMeta("Nộp luận án hoàn chỉnh", true, null, 15));
-        meta.put(StageKey.SCHOOL_LEVEL_DEFENSE.name(),
-                new StageMeta("Bảo vệ luận án cấp Trường", true, null, 15));
-        meta.put(StageKey.FINAL_APPROVAL.name(),
-                new StageMeta("Phê duyệt công nhận học vị Tiến sĩ", true, null, 15));
-        return meta;
+    private List<StageMeta> createStageMetaForDoctoral() {
+        return List.of(
+                StageMeta.builder()
+                        .stageKey(StageKey.INSTRUCTOR_REGISTRATION)
+                        .label("Đăng ký người hướng dẫn")
+                        .duration(30)
+                        .build(),
+                StageMeta.builder()
+                        .stageKey(StageKey.TOPIC_REGISTRATION)
+                        .label("Đăng ký đề tài")
+                        .duration(31)
+                        .build(),
+                StageMeta.builder()
+                        .stageKey(StageKey.PROPOSAL_SUBMISSION)
+                        .label("Nộp đề cương luận án")
+                        .duration(31)
+                        .build(),
+                StageMeta.builder()
+                        .stageKey(StageKey.PROPOSAL_APPROVAL)
+                        .label("Xét duyệt đề cương luận án")
+                        .duration(30)
+                        .build(),
+                StageMeta.builder()
+                        .stageKey(StageKey.RESEARCH_PLAN_SUBMISSION)
+                        .label("Nộp kế hoạch nghiên cứu toàn khóa")
+                        .duration(31)
+                        .build(),
+                StageMeta.builder()
+                        .stageKey(StageKey.RESEARCH_PLAN_APPROVAL)
+                        .label("Phê duyệt kế hoạch nghiên cứu")
+                        .duration(30)
+                        .build(),
+                StageMeta.builder()
+                        .stageKey(StageKey.DISSERTATION_COMPONENT_REVIEW)
+                        .label("Đánh giá tiểu luận tổng quan và chuyên đề tiến sĩ")
+                        .duration(31)
+                        .build(),
+                StageMeta.builder()
+                        .stageKey(StageKey.EVALUATION_AT_DEPARTMENT_LEVEL)
+                        .label("Đánh giá luận án cấp đơn vị chuyên môn")
+                        .duration(31)
+                        .build(),
+                StageMeta.builder()
+                        .stageKey(StageKey.EXTERNAL_REVIEW)
+                        .label("Phản biện độc lập ngoài trường")
+                        .duration(45)
+                        .build(),
+                StageMeta.builder()
+                        .stageKey(StageKey.THESIS_SUBMISSION)
+                        .label("Nộp luận án hoàn chỉnh")
+                        .duration(15)
+                        .build(),
+                StageMeta.builder()
+                        .stageKey(StageKey.SCHOOL_LEVEL_DEFENSE)
+                        .label("Bảo vệ luận án cấp Trường")
+                        .duration(15)
+                        .build(),
+                StageMeta.builder()
+                        .stageKey(StageKey.FINAL_APPROVAL)
+                        .label("Phê duyệt công nhận học vị Tiến sĩ")
+                        .duration(15)
+                        .build()
+        );
     }
 
 }

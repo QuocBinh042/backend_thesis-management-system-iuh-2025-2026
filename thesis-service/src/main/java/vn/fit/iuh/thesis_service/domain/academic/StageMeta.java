@@ -1,6 +1,7 @@
 package vn.fit.iuh.thesis_service.domain.academic;
 
 import lombok.*;
+import vn.fit.iuh.thesis_service.constants.enums.StageKey;
 import org.springframework.data.mongodb.core.mapping.Field;
 
 /**
@@ -18,9 +19,8 @@ import org.springframework.data.mongodb.core.mapping.Field;
 @NoArgsConstructor
 @Builder
 public class StageMeta{
+    @Field(name = "stage_key")
+    private StageKey stageKey;
     private String label;
-    private boolean required;
-    private String description;
-    @Field (name = "estimated_duration_days")
-    private Integer estimatedDurationDays;
+    private Integer duration;
 }

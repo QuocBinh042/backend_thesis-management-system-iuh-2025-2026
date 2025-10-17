@@ -15,5 +15,6 @@ public enum DecisionType {
     MODIFICATION,
     CANCELLATION,
     APPROVAL,
-    POSTPONEMENT
+    POSTPONEMENT,
+    ASSIGNMENT
 }

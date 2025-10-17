@@ -25,13 +25,13 @@ public interface MajorRepository extends MongoRepository<Major, String> {
 
     Page<Major> findByFacultyId(String facultyId, Pageable pageable);
 
-    Page<Major> findByIsActive(Boolean isActive, Pageable pageable);
+    Page<Major> findByActive(Boolean active, Pageable pageable);
 
     @Query("{ $or: [ {'code': { $regex: ?0, $options: 'i' }}, {'name': { $regex: ?0, $options: 'i' }} ] }")
     Page<Major> search(String keyword, Pageable pageable);
 
-    @Query("{'facultyId': ?0, 'isActive': ?1}")
-    List<Major> findByFacultyIdAndActive(String facultyId, Boolean isActive);
+    @Query("{'facultyId': ?0, 'active': ?1}")
+    List<Major> findByFacultyIdAndActive(String facultyId, Boolean active);
 
     List<Major> findAllByFacultyId(String facultyId);
 
@@ -44,5 +44,5 @@ public interface MajorRepository extends MongoRepository<Major, String> {
 
     List<Major> findByFacultyId(String facultyId);
 
-    List<Major> findByIsActive(Boolean isActive);
+    List<Major> findByActive(Boolean active);
 }

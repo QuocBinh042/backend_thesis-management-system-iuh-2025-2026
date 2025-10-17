@@ -5,6 +5,7 @@ import vn.fit.iuh.thesis_service.dtos.request.academic.FacultyRequest;
 import vn.fit.iuh.thesis_service.dtos.response.academic.FacultyFindByNameResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.FacultyResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.FacultySelectOptionsResponse;
+import vn.fit.iuh.thesis_service.dtos.response.common.DeleteResponse;
 import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 
 import java.util.List;
@@ -21,10 +22,10 @@ import java.util.List;
 public interface FacultyService {
     FacultyResponse create(FacultyRequest request);
     FacultyResponse update(String id, FacultyRequest request);
-    void delete(String id);
+    DeleteResponse delete(String id);
     FacultyResponse findById(String id);
     PaginationResponse<FacultyResponse> findAll(int page, int pageSize);
     FacultyFindByNameResponse findByName(FacultyFindByNameRequest facultyFindByNameRequest);
-    PaginationResponse<FacultyResponse> search(Boolean isActive, String keyword, int page, int pageSize);
+    PaginationResponse<FacultyResponse> search(Boolean active, String keyword, int page, int pageSize);
     List<FacultySelectOptionsResponse> findSelectOptions();
 }

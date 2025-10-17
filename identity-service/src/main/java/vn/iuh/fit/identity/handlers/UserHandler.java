@@ -27,7 +27,6 @@ import vn.iuh.fit.identity.domain.request.ReqUpdateCommitteeMemberDTO;
 import vn.iuh.fit.identity.domain.response.*;
 import vn.iuh.fit.identity.services.PaginationService;
 import vn.iuh.fit.identity.services.UserService;
-import vn.iuh.fit.identity.utils.FacultyContextUtil;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -50,7 +49,6 @@ public class UserHandler {
         private final UserService userService;
         private final RequestValidator validator;
         private final PaginationService paginationService;
-        private final FacultyContextUtil facultyContextUtil;
 
         public Mono<ServerResponse> saveStudent(ServerRequest request) {
                 return request.bodyToMono(ReqCreateUserDto.class)

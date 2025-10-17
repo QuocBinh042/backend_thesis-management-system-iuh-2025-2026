@@ -71,12 +71,6 @@ public class CohortController {
     }
 
 
-    @GetMapping("/{cohortId}/programs")
-    public ResponseEntity<ProgramFindByCohortResponse> getProgramsByCohortId(@PathVariable String cohortId) {
-        ProgramFindByCohortResponse response = cohortService.findByProgramByCohortId(cohortId);
-        return ResponseEntity.ok(response);
-    }
-
     @GetMapping("/search")
     public ResponseEntity<PaginationResponse<CohortResponse>> search(
             @RequestParam(required = false) Integer intakeFrom,

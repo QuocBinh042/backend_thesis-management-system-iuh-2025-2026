@@ -7,7 +7,6 @@ import vn.fit.iuh.thesis_service.constants.enums.CohortStatus;
 import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
 import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
 import vn.fit.iuh.thesis_service.constants.enums.StageKey;
-import vn.fit.iuh.thesis_service.constants.enums.MilestoneStatus;
 import vn.fit.iuh.thesis_service.domain.academic.Cohort;
 import vn.fit.iuh.thesis_service.domain.academic.ProgramVersion;
 import vn.fit.iuh.thesis_service.domain.academic.ProgramVersionInfo;
@@ -40,8 +39,6 @@ public class CohortInitializer {
     private final ProgramVersionRepository programVersionRepository;
 
     public void initCohorts() {
-        // cohortRepository.deleteAll();
-        // log.info("Cleared existing cohort data");
 
         String masterApplicationId = getProgramVersionId(DegreeLevel.MASTER, MasterTrack.APPLICATION);
         String masterResearchId = getProgramVersionId(DegreeLevel.MASTER, MasterTrack.RESEARCH);
@@ -85,24 +82,6 @@ public class CohortInitializer {
                         .build(),
 
                 Cohort.builder()
-                        .name("2026-2028")
-                        .intakeYear(2026)
-                        .graduationYear(2028)
-                        .batch(3)
-                        .status(CohortStatus.IN_PROGRESS)
-                        .programVersionInfo(List.of(
-                                ProgramVersionInfo.builder()
-                                        .programVersionId(masterApplicationId)
-                                        .stageTimings(createStageTimingsForMasterApplication(2026))
-                                        .build(),
-                                ProgramVersionInfo.builder()
-                                        .programVersionId(masterResearchId)
-                                        .stageTimings(createStageTimingsForMasterResearch(2026))
-                                        .build()
-                        ))
-                        .build(),
-
-                Cohort.builder()
                         .name("2023-2027")
                         .intakeYear(2023)
                         .graduationYear(2027)
@@ -123,30 +102,6 @@ public class CohortInitializer {
                         .programVersionInfo(List.of(ProgramVersionInfo.builder()
                                 .programVersionId(doctoralId)
                                 .stageTimings(createStageTimingsForDoctoral(2024))
-                                .build()))
-                        .build(),
-
-                Cohort.builder()
-                        .name("2025-2029")
-                        .intakeYear(2025)
-                        .graduationYear(2029)
-                        .batch(3)
-                        .status(CohortStatus.IN_PROGRESS)
-                        .programVersionInfo(List.of(ProgramVersionInfo.builder()
-                                .programVersionId(doctoralId)
-                                .stageTimings(createStageTimingsForDoctoral(2025))
-                                .build()))
-                        .build(),
-
-                Cohort.builder()
-                        .name("2026-2030")
-                        .intakeYear(2026)
-                        .graduationYear(2030)
-                        .batch(4)
-                        .status(CohortStatus.IN_PROGRESS)
-                        .programVersionInfo(List.of(ProgramVersionInfo.builder()
-                                .programVersionId(doctoralId)
-                                .stageTimings(createStageTimingsForDoctoral(2026))
                                 .build()))
                         .build()
         );
@@ -171,7 +126,7 @@ public class CohortInitializer {
 
     private Map<String, StageTiming> createStageTimingsForMasterResearch(int intakeYear) {
         Map<String, StageTiming> timings = new LinkedHashMap<>();
-        timings.put(StageKey.SUPERVISOR_REGISTRATION.name(),
+        timings.put(StageKey.INSTRUCTOR_REGISTRATION.name(),
                 new StageTiming("Đăng ký người hướng dẫn",
                         LocalDate.of(intakeYear + 1, 3, 1), LocalDate.of(intakeYear + 1, 3, 15),
                         ""));
@@ -214,7 +169,7 @@ public class CohortInitializer {
         Map<String, StageTiming> timings = new LinkedHashMap<>();
         
         if (intakeYear == 2025) {
-            timings.put(StageKey.SUPERVISOR_REGISTRATION.name(),
+            timings.put(StageKey.INSTRUCTOR_REGISTRATION.name(),
                     new StageTiming("Đăng ký người hướng dẫn",
                             LocalDate.of(2025, 4, 10), LocalDate.of(2025, 4, 25),
                             ""));
@@ -251,7 +206,7 @@ public class CohortInitializer {
                             LocalDate.of(2025, 11, 11), LocalDate.of(2025, 11, 15),
                             ""));
         } else {
-            timings.put(StageKey.SUPERVISOR_REGISTRATION.name(),
+            timings.put(StageKey.INSTRUCTOR_REGISTRATION.name(),
                     new StageTiming("Đăng ký người hướng dẫn",
                             LocalDate.of(intakeYear + 1, 3, 1), LocalDate.of(intakeYear + 1, 3, 15),
                             ""));
@@ -293,7 +248,7 @@ public class CohortInitializer {
 
     private Map<String, StageTiming> createStageTimingsForDoctoral(int intakeYear) {
         Map<String, StageTiming> timings = new LinkedHashMap<>();
-        timings.put(StageKey.SUPERVISOR_REGISTRATION.name(),
+        timings.put(StageKey.INSTRUCTOR_REGISTRATION.name(),
                 new StageTiming("Đăng ký GV hướng dẫn",
                         LocalDate.of(intakeYear + 2, 6, 1), LocalDate.of(intakeYear + 2, 6, 30),
                         ""));
