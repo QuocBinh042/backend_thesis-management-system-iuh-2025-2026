@@ -20,6 +20,7 @@ import vn.fit.iuh.thesis_service.dtos.response.academic.ProgramVersionBasicRespo
 @Mapper(componentModel = "spring")
 public interface ProgramVersionMapper {
     @Mapping(target = "id", ignore = true)
+    @Mapping(target = "createdAt", ignore = true)
     ProgramVersion toEntity(ProgramVersionRequest request);
 
     ProgramVersionResponse toResponse(ProgramVersion programVersion);

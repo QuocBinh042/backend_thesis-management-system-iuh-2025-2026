@@ -50,10 +50,11 @@ public class ProgramVersionServiceImpl implements ProgramVersionService {
 
     @Override
     public ProgramVersionResponse update(String id, ProgramVersionRequest request) {
-        programVersionRepository.findById(id)
+        ProgramVersion existing = programVersionRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("ProgramVersion not found"));
         ProgramVersion updated = programVersionMapper.toEntity(request);
         updated.setId(id);
+        updated.setCreatedAt(existing.getCreatedAt());
         updated.setInstructorConstraintId(request.getInstructorConstraintId());
         ProgramVersion saved = programVersionRepository.save(updated);
         
