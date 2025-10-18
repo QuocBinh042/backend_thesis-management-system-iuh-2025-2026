@@ -29,9 +29,7 @@ public class InstructorRegistrationPeriodCreateRequest {
     private Instant endDate;
     private String description;
     private List<String> instructorIds;
-    private String cohortId;
     private MasterTrack masterTrack;
+    private String cohortId;
     private String majorId;
-    private Boolean enabled;
-    private Instant createdAt = Instant.now();
 }
