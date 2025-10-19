@@ -31,5 +31,5 @@ public class CohortFindByDegreeLevelResponse {
     private Integer batch;
     private DegreeLevel degreeLevel;
     private MasterTrack masterTrack;
-    private Instant updatedAt;
+    private Instant createdAt;
 }

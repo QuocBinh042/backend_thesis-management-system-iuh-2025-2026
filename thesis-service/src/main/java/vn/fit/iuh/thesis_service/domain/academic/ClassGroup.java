@@ -1,6 +1,7 @@
 package vn.fit.iuh.thesis_service.domain.academic;
 
 import lombok.*;
+import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
@@ -41,6 +42,7 @@ public class ClassGroup {
     @Field(name = "active")
     private Boolean active;
 
+    @CreatedDate
     @Field("created_at")
     private Instant createdAt;
 
