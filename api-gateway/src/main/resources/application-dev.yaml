@@ -9,11 +9,6 @@ spring:
       httpclient:
         connect-timeout: 5000
         response-timeout: 10s
-#    kubernetes:
-#      discovery:
-#        enabled: true
-#        all-namespaces: true
-#        discovery-server-url: ${SPRING_CLOUD_KUBERNETES_DISCOVERY_DISCOVERY_SERVER_URL}
 info:
   app:
     name: api-gateway

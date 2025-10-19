@@ -1,5 +1,5 @@
 plugins {
-	 java
+	java
     id("org.springframework.boot") version "3.4.5"
     id("io.spring.dependency-management") version "1.1.7"
     id("com.google.protobuf") version "0.9.4"
@@ -11,7 +11,7 @@ description = "Demo project for Spring Boot"
 
 java {
 	toolchain {
-		languageVersion = JavaLanguageVersion.of(17)
+		languageVersion = JavaLanguageVersion.of(21)
 	}
 }
 extra["springCloudVersion"] = "2024.0.0"
@@ -46,9 +46,10 @@ dependencies {
     implementation("org.mapstruct:mapstruct:1.5.5.Final")
     annotationProcessor("org.mapstruct:mapstruct-processor:1.5.5.Final")
 	implementation("io.minio:minio:8.5.17")
-    implementation(project(":common-library"))
+    // implementation(project(":common-library"))
 	implementation("io.hypersistence:hypersistence-utils-hibernate-60:3.9.4")
 	implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310")
+	implementation("com.github.ben-manes.caffeine:caffeine:3.1.7")
 }
 
 dependencyManagement {
@@ -57,8 +58,9 @@ dependencyManagement {
     }
 }
 
-
-
+// tasks.withType<JavaCompile> {
+//     destinationDir = file("$projectDir/bin")
+// }
 
 tasks.withType<Test> {
 	useJUnitPlatform()
