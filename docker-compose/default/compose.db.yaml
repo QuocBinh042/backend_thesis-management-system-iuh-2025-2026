@@ -1,68 +1,116 @@
 services:
-  mongo:
-    image: mongo:8.0
-    container_name: mongo
-    restart: always
-    networks:
-      - mongo-network
+  # MinIO
+  minio:
+    image: quay.io/minio/minio:latest
+    container_name: minio
     ports:
-      - "27017:27017"
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      MINIO_DEFAULT_BUCKETS: ${MINIO_DEFAULT_BUCKETS}
+    volumes:
+      - minio-data:/data
+    command: server /data --console-address ":9001"
+    restart: unless-stopped
+
+  minio-setup:
+    image: quay.io/minio/mc:latest
+    container_name: minio-setup
+    depends_on:
+      - minio
+    entrypoint: >
+      /bin/sh -c "
+      /usr/bin/mc alias set myminio http://minio:9000 ${MINIO_ROOT_USER} ${MINIO_ROOT_PASSWORD};
+      /usr/bin/mc mb myminio/${MINIO_DEFAULT_BUCKETS};
+      exit 0;
+      "
+    restart: "no"
+
+  # MongoDB replicaset
+  mongod1:
+    container_name: mongod1
+    image: mongo:6.0
     environment:
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
+    ports:
+      - ${MONGODB_PORT}:27017
     volumes:
-      - mongo_data:/data/db
-    healthcheck:
-      test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/test --quiet
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 15s
-    ulimits:
-      nofile:
-        soft: 64000
-        hard: 64000
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
+      - mongo-data1:/data/db
+      - ${DOCKER_VOLUME_DIRECTORY:-.}/.docker/mongo/replica.key:/data/replica.key:ro
+    depends_on:
+      - mongod2
+      - mongod3
+    restart: always
+    command: "mongod --bind_ip_all --replSet dbrs --keyFile /data/replica.key"
+
+  mongod2:
+    container_name: mongod2
+    image: mongo:6.0
+    expose:
+      - 27017
+    volumes:
+      - mongo-data2:/data/db
+      - ${DOCKER_VOLUME_DIRECTORY:-.}/.docker/mongo/replica.key:/data/replica.key:ro
+    restart: always
+    command: "mongod --bind_ip_all --replSet dbrs --keyFile /data/replica.key"
+
+  mongod3:
+    container_name: mongod3
+    image: mongo:6.0
+    expose:
+      - 27017
+    volumes:
+      - mongo-data3:/data/db
+      - ${DOCKER_VOLUME_DIRECTORY:-.}/.docker/mongo/replica.key:/data/replica.key:ro
+    restart: always
+    command: "mongod --bind_ip_all --replSet dbrs --keyFile /data/replica.key"
+
+  mongo-setup:
+    image: mongo:6.0
+    container_name: mongo-setup
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
+    depends_on:
+      - mongod1
+      - mongod2
+      - mongod3
+    volumes:
+      - ${DOCKER_VOLUME_DIRECTORY:-.}/scripts/mongodb_rs_init.sh:/scripts/mongodb_rs_init.sh
+    restart: on-failure
+    entrypoint: ["/bin/bash", "/scripts/mongodb_rs_init.sh"]
 
   mongo-express:
-    image: mongo-express:latest
     container_name: mongo-express
+    image: mongo-express
     restart: always
-    depends_on:
-      mongo:
-        condition: service_healthy
-    networks:
-      - mongo-network
-    environment:
-      ME_CONFIG_MONGODB_SERVER: mongo
-      ME_CONFIG_MONGODB_ADMINUSERNAME: ${MONGO_INITDB_ROOT_USERNAME}
-      ME_CONFIG_MONGODB_ADMINPASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
-      ME_CONFIG_BASICAUTH_USERNAME: ${ME_BASIC_AUTH_USER}
-      ME_CONFIG_BASICAUTH_PASSWORD: ${ME_BASIC_AUTH_PASS}
     ports:
-      - "8081:8081"
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
+      - ${MONGOEXP_PORT}:8081
+    environment:
+      ME_CONFIG_BASICAUTH_USERNAME: ${MONGOEXP_USERNAME}
+      ME_CONFIG_BASICAUTH_PASSWORD: ${MONGOEXP_PASSWORD}
+      ME_CONFIG_MONGODB_URL: "mongodb://${MONGO_INITDB_ROOT_USERNAME}:${MONGO_INITDB_ROOT_PASSWORD}@mongod1:27017/?replicaSet=dbrs"
+    depends_on:
+      - mongod1
 
+  # PostgreSQL
   postgres:
     image: postgres:14.1-alpine
     container_name: postgres_prod
     restart: unless-stopped
     env_file:
       - .env
+    ports:
+      - "5432:5432"
     environment:
       - POSTGRES_USER=${POSTGRES_USER}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
       - POSTGRES_DB=${POSTGRES_DB}
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres-data:/var/lib/postgresql/data
       - ./config/postgresql.conf:/etc/postgresql/postgresql.conf:ro
     command: -c 'config_file=/etc/postgresql/postgresql.conf'
     healthcheck:
@@ -70,14 +118,52 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
-    networks:
-      - internal_net
-networks:
-  mongo-network:
-    driver: bridge
-  internal_net:
-    driver: bridge
+
+  pgadmin:
+    image: dpage/pgadmin4:7.7
+    container_name: pgadmin
+    restart: unless-stopped
+    ports:
+      - "4444:80"
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD}
+    volumes:
+      - pgadmin-data:/var/lib/pgadmin
+    depends_on:
+      - postgres
+
+  # Redis
+  redis:
+    image: redis:7.2-alpine
+    container_name: redis-server
+    command:
+      [
+        "redis-server",
+        "/usr/local/etc/redis/redis.conf",
+        "--requirepass",
+        "${REDIS_PASSWORD}",
+      ]
+    ports:
+      - "6379:6379"
+    volumes:
+      - ./config/redis.conf:/usr/local/etc/redis/redis.conf:ro
+      - redis-data:/data
+    restart: unless-stopped
 
 volumes:
-  mongo_data:
-  postgres_data:
+  minio-data:
+  mongo-data1:
+  mongo-data2:
+  mongo-data3:
+  postgres-data:
+  pgadmin-data:
+  redis-data:
+# redis-cli -h 127.0.0.1 -p 6379 -a y0fnd3Fzbgeiv8hwc3mwyGBpZlwCOhd5
+
+# openssl rand -base64 24
+# openssl rand -base64 756 > .docker/mongo/replica.key
+# chmod 400  .docker/mongo/replica.key
+# sudo chown 999:999 .docker/mongo/replica.key
+# sudo docker compose -f compose.mongo.yaml up -d
+# sudo docker compose -f compose.mongo.yaml down

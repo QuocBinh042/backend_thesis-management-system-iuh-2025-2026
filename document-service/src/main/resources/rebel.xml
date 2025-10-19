@@ -7,11 +7,9 @@
 <application generated-by="vscode" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.zeroturnaround.com" xsi:schemaLocation="http://www.zeroturnaround.com http://update.zeroturnaround.com/jrebel/rebel-2_1.xsd">
 
 	<classpath>
-		<dir name="E:/thesis-management-system-iuh-2025-2026/v3/01-backend-eureka/document-service/bin/main">
+		<dir name="/home/ashleynguci/Documents/system-iuh/v2/01-backend-eureka/document-service/bin/main">
 		</dir>
-		<dir name="E:/thesis-management-system-iuh-2025-2026/v3/01-backend-eureka/document-service/bin/test">
-		</dir>
-		<dir name="E:/thesis-management-system-iuh-2025-2026/v3/01-backend-eureka/document-service/bin/default">
+		<dir name="/home/ashleynguci/Documents/system-iuh/v2/01-backend-eureka/document-service/bin/default">
 		</dir>
 	</classpath>
 
