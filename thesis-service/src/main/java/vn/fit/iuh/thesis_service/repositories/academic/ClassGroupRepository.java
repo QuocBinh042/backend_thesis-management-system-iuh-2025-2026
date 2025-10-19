@@ -44,6 +44,9 @@ public interface ClassGroupRepository extends MongoRepository<ClassGroup, String
 
     List<ClassGroup> findAllByCohortIdAndMajorId(String cohortId, String majorId);
 
+    @Query("{'cohortId': ?0, 'majorId': ?1, '$or': [{'code': {$regex: ?2, $options: 'i'}}, {'name': {$regex: ?2, $options: 'i'}}]}")
+    List<ClassGroup> findAllByCohortIdAndMajorIdAndKeyword(String cohortId, String majorId, String keyword);
+
     @Query("{'$and': [" +
             "{'$or': [" +
             "{'facultyId': {$exists: false}}, " +
