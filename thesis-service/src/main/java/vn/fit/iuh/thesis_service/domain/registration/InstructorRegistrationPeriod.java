@@ -1,6 +1,8 @@
 package vn.fit.iuh.thesis_service.domain.registration;
 
 import lombok.*;
+
+import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
@@ -56,6 +58,7 @@ public class InstructorRegistrationPeriod {
     
     private Boolean enabled;
 
+    @CreatedDate
     @Field(name = "created_at")
     private Instant createdAt;
 
