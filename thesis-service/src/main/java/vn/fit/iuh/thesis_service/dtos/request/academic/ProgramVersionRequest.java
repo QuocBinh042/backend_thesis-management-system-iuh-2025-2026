@@ -9,6 +9,7 @@ import vn.fit.iuh.thesis_service.domain.committee.CommitteeRules;
 import vn.fit.iuh.thesis_service.domain.academic.ReviewPolicy;
 import vn.fit.iuh.thesis_service.domain.academic.GuidanceValue;
 import vn.fit.iuh.thesis_service.domain.academic.StageMeta;
+import vn.fit.iuh.thesis_service.domain.academic.InstructorAssignmentRule;
 import vn.fit.iuh.thesis_service.constants.enums.GuidanceModeValue;
 
 import java.util.List;
@@ -35,6 +36,7 @@ public class ProgramVersionRequest {
     private String regulationDocument;
     private List<CommitteeRules> committeeRules;
     private String instructorConstraintId;
+    private InstructorAssignmentRule instructorAssignmentRule;
     private ReviewPolicy reviewPolicy;
     private List<StageMeta> stageMeta;
     private Map<GuidanceModeValue, GuidanceValue> guidanceValues;

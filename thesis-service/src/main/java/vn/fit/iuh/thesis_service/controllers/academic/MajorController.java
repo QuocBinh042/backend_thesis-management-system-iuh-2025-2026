@@ -53,27 +53,18 @@ public class MajorController {
     public ResponseEntity<MajorResponse> update(
             @PathVariable String id,
             @Valid @RequestBody MajorRequest request) {
-        log.info("Updating major with id: {}", id);
         return ResponseEntity.ok(majorService.update(id, request));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<DeleteResponse> delete(@PathVariable String id) {
-        log.info("Deleting major with id: {}", id);
         DeleteResponse response = majorService.delete(id);
         return ResponseEntity.ok(response);
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<MajorResponse> findById(@PathVariable("id") String id) {
-        log.info("Finding major with id: {}", id);
         return ResponseEntity.ok(majorService.findById(id));
-    }
-
-    @GetMapping("/code/{code}")
-    public ResponseEntity<MajorResponse> findByCode(@PathVariable("code") String code) {
-        log.info("Finding major with code: {}", code);
-        return ResponseEntity.ok(majorService.findByCode(code));
     }
 
     @GetMapping
@@ -84,13 +75,13 @@ public class MajorController {
         return ResponseEntity.ok(majorService.findAll(page, pageSize));
     }
 
-    @GetMapping("/active/{active}")
-    public ResponseEntity<PaginationResponse<MajorResponse>> findByActive(
-            @PathVariable("active") Boolean active,
+    @GetMapping("/search")
+    public ResponseEntity<PaginationResponse<MajorResponse>> search(
+            @RequestParam(name = "keyword", required = false) String keyword,
             @RequestParam(name = "page", defaultValue = AppConstants.PAGE_NUMBER) int page,
             @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
-        log.info("Finding majors with active: {}", active);
-        return ResponseEntity.ok(majorService.findByActive(active, page, pageSize));
+        log.info("Searching majors with keyword: {}, page: {}, size: {}", keyword, page, pageSize);
+        return ResponseEntity.ok(majorService.search(keyword, page, pageSize));
     }
 
     @GetMapping("/select-options/faculty/{facultyId}")

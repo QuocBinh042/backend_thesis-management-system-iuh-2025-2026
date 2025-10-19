@@ -3,7 +3,6 @@ package vn.fit.iuh.thesis_service.dtos.request.academic;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
 
 /**
  * @author IUH Software Development Team
@@ -18,7 +17,7 @@ import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ClassGroupFilterRequest {
-    private String facultyId;
-    private DegreeLevel degreeLevel;
     private String keyword;
+    private String majorId;
+    private String cohortId;
 }

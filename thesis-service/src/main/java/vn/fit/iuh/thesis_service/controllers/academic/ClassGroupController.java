@@ -6,7 +6,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vn.fit.iuh.thesis_service.constants.AppConstants;
-import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
 import vn.fit.iuh.thesis_service.dtos.request.academic.ClassGroupFilterRequest;
 import vn.fit.iuh.thesis_service.dtos.request.academic.ClassGroupFindByCohortIdAndMajorIdRequest;
 import vn.fit.iuh.thesis_service.dtos.request.academic.ClassGroupFindByCohortIdRequest;
@@ -106,14 +105,12 @@ public class ClassGroupController {
             @RequestParam String keyword,
             @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
             @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
-        log.info("Searching class groups with keyword: {}", keyword);
         return ResponseEntity.ok(classGroupService.search(keyword, page, pageSize));
     }
 
     @GetMapping("/select-options/majors/{majorCode}")
     public ResponseEntity<List<ClassGroupFindByMajorIdResponse>> selectOptionsByMajorId(
             @PathVariable String majorCode) {
-        log.info("Finding class groups for major with majorCode: {}", majorCode);
         return ResponseEntity.ok(classGroupService.findAllByMajorId(majorCode));
     }
 
@@ -133,14 +130,12 @@ public class ClassGroupController {
     @GetMapping("/filter")
     public ResponseEntity<PaginationResponse<ClassGroupDetailResponse>> findByFilter(
             @RequestParam(required = false) String keyword,
-            @RequestParam(required = false) String facultyId,
-            @RequestParam(required = false) DegreeLevel degreeLevel,
+            @RequestParam(required = false) String majorId,
+            @RequestParam(required = false) String cohortId,
             @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
             @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
-        log.info("[FIND-CLASS-GROUPS-BY-FILTER-ENDPOINT] keyword={} facultyId={}, degreeLevel={}, page={}, pageSize={}",
-                keyword, facultyId, degreeLevel, page, pageSize);
-
-        ClassGroupFilterRequest request = new ClassGroupFilterRequest(facultyId, degreeLevel,keyword);
+       
+        ClassGroupFilterRequest request = new ClassGroupFilterRequest(keyword, majorId, cohortId);
         return ResponseEntity.ok(classGroupService.findByFilter(request, page, pageSize));
     }
 }

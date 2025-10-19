@@ -21,6 +21,8 @@ import vn.fit.iuh.thesis_service.dtos.response.registration.InstructorAssignment
 public interface InstructorRegistrationPeriodMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "studentIds", ignore = true)
+    @Mapping(target = "enabled", constant = "true")
+    @Mapping(target = "createdAt", ignore = true)
     InstructorRegistrationPeriod toEntity(InstructorRegistrationPeriodCreateRequest request);
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)

@@ -29,7 +29,4 @@ public interface FacultyRepository extends MongoRepository<Faculty, String> {
     Page<Faculty> search(String keyword, Pageable pageable);
     Optional<Faculty> findByNameIgnoreCase(String name);
 
-    @Query("{'active': ?0, '$or': [{'code': {$regex: ?1, $options: 'i'}}, {'name': {$regex: ?2, $options: 'i'}}]}")
-    Page<Faculty> findByActiveAndCodeContainingIgnoreCaseOrNameContainingIgnoreCase(
-        Boolean active, String code, String name, Pageable pageable);
 }
