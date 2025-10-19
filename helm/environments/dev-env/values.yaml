@@ -1,5 +1,0 @@
-global:
-  configMapName: common-configmap
-  activeProfile: dev
-  discoveryServerURL: "http://spring-cloud-kubernetes-discoveryserver:80/"
-  kafkaBrokerURL: kafka-controller-0.kafka-controller-headless.default.svc.cluster.local:9092

@@ -1,7 +1,0 @@
-# https://raw.githubusercontent.com/kubernetes/dashboard/v2.7.0/aio/deploy/recommended.yaml
-
-1. kubectl apply -f https://raw.githubusercontent.com/kubernetes/dashboard/v2.7.0/aio/deploy/recommended.yaml
-
-2. kubectl -n kubernetes-dashboard port-forward svc/kubernetes-dashboard 8443:443
-
-
