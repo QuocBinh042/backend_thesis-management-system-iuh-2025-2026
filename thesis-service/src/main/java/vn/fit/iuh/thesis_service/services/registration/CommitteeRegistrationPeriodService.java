@@ -1,7 +1,6 @@
 package vn.fit.iuh.thesis_service.services.registration;
 
 import vn.fit.iuh.thesis_service.constants.enums.CommitteeType;
-import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
 import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
 import vn.fit.iuh.thesis_service.dtos.request.registration.CommitteeRegistrationPeriodCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
@@ -37,7 +36,7 @@ public interface CommitteeRegistrationPeriodService {
 
     PaginationResponse<CommitteeRegistrationPeriodResponse> searchPeriods(
             int page, int pageSize, String sortBy, String sortDir,
-            String majorId, DegreeLevel degreeLevel, CommitteeType type, MasterTrack masterTrack);
+            String majorId, String cohortId, CommitteeType type, MasterTrack masterTrack);
 
     PaginationResponse<StudentInfoResponse> getStudents(String id, int page, int pageSize, String search);
 

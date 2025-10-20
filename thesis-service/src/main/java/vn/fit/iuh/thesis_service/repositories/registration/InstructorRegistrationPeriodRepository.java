@@ -5,9 +5,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.data.mongodb.repository.Query;
-import org.springframework.data.repository.PagingAndSortingRepository;
 import org.springframework.stereotype.Repository;
 import vn.fit.iuh.thesis_service.domain.registration.InstructorRegistrationPeriod;
+import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
 
 import java.time.Instant;
 import java.util.List;
@@ -24,7 +24,7 @@ import java.util.Optional;
  */
 
 @Repository
-public interface InstructorRegistrationPeriodRepository extends MongoRepository<InstructorRegistrationPeriod, String>, PagingAndSortingRepository<InstructorRegistrationPeriod, String> {
+public interface InstructorRegistrationPeriodRepository extends MongoRepository<InstructorRegistrationPeriod, String> {
     Optional<InstructorRegistrationPeriod> findFirstByEnabledTrueAndEndDateAfterOrderByStartDateDescCreatedAtDesc(Instant now);
 
     InstructorRegistrationPeriod findTopByEnabledTrueAndEndDateAfterOrderByStartDateDescCreatedAtDesc(Instant now);
@@ -43,4 +43,36 @@ public interface InstructorRegistrationPeriodRepository extends MongoRepository<
             String majorId,
             String cohortId,
             Instant now);
+
+    boolean existsByMajorIdAndCohortIdAndMasterTrackAndEnabledTrueAndStartDateLessThanAndEndDateGreaterThan(
+            String majorId,
+            String cohortId,
+            MasterTrack masterTrack,
+            Instant endDate,
+            Instant startDate
+    );
+
+    boolean existsByMajorIdAndCohortIdAndEnabledTrueAndStartDateLessThanAndEndDateGreaterThan(
+            String majorId,
+            String cohortId,
+            Instant endDate,
+            Instant startDate
+    );
+
+    boolean existsByMajorIdAndCohortIdAndMasterTrackAndEnabledTrueAndStartDateLessThanAndEndDateGreaterThanAndIdNot(
+            String majorId,
+            String cohortId,
+            MasterTrack masterTrack,
+            Instant endDate,
+            Instant startDate,
+            String id
+    );
+
+    boolean existsByMajorIdAndCohortIdAndEnabledTrueAndStartDateLessThanAndEndDateGreaterThanAndIdNot(
+            String majorId,
+            String cohortId,
+            Instant endDate,
+            Instant startDate,
+            String id
+    );
 } 

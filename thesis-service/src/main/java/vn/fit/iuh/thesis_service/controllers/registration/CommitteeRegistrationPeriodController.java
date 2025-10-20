@@ -6,7 +6,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vn.fit.iuh.thesis_service.constants.AppConstants;
 import vn.fit.iuh.thesis_service.constants.enums.CommitteeType;
-import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
 import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
 import vn.fit.iuh.thesis_service.dtos.request.registration.CommitteeRegistrationPeriodCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
@@ -77,12 +76,12 @@ public class CommitteeRegistrationPeriodController {
             @RequestParam(defaultValue = "startDate") String sortBy,
             @RequestParam(defaultValue = "desc") String sortDir,
             @RequestParam String majorId,
-            @RequestParam DegreeLevel degreeLevel,
+            @RequestParam String cohortId,
             @RequestParam CommitteeType type,
             @RequestParam(required = false) MasterTrack masterTrack) {
 
         return committeeRegistrationPeriodService.searchPeriods(
-                page, pageSize, sortBy, sortDir, majorId, degreeLevel, type, masterTrack);
+                page, pageSize, sortBy, sortDir, majorId, cohortId, type, masterTrack);
     }
 
     @GetMapping("/{id}/students")
