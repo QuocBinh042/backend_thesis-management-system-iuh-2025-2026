@@ -19,7 +19,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import vn.fit.iuh.thesis_service.constants.enums.CommitteeType;
-import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
 import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
 import vn.fit.iuh.thesis_service.domain.registration.CommitteeRegistrationPeriod;
 import vn.fit.iuh.thesis_service.domain.registration.StudentRegistration;
@@ -63,19 +62,26 @@ public class CommitteeRegistrationPeriodServiceImpl implements CommitteeRegistra
     @Override
     @Transactional
     public CommitteeRegistrationPeriodCreateResponse create(CommitteeRegistrationPeriodCreateRequest request) {
-        log.info("[CREATE] name={}, type={}, degreeLevel={}, majorId={}, cohortId={}",
-                request.getName(), request.getType(), request.getDegreeLevel(), request.getMajorId(), request.getCohortId());
+        log.info("[CREATE] name={}, type={}, majorId={}, cohortId={}",
+                request.getName(), request.getType(), request.getMajorId(), request.getCohortId());
 
         Instant startDate = request.getStartDate();
         Instant endDate = request.getEndDate();
         validateDateRange(startDate, endDate);
-        if (committeeRegistrationPeriodRepository.existsByMajorIdAndCohortIdAndEndDateAfter(
-                request.getMajorId(), request.getCohortId(), startDate)) {
-            throw new ConflictException("Ngày bắt đầu không thể trước ngày kết thúc của đợt hiện tại");
+        
+        boolean hasOverlap;
+        if (request.getMasterTrack() != null) {
+            hasOverlap = committeeRegistrationPeriodRepository
+                    .existsByTypeAndMasterTrackAndMajorIdAndCohortIdAndStartDateLessThanAndEndDateGreaterThan(
+                            request.getType(), request.getMasterTrack(), request.getMajorId(), 
+                            request.getCohortId(), endDate, startDate);
+        } else {
+            hasOverlap = committeeRegistrationPeriodRepository
+                    .existsByTypeAndMajorIdAndCohortIdAndStartDateLessThanAndEndDateGreaterThan(
+                            request.getType(), request.getMajorId(), request.getCohortId(), endDate, startDate);
         }
-        if (committeeRegistrationPeriodRepository
-                .existsByTypeAndDegreeLevelAndMajorIdAndCohortIdAndStartDateLessThanAndEndDateGreaterThan(
-                        request.getType(), request.getDegreeLevel(), request.getMajorId(), request.getCohortId(), endDate, startDate)) {
+        
+        if (hasOverlap) {
             throw new ConflictException("Đã có đợt trong khoảng thời gian này");
         }
 
@@ -92,8 +98,8 @@ public class CommitteeRegistrationPeriodServiceImpl implements CommitteeRegistra
     @Override
     @Transactional
     public CommitteeRegistrationPeriodCreateResponse update(String id, CommitteeRegistrationPeriodCreateRequest request) {
-        log.info("[UPDATE] id={}, name={}, type={}, degreeLevel={}, majorId={}, cohortId={}",
-                id, request.getName(), request.getType(), request.getDegreeLevel(), request.getMajorId(), request.getCohortId());
+        log.info("[UPDATE] id={}, name={}, type={}, majorId={}, cohortId={}",
+                id, request.getName(), request.getType(), request.getMajorId(), request.getCohortId());
 
         CommitteeRegistrationPeriod committeePeriod = committeeRegistrationPeriodRepository.findById(id)
                 .orElseThrow(() -> {
@@ -110,9 +116,19 @@ public class CommitteeRegistrationPeriodServiceImpl implements CommitteeRegistra
 
         boolean scopeChanged = hasScopeChanged(committeePeriod, request, startDate, endDate);
         if (scopeChanged) {
-            if (committeeRegistrationPeriodRepository
-                    .existsByTypeAndDegreeLevelAndMajorIdAndCohortIdAndStartDateLessThanAndEndDateGreaterThanAndIdNot(
-                            request.getType(), request.getDegreeLevel(), request.getMajorId(), request.getCohortId(), endDate, startDate, id)) {
+            boolean hasOverlap;
+            if (request.getMasterTrack() != null) {
+                hasOverlap = committeeRegistrationPeriodRepository
+                        .existsByTypeAndMasterTrackAndMajorIdAndCohortIdAndStartDateLessThanAndEndDateGreaterThanAndIdNot(
+                                request.getType(), request.getMasterTrack(), request.getMajorId(), 
+                                request.getCohortId(), endDate, startDate, id);
+            } else {
+                hasOverlap = committeeRegistrationPeriodRepository
+                        .existsByTypeAndMajorIdAndCohortIdAndStartDateLessThanAndEndDateGreaterThanAndIdNot(
+                                request.getType(), request.getMajorId(), request.getCohortId(), endDate, startDate, id);
+            }
+            
+            if (hasOverlap) {
                 throw new ConflictException("Đã có đợt trong khoảng thời gian này");
             }
         }
@@ -204,23 +220,23 @@ public class CommitteeRegistrationPeriodServiceImpl implements CommitteeRegistra
     @Transactional(readOnly = true)
     public PaginationResponse<CommitteeRegistrationPeriodResponse> searchPeriods(
             int page, int pageSize, String sortBy, String sortDir,
-            String majorId, DegreeLevel degreeLevel, CommitteeType type, MasterTrack masterTrack) {
+            String majorId, String cohortId, CommitteeType type, MasterTrack masterTrack) {
 
-        log.info("[SEARCH] page={}, size={}, sortBy={}, sortDir={}, majorId={}, degreeLevel={}, type={}, track={}",
-                page, pageSize, sortBy, sortDir, majorId, degreeLevel, type, masterTrack);
+        log.info("[SEARCH] page={}, size={}, sortBy={}, sortDir={}, majorId={}, cohortId={}, type={}, track={}",
+                page, pageSize, sortBy, sortDir, majorId, cohortId, type, masterTrack);
 
         Sort.Direction direction = "desc".equalsIgnoreCase(sortDir) ? Sort.Direction.DESC : Sort.Direction.ASC;
         Pageable pageable = PageRequest.of(Math.max(page - 1, 0), pageSize, Sort.by(direction, sortBy));
 
         Page<CommitteeRegistrationPeriod> periodPage;
-        boolean useTrack = degreeLevel == DegreeLevel.MASTER && masterTrack != null;
+        boolean useTrack = masterTrack != null;
 
         if (useTrack) {
             periodPage = committeeRegistrationPeriodRepository
-                    .findAllByDegreeLevelAndTypeAndMasterTrackAndMajorId(degreeLevel, type, masterTrack, majorId, pageable);
+                    .findAllByTypeAndMasterTrackAndMajorIdAndCohortId(type, masterTrack, majorId, cohortId, pageable);
         } else {
             periodPage = committeeRegistrationPeriodRepository
-                    .findAllByDegreeLevelAndTypeAndMajorId(degreeLevel, type, majorId, pageable);
+                    .findAllByTypeAndMajorIdAndCohortId(type, majorId, cohortId, pageable);
         }
 
         Page<CommitteeRegistrationPeriodResponse> responsePage = periodPage.map(committeeRegistrationPeriodMapper::toResponse);
@@ -274,7 +290,7 @@ public class CommitteeRegistrationPeriodServiceImpl implements CommitteeRegistra
     private void validateDateRange(Instant startDate, Instant endDate) {
         if (startDate == null || endDate == null || !endDate.isAfter(startDate)) {
             log.warn("[VALIDATION] invalid_date_range start={}, end={}", startDate, endDate);
-            throw new IllegalArgumentException("endDate must be after startDate");
+            throw new IllegalArgumentException("Ngày kết thúc phải sau ngày bắt đầu");
         }
     }
 
@@ -283,9 +299,9 @@ public class CommitteeRegistrationPeriodServiceImpl implements CommitteeRegistra
                                     Instant newStartDate,
                                     Instant newEndDate) {
         return current.getType() != request.getType()
-                || current.getDegreeLevel() != request.getDegreeLevel()
                 || !Objects.equals(current.getMajorId(), request.getMajorId())
                 || !Objects.equals(current.getCohortId(), request.getCohortId())
+                || !Objects.equals(current.getMasterTrack(), request.getMasterTrack())
                 || !Objects.equals(current.getStartDate(), newStartDate)
                 || !Objects.equals(current.getEndDate(), newEndDate);
     }
