@@ -2,7 +2,6 @@ package vn.fit.iuh.thesis_service.dtos.response.registration;
 
 import lombok.*;
 import vn.fit.iuh.thesis_service.constants.enums.CommitteeType;
-import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
 import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
 
 import java.time.Instant;
@@ -28,11 +27,11 @@ public class CommitteeRegistrationPeriodCreateResponse {
 
     private CommitteeType type;
 
-    private DegreeLevel degreeLevel;
-
     private MasterTrack masterTrack;
 
     private String majorId;
+
+    private String cohortId;
 
     private Instant startDate;
 

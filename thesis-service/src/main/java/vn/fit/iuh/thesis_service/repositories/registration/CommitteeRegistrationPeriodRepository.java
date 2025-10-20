@@ -5,7 +5,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.data.mongodb.repository.Query;
 import vn.fit.iuh.thesis_service.constants.enums.CommitteeType;
-import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
 import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
 import vn.fit.iuh.thesis_service.domain.registration.CommitteeRegistrationPeriod;
 
@@ -22,10 +21,9 @@ import java.util.List;
  * @since 1.0
  */
 public interface CommitteeRegistrationPeriodRepository extends MongoRepository<CommitteeRegistrationPeriod, String> {
-    @Query("{ 'type': ?0, 'degree_level': ?1, 'major_id': ?2, 'cohort_id': ?3, 'start_date': { $lt: ?5 }, 'end_date': { $gt: ?4 } }")
+    @Query("{ 'type': ?0, 'major_id': ?1, 'cohort_id': ?2, 'start_date': { $lt: ?4 }, 'end_date': { $gt: ?3 } }")
     List<CommitteeRegistrationPeriod> findByTimeOverlap(
             CommitteeType type,
-            DegreeLevel degreeLevel,
             String majorId,
             String cohortId,
             Instant startDate,
@@ -38,18 +36,35 @@ public interface CommitteeRegistrationPeriodRepository extends MongoRepository<C
 
     boolean existsByMajorIdAndCohortIdAndEndDateAfterAndIdNot(String majorId, String cohortId, Instant startDate, String id);
 
-    boolean existsByTypeAndDegreeLevelAndMajorIdAndCohortIdAndStartDateLessThanAndEndDateGreaterThan(
+    boolean existsByTypeAndMajorIdAndCohortIdAndStartDateLessThanAndEndDateGreaterThan(
             CommitteeType type,
-            DegreeLevel degreeLevel,
             String majorId,
             String cohortId,
             Instant endDate,
             Instant startDate
     );
 
-    boolean existsByTypeAndDegreeLevelAndMajorIdAndCohortIdAndStartDateLessThanAndEndDateGreaterThanAndIdNot(
+    boolean existsByTypeAndMajorIdAndCohortIdAndStartDateLessThanAndEndDateGreaterThanAndIdNot(
             CommitteeType type,
-            DegreeLevel degreeLevel,
+            String majorId,
+            String cohortId,
+            Instant endDate,
+            Instant startDate,
+            String id
+    );
+
+    boolean existsByTypeAndMasterTrackAndMajorIdAndCohortIdAndStartDateLessThanAndEndDateGreaterThan(
+            CommitteeType type,
+            MasterTrack masterTrack,
+            String majorId,
+            String cohortId,
+            Instant endDate,
+            Instant startDate
+    );
+
+    boolean existsByTypeAndMasterTrackAndMajorIdAndCohortIdAndStartDateLessThanAndEndDateGreaterThanAndIdNot(
+            CommitteeType type,
+            MasterTrack masterTrack,
             String majorId,
             String cohortId,
             Instant endDate,
@@ -58,10 +73,16 @@ public interface CommitteeRegistrationPeriodRepository extends MongoRepository<C
     );
     Page<CommitteeRegistrationPeriod> findAllByMajorId(String majorId, Pageable pageable);
 
-    Page<CommitteeRegistrationPeriod> findAllByDegreeLevelAndTypeAndMajorId(
-            DegreeLevel degreeLevel, CommitteeType type, String majorId, Pageable pageable);
+    Page<CommitteeRegistrationPeriod> findAllByTypeAndMajorId(
+            CommitteeType type, String majorId, Pageable pageable);
 
-    Page<CommitteeRegistrationPeriod> findAllByDegreeLevelAndTypeAndMasterTrackAndMajorId(
-            DegreeLevel degreeLevel, CommitteeType type, MasterTrack masterTrack, String majorId, Pageable pageable);
+    Page<CommitteeRegistrationPeriod> findAllByTypeAndMasterTrackAndMajorId(
+            CommitteeType type, MasterTrack masterTrack, String majorId, Pageable pageable);
+
+    Page<CommitteeRegistrationPeriod> findAllByTypeAndMajorIdAndCohortId(
+            CommitteeType type, String majorId, String cohortId, Pageable pageable);
+
+    Page<CommitteeRegistrationPeriod> findAllByTypeAndMasterTrackAndMajorIdAndCohortId(
+            CommitteeType type, MasterTrack masterTrack, String majorId, String cohortId, Pageable pageable);
 
 }
