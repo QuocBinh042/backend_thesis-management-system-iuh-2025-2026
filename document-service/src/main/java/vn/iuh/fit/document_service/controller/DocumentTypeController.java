@@ -16,6 +16,6 @@ public class DocumentTypeController {
 
     @GetMapping
     public ResponseEntity<String> getAllDocumentTypes() {
-        return ResponseEntity.ok("hoangld");
+        return ResponseEntity.ok("hoangle1");
     }
 }
