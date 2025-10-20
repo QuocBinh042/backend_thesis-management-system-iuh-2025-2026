@@ -5,9 +5,9 @@ spring:
     ansi:
       enabled: ALWAYS
   datasource:
-    url: jdbc:postgresql://pg-270312ad-hoangkinboy-0de3.l.aivencloud.com:20478/file_db_dev?sslMode=require
-    username: avnadmin
-    password: AVNS_mUjel1pVfqOs02lj7do
+    url: jdbc:postgresql://127.0.0.1:5432/${POSTGRES_DB}?sslMode=allow
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
     driver-class-name: org.postgresql.Driver
     hikari:
       connection-timeout: 20000
@@ -51,10 +51,10 @@ logging:
 
 minio:
   access:
-    name: minioadmin
-    secret: minio12345
-    endpoint: https://minio-q0zj.onrender.com
-  bucket: document-storage
+    name: ${MINIO_ROOT_USER}
+    secret: ${MINIO_ROOT_PASSWORD}
+    endpoint: http://minio:9000
+  bucket: ${MINIO_DEFAULT_BUCKETS}
 server:
   port: 8082
 grpc:
