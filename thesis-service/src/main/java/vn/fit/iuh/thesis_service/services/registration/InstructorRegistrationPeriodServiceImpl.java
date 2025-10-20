@@ -58,13 +58,26 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
     public InstructorRegistrationPeriodCreateResponse create(InstructorRegistrationPeriodCreateRequest request) {
         log.info("[CREATE-PERIOD] Creating period: {}", request.getName());
         Instant startDate = request.getStartDate();
-        List<InstructorRegistrationPeriod> existingPeriods = instructorRegistrationPeriodRepository
-                .findByMajorIdAndCohortId(request.getMajorId(), request.getCohortId());
-        for (InstructorRegistrationPeriod existingPeriod : existingPeriods) {
-            if (existingPeriod.getEndDate() != null && startDate.isBefore(existingPeriod.getEndDate())) {
-                throw new ConflictException("Ngày bắt đầu không thể trước ngày kết thúc của đợt đăng ký hiện tại: " + existingPeriod.getName());
-            }
+        Instant endDate = request.getEndDate();
+        
+        validateDateRange(startDate, endDate);
+        
+        boolean hasOverlap;
+        if (request.getMasterTrack() != null) {
+            hasOverlap = instructorRegistrationPeriodRepository
+                    .existsByMajorIdAndCohortIdAndMasterTrackAndEnabledTrueAndStartDateLessThanAndEndDateGreaterThan(
+                            request.getMajorId(), request.getCohortId(), request.getMasterTrack(), 
+                            endDate, startDate);
+        } else {
+            hasOverlap = instructorRegistrationPeriodRepository
+                    .existsByMajorIdAndCohortIdAndEnabledTrueAndStartDateLessThanAndEndDateGreaterThan(
+                            request.getMajorId(), request.getCohortId(), endDate, startDate);
         }
+        
+        if (hasOverlap) {
+            throw new ConflictException("Đã có đợt trong khoảng thời gian này");
+        }
+        
         InstructorRegistrationPeriod newInstructorPeriod = instructorRegistrationPeriodMapper.toEntity(request);
         InstructorRegistrationPeriod createdInstructorPeriod = instructorRegistrationPeriodRepository.save(newInstructorPeriod);
         log.info("[CREATE-PERIOD] Created successfully: {}", createdInstructorPeriod.getId());
@@ -82,9 +95,27 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
             throw new RegistrationPeriodClosedException("Không thể cập nhật khi đợt đăng ký đã bị vô hiệu hóa.");
         }
         instructorRegistrationPeriodMapper.updateEntity(instructorPeriodToUpdate, request);
+        
         if (instructorPeriodToUpdate.getStartDate() != null && instructorPeriodToUpdate.getEndDate() != null) {
-            if (instructorPeriodToUpdate.getStartDate().isAfter(instructorPeriodToUpdate.getEndDate())) {
-                throw new IllegalArgumentException("Ngày bắt đầu không thể sau ngày kết thúc");
+            validateDateRange(instructorPeriodToUpdate.getStartDate(), instructorPeriodToUpdate.getEndDate());
+            
+            // Check for overlapping enabled periods (excluding current period)
+            boolean hasOverlap;
+            if (instructorPeriodToUpdate.getMasterTrack() != null) {
+                hasOverlap = instructorRegistrationPeriodRepository
+                        .existsByMajorIdAndCohortIdAndMasterTrackAndEnabledTrueAndStartDateLessThanAndEndDateGreaterThanAndIdNot(
+                                instructorPeriodToUpdate.getMajorId(), instructorPeriodToUpdate.getCohortId(), 
+                                instructorPeriodToUpdate.getMasterTrack(), instructorPeriodToUpdate.getEndDate(), 
+                                instructorPeriodToUpdate.getStartDate(), id);
+            } else {
+                hasOverlap = instructorRegistrationPeriodRepository
+                        .existsByMajorIdAndCohortIdAndEnabledTrueAndStartDateLessThanAndEndDateGreaterThanAndIdNot(
+                                instructorPeriodToUpdate.getMajorId(), instructorPeriodToUpdate.getCohortId(), 
+                                instructorPeriodToUpdate.getEndDate(), instructorPeriodToUpdate.getStartDate(), id);
+            }
+            
+            if (hasOverlap) {
+                throw new ConflictException("Đã có đợt trong khoảng thời gian này");
             }
         }
 
@@ -271,6 +302,13 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
         }
 
         instructorRegistrationPeriodRepository.save(instructorPeriod);
+    }
+
+    private void validateDateRange(Instant startDate, Instant endDate) {
+        if (startDate == null || endDate == null || !endDate.isAfter(startDate)) {
+            log.warn("[VALIDATION] invalid_date_range start={}, end={}", startDate, endDate);
+            throw new IllegalArgumentException("Ngày kết thúc phải sau ngày bắt đầu");
+        }
     }
 
 }
