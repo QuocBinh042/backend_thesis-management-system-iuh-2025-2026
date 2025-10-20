@@ -6,7 +6,6 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
 import vn.fit.iuh.thesis_service.constants.enums.CommitteeType;
-import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
 import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
 
 import java.time.Instant;
@@ -34,9 +33,6 @@ public class CommitteeRegistrationPeriod {
     private String name;
 
     private CommitteeType type;
-
-    @Field(name = "degree_level")
-    private DegreeLevel degreeLevel;
 
     @Field(name = "track")
     private MasterTrack  masterTrack;
