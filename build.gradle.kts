@@ -1,6 +1,3 @@
-plugins {
-    
-}
 
 subprojects {
     repositories {
