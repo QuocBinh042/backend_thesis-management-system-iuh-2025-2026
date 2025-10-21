@@ -4,6 +4,7 @@ spring:
   output:
     ansi:
       enabled: ALWAYS
+
   datasource:
     url: jdbc:postgresql://127.0.0.1:5432/${POSTGRES_DB}?sslMode=allow
     username: ${POSTGRES_USER}
@@ -67,3 +68,8 @@ grpc:
     identity-service:
       address: "static://localhost:9998"
       negotiationType: plaintext
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false

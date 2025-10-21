@@ -1,8 +1,17 @@
 package vn.iuh.fit.document_service.services.Impl;
 
+import java.util.List;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import lombok.RequiredArgsConstructor;
+import vn.iuh.fit.document_service.dtos.document_type.request.DocumentTypeCreateRequest;
+import vn.iuh.fit.document_service.dtos.document_type.response.DocumentTypeCreateResponse;
+import vn.iuh.fit.document_service.dtos.document_type.response.DocumentTypeResponse;
+import vn.iuh.fit.document_service.entity.DocumentType;
 import vn.iuh.fit.document_service.mappers.DocumentTypeMapper;
 import vn.iuh.fit.document_service.repository.DocumentTypeRepository;
 import vn.iuh.fit.document_service.services.DocumentTypeService;
@@ -12,4 +21,37 @@ import vn.iuh.fit.document_service.services.DocumentTypeService;
 public class DocumentTypeServiceImpl implements DocumentTypeService {
     private final DocumentTypeRepository documentTypeRepository;
     private final DocumentTypeMapper documentTypeMapper;
+
+    @Override
+    public DocumentTypeCreateResponse createDocumentType(DocumentTypeCreateRequest request) {
+
+        DocumentType documentTypeEntity = documentTypeMapper.toEntity(request);
+
+        DocumentType savedEntity = documentTypeRepository.save(documentTypeEntity);
+
+        return documentTypeMapper.toCreateResponse(savedEntity);
+    }
+
+    @Override
+    public Page<DocumentTypeResponse> getAllDocumentTypesPaged(Specification<DocumentType> spec, Pageable pageable) {
+        Page<DocumentType> pageResult = documentTypeRepository.findAll(spec, pageable);
+        return pageResult.map(documentTypeMapper::toResponse);
+    }
+
+    @Override
+    public List<DocumentTypeResponse> getAllDocumentTypes(Specification<DocumentType> spec) {
+        List<DocumentType> documentTypes = documentTypeRepository.findAll(spec);
+        return documentTypes.stream()
+                .map(documentTypeMapper::toResponse)
+                .toList();
+    }
+
+    @Override
+    public List<DocumentTypeResponse> getAllDocumentTypes() {
+        List<DocumentType> documentTypes = documentTypeRepository.findAll();
+
+        return documentTypes.stream()
+                .map(documentTypeMapper::toResponse)
+                .toList();
+    }
 }
