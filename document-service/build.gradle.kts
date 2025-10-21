@@ -40,13 +40,13 @@ dependencies {
 	annotationProcessor("org.projectlombok:lombok")
 	testImplementation("org.springframework.boot:spring-boot-starter-test")
 	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
-	implementation("com.turkraft:spring-filter:2.0.9")
+	implementation("com.turkraft.springfilter:jpa:3.1.7")
     compileOnly("org.projectlombok:lombok")
     annotationProcessor("org.projectlombok:lombok")
     implementation("org.mapstruct:mapstruct:1.5.5.Final")
     annotationProcessor("org.mapstruct:mapstruct-processor:1.5.5.Final")
 	implementation("io.minio:minio:8.5.17")
-    // implementation(project(":common-library"))
+    implementation(project(":common-library"))
 	implementation("io.hypersistence:hypersistence-utils-hibernate-60:3.9.4")
 	implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310")
 	implementation("com.github.ben-manes.caffeine:caffeine:3.1.7")
@@ -58,9 +58,6 @@ dependencyManagement {
     }
 }
 
-// tasks.withType<JavaCompile> {
-//     destinationDir = file("$projectDir/bin")
-// }
 
 tasks.withType<Test> {
 	useJUnitPlatform()

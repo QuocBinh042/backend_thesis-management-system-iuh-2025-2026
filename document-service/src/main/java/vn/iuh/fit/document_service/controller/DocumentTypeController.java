@@ -1,11 +1,29 @@
 package vn.iuh.fit.document_service.controller;
 
+import java.util.List;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.turkraft.springfilter.boot.Filter;
+
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import vn.iuh.fit.document_service.dtos.PaginationResponse;
+import vn.iuh.fit.document_service.dtos.document_type.request.DocumentTypeCreateRequest;
+import vn.iuh.fit.document_service.dtos.document_type.response.DocumentTypeCreateResponse;
+import vn.iuh.fit.document_service.dtos.document_type.response.DocumentTypeResponse;
+import vn.iuh.fit.document_service.entity.DocumentType;
 import vn.iuh.fit.document_service.services.DocumentTypeService;
 
 @RestController
@@ -14,8 +32,31 @@ import vn.iuh.fit.document_service.services.DocumentTypeService;
 public class DocumentTypeController {
     private final DocumentTypeService documentTypeService;
 
-    @GetMapping
-    public ResponseEntity<String> getAllDocumentTypes() {
-        return ResponseEntity.ok("hoangld");
+    @PostMapping
+    public ResponseEntity<DocumentTypeCreateResponse> createDocumentType(
+            @Valid @RequestBody DocumentTypeCreateRequest request) {
+        DocumentTypeCreateResponse response = documentTypeService.createDocumentType(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
+
+    @GetMapping()
+    public ResponseEntity<?> getAllDocumentTypes(
+            @Filter Specification<DocumentType> spec,
+            @RequestParam(value = "paged", required = false, defaultValue = "false") boolean paged,
+            @PageableDefault(page = 0, size = 10) Pageable pageable) {
+        if (paged) {
+            Page<DocumentTypeResponse> page = documentTypeService.getAllDocumentTypesPaged(spec, pageable);
+            var response = PaginationResponse.<DocumentTypeResponse>builder()
+                    .total(page.getTotalElements())
+                    .page(page.getNumber())
+                    .size(page.getSize())
+                    .content(page.getContent())
+                    .build();
+            return ResponseEntity.ok(response);
+        }
+
+        List<DocumentTypeResponse> list = documentTypeService.getAllDocumentTypes(spec);
+        return ResponseEntity.ok(list);
+    }
+
 }
