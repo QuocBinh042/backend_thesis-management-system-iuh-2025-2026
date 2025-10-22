@@ -13,6 +13,7 @@ import java.util.List;
 @NoArgsConstructor
 public class ActiveCommitteeMemberResponse {
     private String id;
+    private String userId;
     private String fullName;
     private String email;
     private String phoneNumber;
