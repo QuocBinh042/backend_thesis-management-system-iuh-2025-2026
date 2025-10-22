@@ -216,7 +216,6 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
             return paginationService.paginate(Collections.emptyList(), page, pageSize);
         }
 
-        // Get all instructor assignments for these students
         List<InstructorAssignment> allAssignments = instructorAssignmentRepository.findByStudentIdIn(studentIds);
 
         if (allAssignments.isEmpty()) {
@@ -224,11 +223,9 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
             return paginationService.paginate(Collections.emptyList(), page, pageSize);
         }
 
-        // Group assignments by studentId
         Map<String, List<InstructorAssignment>> assignmentsByStudent = allAssignments.stream()
                 .collect(Collectors.groupingBy(InstructorAssignment::getStudentId));
 
-        // Build responses for each student
         List<StudentRegistrationInstructorDetailResponse> studentDetails = assignmentsByStudent.entrySet().stream()
                 .map(entry -> {
                     String studentId = entry.getKey();
