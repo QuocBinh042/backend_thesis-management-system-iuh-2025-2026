@@ -14,12 +14,14 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vn.fit.iuh.thesis_service.constants.AppConstants;
+import vn.fit.iuh.thesis_service.constants.enums.StageKey;
 import vn.fit.iuh.thesis_service.dtos.request.academic.ProgramVersionRequest;
 import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.ProgramVersionListResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.ProgramVersionResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.ProgramVersionBasicResponse;
 import vn.fit.iuh.thesis_service.dtos.response.common.DeleteResponse;
+import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeRulesResponse;
 import vn.fit.iuh.thesis_service.services.academic.ProgramVersionService;
 
 @RestController
@@ -87,5 +89,14 @@ public class ProgramVersionController {
             @PathVariable String id,
             @RequestParam boolean active) {
         return ResponseEntity.ok(programVersionService.updateStatus(id, active));
+    }
+
+    @GetMapping("/cohort/{cohortId}/committee-rules")
+    public ResponseEntity<CommitteeRulesResponse> getCommitteeRulesByCohort(
+            @PathVariable String cohortId,
+            @RequestParam StageKey stageKey,
+            @RequestParam(required = false) String track) {
+        CommitteeRulesResponse response = programVersionService.getCommitteeRulesByCohort(cohortId, stageKey, track);
+        return ResponseEntity.ok(response);
     }
 }

@@ -6,17 +6,24 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import vn.fit.iuh.thesis_service.domain.academic.ProgramVersion;
+import vn.fit.iuh.thesis_service.domain.committee.CommitteeRoleRule;
+import vn.fit.iuh.thesis_service.domain.committee.CommitteeRules;
 import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
+import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
+import vn.fit.iuh.thesis_service.constants.enums.StageKey;
 import vn.fit.iuh.thesis_service.dtos.request.academic.ProgramVersionRequest;
 import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.ProgramVersionResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.ProgramVersionListResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.ProgramVersionBasicResponse;
 import vn.fit.iuh.thesis_service.dtos.response.common.DeleteResponse;
+import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeRulesResponse;
 import vn.fit.iuh.thesis_service.mappers.academic.ProgramVersionMapper;
 import vn.fit.iuh.thesis_service.repositories.academic.CohortRepository;
 import vn.fit.iuh.thesis_service.repositories.academic.ProgramVersionRepository;
 import vn.fit.iuh.thesis_service.services.PaginationService;
+
+import java.util.stream.Collectors;
 
 /**
  * @author IUH Software Development Team
@@ -230,5 +237,98 @@ public class ProgramVersionServiceImpl implements ProgramVersionService {
                 response.setInstructorConstraint(instructorConstraint);
             }
         }
+    }
+
+    @Override
+    public CommitteeRulesResponse getCommitteeRulesByCohort(String cohortId, StageKey stageKey, String track) {
+        log.info("[GET-COMMITTEE-RULES-BY-COHORT] Getting committee rules, cohortId={}, stageKey={}, track={}", cohortId, stageKey, track);
+        
+        if (cohortId == null || cohortId.trim().isEmpty()) {
+            log.error("[GET-COMMITTEE-RULES-BY-COHORT] Invalid cohortId, cohortId={}", cohortId);
+            throw new IllegalArgumentException("Cohort id cannot be null or empty");
+        }
+        
+        if (stageKey == null) {
+            log.error("[GET-COMMITTEE-RULES-BY-COHORT] Invalid stageKey, stageKey={}", stageKey);
+            throw new IllegalArgumentException("Stage key cannot be null");
+        }
+        
+        var cohort = cohortRepository.findById(cohortId)
+                .orElseThrow(() -> {
+                    log.error("[GET-COMMITTEE-RULES-BY-COHORT] Cohort not found, cohortId={}", cohortId);
+                    return new RuntimeException("Cohort not found");
+                });
+        
+        if (cohort.getProgramVersionInfo() == null || cohort.getProgramVersionInfo().isEmpty()) {
+            log.warn("[GET-COMMITTEE-RULES-BY-COHORT] No program version info found for cohort, cohortId={}", cohortId);
+            return null;
+        }
+        
+        String programVersionId;
+        if (track != null && !track.trim().isEmpty()) {
+            MasterTrack masterTrack = MasterTrack.valueOf(track);
+            log.info("[GET-COMMITTEE-RULES-BY-COHORT] Filtering by track={}", masterTrack);
+            
+            programVersionId = cohort.getProgramVersionInfo().stream()
+                    .map(info -> info.getProgramVersionId())
+                    .map(id -> programVersionRepository.findById(id).orElse(null))
+                    .filter(pv -> pv != null && pv.getTrack() == masterTrack)
+                    .map(ProgramVersion::getId)
+                    .findFirst()
+                    .orElse(cohort.getProgramVersionInfo().get(0).getProgramVersionId());
+            
+            log.info("[GET-COMMITTEE-RULES-BY-COHORT] Found programVersionId={} for track={}", programVersionId, masterTrack);
+        } else {
+            programVersionId = cohort.getProgramVersionInfo().get(0).getProgramVersionId();
+            log.info("[GET-COMMITTEE-RULES-BY-COHORT] No track specified, using first programVersionId={}", programVersionId);
+        }
+        
+        ProgramVersion programVersion = programVersionRepository.findById(programVersionId)
+                .orElseThrow(() -> {
+                    log.error("[GET-COMMITTEE-RULES-BY-COHORT] Program version not found, programVersionId={}", programVersionId);
+                    return new RuntimeException("ProgramVersion not found");
+                });
+        
+        if (programVersion.getCommitteeRules() == null || programVersion.getCommitteeRules().isEmpty()) {
+            log.warn("[GET-COMMITTEE-RULES-BY-COHORT] No committee rules found, programVersionId={}", programVersionId);
+            return null;
+        }
+        
+        CommitteeRules committeeRules = programVersion.getCommitteeRules().stream()
+                .filter(rule -> rule.getStageKey() == stageKey)
+                .findFirst()
+                .orElse(null);
+        
+        if (committeeRules == null) {
+            log.warn("[GET-COMMITTEE-RULES-BY-COHORT] Committee rules not found for stageKey, programVersionId={}, stageKey={}", programVersionId, stageKey);
+            return null;
+        }
+        
+        CommitteeRulesResponse response = CommitteeRulesResponse.builder()
+                .stageKey(committeeRules.getStageKey())
+                .minMemberCount(committeeRules.getMinMemberCount())
+                .maxMemberCount(committeeRules.getMaxMemberCount())
+                .note(committeeRules.getNote())
+                .label(committeeRules.getLabel())
+                .roles(committeeRules.getRoles() != null ? 
+                        committeeRules.getRoles().stream()
+                                .map(this::mapToRoleRule)
+                                .collect(Collectors.toList()) 
+                        : null)
+                .build();
+        
+        log.info("[GET-COMMITTEE-RULES-BY-COHORT] Successfully retrieved committee rules, cohortId={}, programVersionId={}, track={}, stageKey={}, minMemberCount={}, maxMemberCount={}", 
+                cohortId, programVersionId, track, stageKey, response.getMinMemberCount(), response.getMaxMemberCount());
+        return response;
+    }
+    
+    private CommitteeRulesResponse.RoleRule mapToRoleRule(CommitteeRoleRule roleRule) {
+        return CommitteeRulesResponse.RoleRule.builder()
+                .role(roleRule.getRole())
+                .memberCount(roleRule.getMemberCount())
+                .externalAllowed(roleRule.isExternalAllowed())
+                .externalRequired(roleRule.isExternalRequired())
+                .requiredDegrees(roleRule.getRequiredDegrees())
+                .build();
     }
 } 
