@@ -37,8 +37,6 @@ public interface InstructorAssignmentService {
 
     List<InstructorAssignmentResponse> findByStudentIdAndInstructorId(String studentId, String instructorId);
 
-    PaginationResponse<InstructorAssignmentInfoResponse> findByRegistrationPeriod(String registrationPeriodId, int page, int size);
-
     int bulkDecideByIds(BulkDecideInstructorAssignmentByIdsRequest request);
 
     boolean decideAndUpdateStatus(String assignmentId, InstructorAssignmentUpdateRequest updateRequest);

@@ -40,6 +40,9 @@ public class StudentRegistration{
     @Field(name = "instructor_assignment_ids")
     private List<String> instructorAssignmentIds;
 
+    @Field(name = "thesis_work_direction")
+    private String thesisWorkDirection;
+
     @Field(name = "assigned_date")
     private LocalDate assignedDate;
 

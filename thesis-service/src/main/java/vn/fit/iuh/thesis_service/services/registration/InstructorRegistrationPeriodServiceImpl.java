@@ -8,6 +8,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import vn.fit.iuh.thesis_service.domain.registration.InstructorRegistrationPeriod;
+import vn.fit.iuh.thesis_service.domain.registration.InstructorAssignment;
 import vn.fit.iuh.thesis_service.domain.registration.StudentRegistration;
 import vn.fit.iuh.thesis_service.dtos.request.registration.InstructorAppendInstructorsToPeriodRequest;
 import vn.fit.iuh.thesis_service.dtos.request.registration.InstructorRegistrationPeriodCreateRequest;
@@ -19,13 +20,16 @@ import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.*;
 import vn.fit.iuh.thesis_service.dtos.response.registration.InstructorAssignmentPeriodResponse;
 import vn.fit.iuh.thesis_service.dtos.response.user.InstructorInfoResponse;
+import vn.fit.iuh.thesis_service.dtos.response.user.StudentInfoResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationInstructorDetailResponse;
+import vn.fit.iuh.thesis_service.dtos.response.registration.InstructorDetailAssignmentResponse;
 import vn.fit.iuh.thesis_service.exceptions.ConflictException;
 import vn.fit.iuh.thesis_service.exceptions.NotFoundException;
 import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;
 import vn.fit.iuh.thesis_service.exceptions.RegistrationPeriodClosedException;
 import vn.fit.iuh.thesis_service.mappers.registration.InstructorRegistrationPeriodMapper;
 import vn.fit.iuh.thesis_service.repositories.registration.InstructorRegistrationPeriodRepository;
+import vn.fit.iuh.thesis_service.repositories.registration.InstructorAssignmentRepository;
 import vn.fit.iuh.thesis_service.repositories.registration.StudentRegistrationRepository;
 import vn.fit.iuh.thesis_service.services.UserTransformationService;
 import vn.fit.iuh.thesis_service.services.PaginationService;
@@ -50,6 +54,7 @@ import java.util.stream.Collectors;
 public class InstructorRegistrationPeriodServiceImpl implements InstructorRegistrationPeriodService {
     private final InstructorRegistrationPeriodRepository instructorRegistrationPeriodRepository;
     private final InstructorRegistrationPeriodMapper instructorRegistrationPeriodMapper;
+    private final InstructorAssignmentRepository instructorAssignmentRepository;
     private final StudentRegistrationRepository studentRegistrationRepository;
     private final UserTransformationService transformationService;
     private final PaginationService paginationService;
@@ -193,6 +198,82 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
                 .collect(Collectors.toList());
 
         log.info("[GET-STUDENT-DETAILS] Retrieved {} student details for instructor period id={}", studentDetails.size(), periodId);
+        return paginationService.paginate(studentDetails, page, pageSize);
+    }
+
+    @Override
+    public PaginationResponse<StudentRegistrationInstructorDetailResponse> getStudentAssignmentsByPeriodId(
+            String periodId, int page, int pageSize) {
+        log.info("[GET-STUDENT-ASSIGNMENTS] Getting student assignments for instructor period id={}, page={}, pageSize={}",
+                periodId, page, pageSize);
+
+        InstructorRegistrationPeriod period = instructorRegistrationPeriodRepository.findById(periodId)
+                .orElseThrow(() -> new ResourceNotFoundException("InstructorRegistrationPeriod", "id", periodId));
+
+        List<String> studentIds = period.getStudentIds();
+        if (studentIds == null || studentIds.isEmpty()) {
+            log.info("[GET-STUDENT-ASSIGNMENTS] No student IDs found in instructor period id={}", periodId);
+            return paginationService.paginate(Collections.emptyList(), page, pageSize);
+        }
+
+        // Get all instructor assignments for these students
+        List<InstructorAssignment> allAssignments = instructorAssignmentRepository.findByStudentIdIn(studentIds);
+
+        if (allAssignments.isEmpty()) {
+            log.info("[GET-STUDENT-ASSIGNMENTS] No assignments found for students in period id={}", periodId);
+            return paginationService.paginate(Collections.emptyList(), page, pageSize);
+        }
+
+        // Group assignments by studentId
+        Map<String, List<InstructorAssignment>> assignmentsByStudent = allAssignments.stream()
+                .collect(Collectors.groupingBy(InstructorAssignment::getStudentId));
+
+        // Build responses for each student
+        List<StudentRegistrationInstructorDetailResponse> studentDetails = assignmentsByStudent.entrySet().stream()
+                .map(entry -> {
+                    String studentId = entry.getKey();
+                    List<InstructorAssignment> studentAssignments = entry.getValue();
+
+                    StudentInfoResponse studentInfo = transformationService.getStudentInfoById(studentId);
+                    if (studentInfo == null) {
+                        log.warn("[GET-STUDENT-ASSIGNMENTS] Student info not found for studentId={}", studentId);
+                        return null;
+                    }
+
+                    List<InstructorDetailAssignmentResponse> instructorDetails = studentAssignments.stream()
+                            .map(assignment -> {
+                                InstructorInfoResponse instructorInfo = transformationService
+                                        .getInstructorInfoById(assignment.getInstructorId());
+                                if (instructorInfo == null) {
+                                    return null;
+                                }
+                                return InstructorDetailAssignmentResponse.builder()
+                                        .instructor(instructorInfo)
+                                        .mode(assignment.getMode())
+                                        .status(assignment.getStatus())
+                                        .histories(assignment.getHistories())
+                                        .build();
+                            })
+                            .filter(Objects::nonNull)
+                            .collect(Collectors.toList());
+
+                    return StudentRegistrationInstructorDetailResponse.builder()
+                            .id(studentId)
+                            .registrationId(periodId)
+                            .student(studentInfo)
+                            .instructorDetailAssignments(instructorDetails)
+                            .topic(null)
+                            .thesisWorkDirection(null) // Will be set from StudentRegistration if needed
+                            .assignedDate(null)
+                            .endedDate(null)
+                            .status(null)
+                            .build();
+                })
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+
+        log.info("[GET-STUDENT-ASSIGNMENTS] Retrieved {} student assignments for instructor period id={}",
+                studentDetails.size(), periodId);
         return paginationService.paginate(studentDetails, page, pageSize);
     }
 
