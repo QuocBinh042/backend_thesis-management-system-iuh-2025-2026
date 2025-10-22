@@ -123,4 +123,6 @@ public interface UserService {
 
         Mono<Boolean> updateCommitteeMemberStatus(ReqUpdateCommitteeMemberDTO request);
 
+        Mono<List<String>> getStudentIdsByCohortAndMajor(String cohortId, String majorId);
+
 }
