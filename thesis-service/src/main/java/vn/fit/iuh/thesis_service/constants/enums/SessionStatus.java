@@ -11,6 +11,7 @@ package vn.fit.iuh.thesis_service.constants.enums;
  */
 public enum SessionStatus {
     DRAFT,
+    ACTIVE,
     SCHEDULED,
     IN_PROGRESS,
     COMPLETED

@@ -8,7 +8,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.fit.iuh.thesis_service.constants.enums.CommitteeStatus;
 import vn.fit.iuh.thesis_service.constants.enums.DecisionType;
+import vn.fit.iuh.thesis_service.constants.enums.MemberStatus;
+import vn.fit.iuh.thesis_service.constants.enums.SessionStatus;
 import vn.fit.iuh.thesis_service.domain.committee.Committee;
+import vn.fit.iuh.thesis_service.domain.committee.CommitteeMember;
+import vn.fit.iuh.thesis_service.domain.committee.CommitteeSession;
 import vn.fit.iuh.thesis_service.domain.committee.Decision;
 import vn.fit.iuh.thesis_service.dtos.request.committee.DecisionRequest;
 import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
@@ -16,6 +20,8 @@ import vn.fit.iuh.thesis_service.dtos.response.committee.DecisionResponse;
 import vn.fit.iuh.thesis_service.mappers.committee.DecisionMapper;
 import vn.fit.iuh.thesis_service.repositories.committee.DecisionRepository;
 import vn.fit.iuh.thesis_service.repositories.committee.CommitteeRepository;
+import vn.fit.iuh.thesis_service.repositories.committee.CommitteeMemberRepository;
+import vn.fit.iuh.thesis_service.repositories.committee.CommitteeSessionRepository;
 import vn.fit.iuh.thesis_service.services.PaginationService;
 
 import java.util.List;
@@ -37,6 +43,8 @@ public class DecisionServiceImpl implements DecisionService {
     private final DecisionMapper decisionMapper;
     private final PaginationService paginationService;
     private final CommitteeRepository committeeRepository;
+    private final CommitteeMemberRepository committeeMemberRepository;
+    private final CommitteeSessionRepository committeeSessionRepository;
 
     @Override
     @Transactional
@@ -49,12 +57,32 @@ public class DecisionServiceImpl implements DecisionService {
             log.info("ESTABLISHMENT decision created, updating committee status from DRAFT to ACTIVE for period: {}", request.getPeriodId());
             try {
                 List<Committee> draftCommittees = committeeRepository.findByPeriodIdAndStatus(request.getPeriodId(), CommitteeStatus.DRAFT);
+                
                 for (Committee committee : draftCommittees) {
                     committee.setStatus(CommitteeStatus.ACTIVE);
                     committeeRepository.save(committee);
                     log.info("Updated committee {} status from DRAFT to ACTIVE", committee.getId());
+                    
+                    List<CommitteeMember> committeeMembers = committeeMemberRepository.findByCommitteeId(committee.getId());
+                    for (CommitteeMember member : committeeMembers) {
+                        if (MemberStatus.DRAFT.equals(member.getStatus())) {
+                            member.setStatus(MemberStatus.ACTIVE);
+                            committeeMemberRepository.save(member);
+                            log.info("Updated committee member {} status from DRAFT to ACTIVE", member.getId());
+                        }
+                    }
+                    
+                    List<CommitteeSession> committeeSessions = committeeSessionRepository.findByCommitteeId(committee.getId());
+                    for (CommitteeSession session : committeeSessions) {
+                        if (SessionStatus.DRAFT.equals(session.getStatus())) {
+                            session.setStatus(SessionStatus.ACTIVE);
+                            committeeSessionRepository.save(session);
+                            log.info("Updated committee session {} status from DRAFT to ACTIVE", session.getId());
+                        }
+                    }
                 }
-                log.info("Successfully updated {} committees status to ACTIVE", draftCommittees.size());
+                
+                log.info("Successfully updated {} committees and related members/sessions to ACTIVE", draftCommittees.size());
             } catch (Exception e) {
                 log.error("Error updating committee status: {}", e.getMessage());
             }
