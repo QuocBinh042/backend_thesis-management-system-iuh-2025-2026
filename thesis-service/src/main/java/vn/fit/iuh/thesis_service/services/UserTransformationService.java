@@ -143,6 +143,7 @@ public class UserTransformationService {
                 .student(studentInfo)
                 .instructorDetailAssignments(instructorDetailAssignments)
                 .topic(topicInfo)
+                .thesisWorkDirection(studentRegistration.getThesisWorkDirection())
                 .assignedDate(studentRegistration.getAssignedDate())
                 .endedDate(studentRegistration.getEndedDate())
                 .status(studentRegistration.getStatus())

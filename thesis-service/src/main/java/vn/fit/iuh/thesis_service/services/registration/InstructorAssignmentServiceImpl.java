@@ -165,30 +165,6 @@ public class InstructorAssignmentServiceImpl implements InstructorAssignmentServ
 
     @Override
     @Transactional(readOnly = true)
-    public PaginationResponse<InstructorAssignmentInfoResponse> findByRegistrationPeriod(
-            String registrationPeriodId,
-            int page,
-            int size) {
-
-        log.info("[FIND-BY-PERIOD] Finding assignments by registration period, periodId={}, page={}, size={}",
-                registrationPeriodId, page, size);
-
-        Pageable pageable = paginationService.createPageable(page, size);
-        Page<InstructorAssignment> assignments =
-                instructorAssignmentRepository.findByRegistrationPeriod(
-                        registrationPeriodId, pageable);
-
-        Page<InstructorAssignmentInfoResponse> responsePage =
-                assignments.map(a -> mapToInfo(a, Role.BOTH));
-
-        log.info("[FIND-BY-PERIOD] Found assignments by period, periodId={}, totalElements={}, currentPage={}, totalPages={}",
-                registrationPeriodId, responsePage.getTotalElements(), responsePage.getNumber() + 1, responsePage.getTotalPages());
-
-        return paginationService.paginate(responsePage);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
     public List<InstructorAssignmentResponse> findByStudentIdAndInstructorId(
             String studentId,
             String instructorId) {
