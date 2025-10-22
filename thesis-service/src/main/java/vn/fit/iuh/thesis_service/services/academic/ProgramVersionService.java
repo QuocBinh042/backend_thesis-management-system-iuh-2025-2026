@@ -6,6 +6,8 @@ import vn.fit.iuh.thesis_service.dtos.response.academic.ProgramVersionResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.ProgramVersionListResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.ProgramVersionBasicResponse;
 import vn.fit.iuh.thesis_service.dtos.response.common.DeleteResponse;
+import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeRulesResponse;
+import vn.fit.iuh.thesis_service.constants.enums.StageKey;
 
 /**
  * @author IUH Software Development Team
@@ -38,4 +40,6 @@ public interface ProgramVersionService {
     PaginationResponse<ProgramVersionListResponse> findByDegreeLevel(String degreeLevel, int page, int pageSize);
 
     ProgramVersionResponse updateStatus(String id, boolean active);
+
+    CommitteeRulesResponse getCommitteeRulesByCohort(String cohortId, StageKey stageKey, String track);
 }
