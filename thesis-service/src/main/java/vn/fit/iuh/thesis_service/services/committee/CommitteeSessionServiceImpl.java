@@ -11,7 +11,9 @@ import vn.fit.iuh.thesis_service.domain.committee.RoleAssignment;
 import vn.fit.iuh.thesis_service.constants.enums.MemberStatus;
 import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeSessionCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeSessionUpdateRequest;
+import vn.fit.iuh.thesis_service.dtos.request.committee.BulkUpdateSessionResultRequest;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeSessionResponse;
+import vn.fit.iuh.thesis_service.dtos.response.committee.BulkUpdateSessionResultResponse;
 import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;
 import vn.fit.iuh.thesis_service.mappers.committee.CommitteeSessionMapper;
@@ -19,6 +21,7 @@ import vn.fit.iuh.thesis_service.repositories.committee.CommitteeSessionReposito
 import vn.fit.iuh.thesis_service.repositories.committee.CommitteeMemberRepository;
 import vn.fit.iuh.thesis_service.services.PaginationService;
 
+import java.util.ArrayList;
 import java.util.List;
 /**
  * @author IUH Software Development Team
@@ -193,5 +196,66 @@ public class CommitteeSessionServiceImpl implements CommitteeSessionService {
 
         log.info("[FIND-BY-COMMITTEE-AND-STUDENT] Found session, sessionId={}", session.getId());
         return committeeSessionMapper.toResponse(session);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<CommitteeSessionResponse> findByCommitteeId(String committeeId) {
+        log.info("[FIND-BY-COMMITTEE] Finding sessions by committee, committeeId={}", committeeId);
+
+        List<CommitteeSession> sessions = committeeSessionRepository.findByCommitteeId(committeeId);
+
+        return sessions.stream()
+                .map(committeeSessionMapper::toResponse)
+                .toList();
+    }
+
+    @Override
+    @Transactional
+    public BulkUpdateSessionResultResponse bulkUpdateSessionResult(BulkUpdateSessionResultRequest request) {
+        log.info("[BULK-UPDATE-SESSION-RESULT] Bulk updating session results for {} students in committee {}", 
+                request.getStudentResults().size(), request.getCommitteeId());
+
+        List<BulkUpdateSessionResultResponse.UpdateResult> results = new ArrayList<>();
+        int totalUpdated = 0;
+        int totalFailed = 0;
+
+        for (BulkUpdateSessionResultRequest.StudentResult studentResult : request.getStudentResults()) {
+            try {
+                CommitteeSession session = committeeSessionRepository.findByCommitteeIdAndStudentId(
+                        request.getCommitteeId(), studentResult.getStudentId())
+                        .orElseThrow(() -> new ResourceNotFoundException("CommitteeSession", 
+                                "committeeId and studentId", 
+                                request.getCommitteeId() + " and " + studentResult.getStudentId()));
+
+                session.setFinalResult(studentResult.getFinalResult());
+                CommitteeSession updatedSession = committeeSessionRepository.save(session);
+
+                CommitteeSessionResponse sessionResponse = committeeSessionMapper.toResponse(updatedSession);
+
+                results.add(new BulkUpdateSessionResultResponse.UpdateResult(
+                        studentResult.getStudentId(),
+                        true,
+                        "Successfully updated",
+                        sessionResponse
+                ));
+                totalUpdated++;
+
+            } catch (Exception e) {
+                log.error("[BULK-UPDATE-SESSION-RESULT] Failed to update student {} in committee {}: {}", 
+                        studentResult.getStudentId(), request.getCommitteeId(), e.getMessage());
+                results.add(new BulkUpdateSessionResultResponse.UpdateResult(
+                        studentResult.getStudentId(),
+                        false,
+                        e.getMessage(),
+                        null
+                ));
+                totalFailed++;
+            }
+        }
+
+        log.info("[BULK-UPDATE-SESSION-RESULT] Completed bulk update: {} successful, {} failed", totalUpdated, totalFailed);
+
+        return new BulkUpdateSessionResultResponse(totalUpdated, totalFailed, results);
     }
 }
