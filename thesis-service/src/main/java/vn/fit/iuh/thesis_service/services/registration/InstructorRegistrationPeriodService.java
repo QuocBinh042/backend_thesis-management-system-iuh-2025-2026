@@ -44,6 +44,8 @@ public interface InstructorRegistrationPeriodService {
 
     PaginationResponse<StudentRegistrationInstructorDetailResponse> getStudentDetailsByPeriodId(String periodId, int page, int pageSize);
 
+    PaginationResponse<StudentRegistrationInstructorDetailResponse> getStudentAssignmentsByPeriodId(String periodId, int page, int pageSize);
+
     void appendStudentsToPeriod(String periodId, InstructorAppendStudentsToPeriodRequest request);
 
     void removeStudentsFromPeriod(String periodId, InstructorRemoveStudentsFromPeriodRequest request);

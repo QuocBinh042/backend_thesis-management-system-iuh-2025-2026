@@ -13,6 +13,7 @@ service StudentService {
   rpc CheckUsersExistByCohortId (CheckUsersExistByCohortIdRequest) returns (CheckUsersExistByCohortIdResponse);
   rpc CheckUsersExistByMajorId (CheckUsersExistByMajorIdRequest) returns (CheckUsersExistByMajorIdResponse);
   rpc CheckUsersExistByFacultyId (CheckUsersExistByFacultyIdRequest) returns (CheckUsersExistByFacultyIdResponse);
+  rpc GetStudentsByCohortAndMajor (GetStudentsByCohortAndMajorRequest) returns (GetStudentsByCohortAndMajorResponse);
 }
 
 message StudentRequest {
@@ -139,4 +140,13 @@ message CheckUsersExistByFacultyIdRequest {
 
 message CheckUsersExistByFacultyIdResponse {
   bool exists = 1;
+}
+
+message GetStudentsByCohortAndMajorRequest {
+  string cohortId = 1;
+  string majorId = 2;
+}
+
+message GetStudentsByCohortAndMajorResponse {
+  repeated string studentIds = 1;
 }

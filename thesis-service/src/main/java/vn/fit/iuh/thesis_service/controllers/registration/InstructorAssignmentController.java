@@ -83,17 +83,6 @@ public class InstructorAssignmentController {
         return ResponseEntity.ok(instructorAssignmentService.findByStudentIdAndInstructorId(studentId, instructorId));
     }
 
-    @GetMapping("/periods/{periodId}")
-    public ResponseEntity<PaginationResponse<InstructorAssignmentInfoResponse>> getAssignmentsByPeriod(
-            @PathVariable("periodId") String periodId,
-            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
-            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize
-    ) {
-        return ResponseEntity.ok(
-                instructorAssignmentService.findByRegistrationPeriod(periodId, page, pageSize)
-        );
-    }
-
     @PutMapping("/bulk-decision")
     public ResponseEntity<Integer> bulkDecideByIds(
             @RequestBody @Valid BulkDecideInstructorAssignmentByIdsRequest request

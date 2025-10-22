@@ -29,6 +29,7 @@ public class StudentRegistrationInstructorDetailResponse {
     private StudentInfoResponse student;
     private List<InstructorDetailAssignmentResponse> instructorDetailAssignments;
     private TopicResponse topic;
+    private String thesisWorkDirection;
     private LocalDate assignedDate;
     private LocalDate endedDate;
     private AssignmentStatus status;

@@ -7,7 +7,9 @@ import org.springframework.web.bind.annotation.*;
 import vn.fit.iuh.thesis_service.constants.AppConstants;
 import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeSessionCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeSessionUpdateRequest;
+import vn.fit.iuh.thesis_service.dtos.request.committee.BulkUpdateSessionResultRequest;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeSessionResponse;
+import vn.fit.iuh.thesis_service.dtos.response.committee.BulkUpdateSessionResultResponse;
 import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 import vn.fit.iuh.thesis_service.domain.committee.RoleAssignment;
 import vn.fit.iuh.thesis_service.services.committee.CommitteeSessionService;
@@ -94,5 +96,17 @@ public class CommitteeSessionController {
             @PathVariable String committeeId,
             @PathVariable String studentId) {
         return ResponseEntity.ok(committeeSessionService.findByCommitteeAndStudent(committeeId, studentId));
+    }
+
+    @GetMapping("/committee/{committeeId}")
+    public ResponseEntity<List<CommitteeSessionResponse>> findByCommitteeId(
+            @PathVariable String committeeId) {
+        return ResponseEntity.ok(committeeSessionService.findByCommitteeId(committeeId));
+    }
+
+    @PutMapping("/bulk-update-results")
+    public ResponseEntity<BulkUpdateSessionResultResponse> bulkUpdateSessionResult(
+            @Valid @RequestBody BulkUpdateSessionResultRequest request) {
+        return ResponseEntity.ok(committeeSessionService.bulkUpdateSessionResult(request));
     }
 }
