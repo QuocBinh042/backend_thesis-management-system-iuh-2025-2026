@@ -11,6 +11,7 @@ import vn.fit.iuh.thesis_service.dtos.request.registration.StudentRegistrationCr
 import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationInstructorDetailResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.registration.StudentWithAssignmentsResponse;
 import vn.fit.iuh.thesis_service.exceptions.DuplicateResourceException;
 import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;
 import vn.fit.iuh.thesis_service.mappers.registration.StudentRegistrationMapper;
@@ -44,8 +45,6 @@ public class StudentRegistrationServiceImpl implements StudentRegistrationServic
         log.info("[CREATE] Created successfully, registrationId={}", response.getId());
         return response;
     }
-
-    
 
     @Override
     @Transactional
@@ -208,6 +207,33 @@ public class StudentRegistrationServiceImpl implements StudentRegistrationServic
                     String.format("Sinh viên %s đã đăng ký đề tài %s", studentId, topicId));
         }
     }
-    
+
+    @Override
+    @Transactional(readOnly = true)
+    public PaginationResponse<StudentWithAssignmentsResponse> getStudentsWithAssignmentsByCohortAndMajor(
+            String cohortId,
+            String majorId,
+            int page,
+            int pageSize) {
+        log.info("[GET-STUDENTS-WITH-ASSIGNMENTS] cohortId={}, majorId={}, page={}, pageSize={}", 
+                cohortId, majorId, page, pageSize);
+
+        List<String> studentIds = transformationService.getStudentIdsByCohortAndMajor(cohortId, majorId);
+        
+        if (studentIds.isEmpty()) {
+            log.info("[GET-STUDENTS-WITH-ASSIGNMENTS] No students found for cohortId={}, majorId={}", cohortId, majorId);
+            return paginationService.paginate(Collections.emptyList(), page, pageSize);
+        }
+
+        log.info("[GET-STUDENTS-WITH-ASSIGNMENTS] Found {} students", studentIds.size());
+
+        List<StudentWithAssignmentsResponse> responses = studentIds.stream()
+                .map(studentId -> transformationService.buildStudentWithAssignmentsOnly(studentId))
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+
+        log.info("[GET-STUDENTS-WITH-ASSIGNMENTS] Built {} responses", responses.size());
+        return paginationService.paginate(responses, page, pageSize);
+    }
     
 }

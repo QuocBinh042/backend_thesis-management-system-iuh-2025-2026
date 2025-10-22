@@ -28,9 +28,6 @@ public class InstructorAssignment {
     @Id
     private String id;
 
-    @Field(name = "registration_period_id")
-    private String registrationPeriod;
-
     @Field(name = "student_id")
     private String studentId;
 
