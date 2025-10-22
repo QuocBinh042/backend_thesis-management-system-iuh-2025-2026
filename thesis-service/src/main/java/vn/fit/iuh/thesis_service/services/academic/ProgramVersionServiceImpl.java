@@ -16,9 +16,11 @@ import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.ProgramVersionResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.ProgramVersionListResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.ProgramVersionBasicResponse;
+import vn.fit.iuh.thesis_service.dtos.response.academic.InstructorAssignmentRulesResponse;
 import vn.fit.iuh.thesis_service.dtos.response.common.DeleteResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeRulesResponse;
 import vn.fit.iuh.thesis_service.mappers.academic.ProgramVersionMapper;
+import vn.fit.iuh.thesis_service.mappers.academic.InstructorConstraintMapper;
 import vn.fit.iuh.thesis_service.repositories.academic.CohortRepository;
 import vn.fit.iuh.thesis_service.repositories.academic.ProgramVersionRepository;
 import vn.fit.iuh.thesis_service.services.PaginationService;
@@ -42,6 +44,7 @@ public class ProgramVersionServiceImpl implements ProgramVersionService {
     private final ProgramVersionMapper programVersionMapper;
     private final PaginationService paginationService;
     private final InstructorConstraintService instructorConstraintService;
+    private final InstructorConstraintMapper instructorConstraintMapper;
     private final CohortRepository cohortRepository;
 
     @Override
@@ -330,5 +333,82 @@ public class ProgramVersionServiceImpl implements ProgramVersionService {
                 .externalRequired(roleRule.isExternalRequired())
                 .requiredDegrees(roleRule.getRequiredDegrees())
                 .build();
+    }
+
+    @Override
+    public InstructorAssignmentRulesResponse getInstructorAssignmentRulesByCohort(String cohortId, String track) {
+        log.info("[GET-INSTRUCTOR-ASSIGNMENT-RULES-BY-COHORT] Getting instructor assignment rules, cohortId={}, track={}", cohortId, track);
+        
+        if (cohortId == null || cohortId.trim().isEmpty()) {
+            log.error("[GET-INSTRUCTOR-ASSIGNMENT-RULES-BY-COHORT] Invalid cohortId, cohortId={}", cohortId);
+            throw new IllegalArgumentException("Cohort id cannot be null or empty");
+        }
+        
+        var cohort = cohortRepository.findById(cohortId)
+                .orElseThrow(() -> {
+                    log.error("[GET-INSTRUCTOR-ASSIGNMENT-RULES-BY-COHORT] Cohort not found, cohortId={}", cohortId);
+                    return new RuntimeException("Cohort not found");
+                });
+        
+        if (cohort.getProgramVersionInfo() == null || cohort.getProgramVersionInfo().isEmpty()) {
+            log.warn("[GET-INSTRUCTOR-ASSIGNMENT-RULES-BY-COHORT] No program version info found for cohort, cohortId={}", cohortId);
+            return null;
+        }
+        
+        String programVersionId;
+        if (track != null && !track.trim().isEmpty()) {
+            MasterTrack masterTrack = MasterTrack.valueOf(track);
+            log.info("[GET-INSTRUCTOR-ASSIGNMENT-RULES-BY-COHORT] Filtering by track={}", masterTrack);
+            
+            programVersionId = cohort.getProgramVersionInfo().stream()
+                    .map(info -> info.getProgramVersionId())
+                    .map(id -> programVersionRepository.findById(id).orElse(null))
+                    .filter(pv -> pv != null && pv.getTrack() == masterTrack)
+                    .map(ProgramVersion::getId)
+                    .findFirst()
+                    .orElse(cohort.getProgramVersionInfo().get(0).getProgramVersionId());
+            
+            log.info("[GET-INSTRUCTOR-ASSIGNMENT-RULES-BY-COHORT] Found programVersionId={} for track={}", programVersionId, masterTrack);
+        } else {
+            programVersionId = cohort.getProgramVersionInfo().get(0).getProgramVersionId();
+            log.info("[GET-INSTRUCTOR-ASSIGNMENT-RULES-BY-COHORT] No track specified, using first programVersionId={}", programVersionId);
+        }
+        
+        ProgramVersion programVersion = programVersionRepository.findById(programVersionId)
+                .orElseThrow(() -> {
+                    log.error("[GET-INSTRUCTOR-ASSIGNMENT-RULES-BY-COHORT] Program version not found, programVersionId={}", programVersionId);
+                    return new RuntimeException("ProgramVersion not found");
+                });
+        
+        InstructorAssignmentRulesResponse response = InstructorAssignmentRulesResponse.builder()
+                .programVersionId(programVersion.getId())
+                .programVersionName(programVersion.getName())
+                .degreeLevel(programVersion.getDegreeLevel().name())
+                .track(programVersion.getTrack() != null ? programVersion.getTrack().name() : null)
+                .instructorAssignmentRule(programVersion.getInstructorAssignmentRule())
+                .guidanceValues(programVersion.getGuidanceValues())
+                .instructorConstraint(null)
+                .build();
+        
+        if (programVersion.getInstructorConstraintId() != null && !programVersion.getInstructorConstraintId().isEmpty()) {
+            try {
+                var instructorConstraint = instructorConstraintService.findById(programVersion.getInstructorConstraintId());
+                if (instructorConstraint != null) {
+                    var instructorConstraintResponse = instructorConstraintMapper.toResponse(instructorConstraint);
+                    response.setInstructorConstraint(instructorConstraintResponse);
+                }
+            } catch (Exception e) {
+                log.warn("[GET-INSTRUCTOR-ASSIGNMENT-RULES-BY-COHORT] Failed to load instructor constraint, programVersionId={}, constraintId={}, error={}", 
+                        programVersionId, programVersion.getInstructorConstraintId(), e.getMessage());
+            }
+        }
+        
+        log.info("[GET-INSTRUCTOR-ASSIGNMENT-RULES-BY-COHORT] Successfully retrieved instructor assignment rules, cohortId={}, programVersionId={}, track={}, hasAssignmentRule={}, hasGuidanceValues={}, hasConstraint={}", 
+                cohortId, programVersionId, track, 
+                response.getInstructorAssignmentRule() != null,
+                response.getGuidanceValues() != null && !response.getGuidanceValues().isEmpty(),
+                response.getInstructorConstraint() != null);
+        
+        return response;
     }
 } 
