@@ -1,6 +1,7 @@
 package vn.iuh.fit.document_service.services.Impl;
 
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -54,4 +55,20 @@ public class DocumentTypeServiceImpl implements DocumentTypeService {
                 .map(documentTypeMapper::toResponse)
                 .toList();
     }
+
+    @Override
+    public DocumentTypeResponse getDocumentTypeById(UUID id) {
+        DocumentType documentType = documentTypeRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("DocumentType not found with id: " + id));
+        return documentTypeMapper.toResponse(documentType);
+    }
+
+    @Override
+    public void deleteDocumentTypeById(UUID id) {
+        if (!documentTypeRepository.existsById(id)) {
+            throw new RuntimeException("DocumentType not found with id: " + id);
+        }
+        documentTypeRepository.deleteById(id);
+    }
+
 }

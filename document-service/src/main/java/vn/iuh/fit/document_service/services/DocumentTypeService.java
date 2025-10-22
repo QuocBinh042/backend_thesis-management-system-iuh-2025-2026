@@ -1,6 +1,7 @@
 package vn.iuh.fit.document_service.services;
 
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -19,4 +20,8 @@ public interface DocumentTypeService {
     List<DocumentTypeResponse> getAllDocumentTypes(Specification<DocumentType> spec);
 
     List<DocumentTypeResponse> getAllDocumentTypes();
+
+    DocumentTypeResponse getDocumentTypeById(UUID id);
+
+    void deleteDocumentTypeById(UUID id);
 }
