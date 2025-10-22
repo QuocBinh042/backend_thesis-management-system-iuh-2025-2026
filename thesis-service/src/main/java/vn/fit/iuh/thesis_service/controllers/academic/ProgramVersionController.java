@@ -20,6 +20,7 @@ import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.ProgramVersionListResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.ProgramVersionResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.ProgramVersionBasicResponse;
+import vn.fit.iuh.thesis_service.dtos.response.academic.InstructorAssignmentRulesResponse;
 import vn.fit.iuh.thesis_service.dtos.response.common.DeleteResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeRulesResponse;
 import vn.fit.iuh.thesis_service.services.academic.ProgramVersionService;
@@ -97,6 +98,14 @@ public class ProgramVersionController {
             @RequestParam StageKey stageKey,
             @RequestParam(required = false) String track) {
         CommitteeRulesResponse response = programVersionService.getCommitteeRulesByCohort(cohortId, stageKey, track);
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/cohort/{cohortId}/instructor-assignment-rules")
+    public ResponseEntity<InstructorAssignmentRulesResponse> getInstructorAssignmentRulesByCohort(
+            @PathVariable String cohortId,
+            @RequestParam(required = false) String track) {
+        InstructorAssignmentRulesResponse response = programVersionService.getInstructorAssignmentRulesByCohort(cohortId, track);
         return ResponseEntity.ok(response);
     }
 }
