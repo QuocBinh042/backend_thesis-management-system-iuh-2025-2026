@@ -37,7 +37,8 @@ public class RoleServiceImpl implements RoleService {
     private final RoleRepository roleRepository;
     private final UserRepository userRepository;
     private final PermissionRepository permissionRepository;
-    private final RedisTemplate<String, Object> redisTemplate;
+    // TEMPORARILY DISABLED - Redis caching disabled
+//    private final RedisTemplate<String, Object> redisTemplate;
     private final RoleMapper roleMapper;
 
     @Override
@@ -75,8 +76,9 @@ public class RoleServiceImpl implements RoleService {
                                 return roleRepository.save(role)
                                         .then(userRepository.findAllByRolesContains(role.getName())
                                                 .doOnNext(user -> {
-                                                    String redisKey = "user:" + user.getId();
-                                                    redisTemplate.delete(redisKey);
+                                                    // TEMPORARILY DISABLED - Redis caching disabled
+//                                                    String redisKey = "user:" + user.getId();
+//                                                    redisTemplate.delete(redisKey);
                                                 })
                                                 .then()
                                                 .thenReturn(true));

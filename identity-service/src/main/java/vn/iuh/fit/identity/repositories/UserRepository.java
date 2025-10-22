@@ -57,4 +57,6 @@ public interface UserRepository extends ReactiveMongoRepository<User, String> {
 
     Mono<Boolean> existsByFacultyId(String facultyId);
 
+    Flux<User> findByCohortIdAndMajorId(String cohortId, String majorId);
+
 }

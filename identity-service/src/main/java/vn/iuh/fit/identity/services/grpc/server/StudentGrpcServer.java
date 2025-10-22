@@ -244,4 +244,25 @@ public class StudentGrpcServer extends StudentServiceGrpc.StudentServiceImplBase
                     responseObserver.onCompleted();
                 });
     }
+
+    @Override
+    public void getStudentsByCohortAndMajor(GetStudentsByCohortAndMajorRequest request, StreamObserver<GetStudentsByCohortAndMajorResponse> responseObserver) {
+        log.info("Getting student IDs by cohortId={}, majorId={}", request.getCohortId(), request.getMajorId());
+        
+        userService.getStudentIdsByCohortAndMajor(request.getCohortId(), request.getMajorId())
+                .subscribe(studentIds -> {
+                    responseObserver.onNext(
+                        GetStudentsByCohortAndMajorResponse.newBuilder()
+                            .addAllStudentIds(studentIds)
+                            .build()
+                    );
+                    responseObserver.onCompleted();
+                }, error -> {
+                    log.error("Error getting students by cohort and major: {}", error.getMessage());
+                    responseObserver.onError(Status.INTERNAL
+                            .withDescription("Failed to get students")
+                            .withCause(error)
+                            .asRuntimeException());
+                });
+    }
 }
