@@ -14,7 +14,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vn.fit.iuh.thesis_service.constants.AppConstants;
+import vn.fit.iuh.thesis_service.dtos.request.academic.TopicApprovalRequest;
 import vn.fit.iuh.thesis_service.dtos.request.academic.TopicRequest;
+import vn.fit.iuh.thesis_service.dtos.response.academic.TopicDetailResponse;
 import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.TopicResponse;
 import vn.fit.iuh.thesis_service.services.academic.TopicService;
@@ -51,6 +53,18 @@ public class TopicController {
             @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
             @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
         return ResponseEntity.ok(topicService.findAll(page, pageSize));
+    }
+
+    @GetMapping("/{id}/detail")
+    public ResponseEntity<TopicDetailResponse> getTopicDetail(@PathVariable String id) {
+        return ResponseEntity.ok(topicService.getTopicDetail(id));
+    }
+
+    @PutMapping("/{id}/status")
+    public ResponseEntity<TopicDetailResponse> updateTopicStatus(
+            @PathVariable String id,
+            @RequestBody TopicApprovalRequest request) {
+        return ResponseEntity.ok(topicService.updateTopicStatus(id, request));
     }
 
 }

@@ -136,8 +136,11 @@ public class UserTransformationService {
             Topic topic = topicRepository.findById(studentRegistration.getTopicId()).orElse(null);
             if (topic != null) {
                 topicInfo = TopicResponse.builder()
+                        .id(topic.getId())
                         .title(topic.getTitle())
                         .titleEn(topic.getTitleEn())
+                        .status(topic.getStatus())
+                        .histories(topic.getHistories())
                         .build();
             }
         }
