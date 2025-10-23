@@ -274,5 +274,56 @@ public class StudentRegistrationServiceImpl implements StudentRegistrationServic
         log.info("[GET-STUDENTS-WITH-ASSIGNMENTS] Built {} responses", responses.size());
         return paginationService.paginate(responses, page, pageSize);
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PaginationResponse<StudentWithAssignmentsResponse> getStudentsWithAssignmentsByCohortAndMajorWithKeyword(
+            String cohortId,
+            String majorId,
+            String keyword,
+            int page,
+            int pageSize) {
+        log.info("[GET-STUDENTS-WITH-ASSIGNMENTS-KEYWORD] cohortId={}, majorId={}, keyword={}, page={}, pageSize={}", 
+                cohortId, majorId, keyword, page, pageSize);
+
+        List<String> studentIds = transformationService.getStudentIdsByCohortAndMajor(cohortId, majorId);
+        
+        if (studentIds.isEmpty()) {
+            log.info("[GET-STUDENTS-WITH-ASSIGNMENTS-KEYWORD] No students found for cohortId={}, majorId={}", cohortId, majorId);
+            return paginationService.paginate(Collections.emptyList(), page, pageSize);
+        }
+
+        log.info("[GET-STUDENTS-WITH-ASSIGNMENTS-KEYWORD] Found {} students before filtering", studentIds.size());
+
+        List<StudentWithAssignmentsResponse> allResponses = studentIds.stream()
+                .map(studentId -> transformationService.buildStudentWithAssignmentsOnly(studentId))
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+
+        // Filter by keyword (search in fullName or personCode)
+        List<StudentWithAssignmentsResponse> filteredResponses = allResponses;
+        
+        if (keyword != null && !keyword.trim().isEmpty()) {
+            String searchKeyword = keyword.trim().toLowerCase();
+            filteredResponses = allResponses.stream()
+                    .filter(response -> {
+                        if (response.getStudent() == null) return false;
+                        
+                        String fullName = response.getStudent().getFullName();
+                        String personCode = response.getStudent().getPersonCode();
+                        
+                        boolean matchesFullName = fullName != null && fullName.toLowerCase().contains(searchKeyword);
+                        boolean matchesPersonCode = personCode != null && personCode.toLowerCase().contains(searchKeyword);
+                        
+                        return matchesFullName || matchesPersonCode;
+                    })
+                    .collect(Collectors.toList());
+            
+            log.info("[GET-STUDENTS-WITH-ASSIGNMENTS-KEYWORD] Filtered to {} students matching keyword '{}'", 
+                    filteredResponses.size(), keyword);
+        }
+
+        return paginationService.paginate(filteredResponses, page, pageSize);
+    }
     
 }
