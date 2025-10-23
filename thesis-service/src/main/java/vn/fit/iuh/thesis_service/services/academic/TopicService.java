@@ -1,5 +1,7 @@
 package vn.fit.iuh.thesis_service.services.academic;
 
+import java.util.List;
+
 import vn.fit.iuh.thesis_service.dtos.request.academic.TopicApprovalRequest;
 import vn.fit.iuh.thesis_service.dtos.request.academic.TopicRequest;
 import vn.fit.iuh.thesis_service.dtos.response.academic.TopicDetailResponse;
@@ -28,9 +30,12 @@ public interface TopicService {
 
     PaginationResponse<TopicResponse> findAll(int page, int pageSize);
     
-    // New methods for topic approval
     TopicDetailResponse getTopicDetail(String id);
-    
+
     TopicDetailResponse updateTopicStatus(String id, TopicApprovalRequest request);
+
+    boolean isDuplicateTitle(String title, String excludeId);
+
+    List<TopicResponse> getDuplicateTopics(String title, String excludeId);
 
 }
