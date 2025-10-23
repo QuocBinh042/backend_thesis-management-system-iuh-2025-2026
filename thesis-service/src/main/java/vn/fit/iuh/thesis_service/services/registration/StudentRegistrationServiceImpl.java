@@ -6,6 +6,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vn.fit.iuh.thesis_service.constants.enums.AssignmentStatus;
 import vn.fit.iuh.thesis_service.domain.registration.StudentRegistration;
 import vn.fit.iuh.thesis_service.dtos.request.registration.StudentRegistrationCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
@@ -205,6 +206,44 @@ public class StudentRegistrationServiceImpl implements StudentRegistrationServic
             log.warn("[UPDATE] Update would create duplicate, registrationId={}, studentId={}, topicId={}", id, studentId, topicId);
             throw new DuplicateResourceException(
                     String.format("Sinh viên %s đã đăng ký đề tài %s", studentId, topicId));
+        }
+    }
+
+    @Override
+    @Transactional
+    public void addInstructorAssignmentToStudent(String studentId, String assignmentId) {
+        log.info("[ADD-INSTRUCTOR-ASSIGNMENT] studentId={}, assignmentId={}", studentId, assignmentId);
+
+        List<StudentRegistration> registrations = studentRegistrationRepository.findByStudentId(studentId);
+        
+        StudentRegistration registration;
+        
+        if (registrations.isEmpty()) {
+            log.info("[ADD-INSTRUCTOR-ASSIGNMENT] No registration found, creating new one for studentId={}", studentId);
+            registration = StudentRegistration.builder()
+                    .studentId(studentId)
+                    .instructorAssignmentIds(new ArrayList<>())
+                    .status(AssignmentStatus.PENDING)
+                    .build();
+        } else {
+            registration = registrations.get(0);
+            
+            if (registration.getInstructorAssignmentIds() == null) {
+                log.debug("[ADD-INSTRUCTOR-ASSIGNMENT] Initializing null instructorAssignmentIds list for studentId={}", studentId);
+                registration.setInstructorAssignmentIds(new ArrayList<>());
+            }
+        }
+        
+        if (!registration.getInstructorAssignmentIds().contains(assignmentId)) {
+            registration.getInstructorAssignmentIds().add(assignmentId);
+            log.debug("[ADD-INSTRUCTOR-ASSIGNMENT] Adding assignmentId={} to list, totalCount={}", 
+                    assignmentId, registration.getInstructorAssignmentIds().size());
+            studentRegistrationRepository.save(registration);
+            log.info("[ADD-INSTRUCTOR-ASSIGNMENT] Added assignment to registration, studentId={}, assignmentId={}, isNew={}, totalAssignments={}", 
+                    studentId, assignmentId, registrations.isEmpty(), registration.getInstructorAssignmentIds().size());
+        } else {
+            log.debug("[ADD-INSTRUCTOR-ASSIGNMENT] Assignment already exists in registration, studentId={}, assignmentId={}", 
+                    studentId, assignmentId);
         }
     }
 

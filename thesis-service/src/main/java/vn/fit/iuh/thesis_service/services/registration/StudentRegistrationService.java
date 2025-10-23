@@ -44,5 +44,7 @@ public interface StudentRegistrationService {
             String majorId,
             int page,
             int pageSize);
+
+    void addInstructorAssignmentToStudent(String studentId, String assignmentId);
     
 }
