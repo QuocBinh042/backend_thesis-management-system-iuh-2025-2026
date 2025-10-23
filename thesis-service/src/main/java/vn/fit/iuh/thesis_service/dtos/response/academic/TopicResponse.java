@@ -4,8 +4,11 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import vn.fit.iuh.thesis_service.constants.enums.AssignmentStatus;
+import vn.fit.iuh.thesis_service.domain.registration.TopicHistory;
 
 import java.time.Instant;
+import java.util.List;
 
 /**
  * @author IUH Software Development Team
@@ -24,5 +27,7 @@ public class TopicResponse {
     private String id;
     private String title;
     private String titleEn;
+    private AssignmentStatus status;
+    private List<TopicHistory> histories;
     private Instant createdAt;
 }
