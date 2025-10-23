@@ -19,7 +19,7 @@ spring:
       auto-commit: true
   jpa:
     hibernate:
-      ddl-auto: create
+      ddl-auto: update
     show-sql: true
     properties:
       hibernate:
@@ -54,7 +54,7 @@ minio:
   access:
     name: ${MINIO_ROOT_USER}
     secret: ${MINIO_ROOT_PASSWORD}
-    endpoint: http://minio:9000
+    endpoint: http://localhost:9000
   bucket: ${MINIO_DEFAULT_BUCKETS}
 server:
   port: 8082
