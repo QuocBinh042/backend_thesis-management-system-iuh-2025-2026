@@ -44,5 +44,14 @@ public interface StudentRegistrationService {
             String majorId,
             int page,
             int pageSize);
+
+    PaginationResponse<StudentWithAssignmentsResponse> getStudentsWithAssignmentsByCohortAndMajorWithKeyword(
+            String cohortId,
+            String majorId,
+            String keyword,
+            int page,
+            int pageSize);
+
+    void addInstructorAssignmentToStudent(String studentId, String assignmentId);
     
 }

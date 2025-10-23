@@ -8,28 +8,16 @@ package vn.fit.iuh.thesis_service.constants.enums;
  * @project Thesis Management System
  * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
  * @since 1.0
+ * 
  */
 public enum GuidanceModeValue {
-    INDEPENDENT(1.0),
-    CO_INSTRUCTOR(0.5),
-    PRIMARY(0.6),
-    SECONDARY(0.4),
-    INTERNAL_INSTRUCTOR(1.0),
-    EXTERNAL_INSTRUCTOR(1.0);
-
-    private final double value;
-    GuidanceModeValue(double value) {
-        this.value = value;
-    }
-    public double getValue() {
-        return value;
-    }
-    public static double fromGuidanceMode(GuidanceMode mode) {
-        if (mode == null) return 1.0;
-        try {
-            return GuidanceModeValue.valueOf(mode.name()).getValue();
-        } catch (Exception e) {
-            return 1.0;
-        }
-    }
+    // Các mode dành cho Tiến sĩ
+    INDEPENDENT,        // Hướng dẫn độc lập
+    PRIMARY,            // Chính trong mô hình chính–phụ
+    SECONDARY,          // Phụ trong mô hình chính–phụ
+    CO_INSTRUCTOR,      // Đồng hướng dẫn (cùng vai trò)
+    
+    // Các mode dành cho Thạc sĩ
+    INTERNAL_INSTRUCTOR, // Người hướng dẫn trong trường
+    EXTERNAL_INSTRUCTOR  // Người hướng dẫn ngoài trường
 }
