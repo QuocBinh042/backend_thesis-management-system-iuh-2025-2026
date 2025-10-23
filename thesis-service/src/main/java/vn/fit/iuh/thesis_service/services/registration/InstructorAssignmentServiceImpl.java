@@ -774,8 +774,13 @@ public class InstructorAssignmentServiceImpl implements InstructorAssignmentServ
             StudentInstructorPairRequest pair, 
             BulkInstructorAssignmentRequest request) {
         
-        log.debug("[PROCESS-STUDENT-ASSIGNMENT] Processing student, studentId={}, instructorCount={}, isUpdate={}", 
+        log.info("[PROCESS-STUDENT-ASSIGNMENT] Processing student, studentId={}, instructorCount={}, isUpdate={}", 
                 pair.getStudentId(), pair.getInstructors().size(), pair.isUpdate());
+        
+        log.info("[PROCESS-STUDENT-ASSIGNMENT] Pair object details: studentId={}, instructors={}, isUpdate={}", 
+                pair.getStudentId(), 
+                pair.getInstructors().stream().map(i -> i.getInstructorId()).collect(Collectors.toList()),
+                pair.isUpdate());
 
         FetcherUserByIdResponse studentInfo = fetchUserById(pair.getStudentId());
         String studentName = studentInfo.getFullName();
@@ -906,6 +911,9 @@ public class InstructorAssignmentServiceImpl implements InstructorAssignmentServ
             }
         }
 
+        // Ensure old assignments are saved before creating new ones
+        log.info("[REPLACE-STUDENT-ASSIGNMENTS] Old assignments marked as REPLACED, now creating new ones");
+
         // Step 2: Create new assignments
         List<InstructorAssignmentResponse> newAssignments = new ArrayList<>();
 
@@ -916,7 +924,7 @@ public class InstructorAssignmentServiceImpl implements InstructorAssignmentServ
                 createReq.setInstructorId(detail.getInstructorId());
                 createReq.setMode(detail.getMode());
 
-                // Create new assignment (without pre-approval validation)
+                // Create new assignment (without pre-approval validation and duplicate check)
                 InstructorAssignmentResponse assignment = createWithoutPreApprovalForReplace(createReq);
                 
                 if (request.isAutoApprove()) {
