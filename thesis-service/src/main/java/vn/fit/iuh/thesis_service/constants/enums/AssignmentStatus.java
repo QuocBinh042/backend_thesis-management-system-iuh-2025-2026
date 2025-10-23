@@ -10,12 +10,11 @@ package vn.fit.iuh.thesis_service.constants.enums;
  * @since 1.0
  */
 public enum AssignmentStatus {
-    DRAFT,
     PENDING,
     ASSIGNED,
     APPROVED,
     REJECTED,
     OFFICIAL,
     ENDED,
-    CANCELED
+    REPLACED 
 }

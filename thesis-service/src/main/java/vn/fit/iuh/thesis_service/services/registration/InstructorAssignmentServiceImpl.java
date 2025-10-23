@@ -21,7 +21,6 @@ import vn.fit.iuh.thesis_service.exceptions.DuplicateResourceException;
 import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;
 import vn.fit.iuh.thesis_service.exceptions.ValidationException;
 import vn.fit.iuh.thesis_service.mappers.registration.InstructorAssignmentMapper;
-import vn.fit.iuh.thesis_service.domain.academic.GuidanceValue;
 import vn.fit.iuh.thesis_service.domain.academic.ProgramVersion;
 import vn.fit.iuh.thesis_service.repositories.academic.CohortRepository;
 import vn.fit.iuh.thesis_service.repositories.academic.ProgramVersionRepository;
@@ -238,6 +237,15 @@ public class InstructorAssignmentServiceImpl implements InstructorAssignmentServ
             InstructorAssignment assignment,
             String studentCohortId,
             FetcherUserByIdResponse instructorInfo) {
+        return preApproveAssignment(assignment, studentCohortId, instructorInfo, false);
+    }
+    
+    @Transactional(readOnly = true)
+    public ApprovalResultResponse preApproveAssignment(
+            InstructorAssignment assignment,
+            String studentCohortId,
+            FetcherUserByIdResponse instructorInfo,
+            boolean skipStudentCountCheck) {
 
         log.info("[PRE-APPROVE] Checking approval conditions, assignmentId={}, mode={}, instructorId={}, cohortId={}",
                 assignment.getId(), assignment.getMode(), assignment.getInstructorId(), studentCohortId);
@@ -295,21 +303,26 @@ public class InstructorAssignmentServiceImpl implements InstructorAssignmentServ
 
         int maxInstructorsPerStudent = assignmentRule.getMaxCount();
 
-        List<InstructorAssignment> currentAssignments = instructorAssignmentRepository.findByStudentId(assignment.getStudentId());
+        if (!skipStudentCountCheck) {
+            List<InstructorAssignment> currentAssignments = instructorAssignmentRepository.findByStudentId(assignment.getStudentId());
 
-        long activeCount = currentAssignments.stream()
-                .filter(a -> a.getStatus() == AssignmentStatus.PENDING || a.getStatus() == AssignmentStatus.APPROVED)
-                .count();
+            long activeCount = currentAssignments.stream()
+                    .filter(a -> a.getStatus() == AssignmentStatus.PENDING || a.getStatus() == AssignmentStatus.APPROVED)
+                    .count();
 
-        log.debug("[PRE-APPROVE] Student assignment check, studentId={}, maxAllowed={}, currentActive={}",
-                assignment.getStudentId(), maxInstructorsPerStudent, activeCount);
+            log.debug("[PRE-APPROVE] Student assignment check, studentId={}, maxAllowed={}, currentActive={}",
+                    assignment.getStudentId(), maxInstructorsPerStudent, activeCount);
 
-        if (activeCount >= maxInstructorsPerStudent) {
-            log.warn("[PRE-APPROVE] Student exceeded max instructors, studentId={}, activeCount={}, maxAllowed={}",
-                    assignment.getStudentId(), activeCount, maxInstructorsPerStudent);
-            return ApprovalResultResponse.rejected(
-                    String.format("Không thể đăng ký thêm người hướng dẫn. Số lượng tối đa cho phép là %d.", maxInstructorsPerStudent)
-            );
+            if (activeCount >= maxInstructorsPerStudent) {
+                log.warn("[PRE-APPROVE] Student exceeded max instructors, studentId={}, activeCount={}, maxAllowed={}",
+                        assignment.getStudentId(), activeCount, maxInstructorsPerStudent);
+                return ApprovalResultResponse.rejected(
+                        String.format("Không thể đăng ký thêm người hướng dẫn. Số lượng tối đa cho phép là %d.", maxInstructorsPerStudent)
+                );
+            }
+        } else {
+            log.debug("[PRE-APPROVE] Skipping student count check for bulk assignment, studentId={}, maxAllowed={}",
+                    assignment.getStudentId(), maxInstructorsPerStudent);
         }
 
         log.debug("[PRE-APPROVE] Instructor degrees check, instructorId={}, degrees={}",
@@ -514,7 +527,7 @@ public class InstructorAssignmentServiceImpl implements InstructorAssignmentServ
                 studentInfo.getId(), studentInfo.getFullName(), cohortId);
 
         ApprovalResultResponse approvalResult =
-                        preApproveAssignment(assignment, cohortId, instructorInfo);
+                        preApproveAssignment(assignment, cohortId, instructorInfo, true); // Skip student count check for bulk
         boolean canApprove = approvalResult.isApproved();
 
         log.info("[DECIDE-STATUS] Pre-approval result, assignmentId={}, canApprove={}, reason={}, addValue={}",
@@ -761,12 +774,19 @@ public class InstructorAssignmentServiceImpl implements InstructorAssignmentServ
             StudentInstructorPairRequest pair, 
             BulkInstructorAssignmentRequest request) {
         
-        log.debug("[PROCESS-STUDENT-ASSIGNMENT] Processing student, studentId={}, instructorCount={}", 
-                pair.getStudentId(), pair.getInstructors().size());
+        log.debug("[PROCESS-STUDENT-ASSIGNMENT] Processing student, studentId={}, instructorCount={}, isUpdate={}", 
+                pair.getStudentId(), pair.getInstructors().size(), pair.isUpdate());
 
         FetcherUserByIdResponse studentInfo = fetchUserById(pair.getStudentId());
         String studentName = studentInfo.getFullName();
+        String cohortId = studentInfo.getCohortId();
 
+        // If this is an update, replace old assignments
+        if (pair.isUpdate()) {
+            return replaceStudentAssignments(pair, request, studentName, cohortId);
+        }
+
+        // Otherwise, create new assignments
         List<InstructorAssignmentResponse> createdAssignments = new ArrayList<>();
 
         for (InstructorAssignmentDetailRequest detail : pair.getInstructors()) {
@@ -810,6 +830,128 @@ public class InstructorAssignmentServiceImpl implements InstructorAssignmentServ
         return AssignmentResultResponse.success(pair.getStudentId(), studentName, createdAssignments);
     }
 
+    private AssignmentResultResponse replaceStudentAssignments(
+            StudentInstructorPairRequest pair,
+            BulkInstructorAssignmentRequest request,
+            String studentName,
+            String cohortId) {
+        
+        log.info("[REPLACE-STUDENT-ASSIGNMENTS] Replacing assignments for studentId={}, newInstructorCount={}", 
+                pair.getStudentId(), pair.getInstructors().size());
+
+        List<InstructorAssignment> existingAssignments = instructorAssignmentRepository
+                .findByStudentId(pair.getStudentId())
+                .stream()
+                .filter(a -> ACTIVE_STATUSES.contains(a.getStatus()))
+                .collect(Collectors.toList());
+
+        log.info("[REPLACE-STUDENT-ASSIGNMENTS] Found {} active assignments to replace", existingAssignments.size());
+
+        var cohort = cohortRepository.findById(cohortId)
+                .orElseThrow(() -> new ResourceNotFoundException("Cohort", "id", cohortId));
+        
+        String programVersionId = cohort.getProgramVersionInfo().get(0).getProgramVersionId();
+        var programVersion = programVersionRepository.findById(programVersionId)
+                .orElseThrow(() -> new ResourceNotFoundException("ProgramVersion", "id", programVersionId));
+        
+        boolean isDoctoral = programVersion.getDegreeLevel() == DegreeLevel.DOCTORAL;
+
+        for (InstructorAssignment oldAssignment : existingAssignments) {
+            try {
+                double oldAddValue = getGuidanceValueFromProgramOrDefault(
+                        programVersion,
+                        oldAssignment.getMode(),
+                        isDoctoral
+                );
+                
+                if (!isDoctoral && (oldAssignment.getMode() == GuidanceMode.INTERNAL_INSTRUCTOR 
+                        || oldAssignment.getMode() == GuidanceMode.EXTERNAL_INSTRUCTOR)) {
+                    oldAddValue = adjustMasterInstructorValue(
+                            pair.getStudentId(),
+                            oldAssignment.getMode(),
+                            oldAddValue,
+                            programVersion
+                    );
+                }
+
+                // Decrement old instructor's count using negative value
+                grpcUtil.incrementInstructorStudentCount(
+                        oldAssignment.getInstructorId(),
+                        -oldAddValue,  // Negative to decrement
+                        isDoctoral
+                );
+                
+                log.info("[REPLACE-STUDENT-ASSIGNMENTS] Decremented instructor count, instructorId={}, oldAddValue={}, isDoctoral={}",
+                        oldAssignment.getInstructorId(), oldAddValue, isDoctoral);
+
+                // Mark as REPLACED
+                oldAssignment.setStatus(AssignmentStatus.REPLACED);
+                addHistoryToAssignment(
+                        oldAssignment,
+                        ActionType.ENDED,
+                        request.getActorId(),
+                        "Đã thay thế bởi người hướng dẫn mới"
+                );
+                instructorAssignmentRepository.save(oldAssignment);
+
+                log.info("[REPLACE-STUDENT-ASSIGNMENTS] Marked assignment as REPLACED, assignmentId={}", 
+                        oldAssignment.getId());
+                
+            } catch (Exception e) {
+                log.error("[REPLACE-STUDENT-ASSIGNMENTS] Failed to process old assignment, assignmentId={}, error={}",
+                        oldAssignment.getId(), e.getMessage());
+                throw new ValidationException(
+                        String.format("Không thể thay thế phân công cũ cho %s: %s", studentName, e.getMessage())
+                );
+            }
+        }
+
+        // Step 2: Create new assignments
+        List<InstructorAssignmentResponse> newAssignments = new ArrayList<>();
+
+        for (InstructorAssignmentDetailRequest detail : pair.getInstructors()) {
+            try {
+                InstructorAssignmentCreateRequest createReq = new InstructorAssignmentCreateRequest();
+                createReq.setStudentId(pair.getStudentId());
+                createReq.setInstructorId(detail.getInstructorId());
+                createReq.setMode(detail.getMode());
+
+                // Create new assignment (without pre-approval validation)
+                InstructorAssignmentResponse assignment = createWithoutPreApprovalForReplace(createReq);
+                
+                if (request.isAutoApprove()) {
+                    InstructorAssignmentUpdateRequest updateReq = new InstructorAssignmentUpdateRequest();
+                    updateReq.setMode(detail.getMode());
+                    updateReq.setUpdatedBy(request.getActorId());
+                    updateReq.setNote("Thay thế người hướng dẫn");
+                    
+                    boolean approved = decideAndUpdateStatus(assignment.getId(), updateReq);
+                    
+                    if (approved) {
+                        assignment = findById(assignment.getId());
+                    }
+                }
+                
+                newAssignments.add(assignment);
+                
+                log.info("[REPLACE-STUDENT-ASSIGNMENTS] Created new assignment, studentId={}, instructorId={}, assignmentId={}",
+                        pair.getStudentId(), detail.getInstructorId(), assignment.getId());
+                
+            } catch (Exception e) {
+                log.error("[REPLACE-STUDENT-ASSIGNMENTS] Failed to create new assignment, studentId={}, instructorId={}, error={}",
+                        pair.getStudentId(), detail.getInstructorId(), e.getMessage());
+                throw new ValidationException(
+                        String.format("Không thể tạo phân công mới cho %s: %s", studentName, e.getMessage())
+                );
+            }
+        }
+
+        log.info("[REPLACE-STUDENT-ASSIGNMENTS] Successfully replaced assignments for studentId={}, oldCount={}, newCount={}",
+                pair.getStudentId(), existingAssignments.size(), newAssignments.size());
+
+        return AssignmentResultResponse.success(pair.getStudentId(), studentName, newAssignments);
+    }
+
     private InstructorAssignmentResponse createWithoutPreApproval(InstructorAssignmentCreateRequest request) {
         log.info("[CREATE-WITHOUT-PRE-APPROVAL] studentId={}, instructorId={}", request.getStudentId(), request.getInstructorId());
 
@@ -830,6 +972,28 @@ public class InstructorAssignmentServiceImpl implements InstructorAssignmentServ
         }
         
         log.info("[CREATE-WITHOUT-PRE-APPROVAL] Created successfully, assignmentId={}", savedAssignment.getId());
+        return instructorAssignmentMapper.toResponse(savedAssignment);
+    }
+
+    private InstructorAssignmentResponse createWithoutPreApprovalForReplace(InstructorAssignmentCreateRequest request) {
+        log.info("[CREATE-FOR-REPLACE] studentId={}, instructorId={}", request.getStudentId(), request.getInstructorId());
+
+        // Skip duplicate validation since we're replacing old assignments
+        InstructorAssignment assignment = buildNewAssignment(request);
+        InstructorAssignment savedAssignment = instructorAssignmentRepository.save(assignment);
+        
+        // Add assignment to student registration
+        try {
+            studentRegistrationService.addInstructorAssignmentToStudent(
+                    request.getStudentId(), 
+                    savedAssignment.getId()
+            );
+        } catch (Exception e) {
+            log.warn("[CREATE-FOR-REPLACE] Failed to update student registration, studentId={}, assignmentId={}, error={}", 
+                    request.getStudentId(), savedAssignment.getId(), e.getMessage());
+        }
+        
+        log.info("[CREATE-FOR-REPLACE] Created successfully, assignmentId={}", savedAssignment.getId());
         return instructorAssignmentMapper.toResponse(savedAssignment);
     }
 

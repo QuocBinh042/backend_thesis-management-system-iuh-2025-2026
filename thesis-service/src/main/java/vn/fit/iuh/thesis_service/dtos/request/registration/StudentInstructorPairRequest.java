@@ -21,5 +21,6 @@ import java.util.List;
 public class StudentInstructorPairRequest {
     private String studentId;
     private List<InstructorAssignmentDetailRequest> instructors;
+    private boolean isUpdate = false; // true = replace existing assignments, false = create new
 }
 
