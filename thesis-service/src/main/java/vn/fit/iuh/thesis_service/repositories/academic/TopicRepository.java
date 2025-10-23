@@ -6,6 +6,9 @@ import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.data.mongodb.repository.Query;
 import org.springframework.stereotype.Repository;
 import vn.fit.iuh.thesis_service.domain.academic.Topic;
+import vn.fit.iuh.thesis_service.constants.enums.AssignmentStatus;
+
+import java.util.List;
 
 /**
  * @author IUH Software Development Team
@@ -21,4 +24,6 @@ public interface TopicRepository extends MongoRepository<Topic, String> {
 
     @Query("{'$or': [{'title': {$regex: ?0, $options: 'i'}}, {'titleEn': {$regex: ?0, $options: 'i'}}, {'description': {$regex: ?0, $options: 'i'}}]}")
     Page<Topic> search(String keyword, Pageable pageable);
+
+    List<Topic> findByTitleAndStatus(String title, AssignmentStatus status);
 }
