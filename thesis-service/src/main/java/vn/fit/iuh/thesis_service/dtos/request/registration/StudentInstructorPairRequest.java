@@ -1,5 +1,6 @@
 package vn.fit.iuh.thesis_service.dtos.request.registration;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -21,6 +22,8 @@ import java.util.List;
 public class StudentInstructorPairRequest {
     private String studentId;
     private List<InstructorAssignmentDetailRequest> instructors;
+    
+    @JsonProperty("isUpdate")
     private boolean isUpdate = false; // true = replace existing assignments, false = create new
 }
 
