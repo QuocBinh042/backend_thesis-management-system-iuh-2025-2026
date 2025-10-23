@@ -1,7 +1,19 @@
 package vn.iuh.fit.document_service.entity;
 
-import jakarta.persistence.*;
-import lombok.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.Id;
+import jakarta.persistence.IdClass;
+import jakarta.persistence.Index;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @AllArgsConstructor
 @NoArgsConstructor
@@ -9,9 +21,8 @@ import lombok.*;
 @Setter
 @Builder
 @Entity
-@Table(name = "folder_hierarchy",
-        indexes = {@Index(name = "idx_ancestor", columnList = "ancestor_id"),
-                @Index(name = "idx_descendant", columnList = "descendant_id")})
+@Table(name = "folder_hierarchy", indexes = { @Index(name = "idx_ancestor", columnList = "ancestor_id"),
+        @Index(name = "idx_descendant", columnList = "descendant_id") })
 @IdClass(FolderHierarchyId.class)
 public class FolderHierarchy extends AuditableEntity {
 
