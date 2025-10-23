@@ -1,8 +1,10 @@
 package vn.fit.iuh.thesis_service.services.registration;
 
+import vn.fit.iuh.thesis_service.dtos.request.registration.BulkInstructorAssignmentRequest;
 import vn.fit.iuh.thesis_service.dtos.request.registration.InstructorAssignmentCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.request.registration.BulkDecideInstructorAssignmentByIdsRequest;
 import vn.fit.iuh.thesis_service.dtos.request.registration.InstructorAssignmentUpdateRequest;
+import vn.fit.iuh.thesis_service.dtos.response.registration.BulkAssignmentResultResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.InstructorAssignmentInfoResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.InstructorAssignmentResponse;
 import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
@@ -40,4 +42,6 @@ public interface InstructorAssignmentService {
     int bulkDecideByIds(BulkDecideInstructorAssignmentByIdsRequest request);
 
     boolean decideAndUpdateStatus(String assignmentId, InstructorAssignmentUpdateRequest updateRequest);
+
+    BulkAssignmentResultResponse bulkCreateAndApprove(BulkInstructorAssignmentRequest request);
 }

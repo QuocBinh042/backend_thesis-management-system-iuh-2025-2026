@@ -6,11 +6,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vn.fit.iuh.thesis_service.constants.AppConstants;
-import vn.fit.iuh.thesis_service.dtos.request.registration.InstructorAssignmentCreateRequest;
-import vn.fit.iuh.thesis_service.dtos.request.registration.BulkDecideInstructorAssignmentByIdsRequest;
-import vn.fit.iuh.thesis_service.dtos.request.registration.InstructorAssignmentUpdateRequest;
-import vn.fit.iuh.thesis_service.dtos.response.registration.InstructorAssignmentResponse;
-import vn.fit.iuh.thesis_service.dtos.response.registration.InstructorAssignmentInfoResponse;
+import vn.fit.iuh.thesis_service.dtos.request.registration.*;
+import vn.fit.iuh.thesis_service.dtos.response.registration.*;
 import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 import vn.fit.iuh.thesis_service.services.registration.InstructorAssignmentService;
 
@@ -97,6 +94,17 @@ public class InstructorAssignmentController {
             @RequestBody InstructorAssignmentUpdateRequest updateRequest) {
         boolean result = instructorAssignmentService.decideAndUpdateStatus(assignmentId, updateRequest);
         return ResponseEntity.ok(result);
+    }
+
+    @PostMapping("/bulk")
+    public ResponseEntity<BulkAssignmentResultResponse> bulkCreateAndApprove(
+            @Valid @RequestBody BulkInstructorAssignmentRequest request) {
+        log.info("[BULK-CREATE-AND-APPROVE-CONTROLLER] Received bulk assignment request, totalStudents={}", 
+                request.getAssignments().size());
+        BulkAssignmentResultResponse response = instructorAssignmentService.bulkCreateAndApprove(request);
+        log.info("[BULK-CREATE-AND-APPROVE-CONTROLLER] Completed, successCount={}, failedCount={}", 
+                response.getSuccessCount(), response.getFailedCount());
+        return ResponseEntity.ok(response);
     }
 
 }
