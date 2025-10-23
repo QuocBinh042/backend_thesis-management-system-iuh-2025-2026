@@ -87,8 +87,17 @@ public class StudentRegistrationController {
     public ResponseEntity<PaginationResponse<StudentWithAssignmentsResponse>> getStudentsWithAssignments(
             @RequestParam String cohortId,
             @RequestParam String majorId,
+            @RequestParam(required = false) String keyword,
             @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
             @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
+        
+        if (keyword != null && !keyword.trim().isEmpty()) {
+            return ResponseEntity.ok(
+                    studentRegistrationService.getStudentsWithAssignmentsByCohortAndMajorWithKeyword(
+                            cohortId, majorId, keyword, page, pageSize)
+            );
+        }
+        
         return ResponseEntity.ok(
                 studentRegistrationService.getStudentsWithAssignmentsByCohortAndMajor(cohortId, majorId, page, pageSize)
         );
