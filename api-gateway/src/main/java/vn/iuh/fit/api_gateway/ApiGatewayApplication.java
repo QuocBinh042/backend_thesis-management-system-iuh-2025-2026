@@ -7,6 +7,7 @@ import org.springframework.cloud.gateway.filter.ratelimit.RedisRateLimiter;
 import org.springframework.cloud.gateway.route.RouteLocator;
 import org.springframework.cloud.gateway.route.builder.RouteLocatorBuilder;
 import org.springframework.context.annotation.Bean;
+
 import reactor.core.publisher.Mono;
 
 @SpringBootApplication
@@ -50,6 +51,8 @@ public class ApiGatewayApplication {
                                 .route(r -> r.path("/api/v1/objects/**")
                                                 .uri("lb://document-service:8082"))
                                 .route(r -> r.path("/api/v1/document-versions/**")
+                                                .uri("lb://document-service:8082"))
+                                .route(r -> r.path("/api/v1/folders/**")
                                                 .uri("lb://document-service:8082"))
                                 .build();
         }
