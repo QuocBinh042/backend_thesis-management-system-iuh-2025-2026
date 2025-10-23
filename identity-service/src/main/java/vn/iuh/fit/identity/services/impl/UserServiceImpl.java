@@ -75,7 +75,8 @@ public class UserServiceImpl implements UserService {
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
     private final RoleRepository roleRepository;
-    private final RedisTemplate<String, Object> redisTemplate;
+    // TEMPORARILY DISABLED - Redis caching disabled
+//    private final RedisTemplate<String, Object> redisTemplate;
     private final ReactiveMongoTemplate reactiveMongoTemplate;
     @GrpcClient("thesis-service")
     private ClassGroupServiceGrpc.ClassGroupServiceBlockingStub classGroupServiceStub;
@@ -86,7 +87,6 @@ public class UserServiceImpl implements UserService {
     private final MajorGrpcClientService majorGrpcClientService;
     private final CohortGrpcClientService cohortGrpcClientService;
     private final AcademicGrpcClientService academicGrpcClientService;
-    private final PaginationService paginationService;
     private final FacultyContextUtil facultyContextUtil;
     private final InstructorRegistrationPeriodGrpcClientService instructorRegistrationPeriodGrpcClientService;
     private final CommitteeGrpcClientService committeeGrpcClientService;
@@ -439,16 +439,23 @@ public class UserServiceImpl implements UserService {
                     return dto;
                 }))
                 .sort((a, b) -> {
+                    int result;
                     if ("firstName".equals(sortBy)) {
                         String nameA = NameUtils.extractFirstName(a.getFullName());
                         String nameB = NameUtils.extractFirstName(b.getFullName());
-                        return direction == Sort.Direction.ASC ? 
+                        result = direction == Sort.Direction.ASC ? 
                             nameA.compareToIgnoreCase(nameB) : 
                             nameB.compareToIgnoreCase(nameA);
+                    } else {
+                        result = direction == Sort.Direction.ASC ? 
+                            a.getFullName().compareToIgnoreCase(b.getFullName()) : 
+                            b.getFullName().compareToIgnoreCase(a.getFullName());
                     }
-                    return direction == Sort.Direction.ASC ? 
-                        a.getFullName().compareToIgnoreCase(b.getFullName()) : 
-                        b.getFullName().compareToIgnoreCase(a.getFullName());
+                    // Stable sort: secondary sort by ID when names are equal
+                    if (result == 0 && a.getId() != null && b.getId() != null) {
+                        result = a.getId().compareTo(b.getId());
+                    }
+                    return result;
                 });
     }
 
@@ -623,12 +630,13 @@ public class UserServiceImpl implements UserService {
     public Mono<ResUserByIdDTO> getUserById(String id) {
         log.info("Fetching user by ID: {}", id);
 
-        String redisKey = "user:" + id;
-        Object cached = redisTemplate.opsForValue().get(redisKey);
-        if (cached instanceof ResUserByIdDTO cachedUser) {
-            log.info("Loaded user from Redis cache");
-            return Mono.just(cachedUser);
-        }
+        // TEMPORARILY DISABLED - Redis caching disabled
+//        String redisKey = "user:" + id;
+//        Object cached = redisTemplate.opsForValue().get(redisKey);
+//        if (cached instanceof ResUserByIdDTO cachedUser) {
+//            log.info("Loaded user from Redis cache");
+//            return Mono.just(cachedUser);
+//        }
 
         return userRepository.findById(id)
                 .switchIfEmpty(Mono.error(new UserNotFoundException("Không tìm thấy người dùng với ID: " + id)))
@@ -648,7 +656,8 @@ public class UserServiceImpl implements UserService {
                             dto.setPermissions(permissionNames);
                             dto.setRoles(roleNames);
 
-                            redisTemplate.opsForValue().set(redisKey, dto);
+                            // TEMPORARILY DISABLED - Redis caching disabled
+//                            redisTemplate.opsForValue().set(redisKey, dto);
 
                             return dto;
                         }));
@@ -876,16 +885,22 @@ public class UserServiceImpl implements UserService {
                                 return dto;
                             })
                             .sort((a, b) -> {
+                                int result;
                                 if ("firstName".equals(sortBy)) {
                                     String nameA = NameUtils.extractFirstName(a.getFullName());
                                     String nameB = NameUtils.extractFirstName(b.getFullName());
-                                    return (direction == Sort.Direction.DESC)
+                                    result = (direction == Sort.Direction.DESC)
                                             ? nameB.compareToIgnoreCase(nameA)
                                             : nameA.compareToIgnoreCase(nameB);
+                                } else {
+                                    result = (direction == Sort.Direction.DESC)
+                                            ? b.getFullName().compareToIgnoreCase(a.getFullName())
+                                            : a.getFullName().compareToIgnoreCase(b.getFullName());
                                 }
-                                return (direction == Sort.Direction.DESC)
-                                        ? b.getFullName().compareToIgnoreCase(a.getFullName())
-                                        : a.getFullName().compareToIgnoreCase(b.getFullName());
+                                if (result == 0 && a.getId() != null && b.getId() != null) {
+                                    result = a.getId().compareTo(b.getId());
+                                }
+                                return result;
                             });
                 });
     }
@@ -1555,5 +1570,16 @@ public class UserServiceImpl implements UserService {
                 .doOnError(error -> log.error("Error checking users by facultyId {}: {}", facultyId, error.getMessage()));
     }
 
+    @Override
+    public Mono<List<String>> getStudentIdsByCohortAndMajor(String cohortId, String majorId) {
+        log.info("Getting student IDs by cohortId={}, majorId={}", cohortId, majorId);
+        
+        return userRepository.findByCohortIdAndMajorId(cohortId, majorId)
+                .map(User::getId)
+                .collectList()
+                .doOnNext(ids -> log.info("Found {} students for cohortId={}, majorId={}", ids.size(), cohortId, majorId))
+                .doOnError(error -> log.error("Error getting students by cohortId={}, majorId={}: {}", 
+                        cohortId, majorId, error.getMessage()));
+    }
 
 }

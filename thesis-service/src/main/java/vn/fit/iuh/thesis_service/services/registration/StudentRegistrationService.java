@@ -4,6 +4,7 @@ import vn.fit.iuh.thesis_service.dtos.request.registration.StudentRegistrationCr
 import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationInstructorDetailResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.registration.StudentWithAssignmentsResponse;
 
 import java.util.List;
 import java.util.Optional;
@@ -38,5 +39,19 @@ public interface StudentRegistrationService {
             int page,
             int pageSize);
 
+    PaginationResponse<StudentWithAssignmentsResponse> getStudentsWithAssignmentsByCohortAndMajor(
+            String cohortId,
+            String majorId,
+            int page,
+            int pageSize);
+
+    PaginationResponse<StudentWithAssignmentsResponse> getStudentsWithAssignmentsByCohortAndMajorWithKeyword(
+            String cohortId,
+            String majorId,
+            String keyword,
+            int page,
+            int pageSize);
+
+    void addInstructorAssignmentToStudent(String studentId, String assignmentId);
     
 }

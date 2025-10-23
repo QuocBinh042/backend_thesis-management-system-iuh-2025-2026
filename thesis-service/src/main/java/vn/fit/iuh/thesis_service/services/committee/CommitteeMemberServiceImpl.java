@@ -314,6 +314,7 @@ public class CommitteeMemberServiceImpl implements CommitteeMemberService {
                     
                     ActiveCommitteeMemberResponse response = new ActiveCommitteeMemberResponse();
                     response.setId(member.getId());
+                    response.setUserId(member.getUserId());
                     response.setFullName(instructorInfo.getFullName());
                     response.setEmail(instructorInfo.getEmail());
                     response.setPhoneNumber(instructorInfo.getPhoneNumber());

@@ -1,7 +1,6 @@
 package vn.fit.iuh.thesis_service.domain.academic;
 
 import java.time.Instant;
-import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.data.annotation.Id;
@@ -13,7 +12,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import vn.fit.iuh.thesis_service.constants.enums.AcademicDegree;
-import vn.fit.iuh.thesis_service.domain.Auditable;
 
 @Document("academic_histories")
 @NoArgsConstructor
@@ -21,7 +19,7 @@ import vn.fit.iuh.thesis_service.domain.Auditable;
 @Getter
 @Setter
 @Builder
-public class AcademicHistory extends Auditable {
+public class AcademicHistory {
     @Id
     private String id;
     private String userId;
