@@ -1,6 +1,8 @@
 package vn.fit.iuh.thesis_service.services.academic;
 
+import vn.fit.iuh.thesis_service.dtos.request.academic.TopicApprovalRequest;
 import vn.fit.iuh.thesis_service.dtos.request.academic.TopicRequest;
+import vn.fit.iuh.thesis_service.dtos.response.academic.TopicDetailResponse;
 import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.TopicResponse;
 
@@ -25,5 +27,10 @@ public interface TopicService {
     TopicResponse findById(String id);
 
     PaginationResponse<TopicResponse> findAll(int page, int pageSize);
+    
+    // New methods for topic approval
+    TopicDetailResponse getTopicDetail(String id);
+    
+    TopicDetailResponse updateTopicStatus(String id, TopicApprovalRequest request);
 
 }
