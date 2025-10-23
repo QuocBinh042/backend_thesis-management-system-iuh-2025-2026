@@ -2,6 +2,8 @@ package vn.fit.iuh.thesis_service.services.committee;
 
 import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeSessionCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeSessionUpdateRequest;
+import vn.fit.iuh.thesis_service.dtos.request.committee.BulkUpdateSessionResultRequest;
+import vn.fit.iuh.thesis_service.dtos.response.committee.BulkUpdateSessionResultResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeSessionResponse;
 import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 import vn.fit.iuh.thesis_service.domain.committee.RoleAssignment;
@@ -39,4 +41,8 @@ public interface CommitteeSessionService {
     boolean existsByCommitteeAndStudent(String committeeId, String studentId);
 
     CommitteeSessionResponse findByCommitteeAndStudent(String committeeId, String studentId);
+
+    List<CommitteeSessionResponse> findByCommitteeId(String committeeId);
+
+    BulkUpdateSessionResultResponse bulkUpdateSessionResult(BulkUpdateSessionResultRequest request);
 }

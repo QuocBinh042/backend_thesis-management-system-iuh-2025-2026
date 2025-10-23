@@ -1,6 +1,7 @@
 package vn.fit.iuh.thesis_service.services;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -11,6 +12,7 @@ import lombok.extern.slf4j.Slf4j;
 import net.devh.boot.grpc.client.inject.GrpcClient;
 import org.springframework.stereotype.Service;
 
+import vn.fit.iuh.thesis_service.constants.enums.AssignmentStatus;
 import vn.fit.iuh.thesis_service.domain.academic.ClassGroup;
 import vn.fit.iuh.thesis_service.domain.academic.Topic;
 import vn.fit.iuh.thesis_service.domain.registration.InstructorAssignment;
@@ -18,6 +20,7 @@ import vn.fit.iuh.thesis_service.domain.registration.StudentRegistration;
 import vn.fit.iuh.thesis_service.dtos.response.academic.TopicResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.InstructorDetailAssignmentResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationInstructorDetailResponse;
+import vn.fit.iuh.thesis_service.dtos.response.registration.StudentWithAssignmentsResponse;
 import vn.fit.iuh.thesis_service.dtos.response.user.InstructorAssignmentInfo;
 import vn.fit.iuh.thesis_service.dtos.response.user.InstructorInfoResponse;
 import vn.fit.iuh.thesis_service.dtos.response.user.StudentInfoResponse;
@@ -27,6 +30,8 @@ import vn.fit.iuh.thesis_service.repositories.academic.TopicRepository;
 import vn.fit.iuh.thesis_service.repositories.registration.InstructorAssignmentRepository;
 import vn.iuh.grpc.FetcherUserByIdRequest;
 import vn.iuh.grpc.FetcherUserByIdResponse;
+import vn.iuh.grpc.GetStudentsByCohortAndMajorRequest;
+import vn.iuh.grpc.GetStudentsByCohortAndMajorResponse;
 import vn.iuh.grpc.StudentServiceGrpc;
 
 @Slf4j
@@ -143,9 +148,74 @@ public class UserTransformationService {
                 .student(studentInfo)
                 .instructorDetailAssignments(instructorDetailAssignments)
                 .topic(topicInfo)
+                .thesisWorkDirection(studentRegistration.getThesisWorkDirection())
                 .assignedDate(studentRegistration.getAssignedDate())
                 .endedDate(studentRegistration.getEndedDate())
                 .status(studentRegistration.getStatus())
+                .build();
+    }
+
+    public List<String> getStudentIdsByCohortAndMajor(String cohortId, String majorId) {
+        log.info("[GET-STUDENT-IDS] Fetching students for cohortId={}, majorId={}", cohortId, majorId);
+        
+        try {
+            GetStudentsByCohortAndMajorRequest request = 
+                vn.iuh.grpc.GetStudentsByCohortAndMajorRequest.newBuilder()
+                    .setCohortId(cohortId)
+                    .setMajorId(majorId)
+                    .build();
+            
+            GetStudentsByCohortAndMajorResponse response = 
+                userGrpcClientStudentServiceBlockingStub.getStudentsByCohortAndMajor(request);
+            
+            List<String> studentIds = response.getStudentIdsList();
+            log.info("[GET-STUDENT-IDS] Found {} students for cohortId={}, majorId={}", 
+                    studentIds.size(), cohortId, majorId);
+            return studentIds;
+        } catch (Exception e) {
+            log.error("[GET-STUDENT-IDS] Failed to fetch students, cohortId={}, majorId={}, error={}", 
+                    cohortId, majorId, e.getMessage());
+            return Collections.emptyList();
+        }
+    }
+
+    public StudentWithAssignmentsResponse buildStudentWithAssignmentsOnly(String studentId) {
+        log.debug("[BUILD-STUDENT-WITH-ASSIGNMENTS] Building response for studentId={}", studentId);
+        
+        StudentInfoResponse studentInfo = getStudentInfoById(studentId);
+        if (studentInfo == null) {
+            log.warn("[BUILD-STUDENT-WITH-ASSIGNMENTS] Student info not found for studentId={}", studentId);
+            return null;
+        }
+
+        List<InstructorAssignment> allAssignments = instructorAssignmentRepository.findByStudentId(studentId);
+        List<InstructorAssignment> validAssignments = allAssignments.stream()
+                .filter(a -> a.getStatus() != AssignmentStatus.REPLACED 
+                        && a.getStatus() != AssignmentStatus.REJECTED)
+                .collect(Collectors.toList());
+        
+        log.debug("[BUILD-STUDENT-WITH-ASSIGNMENTS] Found {} total assignments, {} valid (non-replaced/rejected) for studentId={}", 
+                allAssignments.size(), validAssignments.size(), studentId);
+        
+        List<InstructorDetailAssignmentResponse> instructorDetailAssignments = validAssignments.stream()
+                .map(assignment -> {
+                    InstructorInfoResponse instructor = getInstructorInfoById(assignment.getInstructorId());
+                    if (instructor == null) return null;
+
+                    return InstructorDetailAssignmentResponse.builder()
+                            .instructor(instructor)
+                            .mode(assignment.getMode())
+                            .status(assignment.getStatus())
+                            .histories(assignment.getHistories())
+                            .build();
+                })
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+
+        return StudentWithAssignmentsResponse.builder()
+                .id(studentId)
+                .student(studentInfo)
+                .instructorDetailAssignments(instructorDetailAssignments)
                 .build();
     }
 

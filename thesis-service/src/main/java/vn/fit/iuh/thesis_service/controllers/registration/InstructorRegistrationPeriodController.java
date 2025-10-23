@@ -35,7 +35,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/instructor-registration-periods")
 @RequiredArgsConstructor
-public class    InstructorRegistrationPeriodController {
+public class InstructorRegistrationPeriodController {
     private final InstructorRegistrationPeriodService instructorRegistrationPeriodService;
 
     @PostMapping
@@ -107,6 +107,16 @@ public class    InstructorRegistrationPeriodController {
             @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize
     ) {
         return ResponseEntity.ok(instructorRegistrationPeriodService.getStudentDetailsByPeriodId(periodId, page, pageSize));
+    }
+
+    @GetMapping("/{id}/student-assignments")
+    public ResponseEntity<PaginationResponse<StudentRegistrationInstructorDetailResponse>> getStudentAssignmentsByPeriodId(
+            @PathVariable("id") String periodId,
+            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize
+    ) {
+        log.info("[API] Getting student assignments for period id={}, page={}, pageSize={}", periodId, page, pageSize);
+        return ResponseEntity.ok(instructorRegistrationPeriodService.getStudentAssignmentsByPeriodId(periodId, page, pageSize));
     }
 
     @PostMapping("/{id}/students")

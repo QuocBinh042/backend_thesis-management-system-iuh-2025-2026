@@ -33,6 +33,20 @@ public class GrpcUtil {
                 .setIsDoctoral(isDoctoral)
                 .build();
 
-        userGrpcClient.incrementInstructorStudentCount(request);
+        try {
+            var response = userGrpcClient.incrementInstructorStudentCount(request);
+            log.info("[INCREMENT-COUNT] Increment completed - instructorId={}, addValue={}, isDoctoral={}, success={}",
+                    instructorId, addValue, isDoctoral, response.getSuccess());
+            
+            if (!response.getSuccess()) {
+                log.error("[INCREMENT-COUNT] Increment returned false! instructorId={}, addValue={}, isDoctoral={}",
+                        instructorId, addValue, isDoctoral);
+                throw new RuntimeException("Failed to increment instructor student count - service returned false");
+            }
+        } catch (Exception e) {
+            log.error("[INCREMENT-COUNT] Error during increment - instructorId={}, addValue={}, isDoctoral={}, error={}",
+                    instructorId, addValue, isDoctoral, e.getMessage(), e);
+            throw e;
+        }
     }
 }
