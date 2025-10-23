@@ -12,6 +12,7 @@ import lombok.extern.slf4j.Slf4j;
 import net.devh.boot.grpc.client.inject.GrpcClient;
 import org.springframework.stereotype.Service;
 
+import vn.fit.iuh.thesis_service.constants.enums.AssignmentStatus;
 import vn.fit.iuh.thesis_service.domain.academic.ClassGroup;
 import vn.fit.iuh.thesis_service.domain.academic.Topic;
 import vn.fit.iuh.thesis_service.domain.registration.InstructorAssignment;
@@ -187,9 +188,16 @@ public class UserTransformationService {
             return null;
         }
 
-        List<InstructorAssignment> assignments = instructorAssignmentRepository.findByStudentId(studentId);
+        List<InstructorAssignment> allAssignments = instructorAssignmentRepository.findByStudentId(studentId);
+        List<InstructorAssignment> validAssignments = allAssignments.stream()
+                .filter(a -> a.getStatus() != AssignmentStatus.REPLACED 
+                        && a.getStatus() != AssignmentStatus.REJECTED)
+                .collect(Collectors.toList());
         
-        List<InstructorDetailAssignmentResponse> instructorDetailAssignments = assignments.stream()
+        log.debug("[BUILD-STUDENT-WITH-ASSIGNMENTS] Found {} total assignments, {} valid (non-replaced/rejected) for studentId={}", 
+                allAssignments.size(), validAssignments.size(), studentId);
+        
+        List<InstructorDetailAssignmentResponse> instructorDetailAssignments = validAssignments.stream()
                 .map(assignment -> {
                     InstructorInfoResponse instructor = getInstructorInfoById(assignment.getInstructorId());
                     if (instructor == null) return null;
