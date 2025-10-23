@@ -21,6 +21,7 @@ import vn.fit.iuh.thesis_service.services.PaginationService;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * @author IUH Software Development Team
@@ -96,41 +97,48 @@ public class TopicServiceImpl implements TopicService {
 
     @Override
     public TopicDetailResponse updateTopicStatus(String id, TopicApprovalRequest request) {
-        log.info("[UPDATE-TOPIC-STATUS] Updating topic id={}, status={}, actorId={}", 
+        log.info("[UPDATE-TOPIC-STATUS] Updating topic id={}, status={}, actorId={}",
                 id, request.getStatus(), request.getActorId());
-        
+
         Topic topic = topicRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Topic not found with id: " + id));
-        
-        // Update status
+
+        if (request.getStatus() == AssignmentStatus.APPROVED) {
+            boolean isDuplicate = isDuplicateTitle(topic.getTitle(), id);
+            if (isDuplicate) {
+                List<TopicResponse> duplicateTopics = getDuplicateTopics(topic.getTitle(), id);
+                String errorMessage = String.format("Topic title '%s' already exists for an approved topic. Duplicate topics found: %d", 
+                        topic.getTitle(), duplicateTopics.size());
+                throw new RuntimeException(errorMessage);
+            }
+        }
+
         AssignmentStatus oldStatus = topic.getStatus();
         AssignmentStatus newStatus = request.getStatus();
         topic.setStatus(newStatus);
-        
-        // Determine action type based on status
-        ActionType actionType = newStatus == AssignmentStatus.APPROVED 
-                ? ActionType.APPROVED 
+
+        ActionType actionType = newStatus == AssignmentStatus.APPROVED
+                ? ActionType.APPROVED
                 : ActionType.REJECTED;
-        
-        // Add history
+
         TopicHistory history = TopicHistory.builder()
                 .action(actionType)
                 .actorId(request.getActorId())
                 .note(request.getNote())
                 .createdAt(Instant.now())
                 .build();
-        
+
         List<TopicHistory> histories = topic.getHistories();
         if (histories == null) {
             histories = new ArrayList<>();
         }
         histories.add(history);
         topic.setHistories(histories);
-        
+
         Topic savedTopic = topicRepository.save(topic);
-        log.info("[UPDATE-TOPIC-STATUS] Topic status updated successfully, id={}, oldStatus={}, newStatus={}", 
+        log.info("[UPDATE-TOPIC-STATUS] Topic status updated successfully, id={}, oldStatus={}, newStatus={}",
                 id, oldStatus, newStatus);
-        
+
         return TopicDetailResponse.builder()
                 .id(savedTopic.getId())
                 .title(savedTopic.getTitle())
@@ -139,6 +147,45 @@ public class TopicServiceImpl implements TopicService {
                 .histories(savedTopic.getHistories())
                 .createdAt(savedTopic.getCreatedAt())
                 .build();
+    }
+
+    @Override
+    public boolean isDuplicateTitle(String title, String excludeId) {
+        log.info("[CHECK-DUPLICATE-TITLE] Checking duplicate title: {}, excludeId: {}", title, excludeId);
+        
+        List<Topic> existingTopics = topicRepository.findByTitleAndStatus(title, AssignmentStatus.APPROVED);
+        
+        if (excludeId != null) {
+            existingTopics = existingTopics.stream()
+                    .filter(topic -> !topic.getId().equals(excludeId))
+                    .collect(Collectors.toList());
+        }
+        
+        boolean isDuplicate = !existingTopics.isEmpty();
+        log.info("[CHECK-DUPLICATE-TITLE] Found {} existing topics with same title. Is duplicate: {}", 
+                existingTopics.size(), isDuplicate);
+        
+        return isDuplicate;
+    }
+
+    @Override
+    public List<TopicResponse> getDuplicateTopics(String title, String excludeId) {
+        log.info("[GET-DUPLICATE-TOPICS] Getting duplicate topics for title: {}, excludeId: {}", title, excludeId);
+        
+        List<Topic> existingTopics = topicRepository.findByTitleAndStatus(title, AssignmentStatus.OFFICIAL);
+        
+        if (excludeId != null) {
+            existingTopics = existingTopics.stream()
+                    .filter(topic -> !topic.getId().equals(excludeId))
+                    .collect(Collectors.toList());
+        }
+        
+        List<TopicResponse> duplicateTopics = existingTopics.stream()
+                .map(topic -> topicMapper.toResponse(topic))
+                .collect(Collectors.toList());
+        
+        log.info("[GET-DUPLICATE-TOPICS] Found {} duplicate topics", duplicateTopics.size());
+        return duplicateTopics;
     }
 
 } 
