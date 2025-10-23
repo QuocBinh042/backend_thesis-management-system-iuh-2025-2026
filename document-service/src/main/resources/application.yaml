@@ -6,9 +6,12 @@ spring:
       enabled: ALWAYS
 
   datasource:
-    url: jdbc:postgresql://127.0.0.1:5432/${POSTGRES_DB}?sslMode=allow
-    username: ${POSTGRES_USER}
-    password: ${POSTGRES_PASSWORD}
+    # url: jdbc:postgresql://127.0.0.1:5432/${POSTGRES_DB}?sslMode=allow
+    # username: ${POSTGRES_USER}
+    # password: ${POSTGRES_PASSWORD}
+    url: jdbc:postgresql://dpg-d3eprpbipnbc73e1tk60-a.oregon-postgres.render.com:5432/documents_1i5b
+    username: documents_1i5b_user
+    password: dD68fMWUCWMn0Fl7JBxfKuwXzZuixw5O
     driver-class-name: org.postgresql.Driver
     hikari:
       connection-timeout: 20000
@@ -50,12 +53,19 @@ logging:
   level:
     root: info
 
+# minio:
+#   access:
+#     name: ${MINIO_ROOT_USER}
+#     secret: ${MINIO_ROOT_PASSWORD}
+#     endpoint: http://localhost:9000
+#   bucket: ${MINIO_DEFAULT_BUCKETS}
 minio:
   access:
-    name: ${MINIO_ROOT_USER}
-    secret: ${MINIO_ROOT_PASSWORD}
-    endpoint: http://localhost:9000
-  bucket: ${MINIO_DEFAULT_BUCKETS}
+    name: minioadmin
+    secret: minio12345
+    endpoint: https://minio-q0zj.onrender.com
+  bucket: document-storage
+
 server:
   port: 8082
 grpc:
