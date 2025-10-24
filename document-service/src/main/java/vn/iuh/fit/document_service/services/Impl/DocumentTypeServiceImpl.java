@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import lombok.RequiredArgsConstructor;
 import vn.iuh.fit.document_service.dtos.document_type.request.DocumentTypeCreateRequest;
 import vn.iuh.fit.document_service.dtos.document_type.response.DocumentTypeCreateResponse;
+import vn.iuh.fit.document_service.dtos.document_type.response.DocumentTypeDropDownResponse;
 import vn.iuh.fit.document_service.dtos.document_type.response.DocumentTypeResponse;
 import vn.iuh.fit.document_service.entity.DocumentType;
 import vn.iuh.fit.document_service.mappers.DocumentTypeMapper;
@@ -69,6 +70,14 @@ public class DocumentTypeServiceImpl implements DocumentTypeService {
             throw new RuntimeException("DocumentType not found with id: " + id);
         }
         documentTypeRepository.deleteById(id);
+    }
+
+    @Override
+    public List<DocumentTypeDropDownResponse> getDocumentTypesForDropdown() {
+        List<DocumentType> documentTypes = documentTypeRepository.findAll();
+        return documentTypes.stream()
+                .map(documentTypeMapper::toDropDownResponse)
+                .toList();
     }
 
 }
