@@ -9,6 +9,7 @@ import org.springframework.data.jpa.domain.Specification;
 
 import vn.iuh.fit.document_service.dtos.document_type.request.DocumentTypeCreateRequest;
 import vn.iuh.fit.document_service.dtos.document_type.response.DocumentTypeCreateResponse;
+import vn.iuh.fit.document_service.dtos.document_type.response.DocumentTypeDropDownResponse;
 import vn.iuh.fit.document_service.dtos.document_type.response.DocumentTypeResponse;
 import vn.iuh.fit.document_service.entity.DocumentType;
 
@@ -24,4 +25,6 @@ public interface DocumentTypeService {
     DocumentTypeResponse getDocumentTypeById(UUID id);
 
     void deleteDocumentTypeById(UUID id);
+
+    List<DocumentTypeDropDownResponse> getDocumentTypesForDropdown();
 }
