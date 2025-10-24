@@ -67,6 +67,9 @@ public class DocumentServiceImpl implements DocumentService {
                         if (request.getFolderId() != null) {
                                 folder = folderRepository.findById(request.getFolderId())
                                                 .orElseThrow(() -> new RuntimeException("Folder not found"));
+                                folder.setDocCount(folder.getDocCount() + 1);
+                                folder.setSize(folder.getSize() + file.getSize());
+                                folderRepository.save(folder);
                         }
 
                         Document document = Document.builder()
