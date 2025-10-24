@@ -25,6 +25,7 @@ import lombok.RequiredArgsConstructor;
 import vn.iuh.fit.document_service.dtos.PaginationResponse;
 import vn.iuh.fit.document_service.dtos.document_type.request.DocumentTypeCreateRequest;
 import vn.iuh.fit.document_service.dtos.document_type.response.DocumentTypeCreateResponse;
+import vn.iuh.fit.document_service.dtos.document_type.response.DocumentTypeDropDownResponse;
 import vn.iuh.fit.document_service.dtos.document_type.response.DocumentTypeResponse;
 import vn.iuh.fit.document_service.entity.DocumentType;
 import vn.iuh.fit.document_service.services.DocumentTypeService;
@@ -72,5 +73,11 @@ public class DocumentTypeController {
     public ResponseEntity<Void> deleteDocumentTypeById(@PathVariable("id") UUID id) {
         documentTypeService.deleteDocumentTypeById(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/dropdown")
+    public ResponseEntity<List<DocumentTypeDropDownResponse>> getDocumentTypesForDropdown() {
+        List<DocumentTypeDropDownResponse> response = documentTypeService.getDocumentTypesForDropdown();
+        return ResponseEntity.ok(response);
     }
 }

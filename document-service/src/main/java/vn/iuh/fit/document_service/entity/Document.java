@@ -4,13 +4,6 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
-import org.hibernate.annotations.JdbcTypeCode;
-import org.hibernate.annotations.Type;
-import org.hibernate.type.SqlTypes;
-
-import com.fasterxml.jackson.databind.JsonNode;
-
-import io.hypersistence.utils.hibernate.type.json.JsonBinaryType;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -71,10 +64,10 @@ public class Document extends AuditableEntity {
     @OneToMany(mappedBy = "document", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<DocumentVersion> versions;
 
-    @Type(JsonBinaryType.class)
-    @JdbcTypeCode(SqlTypes.JSON)
-    @Column(name = "tags", columnDefinition = "jsonb")
-    private JsonNode tags;
+    // @Type(JsonBinaryType.class)
+    // @JdbcTypeCode(SqlTypes.JSON)
+    // @Column(name = "tags", columnDefinition = "jsonb")
+    // private JsonNode tags;
 
     @Column(name = "faculty_code")
     private String facultyCode;

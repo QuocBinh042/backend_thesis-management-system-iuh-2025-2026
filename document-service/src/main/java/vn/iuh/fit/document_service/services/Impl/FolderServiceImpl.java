@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import vn.iuh.fit.document_service.dtos.folder.request.FolderCreateRequest;
 import vn.iuh.fit.document_service.dtos.folder.response.FolderCreateResponse;
+import vn.iuh.fit.document_service.dtos.folder.response.FolderGetByIdResponse;
 import vn.iuh.fit.document_service.entity.Folder;
 import vn.iuh.fit.document_service.entity.FolderHierarchy;
 import vn.iuh.fit.document_service.mappers.FolderMapper;
@@ -80,6 +81,50 @@ public class FolderServiceImpl implements FolderService {
         }
 
         return folderMapper.toResponse(savedFolder);
+    }
+
+    @Override
+    public FolderGetByIdResponse getFolderById(UUID id, boolean includeChildren, boolean includeAncestors) {
+        Folder folder = folderRepository.findByIdWithAncestors(id)
+                .orElseThrow(() -> new IllegalArgumentException("Folder not found."));
+
+        return mapFolderToResponse(folder, includeChildren, includeAncestors);
+    }
+
+    private FolderGetByIdResponse mapFolderToResponse(Folder folder, boolean includeChildren,
+            boolean includeAncestors) {
+        FolderGetByIdResponse response = FolderGetByIdResponse.builder()
+                .id(folder.getId())
+                .name(folder.getName())
+                .ownerId(folder.getOwnerId())
+                .parentId(folder.getParent() != null ? folder.getParent().getId() : null)
+                .docCount(folder.getDocCount())
+                .folderType(folder.getFolderType().name())
+                .visibility(folder.getVisibility().name())
+                .inheritPermissions(folder.getInheritPermissions())
+                .totalSizeBytes(folder.getSize())
+                .build();
+
+        if (includeChildren && folder.getChildren() != null) {
+            response.setChildren(folder.getChildren().stream()
+                    .map(child -> mapFolderToResponse(child, true, false))
+                    .toList());
+        }
+
+        if (includeAncestors && folder.getAncestors() != null) {
+            response.setAncestors(
+                    folder.getAncestors() != null
+                            ? folder.getAncestors().stream()
+                                    .filter(fa -> !fa.getAncestor().getId().equals(folder.getId()))
+                                    .map(fa -> new FolderGetByIdResponse.AncestorDTO(
+                                            fa.getAncestor().getId(),
+                                            fa.getAncestor().getName()))
+                                    .toList()
+                            : List.of());
+
+        }
+
+        return response;
     }
 
 }
