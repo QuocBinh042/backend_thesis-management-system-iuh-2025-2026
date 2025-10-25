@@ -404,6 +404,26 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public Flux<ResGetAllInstructorsDTO> getAvailableLecturersForInstructor(
+            String facultyId, 
+            String sortBy, 
+            Sort.Direction direction, 
+            String keyword, 
+            String degrees) {
+        return lecturerService.getAvailableLecturersForInstructor(facultyId, sortBy, direction, keyword, degrees);
+    }
+
+    @Override
+    public Flux<ResGetAllInstructorsDTO> getAvailableLecturersForCommitteeMember(
+            String facultyId, 
+            String sortBy, 
+            Sort.Direction direction, 
+            String keyword, 
+            String degrees) {
+        return lecturerService.getAvailableLecturersForCommitteeMember(facultyId, sortBy, direction, keyword, degrees);
+    }
+
+    @Override
     public Flux<ResGetAllInstructorsDTO> getCommitteeMembers(
             String facultyId, 
             String sortBy, 

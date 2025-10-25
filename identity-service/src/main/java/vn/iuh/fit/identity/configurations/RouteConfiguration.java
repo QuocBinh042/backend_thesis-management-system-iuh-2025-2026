@@ -91,6 +91,8 @@ public class RouteConfiguration {
                                                                 userHandler::assignInstructorRoleToLecturer)
                                                 .andRoute(GET("/getAllInstructors"), userHandler::getAllInstructors)
                                                 .andRoute(GET("/lecturers"), userHandler::getByLecturer)
+                                                .andRoute(GET("/lecturers/available-for-instructor"), userHandler::getAvailableLecturersForInstructor)
+                                                .andRoute(GET("/lecturers/available-for-committee-member"), userHandler::getAvailableLecturersForCommitteeMember)
                                                 .andRoute(GET("/committee-members"), userHandler::getCommitteeMembers)
                                                 .andRoute(GET("/committee-members/available/{committeeId}"), userHandler::getAvailableCommitteeMembers)
                                                 .andRoute(GET("/committee-members/available-by-faculty"), userHandler::getAvailableCommitteeMembersByFaculty)
