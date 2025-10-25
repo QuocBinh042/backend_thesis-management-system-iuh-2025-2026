@@ -424,6 +424,26 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public Mono<ResInstructorByIdDTO> getLecturerById(String lecturerId) {
+        return lecturerService.getLecturerById(lecturerId);
+    }
+
+    @Override
+    public Mono<User> createLecturer(ReqCreateInstructor reqCreateLecturer) {
+        return lecturerService.createLecturer(reqCreateLecturer);
+    }
+
+    @Override
+    public Mono<ResInstructorByIdDTO> updateLecturer(String lecturerId, ReqUpdateDetailsInstructorDTO reqUpdateDetailsInstructorDTO) {
+        return lecturerService.updateLecturer(lecturerId, reqUpdateDetailsInstructorDTO);
+    }
+
+    @Override
+    public Mono<ResInstructorByIdDTO> getCommitteeMemberById(String committeeMemberId) {
+        return committeeMemberService.getCommitteeMemberById(committeeMemberId);
+    }
+
+    @Override
     public Flux<ResGetAllInstructorsDTO> getCommitteeMembers(
             String facultyId, 
             String sortBy, 

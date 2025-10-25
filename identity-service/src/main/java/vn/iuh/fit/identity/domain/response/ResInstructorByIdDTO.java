@@ -37,6 +37,8 @@ public class ResInstructorByIdDTO extends Auditable {
     private String position;
     private List<AcademicDegree> academicDegrees;
     private Boolean isInternal;
+    private Double masterStudentCount;
+    private Double doctoralStudentCount;
     private String createdBy;
 
     private Instant createdAt;

@@ -13,10 +13,10 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import vn.iuh.fit.identity.constants.Roles;
 import vn.iuh.fit.identity.domain.User;
+import vn.iuh.fit.identity.domain.request.ReqCreateInstructor;
 import vn.iuh.fit.identity.domain.request.ReqSaveLecturesDTO;
-import vn.iuh.fit.identity.domain.response.ErrorResponse;
-import vn.iuh.fit.identity.domain.response.ResAssignInstructorRoleToLecturerDTO;
-import vn.iuh.fit.identity.domain.response.ResGetAllInstructorsDTO;
+import vn.iuh.fit.identity.domain.request.ReqUpdateDetailsInstructorDTO;
+import vn.iuh.fit.identity.domain.response.*;
 import vn.iuh.fit.identity.exceptions.BulkStudentSaveException;
 import vn.iuh.fit.identity.exceptions.UserNotFoundException;
 import vn.iuh.fit.identity.mappers.UserMapper;
@@ -320,6 +320,105 @@ public class LecturerServiceImpl implements LecturerService {
                         a.getFullName().compareToIgnoreCase(b.getFullName()) : 
                         b.getFullName().compareToIgnoreCase(a.getFullName());
                 });
+    }
+
+    @Override
+    public Mono<ResInstructorByIdDTO> getLecturerById(String lecturerId) {
+        return userRepository.findById(lecturerId)
+                .filter(user -> user.getRoles().contains(Roles.LECTURER.toString()))
+                .switchIfEmpty(Mono.error(new UserNotFoundException("Không tìm thấy giảng viên với ID: " + lecturerId)))
+                .map(userMapper::toResInstructorByIdDTO)
+                .flatMap(dto -> {
+                    FacultyFindByIdRequest facultyRequest = FacultyFindByIdRequest.newBuilder()
+                            .setId(dto.getFacultyId())
+                            .build();
+                    FacultyFindByIdResponse facultyResponse = facultyServiceStub.findById(facultyRequest);
+                    dto.setFacultyName(facultyResponse.getName());
+                    dto.setFacultyCode(facultyResponse.getCode());
+                    return Mono.just(dto);
+                });
+    }
+
+    @Override
+    public Mono<User> createLecturer(ReqCreateInstructor reqCreateLecturer) {
+        log.info("createLecturer called with username: {}, email: {}",
+                reqCreateLecturer.getUsername(), reqCreateLecturer.getEmail());
+        Mono<Boolean> usernameExists = userRepository.findByUsername(reqCreateLecturer.getUsername()).hasElement();
+        Mono<Boolean> emailExists = userRepository.findByEmail(reqCreateLecturer.getEmail()).hasElement();
+
+        return Mono.zip(usernameExists, emailExists)
+                .flatMap(tuple -> {
+                    boolean usernameTaken = tuple.getT1();
+                    boolean emailTaken = tuple.getT2();
+
+                    if (usernameTaken) {
+                        return Mono.error(new UserNotFoundException(
+                                "Người dùng đã tồn tại với username: " + reqCreateLecturer.getUsername()));
+                    }
+
+                    if (emailTaken) {
+                        return Mono.error(new UserNotFoundException(
+                                "Người dùng đã tồn tại với email: " + reqCreateLecturer.getEmail()));
+                    }
+
+                    User user = userMapper.toUserCreateInstructor(reqCreateLecturer);
+                    user.setRoles(Set.of(Roles.LECTURER.toString()));
+                    user.setEnabled(true);
+
+                    String rawPassword = "Iuh@" + reqCreateLecturer.getUsername() + Year.now().getValue();
+                    user.setPassword(passwordEncoder.encode(rawPassword));
+
+                    return userRepository.save(user);
+                });
+    }
+
+    @Override
+    public Mono<ResInstructorByIdDTO> updateLecturer(String lecturerId, ReqUpdateDetailsInstructorDTO reqUpdateDetailsInstructorDTO) {
+        return userRepository.findById(lecturerId)
+                .filter(user -> user.getRoles().contains(Roles.LECTURER.toString()))
+                .switchIfEmpty(Mono.error(new UserNotFoundException(
+                        "Không tìm thấy giảng viên với ID: " + lecturerId)))
+                .flatMap(existingUser -> {
+                    Mono<User> emailCheckMono;
+
+                    if (existingUser.getEmail() != null
+                            && !existingUser.getEmail().equals(reqUpdateDetailsInstructorDTO.getEmail())) {
+                        emailCheckMono = userRepository.findByEmail(reqUpdateDetailsInstructorDTO.getEmail())
+                                .hasElement()
+                                .flatMap(emailExists -> {
+                                    if (emailExists.booleanValue()) {
+                                        return Mono.error(new IllegalArgumentException(
+                                                "Người dùng đã tồn tại với email: "
+                                                        + reqUpdateDetailsInstructorDTO.getEmail()));
+                                    }
+                                    return Mono.just(existingUser);
+                                });
+                    } else {
+                        emailCheckMono = Mono.just(existingUser);
+                    }
+
+                    return emailCheckMono.flatMap(user -> {
+                        user.setEmail(reqUpdateDetailsInstructorDTO.getEmail());
+                        user.setFullName(reqUpdateDetailsInstructorDTO.getFullName());
+                        user.setPhoneNumber(reqUpdateDetailsInstructorDTO.getPhoneNumber());
+                        user.setEnabled(reqUpdateDetailsInstructorDTO.getEnabled());
+                        user.setIsInternal(reqUpdateDetailsInstructorDTO.getIsInternal());
+                        user.setFacultyId(reqUpdateDetailsInstructorDTO.getFacultyId());
+
+                        if (reqUpdateDetailsInstructorDTO.getAcademicDegrees() != null) {
+                            user.setDegrees(reqUpdateDetailsInstructorDTO.getAcademicDegrees());
+                        }
+                        if (reqUpdateDetailsInstructorDTO.getOrganization() != null) {
+                            user.setOrganization(reqUpdateDetailsInstructorDTO.getOrganization());
+                        }
+                        if (reqUpdateDetailsInstructorDTO.getPosition() != null) {
+                            user.setPosition(reqUpdateDetailsInstructorDTO.getPosition());
+                        }
+
+                        return userRepository.save(user);
+                    });
+                })
+                .map(userMapper::toResInstructorByIdDTO);
     }
 }
 

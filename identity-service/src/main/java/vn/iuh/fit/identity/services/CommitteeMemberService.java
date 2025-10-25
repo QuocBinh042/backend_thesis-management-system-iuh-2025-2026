@@ -6,6 +6,8 @@ import reactor.core.publisher.Mono;
 import vn.iuh.fit.identity.domain.request.ReqUpdateCommitteeMemberDTO;
 import vn.iuh.fit.identity.domain.response.ResCommitteeMemberDTO;
 import vn.iuh.fit.identity.domain.response.ResGetAllInstructorsDTO;
+import vn.iuh.fit.identity.domain.response.ResInstructorByIdDTO;
+import vn.iuh.fit.identity.domain.response.ResUserByIdDTO;
 
 public interface CommitteeMemberService {
     
@@ -32,5 +34,7 @@ public interface CommitteeMemberService {
             String degrees);
     
     Mono<Boolean> updateCommitteeMemberStatus(ReqUpdateCommitteeMemberDTO request);
+    
+    Mono<ResInstructorByIdDTO> getCommitteeMemberById(String committeeMemberId);
 }
 
