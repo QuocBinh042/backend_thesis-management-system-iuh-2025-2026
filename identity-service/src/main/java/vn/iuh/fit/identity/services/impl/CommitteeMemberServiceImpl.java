@@ -2,6 +2,7 @@ package vn.iuh.fit.identity.services.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import net.devh.boot.grpc.client.inject.GrpcClient;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
@@ -11,6 +12,8 @@ import vn.iuh.fit.identity.domain.User;
 import vn.iuh.fit.identity.domain.request.ReqUpdateCommitteeMemberDTO;
 import vn.iuh.fit.identity.domain.response.ResCommitteeMemberDTO;
 import vn.iuh.fit.identity.domain.response.ResGetAllInstructorsDTO;
+import vn.iuh.fit.identity.domain.response.ResInstructorByIdDTO;
+import vn.iuh.fit.identity.domain.response.ResUserByIdDTO;
 import vn.iuh.fit.identity.exceptions.UserNotFoundException;
 import vn.iuh.fit.identity.mappers.UserMapper;
 import vn.iuh.fit.identity.repositories.UserRepository;
@@ -19,6 +22,9 @@ import vn.iuh.fit.identity.services.grpc.client.CommitteeGrpcClientService;
 import vn.iuh.fit.identity.utils.FacultyContextUtil;
 import vn.iuh.fit.identity.utils.NameUtils;
 import vn.iuh.grpc.CommitteeWithMembers;
+import vn.iuh.grpc.FacultyFindByIdRequest;
+import vn.iuh.grpc.FacultyFindByIdResponse;
+import vn.iuh.grpc.FacultyServiceGrpc;
 
 import java.util.*;
 
@@ -31,6 +37,9 @@ public class CommitteeMemberServiceImpl implements CommitteeMemberService {
     private final UserMapper userMapper;
     private final FacultyContextUtil facultyContextUtil;
     private final CommitteeGrpcClientService committeeGrpcClientService;
+    
+    @GrpcClient("thesis-service")
+    private FacultyServiceGrpc.FacultyServiceBlockingStub facultyServiceStub;
     
     @Override
     public Flux<ResGetAllInstructorsDTO> getCommitteeMembers(String facultyId, String sortBy, Sort.Direction direction, String keyword, String degrees) {
@@ -273,6 +282,24 @@ public class CommitteeMemberServiceImpl implements CommitteeMemberService {
                 .doOnError(error -> 
                         log.error("Error updating committee member status: {}", error.getMessage()))
                 .onErrorReturn(false);
+    }
+
+    @Override
+    public Mono<ResInstructorByIdDTO> getCommitteeMemberById(String committeeMemberId) {
+        return userRepository.findById(committeeMemberId)
+                .filter(user -> user.getRoles().contains(Roles.LECTURER.toString()) && 
+                               user.getIsCommitteeMember() != null && user.getIsCommitteeMember())
+                .switchIfEmpty(Mono.error(new UserNotFoundException("Không tìm thấy thành viên hội đồng với ID: " + committeeMemberId)))
+                .map(userMapper::toResInstructorByIdDTO)
+                .flatMap(dto -> {
+                    FacultyFindByIdRequest facultyRequest = FacultyFindByIdRequest.newBuilder()
+                            .setId(dto.getFacultyId())
+                            .build();
+                    FacultyFindByIdResponse facultyResponse = facultyServiceStub.findById(facultyRequest);
+                    dto.setFacultyName(facultyResponse.getName());
+                    dto.setFacultyCode(facultyResponse.getCode());
+                    return Mono.just(dto);
+                });
     }
 }
 

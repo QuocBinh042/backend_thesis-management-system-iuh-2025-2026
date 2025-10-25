@@ -304,6 +304,36 @@ public class UserHandler {
                                 params.page, params.size));
         }
 
+        public Mono<ServerResponse> getLecturerById(ServerRequest request) {
+                String lecturerId = request.pathVariable("id");
+                return userService.getLecturerById(lecturerId)
+                                .flatMap(lecturer -> ServerResponse.ok().bodyValue(lecturer))
+                                .switchIfEmpty(ServerResponse.status(HttpStatus.NOT_FOUND).build());
+        }
+
+        public Mono<ServerResponse> getCommitteeMemberById(ServerRequest request) {
+                String committeeMemberId = request.pathVariable("id");
+                return userService.getCommitteeMemberById(committeeMemberId)
+                                .flatMap(committeeMember -> ServerResponse.ok().bodyValue(committeeMember))
+                                .switchIfEmpty(ServerResponse.status(HttpStatus.NOT_FOUND).build());
+        }
+
+        public Mono<ServerResponse> createLecturer(ServerRequest request) {
+                return request.bodyToMono(ReqCreateInstructor.class)
+                                .flatMap(validator::validate)
+                                .flatMap(userService::createLecturer)
+                                .flatMap(savedUser -> ServerResponse.ok().bodyValue(savedUser));
+        }
+
+        public Mono<ServerResponse> updateLecturer(ServerRequest request) {
+                String lecturerId = request.pathVariable("id");
+                return request.bodyToMono(ReqUpdateDetailsInstructorDTO.class)
+                                .flatMap(validator::validate)
+                                .flatMap(req -> userService.updateLecturer(lecturerId, req))
+                                .flatMap(updatedLecturer -> ServerResponse.ok().bodyValue(updatedLecturer))
+                                .switchIfEmpty(ServerResponse.status(HttpStatus.NOT_FOUND).build());
+        }
+
         public Mono<ServerResponse> getCommitteeMembers(ServerRequest request) {
                 PaginationParams params = extractPaginationParams(request);
                 String keyword = request.queryParam("keyword").orElse(null);
