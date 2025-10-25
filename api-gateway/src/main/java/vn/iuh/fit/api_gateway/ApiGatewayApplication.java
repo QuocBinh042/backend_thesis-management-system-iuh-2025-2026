@@ -55,6 +55,10 @@ public class ApiGatewayApplication {
                                                 .uri("lb://document-service:8082"))
                                 .route(r -> r.path("/api/v1/folders/**")
                                                 .uri("lb://document-service:8082"))
+                                .route(r -> r.path("/api/v1/tags/**")
+                                                .uri("lb://document-service:8082"))
+                                .route(r -> r.path("/api/v1/document-tags/**")
+                                                .uri("lb://document-service:8082"))
                                 .build();
         }
 
