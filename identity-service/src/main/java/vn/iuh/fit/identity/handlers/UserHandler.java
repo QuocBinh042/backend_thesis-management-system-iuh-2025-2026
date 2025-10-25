@@ -362,6 +362,10 @@ public class UserHandler {
                 String keyword = request.queryParam("keyword").orElse(null);
                 String degrees = request.queryParam("degrees").orElse(null);
                 
+                if (params.facultyId == null || params.facultyId.isBlank()) {
+                        return ServerResponse.badRequest().bodyValue("facultyId is required");
+                }
+                
                 return authenticateAndExecute(request, currentUser -> 
                         paginationService.paginateReactive(
                                 userService.getAvailableCommitteeMembersByFaculty(params.facultyId, params.sortBy, params.direction, keyword, degrees),
