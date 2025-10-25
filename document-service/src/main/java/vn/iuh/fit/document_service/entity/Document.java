@@ -1,6 +1,7 @@
 package vn.iuh.fit.document_service.entity;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -64,11 +65,6 @@ public class Document extends AuditableEntity {
     @OneToMany(mappedBy = "document", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<DocumentVersion> versions;
 
-    // @Type(JsonBinaryType.class)
-    // @JdbcTypeCode(SqlTypes.JSON)
-    // @Column(name = "tags", columnDefinition = "jsonb")
-    // private JsonNode tags;
-
     @Column(name = "faculty_code")
     private String facultyCode;
 
@@ -86,4 +82,7 @@ public class Document extends AuditableEntity {
 
     @Column(name = "retention_until")
     private Instant retentionUntil;
+
+    @OneToMany(mappedBy = "document", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<DocumentTag> documentTags = new ArrayList<>();
 }
