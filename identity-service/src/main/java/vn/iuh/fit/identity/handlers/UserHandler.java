@@ -231,6 +231,15 @@ public class UserHandler {
 
         }
 
+        public Mono<ServerResponse> updateStudent(ServerRequest request) {
+                String studentId = request.pathVariable("id");
+                return request.bodyToMono(ReqCreateUserDto.class)
+                                .flatMap(validator::validate)
+                                .flatMap(req -> userService.updateStudent(studentId, req))
+                                .flatMap(updatedStudent -> ServerResponse.ok().bodyValue(updatedStudent))
+                                .switchIfEmpty(ServerResponse.status(HttpStatus.NOT_FOUND).build());
+        }
+
         public Mono<ServerResponse> getInstructorById(ServerRequest request) {
                 String instructorId = request.pathVariable("id");
                 return userService.getInstructorById(instructorId)

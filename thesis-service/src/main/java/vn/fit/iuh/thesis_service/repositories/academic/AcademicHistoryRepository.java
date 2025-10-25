@@ -13,4 +13,6 @@ public interface AcademicHistoryRepository extends MongoRepository<AcademicHisto
     List<AcademicHistory> findByUserIdAndEffectiveDateLessThanEqualOrderByEffectiveDateDesc(
             String userId,
             Instant effectiveDate);
+    
+    List<AcademicHistory> findByUserIdOrderByEffectiveDateDesc(String userId);
 }

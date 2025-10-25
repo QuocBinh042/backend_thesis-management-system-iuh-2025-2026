@@ -81,6 +81,7 @@ public class RouteConfiguration {
                                                 .andRoute(GET("/getAllUser"), userHandler::getAllUsers)
                                                 .andRoute(DELETE("/deleteUser/{id}"), userHandler::deleteUser)
                                                 .andRoute(PUT("/updateUser/{id}"), userHandler::updateUser)
+                                                .andRoute(PUT("/student/{id}"), userHandler::updateStudent)
                                                 .andRoute(POST("/saveStudents"), userHandler::saveStudents)
                                                 .andRoute(GET("/getAllStudent"), userHandler::getAllStudents)
                                                 .andRoute(GET("/filter"), userHandler::filterUsers)
