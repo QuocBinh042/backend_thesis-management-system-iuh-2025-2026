@@ -747,6 +747,27 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public Mono<ResStudentFindByIdDTO> updateStudent(String studentId, ReqCreateUserDto reqUpdateStudentDto) {
+        return userRepository.findById(studentId)
+                .filter(user -> user.getRoles().contains(Roles.STUDENT.toString()))
+                .switchIfEmpty(Mono.error(new UserNotFoundException("Không tìm thấy sinh viên với ID: " + studentId)))
+                .flatMap(existingStudent -> {
+                    existingStudent.setUsername(reqUpdateStudentDto.getUsername());
+                    existingStudent.setFullName(reqUpdateStudentDto.getFullName());
+                    existingStudent.setEmail(reqUpdateStudentDto.getEmail());
+                    existingStudent.setDateOfBirth(reqUpdateStudentDto.getDateOfBirth());
+                    existingStudent.setGender(reqUpdateStudentDto.getGender());
+                    existingStudent.setClassGroupId(reqUpdateStudentDto.getClassGroupId());
+                    existingStudent.setCohortId(reqUpdateStudentDto.getCohortId());
+                    existingStudent.setFacultyId(reqUpdateStudentDto.getFacultyId());
+                    existingStudent.setMajorId(reqUpdateStudentDto.getMajorId());
+
+                    return userRepository.save(existingStudent);
+                })
+                .flatMap(user -> Mono.just(userMapper.toResStudentFindByIdDTO(user)));
+    }
+
+    @Override
     public Mono<ResStudentFindByIdDTO> getStudentById(String id) {
 
         return userRepository.findById(id)
