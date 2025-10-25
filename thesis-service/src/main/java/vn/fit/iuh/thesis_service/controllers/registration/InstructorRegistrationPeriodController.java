@@ -16,6 +16,7 @@ import vn.fit.iuh.thesis_service.dtos.request.registration.InstructorRemoveStude
 import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.*;
 import vn.fit.iuh.thesis_service.dtos.response.registration.InstructorAssignmentPeriodResponse;
+import vn.fit.iuh.thesis_service.dtos.response.registration.StudentInstructorApprovalResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationInstructorDetailResponse;
 import vn.fit.iuh.thesis_service.services.registration.InstructorRegistrationPeriodService;
 
@@ -145,6 +146,36 @@ public class InstructorRegistrationPeriodController {
             @RequestBody InstructorRemoveInstructorsToPeriodRequest request) {
         instructorRegistrationPeriodService.removeInstructorsFromPeriod(id, request);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{id}/student-instructor-approvals")
+    public ResponseEntity<PaginationResponse<StudentInstructorApprovalResponse>> getStudentInstructorApprovals(
+            @PathVariable("id") String id,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "12") int pageSize,
+            @RequestParam(required = false) String search) {
+        return ResponseEntity.ok(instructorRegistrationPeriodService
+                .getStudentInstructorApprovalsById(id, page, pageSize, search));
+    }
+
+    @GetMapping("/{id}/student-topic-approvals")
+    public ResponseEntity<PaginationResponse<StudentTopicApprovalResponse>> getStudentTopicApprovals(
+            @PathVariable("id") String id,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "12") int pageSize,
+            @RequestParam(required = false) String search) {
+        return ResponseEntity.ok(instructorRegistrationPeriodService
+                .getStudentTopicApprovalsById(id, page, pageSize, search));
+    }
+
+    @GetMapping("/{id}/student-assign-topic-instructor")
+    public ResponseEntity<PaginationResponse<StudentAssignTopicInstructorResponse>> getStudentAssignTopicInstructor(
+            @PathVariable("id") String id,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "12") int pageSize,
+            @RequestParam(required = false) String search) {
+        return ResponseEntity.ok(instructorRegistrationPeriodService
+                .getStudentAssignTopicInstructorById(id, page, pageSize, search));
     }
 
 }

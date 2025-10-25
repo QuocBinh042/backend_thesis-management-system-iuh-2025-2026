@@ -100,6 +100,7 @@ message FetcherUserByIdResponse {
   double doctoralStudentCount = 26;
 
   repeated AcademicRecord academicHistory = 27;
+  string thesisWorkDirection = 28;
 }
 
 message AcademicRecord {
