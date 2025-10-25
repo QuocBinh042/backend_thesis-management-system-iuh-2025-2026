@@ -19,6 +19,7 @@ import vn.fit.iuh.thesis_service.dtos.request.registration.InstructorRemoveStude
 import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.*;
 import vn.fit.iuh.thesis_service.dtos.response.registration.InstructorAssignmentPeriodResponse;
+import vn.fit.iuh.thesis_service.dtos.response.registration.StudentInstructorApprovalResponse;
 import vn.fit.iuh.thesis_service.dtos.response.user.InstructorInfoResponse;
 import vn.fit.iuh.thesis_service.dtos.response.user.StudentInfoResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationInstructorDetailResponse;
@@ -387,6 +388,156 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
             log.warn("[VALIDATION] invalid_date_range start={}, end={}", startDate, endDate);
             throw new IllegalArgumentException("Ngày kết thúc phải sau ngày bắt đầu");
         }
+    }
+
+    @Override
+    public PaginationResponse<StudentInstructorApprovalResponse> getStudentInstructorApprovalsById(
+            String id,
+            int page,
+            int pageSize,
+            String search) {
+        log.info("[GET-INSTRUCTOR-APPROVALS] Getting instructor approvals for periodId={}, page={}, pageSize={}, search={}", 
+                id, page, pageSize, search);
+        
+        InstructorRegistrationPeriod period = instructorRegistrationPeriodRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("InstructorRegistrationPeriod", "id", id));
+
+        List<String> studentIds = period.getStudentIds();
+        if (studentIds == null || studentIds.isEmpty()) {
+            log.info("[GET-INSTRUCTOR-APPROVALS] No student IDs found in period id={}", id);
+            return paginationService.paginate(Collections.emptyList(), page, pageSize);
+        }
+
+        log.info("[GET-INSTRUCTOR-APPROVALS] Found {} student IDs in period id={}", studentIds.size(), id);
+
+        List<StudentInstructorApprovalResponse> studentApprovals = studentIds.stream()
+                .map(transformationService::buildStudentInstructorApprovalResponse)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+
+        if (search != null && !search.trim().isEmpty()) {
+            String q = search.trim().toLowerCase();
+            studentApprovals = studentApprovals.stream()
+                    .filter(s -> {
+                        StudentInfoResponse student = s.getStudent();
+                        return student != null && (
+                            (student.getFullName() != null && student.getFullName().toLowerCase().contains(q)) ||
+                            (student.getPersonCode() != null && student.getPersonCode().toLowerCase().contains(q))
+                        );
+                    })
+                    .collect(Collectors.toList());
+        }
+
+        log.info("[GET-INSTRUCTOR-APPROVALS] Retrieved {} instructor approvals for period id={}", 
+                studentApprovals.size(), id);
+        
+        return paginationService.paginate(studentApprovals, page, pageSize);
+    }
+
+    @Override
+    public PaginationResponse<StudentTopicApprovalResponse> getStudentTopicApprovalsById(
+            String id, int page, int pageSize, String search) {
+        log.info("[GET-TOPIC-APPROVALS] Getting topic approvals for period id={}, page={}, pageSize={}, search={}",
+                id, page, pageSize, search);
+        
+        InstructorRegistrationPeriod period = instructorRegistrationPeriodRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("InstructorRegistrationPeriod", "id", id));
+        
+        List<String> studentIds = period.getStudentIds();
+        if (studentIds == null || studentIds.isEmpty()) {
+            log.info("[GET-TOPIC-APPROVALS] No student IDs found in period id={}", id);
+            return paginationService.paginate(Collections.emptyList(), page, pageSize);
+        }
+        
+        log.info("[GET-TOPIC-APPROVALS] Found {} student IDs in period id={}", studentIds.size(), id);
+        
+        List<StudentRegistration> registrations = studentRegistrationRepository.findByStudentIdIn(studentIds);
+        
+        if (registrations.isEmpty()) {
+            log.info("[GET-TOPIC-APPROVALS] No registrations found for period id={}", id);
+            return paginationService.paginate(Collections.emptyList(), page, pageSize);
+        }
+        
+        List<StudentTopicApprovalResponse> studentTopicApprovals = registrations.stream()
+                .map(transformationService::buildStudentTopicApprovalResponse)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+        
+        if (search != null && !search.trim().isEmpty()) {
+            String searchLower = search.trim().toLowerCase();
+            studentTopicApprovals = studentTopicApprovals.stream()
+                    .filter(s -> {
+                        boolean matchStudent = (s.getStudent() != null && s.getStudent().getFullName() != null 
+                                && s.getStudent().getFullName().toLowerCase().contains(searchLower))
+                                || (s.getStudent() != null && s.getStudent().getPersonCode() != null 
+                                && s.getStudent().getPersonCode().toLowerCase().contains(searchLower));
+                        
+                        boolean matchTopic = s.getTopic() != null 
+                                && ((s.getTopic().getTitle() != null && s.getTopic().getTitle().toLowerCase().contains(searchLower))
+                                || (s.getTopic().getTitleEn() != null && s.getTopic().getTitleEn().toLowerCase().contains(searchLower)));
+                        
+                        return matchStudent || matchTopic;
+                    })
+                    .collect(Collectors.toList());
+        }
+        
+        log.info("[GET-TOPIC-APPROVALS] Retrieved {} topic approvals for period id={}", 
+                studentTopicApprovals.size(), id);
+        
+        return paginationService.paginate(studentTopicApprovals, page, pageSize);
+    }
+
+    @Override
+    public PaginationResponse<StudentAssignTopicInstructorResponse> getStudentAssignTopicInstructorById(
+            String id, int page, int pageSize, String search) {
+        log.info("[GET-ASSIGN-TOPIC-INSTRUCTOR] Getting assign topic instructor for period id={}, page={}, pageSize={}, search={}",
+                id, page, pageSize, search);
+        
+        InstructorRegistrationPeriod period = instructorRegistrationPeriodRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("InstructorRegistrationPeriod", "id", id));
+        
+        List<String> studentIds = period.getStudentIds();
+        if (studentIds == null || studentIds.isEmpty()) {
+            log.info("[GET-ASSIGN-TOPIC-INSTRUCTOR] No student IDs found in period id={}", id);
+            return paginationService.paginate(Collections.emptyList(), page, pageSize);
+        }
+        
+        log.info("[GET-ASSIGN-TOPIC-INSTRUCTOR] Found {} student IDs in period id={}", studentIds.size(), id);
+        
+        List<StudentRegistration> registrations = studentRegistrationRepository.findByStudentIdIn(studentIds);
+        
+        if (registrations.isEmpty()) {
+            log.info("[GET-ASSIGN-TOPIC-INSTRUCTOR] No registrations found for period id={}", id);
+            return paginationService.paginate(Collections.emptyList(), page, pageSize);
+        }
+        
+        List<StudentAssignTopicInstructorResponse> studentAssignResponses = registrations.stream()
+                .map(transformationService::buildStudentAssignTopicInstructorResponse)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+        
+        if (search != null && !search.trim().isEmpty()) {
+            String searchLower = search.trim().toLowerCase();
+            studentAssignResponses = studentAssignResponses.stream()
+                    .filter(s -> {
+                        boolean matchStudent = (s.getStudent() != null && s.getStudent().getFullName() != null 
+                                && s.getStudent().getFullName().toLowerCase().contains(searchLower))
+                                || (s.getStudent() != null && s.getStudent().getPersonCode() != null 
+                                && s.getStudent().getPersonCode().toLowerCase().contains(searchLower));
+                        
+                        boolean matchTopic = s.getTopic() != null 
+                                && ((s.getTopic().getTitle() != null && s.getTopic().getTitle().toLowerCase().contains(searchLower))
+                                || (s.getTopic().getTitleEn() != null && s.getTopic().getTitleEn().toLowerCase().contains(searchLower)));
+                        
+                        return matchStudent || matchTopic;
+                    })
+                    .collect(Collectors.toList());
+        }
+        
+        log.info("[GET-ASSIGN-TOPIC-INSTRUCTOR] Retrieved {} assign responses for period id={}", 
+                studentAssignResponses.size(), id);
+        
+        return paginationService.paginate(studentAssignResponses, page, pageSize);
     }
 
 }

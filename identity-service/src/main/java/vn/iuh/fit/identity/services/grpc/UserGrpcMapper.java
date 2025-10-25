@@ -42,8 +42,8 @@ public class UserGrpcMapper {
         builder.setMajorName(defaultStr(dto.getMajorName()));
         builder.setClassGroupId(defaultStr(dto.getClassGroupId()));
         builder.setClassName(defaultStr(dto.getClassName()));
+        builder.setThesisWorkDirection(defaultStr(dto.getThesisWorkDirection()));
 
-        // supervisor
         builder.setOrganization(defaultStr(dto.getOrganization()));
         builder.setPosition(defaultStr(dto.getPosition()));
         if (dto.getDegrees() != null) {
@@ -54,7 +54,6 @@ public class UserGrpcMapper {
         if (dto.getIsInternal() != null) builder.setIsInternal(dto.getIsInternal());
         if (dto.getIsApproved() != null) builder.setIsApproved(dto.getIsApproved());
 
-        // Thêm mapping cho masterStudentCount và doctoralStudentCount
         if (dto.getMasterStudentCount() != null) builder.setMasterStudentCount(dto.getMasterStudentCount());
         if (dto.getDoctoralStudentCount() != null) builder.setDoctoralStudentCount(dto.getDoctoralStudentCount());
 

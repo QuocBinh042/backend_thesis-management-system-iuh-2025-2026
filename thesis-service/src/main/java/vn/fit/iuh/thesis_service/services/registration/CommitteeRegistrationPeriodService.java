@@ -6,8 +6,9 @@ import vn.fit.iuh.thesis_service.dtos.request.registration.CommitteeRegistration
 import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistrationPeriodCreateResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistrationPeriodResponse;
-import vn.fit.iuh.thesis_service.dtos.response.user.StudentInfoResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistrationPeriodSelectOptionsResponse;
+import vn.fit.iuh.thesis_service.dtos.response.registration.StudentApprovalDetailResponse;
+import vn.fit.iuh.thesis_service.dtos.response.user.StudentInfoResponse;
 import vn.fit.iuh.thesis_service.dtos.response.user.StudentRegistrationDetailResponse;
 
 import java.util.List;
@@ -55,6 +56,12 @@ public interface CommitteeRegistrationPeriodService {
     PaginationResponse<StudentRegistrationDetailResponse> getAvailableStudentRegistrationDetailsById(
             String periodId,
             String excludeCommitteeId,
+            int page,
+            int pageSize,
+            String search);
+
+    PaginationResponse<StudentApprovalDetailResponse> getStudentApprovalsById(
+            String id,
             int page,
             int pageSize,
             String search);
