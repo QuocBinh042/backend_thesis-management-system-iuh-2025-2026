@@ -19,15 +19,21 @@ import vn.fit.iuh.thesis_service.domain.registration.InstructorAssignment;
 import vn.fit.iuh.thesis_service.domain.registration.StudentRegistration;
 import vn.fit.iuh.thesis_service.dtos.response.academic.TopicResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.InstructorDetailAssignmentResponse;
+import vn.fit.iuh.thesis_service.dtos.response.registration.StudentApprovalDetailResponse;
+import vn.fit.iuh.thesis_service.dtos.response.registration.StudentAssignTopicInstructorResponse;
+import vn.fit.iuh.thesis_service.dtos.response.registration.StudentInstructorApprovalResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationInstructorDetailResponse;
+import vn.fit.iuh.thesis_service.dtos.response.registration.StudentTopicApprovalResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentWithAssignmentsResponse;
 import vn.fit.iuh.thesis_service.dtos.response.user.InstructorAssignmentInfo;
 import vn.fit.iuh.thesis_service.dtos.response.user.InstructorInfoResponse;
+import vn.fit.iuh.thesis_service.dtos.response.user.InstructorStudentResponse;
 import vn.fit.iuh.thesis_service.dtos.response.user.StudentInfoResponse;
 import vn.fit.iuh.thesis_service.dtos.response.user.StudentRegistrationDetailResponse;
 import vn.fit.iuh.thesis_service.repositories.academic.ClassGroupRepository;
 import vn.fit.iuh.thesis_service.repositories.academic.TopicRepository;
 import vn.fit.iuh.thesis_service.repositories.registration.InstructorAssignmentRepository;
+import vn.fit.iuh.thesis_service.repositories.registration.StudentRegistrationRepository;
 import vn.iuh.grpc.FetcherUserByIdRequest;
 import vn.iuh.grpc.FetcherUserByIdResponse;
 import vn.iuh.grpc.GetStudentsByCohortAndMajorRequest;
@@ -41,6 +47,7 @@ public class UserTransformationService {
     private final ClassGroupRepository classGroupRepository;
     private final TopicRepository topicRepository;
     private final InstructorAssignmentRepository instructorAssignmentRepository;
+    private final StudentRegistrationRepository studentRegistrationRepository;
 
     @GrpcClient("identity-service")
     private StudentServiceGrpc.StudentServiceBlockingStub userGrpcClientStudentServiceBlockingStub;
@@ -332,6 +339,371 @@ public class UserTransformationService {
                     registration.getId(), e.getMessage(), e);
             return null;
         }
+    }
+
+    public StudentApprovalDetailResponse buildStudentApprovalDetailResponse(StudentRegistration registration) {
+        try {
+            StudentInfoResponse studentInfo = getStudentInfoById(registration.getStudentId());
+            if (studentInfo == null) {
+                log.warn("[BUILD-APPROVAL-DETAIL] Student info not found for studentId={}",
+                        registration.getStudentId());
+                return null;
+            }
+
+            String topicTitle = null;
+            String topicTitleEn = null;
+            if (registration.getTopicId() != null) {
+                Optional<Topic> topicOpt = topicRepository.findById(registration.getTopicId());
+                if (topicOpt.isPresent()) {
+                    Topic topic = topicOpt.get();
+                    topicTitle = topic.getTitle();
+                    topicTitleEn = topic.getTitleEn();
+                }
+            }
+
+            List<StudentApprovalDetailResponse.InstructorBasicInfo> instructors = new ArrayList<>();
+            List<String> assignmentIds = registration.getInstructorAssignmentIds();
+
+            if (assignmentIds != null && !assignmentIds.isEmpty()) {
+                List<InstructorAssignment> assignments = instructorAssignmentRepository.findAllById(assignmentIds);
+
+                instructors = assignments
+                        .stream()
+                        .map(assignment -> {
+                            try {
+                                InstructorInfoResponse instructorInfo = getInstructorInfoById(assignment.getInstructorId());
+                                if (instructorInfo == null) {
+                                    return null;
+                                }
+
+                                return StudentApprovalDetailResponse.InstructorBasicInfo.builder()
+                                        .instructorName(instructorInfo.getFullName())
+                                        .mode(assignment.getMode() != null ? assignment.getMode().toString() : null)
+                                        .degrees(instructorInfo.getDegrees() != null ? instructorInfo.getDegrees()
+                                                : new ArrayList<>())
+                                        .build();
+                            } catch (Exception e) {
+                                log.error("[BUILD-APPROVAL-DETAIL] Error processing assignment id={}, error={}",
+                                        assignment.getId(), e.getMessage(), e);
+                                return null;
+                            }
+                        })
+                        .filter(Objects::nonNull)
+                        .collect(Collectors.toList());
+            }
+
+            return StudentApprovalDetailResponse.builder()
+                    .id(registration.getId())
+                    .studentId(registration.getStudentId())
+                    .personCode(studentInfo.getPersonCode())
+                    .fullName(studentInfo.getFullName())
+                    .dateOfBirth(studentInfo.getDateOfBirth())
+                    .classGroup(studentInfo.getClassGroup())
+                    .gender(studentInfo.getGender())
+                    .email(studentInfo.getEmail())
+                    .topicTitle(topicTitle)
+                    .topicTitleEn(topicTitleEn)
+                    .instructors(instructors)
+                    .build();
+        } catch (Exception e) {
+            log.error("[BUILD-APPROVAL-DETAIL] Error building approval detail for id={}, error={}",
+                    registration.getId(), e.getMessage(), e);
+            return null;
+        }
+    }
+
+    public StudentInstructorApprovalResponse buildStudentInstructorApprovalResponse(String studentId) {
+        try {
+            StudentInfoResponse studentInfo = getStudentInfoById(studentId);
+            if (studentInfo == null) {
+                log.warn("[BUILD-INSTRUCTOR-APPROVAL] Student info not found for studentId={}", studentId);
+                return null;
+            }
+
+            List<InstructorAssignment> assignments = instructorAssignmentRepository.findByStudentId(studentId);
+            
+            List<StudentInstructorApprovalResponse.InstructorApprovalAssignment> instructorDetailAssignments = assignments
+                    .stream()
+                    .filter(a -> a.getStatus() != AssignmentStatus.REPLACED 
+                            && a.getStatus() != AssignmentStatus.REJECTED)
+                    .map(assignment -> {
+                        try {
+                            FetcherUserByIdResponse instructorUser = userGrpcClientStudentServiceBlockingStub
+                                    .fetcherUserById(FetcherUserByIdRequest.newBuilder()
+                                            .setId(assignment.getInstructorId()).build());
+                            
+                            if (instructorUser == null) {
+                                return null;
+                            }
+
+                            StudentInstructorApprovalResponse.InstructorBasicInfo basicInfo = 
+                                StudentInstructorApprovalResponse.InstructorBasicInfo.builder()
+                                    .id(instructorUser.getId())
+                                    .fullName(instructorUser.getFullName())
+                                    .email(instructorUser.getEmail())
+                                    .phoneNumber(instructorUser.getPhoneNumber())
+                                    .organization(instructorUser.getOrganization())
+                                    .degrees(instructorUser.getDegreesList())
+                                    .masterStudentCount(instructorUser.getMasterStudentCount())
+                                    .doctoralStudentCount(instructorUser.getDoctoralStudentCount())
+                                    .thesisWorkDirection(instructorUser.getThesisWorkDirection())
+                                    .build();
+
+                            return StudentInstructorApprovalResponse.InstructorApprovalAssignment.builder()
+                                    .instructor(basicInfo)
+                                    .mode(assignment.getMode())
+                                    .status(assignment.getStatus())
+                                    .histories(assignment.getHistories())
+                                    .build();
+                        } catch (Exception e) {
+                            log.error("[BUILD-INSTRUCTOR-APPROVAL] Error processing assignment id={}, error={}",
+                                    assignment.getId(), e.getMessage(), e);
+                            return null;
+                        }
+                    })
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.toList());
+
+            return StudentInstructorApprovalResponse.builder()
+                    .id(studentId)
+                    .registrationId(studentId)
+                    .student(studentInfo)
+                    .instructorDetailAssignments(instructorDetailAssignments)
+                    .thesisWorkDirection(null)
+                    .build();
+        } catch (Exception e) {
+            log.error("[BUILD-INSTRUCTOR-APPROVAL] Error building instructor approval for studentId={}, error={}",
+                    studentId, e.getMessage(), e);
+            return null;
+        }
+    }
+
+    public StudentTopicApprovalResponse buildStudentTopicApprovalResponse(StudentRegistration registration) {
+        if (registration == null) {
+            log.warn("[BUILD-TOPIC-APPROVAL] Registration is null");
+            return null;
+        }
+
+        String studentId = registration.getStudentId();
+        log.debug("[BUILD-TOPIC-APPROVAL] Building response for studentId={}", studentId);
+
+        FetcherUserByIdResponse studentUser = userGrpcClientStudentServiceBlockingStub
+                .fetcherUserById(FetcherUserByIdRequest.newBuilder().setId(studentId).build());
+
+        if (studentUser == null) {
+            log.warn("[BUILD-TOPIC-APPROVAL] Student not found for studentId={}", studentId);
+            return null;
+        }
+
+        StudentInfoResponse studentInfo = StudentInfoResponse.builder()
+                .id(studentUser.getId())
+                .personCode(studentUser.getUsername())
+                .fullName(studentUser.getFullName())
+                .email(studentUser.getEmail())
+                .dateOfBirth(studentUser.getDateOfBirth())
+                .gender(studentUser.getGender())
+                .classGroup(resolveClassGroupCode(studentUser.getClassGroupId()))
+                .build();
+
+        List<InstructorAssignment> assignments = instructorAssignmentRepository
+                .findByStudentId(studentId);
+
+        List<StudentTopicApprovalResponse.InstructorBasicTopicInfo> instructorInfos = assignments.stream()
+                .filter(a -> a.getStatus() != AssignmentStatus.REPLACED 
+                        && a.getStatus() != AssignmentStatus.REJECTED)
+                .map(assignment -> {
+                    try {
+                        FetcherUserByIdResponse instructorUser = userGrpcClientStudentServiceBlockingStub
+                                .fetcherUserById(FetcherUserByIdRequest.newBuilder()
+                                        .setId(assignment.getInstructorId()).build());
+                        
+                        if (instructorUser == null) {
+                            return null;
+                        }
+
+                        return StudentTopicApprovalResponse.InstructorBasicTopicInfo.builder()
+                                .fullName(instructorUser.getFullName())
+                                .degrees(instructorUser.getDegreesList())
+                                .mode(assignment.getMode())
+                                .thesisWorkDirection(instructorUser.getThesisWorkDirection())
+                                .build();
+                    } catch (Exception e) {
+                        log.error("[BUILD-TOPIC-APPROVAL] Error fetching instructor={}", 
+                                assignment.getInstructorId(), e);
+                        return null;
+                    }
+                })
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+
+        TopicResponse topicResponse = null;
+        if (registration.getTopicId() != null) {
+            Optional<Topic> topicOpt = topicRepository.findById(registration.getTopicId());
+            if (topicOpt.isPresent()) {
+                Topic topic = topicOpt.get();
+                topicResponse = TopicResponse.builder()
+                        .id(topic.getId())
+                        .title(topic.getTitle())
+                        .titleEn(topic.getTitleEn())
+                        .status(topic.getStatus())
+                        .histories(topic.getHistories())
+                        .build();
+            }
+        }
+
+        return StudentTopicApprovalResponse.builder()
+                .id(studentId)
+                .registrationId(registration.getId())
+                .student(studentInfo)
+                .instructors(instructorInfos)
+                .topic(topicResponse)
+                .thesisWorkDirection(studentUser.getThesisWorkDirection())
+                .build();
+    }
+
+    public StudentAssignTopicInstructorResponse buildStudentAssignTopicInstructorResponse(StudentRegistration registration) {
+        if (registration == null) {
+            log.warn("[BUILD-ASSIGN-TOPIC-INSTRUCTOR] Registration is null");
+            return null;
+        }
+
+        String studentId = registration.getStudentId();
+        log.debug("[BUILD-ASSIGN-TOPIC-INSTRUCTOR] Building response for studentId={}", studentId);
+
+        FetcherUserByIdResponse studentUser = userGrpcClientStudentServiceBlockingStub
+                .fetcherUserById(FetcherUserByIdRequest.newBuilder().setId(studentId).build());
+
+        if (studentUser == null) {
+            log.warn("[BUILD-ASSIGN-TOPIC-INSTRUCTOR] Student not found for studentId={}", studentId);
+            return null;
+        }
+
+        StudentInfoResponse studentInfo = StudentInfoResponse.builder()
+                .id(studentUser.getId())
+                .personCode(studentUser.getUsername())
+                .fullName(studentUser.getFullName())
+                .email(studentUser.getEmail())
+                .dateOfBirth(studentUser.getDateOfBirth())
+                .gender(studentUser.getGender())
+                .classGroup(resolveClassGroupCode(studentUser.getClassGroupId()))
+                .build();
+
+        List<InstructorAssignment> assignments = instructorAssignmentRepository
+                .findByStudentId(studentId);
+
+        List<StudentAssignTopicInstructorResponse.InstructorBasicInfo> instructorInfos = assignments.stream()
+                .filter(a -> a.getStatus() != AssignmentStatus.REPLACED 
+                        && a.getStatus() != AssignmentStatus.REJECTED)
+                .map(assignment -> {
+                    try {
+                        FetcherUserByIdResponse instructorUser = userGrpcClientStudentServiceBlockingStub
+                                .fetcherUserById(FetcherUserByIdRequest.newBuilder()
+                                        .setId(assignment.getInstructorId()).build());
+                        
+                        if (instructorUser == null) {
+                            return null;
+                        }
+
+                        return StudentAssignTopicInstructorResponse.InstructorBasicInfo.builder()
+                                .fullName(instructorUser.getFullName())
+                                .degrees(instructorUser.getDegreesList())
+                                .mode(assignment.getMode())
+                                .build();
+                    } catch (Exception e) {
+                        log.error("[BUILD-ASSIGN-TOPIC-INSTRUCTOR] Error fetching instructor={}", 
+                                assignment.getInstructorId(), e);
+                        return null;
+                    }
+                })
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+
+        StudentAssignTopicInstructorResponse.TopicBasicInfo topicBasicInfo = null;
+        if (registration.getTopicId() != null) {
+            Optional<Topic> topicOpt = topicRepository.findById(registration.getTopicId());
+            if (topicOpt.isPresent()) {
+                Topic topic = topicOpt.get();
+                topicBasicInfo = StudentAssignTopicInstructorResponse.TopicBasicInfo.builder()
+                        .id(topic.getId())
+                        .title(topic.getTitle())
+                        .titleEn(topic.getTitleEn())
+                        .build();
+            }
+        }
+
+        return StudentAssignTopicInstructorResponse.builder()
+                .id(studentId)
+                .registrationId(registration.getId())
+                .student(studentInfo)
+                .instructors(instructorInfos)
+                .topic(topicBasicInfo)
+                .build();
+    }
+
+    public List<InstructorStudentResponse> getStudentsByInstructorId(String instructorId) {
+        log.info("[GET-INSTRUCTOR-STUDENTS] Getting students for instructorId={}", instructorId);
+        
+        List<InstructorAssignment> assignments = instructorAssignmentRepository.findByInstructorId(instructorId);
+        
+        if (assignments.isEmpty()) {
+            log.info("[GET-INSTRUCTOR-STUDENTS] No assignments found for instructorId={}", instructorId);
+            return Collections.emptyList();
+        }
+        
+        List<InstructorStudentResponse> studentResponses = assignments.stream()
+                .map(assignment -> {
+                    try {
+                        FetcherUserByIdResponse studentUser = userGrpcClientStudentServiceBlockingStub
+                                .fetcherUserById(FetcherUserByIdRequest.newBuilder()
+                                        .setId(assignment.getStudentId()).build());
+                        
+                        if (studentUser == null) {
+                            return null;
+                        }
+                        
+                        String topicTitle = null;
+                        String topicTitleEn = null;
+                        List<StudentRegistration> registrations = studentRegistrationRepository
+                                .findByStudentId(assignment.getStudentId());
+                        
+                        StudentRegistration registration = registrations.isEmpty() ? null : registrations.get(0);
+                        
+                        if (registration != null && registration.getTopicId() != null) {
+                            Optional<Topic> topicOpt = topicRepository.findById(registration.getTopicId());
+                            if (topicOpt.isPresent()) {
+                                Topic topic = topicOpt.get();
+                                topicTitle = topic.getTitle();
+                                topicTitleEn = topic.getTitleEn();
+                            }
+                        }
+                        
+                        return InstructorStudentResponse.builder()
+                                .studentId(studentUser.getId())
+                                .personCode(studentUser.getUsername())
+                                .fullName(studentUser.getFullName())
+                                .email(studentUser.getEmail())
+                                .classGroup(resolveClassGroupCode(studentUser.getClassGroupId()))
+                                .mode(assignment.getMode())
+                                .status(assignment.getStatus())
+                                .topicTitle(topicTitle)
+                                .topicTitleEn(topicTitleEn)
+                                .thesisWorkDirection(studentUser.getThesisWorkDirection())
+                                .assignedDate(registration != null ? registration.getAssignedDate() : null)
+                                .endedDate(registration != null ? registration.getEndedDate() : null)
+                                .build();
+                    } catch (Exception e) {
+                        log.error("[GET-INSTRUCTOR-STUDENTS] Error fetching student={}", 
+                                assignment.getStudentId(), e);
+                        return null;
+                    }
+                })
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+        
+        log.info("[GET-INSTRUCTOR-STUDENTS] Retrieved {} students for instructorId={}", 
+                studentResponses.size(), instructorId);
+        
+        return studentResponses;
     }
 
 }

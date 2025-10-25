@@ -10,6 +10,7 @@ import vn.fit.iuh.thesis_service.dtos.request.registration.InstructorRemoveStude
 import vn.fit.iuh.thesis_service.dtos.response.registration.*;
 import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.InstructorAssignmentPeriodResponse;
+import vn.fit.iuh.thesis_service.dtos.response.registration.StudentInstructorApprovalResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationInstructorDetailResponse;
 
 import java.util.List;
@@ -53,5 +54,23 @@ public interface InstructorRegistrationPeriodService {
     void appendInstructorsToPeriod(String periodId, InstructorAppendInstructorsToPeriodRequest request);
 
     void removeInstructorsFromPeriod(String periodId, InstructorRemoveInstructorsToPeriodRequest request);
+
+    PaginationResponse<StudentInstructorApprovalResponse> getStudentInstructorApprovalsById(
+            String id,
+            int page,
+            int pageSize,
+            String search);
+
+    PaginationResponse<StudentTopicApprovalResponse> getStudentTopicApprovalsById(
+            String id,
+            int page,
+            int pageSize,
+            String search);
+
+    PaginationResponse<StudentAssignTopicInstructorResponse> getStudentAssignTopicInstructorById(
+            String id,
+            int page,
+            int pageSize,
+            String search);
 
 }
