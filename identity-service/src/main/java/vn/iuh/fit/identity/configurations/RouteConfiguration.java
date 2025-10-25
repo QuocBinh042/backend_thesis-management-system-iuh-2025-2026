@@ -97,9 +97,9 @@ public class RouteConfiguration {
                                                 .andRoute(POST("/lecturers"), userHandler::createLecturer)
                                                 .andRoute(PUT("/lecturers/{id}"), userHandler::updateLecturer)
                                                 .andRoute(GET("/committee-members"), userHandler::getCommitteeMembers)
-                                                .andRoute(GET("/committee-members/{id}"), userHandler::getCommitteeMemberById)
                                                 .andRoute(GET("/committee-members/available/{committeeId}"), userHandler::getAvailableCommitteeMembers)
-                                                .andRoute(GET("/committee-members/available-by-faculty"), userHandler::getAvailableCommitteeMembersByFaculty)
+                                                .andRoute(GET("/committee-members/by-faculty"), userHandler::getAvailableCommitteeMembersByFaculty)
+                                                .andRoute(GET("/committee-members/{id}"), userHandler::getCommitteeMemberById)
                                                 .andRoute(GET("/filter-instructors"), userHandler::filterInstructors)
                                                 .andRoute(GET("/getAllInstructorsRegistrationPeriod"),
                                                                 userHandler::getAllInstructorsRegistrationPeriod)
