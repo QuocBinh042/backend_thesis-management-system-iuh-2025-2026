@@ -20,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import vn.fit.iuh.thesis_service.constants.enums.CommitteeType;
 import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
+import vn.fit.iuh.thesis_service.domain.registration.CommitteeApproval;
 import vn.fit.iuh.thesis_service.domain.registration.CommitteeRegistrationPeriod;
 import vn.fit.iuh.thesis_service.domain.registration.StudentRegistration;
 import vn.fit.iuh.thesis_service.dtos.request.registration.CommitteeRegistrationPeriodCreateRequest;
@@ -27,12 +28,14 @@ import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistrationPeriodCreateResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistrationPeriodResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistrationPeriodSelectOptionsResponse;
+import vn.fit.iuh.thesis_service.dtos.response.registration.StudentApprovalDetailResponse;
 import vn.fit.iuh.thesis_service.dtos.response.user.StudentInfoResponse;
 import vn.fit.iuh.thesis_service.dtos.response.user.StudentRegistrationDetailResponse;
 import vn.fit.iuh.thesis_service.exceptions.ConflictException;
 import vn.fit.iuh.thesis_service.exceptions.NotFoundException;
 import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;
 import vn.fit.iuh.thesis_service.mappers.registration.CommitteeRegistrationPeriodMapper;
+import vn.fit.iuh.thesis_service.repositories.registration.CommitteeApprovalRepository;
 import vn.fit.iuh.thesis_service.repositories.registration.CommitteeRegistrationPeriodRepository;
 import vn.fit.iuh.thesis_service.repositories.committee.CommitteeRepository;
 import vn.fit.iuh.thesis_service.repositories.registration.StudentRegistrationRepository;
@@ -58,6 +61,7 @@ public class CommitteeRegistrationPeriodServiceImpl implements CommitteeRegistra
     private final UserTransformationService transformationService;
     private final StudentRegistrationRepository studentRegistrationRepository;
     private final CommitteeRepository committeeRepository;
+    private final CommitteeApprovalRepository committeeApprovalRepository;
 
     @Override
     @Transactional
@@ -442,6 +446,78 @@ public class CommitteeRegistrationPeriodServiceImpl implements CommitteeRegistra
         }
         
         return paginationService.paginate(mapped, page, pageSize);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PaginationResponse<StudentApprovalDetailResponse> getStudentApprovalsById(
+            String id,
+            int page,
+            int pageSize,
+            String search) {
+        log.info("[GET-STUDENT-APPROVALS] Getting student approvals for periodId={}, page={}, pageSize={}, search={}", 
+                id, page, pageSize, search);
+        
+        CommitteeRegistrationPeriod period = committeeRegistrationPeriodRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("CommitteeRegistrationPeriod", "id", id));
+
+        List<String> studentIds = period.getStudentIds();
+        if (studentIds == null || studentIds.isEmpty()) {
+            log.info("[GET-STUDENT-APPROVALS] No student IDs found in period id={}", id);
+            return paginationService.paginate(Collections.emptyList(), page, pageSize);
+        }
+
+        log.info("[GET-STUDENT-APPROVALS] Found {} student IDs in period id={}", studentIds.size(), id);
+
+        List<StudentRegistration> registrations = studentRegistrationRepository.findByStudentIdIn(studentIds);
+
+        if (registrations.isEmpty()) {
+            log.info("[GET-STUDENT-APPROVALS] No registrations found for student IDs in period id={}", id);
+            return paginationService.paginate(Collections.emptyList(), page, pageSize);
+        }
+
+        log.info("[GET-STUDENT-APPROVALS] Found {} registrations for period id={}", registrations.size(), id);
+
+        List<CommitteeApproval> approvals = committeeApprovalRepository.findByPeriodId(id);
+        log.info("[GET-STUDENT-APPROVALS] Found {} approvals for period id={}", approvals.size(), id);
+
+        List<StudentApprovalDetailResponse> studentApprovals = registrations.stream()
+                .map(registration -> {
+                    StudentApprovalDetailResponse studentDetail = transformationService
+                            .buildStudentApprovalDetailResponse(registration);
+                    
+                    if (studentDetail != null) {
+                        Optional<CommitteeApproval> approvalOpt = approvals.stream()
+                                .filter(a -> a.getStudentId().equals(registration.getStudentId()))
+                                .findFirst();
+                        
+                        if (approvalOpt.isPresent()) {
+                            CommitteeApproval approval = approvalOpt.get();
+                            studentDetail.setApprovalId(approval.getId());
+                            studentDetail.setApprovalStatus(approval.getStatus());
+                            studentDetail.setApprovalHistory(approval.getHistory());
+                        }
+                    }
+                    
+                    return studentDetail;
+                })
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+
+        if (search != null && !search.trim().isEmpty()) {
+            String q = search.trim().toLowerCase();
+            studentApprovals = studentApprovals.stream()
+                    .filter(s ->
+                            (s.getFullName() != null && s.getFullName().toLowerCase().contains(q)) ||
+                            (s.getPersonCode() != null && s.getPersonCode().toLowerCase().contains(q))
+                    )
+                    .collect(Collectors.toList());
+        }
+
+        log.info("[GET-STUDENT-APPROVALS] Retrieved {} student approvals for period id={}", 
+                studentApprovals.size(), id);
+        
+        return paginationService.paginate(studentApprovals, page, pageSize);
     }
 
 }

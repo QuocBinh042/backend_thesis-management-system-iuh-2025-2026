@@ -13,6 +13,7 @@ import vn.fit.iuh.thesis_service.dtos.response.user.StudentInfoResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistrationPeriodCreateResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistrationPeriodResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistrationPeriodSelectOptionsResponse;
+import vn.fit.iuh.thesis_service.dtos.response.registration.StudentApprovalDetailResponse;
 import vn.fit.iuh.thesis_service.dtos.response.user.StudentRegistrationDetailResponse;
 import vn.fit.iuh.thesis_service.services.registration.CommitteeRegistrationPeriodService;
 
@@ -132,5 +133,14 @@ public class CommitteeRegistrationPeriodController {
             @RequestParam(required = false) String search) {
         return ResponseEntity.ok(committeeRegistrationPeriodService
                 .getAvailableStudentRegistrationDetailsById(id, excludeCommitteeId, page, pageSize, search));
+    }
+
+    @GetMapping("/{id}/student-approvals")
+    public ResponseEntity<PaginationResponse<StudentApprovalDetailResponse>> getStudentApprovals(
+            @PathVariable("id") String id,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "12") int pageSize,
+            @RequestParam(required = false) String search) {
+        return ResponseEntity.ok(committeeRegistrationPeriodService.getStudentApprovalsById(id, page, pageSize, search));
     }
 }
