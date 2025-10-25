@@ -22,6 +22,7 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+import vn.iuh.fit.identity.constants.AcademicDegree;
 import vn.iuh.fit.identity.constants.Roles;
 import vn.iuh.fit.identity.domain.User;
 import vn.iuh.fit.identity.domain.request.ReqAssignInstructorRoleToLecturerDTO;
@@ -1065,38 +1066,89 @@ public class UserServiceImpl implements UserService {
                         user.setEmail(reqUpdateDetailsInstructorDTO.getEmail());
                         user.setFullName(reqUpdateDetailsInstructorDTO.getFullName());
                         user.setPhoneNumber(reqUpdateDetailsInstructorDTO.getPhoneNumber());
-                        user.setOrganization(reqUpdateDetailsInstructorDTO.getOrganization());
-                        user.setPosition(reqUpdateDetailsInstructorDTO.getPosition());
                         user.setEnabled(reqUpdateDetailsInstructorDTO.getEnabled());
                         user.setIsInternal(reqUpdateDetailsInstructorDTO.getIsInternal());
                         user.setFacultyId(reqUpdateDetailsInstructorDTO.getFacultyId());
 
-                        boolean degreesChanged = reqUpdateDetailsInstructorDTO.getAcademicDegrees() != null
-                                && !reqUpdateDetailsInstructorDTO.getAcademicDegrees()
-                                        .equals(user.getDegrees());
+                        final List<AcademicDegree> currentDegrees = user.getDegrees();
+                        final String currentOrganization = user.getOrganization();
+                        final String currentPosition = user.getPosition();
 
-                        if (degreesChanged) {
+                        final boolean willDegreesChange;
+                        final boolean willOrganizationChange;
+                        final boolean willPositionChange;
+
+                        if (reqUpdateDetailsInstructorDTO.getAcademicDegrees() != null) {
+                            willDegreesChange = !reqUpdateDetailsInstructorDTO.getAcademicDegrees()
+                                    .equals(currentDegrees);
+                            if (willDegreesChange) {
+                                log.info("Degrees will change for instructor {}: {} -> {}", 
+                                    instructorId, currentDegrees, reqUpdateDetailsInstructorDTO.getAcademicDegrees());
+                            }
+                        } else {
+                            willDegreesChange = false;
+                        }
+
+                        if (reqUpdateDetailsInstructorDTO.getOrganization() != null) {
+                            String currentOrg = currentOrganization != null ? currentOrganization : "";
+                            String newOrg = reqUpdateDetailsInstructorDTO.getOrganization();
+                            willOrganizationChange = !currentOrg.equals(newOrg);
+                            if (willOrganizationChange) {
+                                log.info("Organization will change for instructor {}: '{}' -> '{}'", 
+                                    instructorId, currentOrg, newOrg);
+                            }
+                        } else {
+                            willOrganizationChange = false;
+                        }
+
+                        if (reqUpdateDetailsInstructorDTO.getPosition() != null) {
+                            String currentPos = currentPosition != null ? currentPosition : "";
+                            String newPos = reqUpdateDetailsInstructorDTO.getPosition();
+                            willPositionChange = !currentPos.equals(newPos);
+                            if (willPositionChange) {
+                                log.info("Position will change for instructor {}: '{}' -> '{}'", 
+                                    instructorId, currentPos, newPos);
+                            }
+                        } else {
+                            willPositionChange = false;
+                        }
+
+                        final boolean hasAcademicChanges = willDegreesChange || willOrganizationChange || willPositionChange;
+
+                        if (reqUpdateDetailsInstructorDTO.getAcademicDegrees() != null) {
                             user.setDegrees(reqUpdateDetailsInstructorDTO.getAcademicDegrees());
+                        }
+                        if (reqUpdateDetailsInstructorDTO.getOrganization() != null) {
+                            user.setOrganization(reqUpdateDetailsInstructorDTO.getOrganization());
+                        }
+                        if (reqUpdateDetailsInstructorDTO.getPosition() != null) {
+                            user.setPosition(reqUpdateDetailsInstructorDTO.getPosition());
                         }
 
                         return userRepository.save(user)
-                                .flatMap(savedUser -> {
-                                    if (degreesChanged) {
-                                        AcademicHistoryCreateRequest grpcRequest = AcademicHistoryCreateRequest
+                                .flatMap(updatedUser -> {
+                                    if (hasAcademicChanges) {
+                                        log.info("Creating academic history record for instructor {} with PREVIOUS values. Changes: degrees={}, organization={}, position={}", 
+                                            instructorId, willDegreesChange, willOrganizationChange, willPositionChange);
+                                        
+                                        AcademicHistoryCreateRequest historyRequest = AcademicHistoryCreateRequest
                                                 .newBuilder()
-                                                .setUserId(savedUser.getId())
-                                                .setOrganization(savedUser.getOrganization())
-                                                .setPosition(savedUser.getPosition())
+                                                .setUserId(updatedUser.getId())
+                                                .setOrganization(currentOrganization != null ? currentOrganization : "")
+                                                .setPosition(currentPosition != null ? currentPosition : "")
                                                 .setEffectiveDate(Instant.now().toString())
-                                                .addAllDegrees(savedUser.getDegrees().stream().map(Enum::name).toList())
+                                                .addAllDegrees(currentDegrees != null 
+                                                    ? currentDegrees.stream().map(Enum::name).toList() 
+                                                    : List.of())
                                                 .build();
 
-                                        return academicGrpcClientService.createAcademicHistory(grpcRequest)
+                                        return academicGrpcClientService.createAcademicHistory(historyRequest)
                                                 .doOnNext(response -> log.info(
-                                                        "Updated academic history with ID: {}", response.getId()))
-                                                .thenReturn(savedUser);
+                                                        "Created academic history with ID: {} containing previous values", response.getId()))
+                                                .thenReturn(updatedUser);
                                     } else {
-                                        return Mono.just(savedUser);
+                                        log.info("No academic changes detected for instructor {}", instructorId);
+                                        return Mono.just(updatedUser);
                                     }
                                 });
                     });

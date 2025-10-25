@@ -17,6 +17,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 
 @RestController
@@ -39,6 +40,13 @@ public class AcademicHistoryController {
         AcademicHistoryResponse response = academicHistoryService.getAcademicHistoriesSnapshot(id,
                 effectiveDate);
         return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/user/{userId}")
+    public ResponseEntity<List<AcademicHistoryResponse>> getAllAcademicHistories(
+            @PathVariable("userId") String userId) {
+        List<AcademicHistoryResponse> responses = academicHistoryService.getAllAcademicHistories(userId);
+        return ResponseEntity.ok(responses);
     }
 
 }
