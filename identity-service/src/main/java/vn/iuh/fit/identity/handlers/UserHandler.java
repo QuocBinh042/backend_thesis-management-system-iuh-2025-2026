@@ -282,6 +282,28 @@ public class UserHandler {
                                 params.page, params.size));
         }
 
+        public Mono<ServerResponse> getAvailableLecturersForInstructor(ServerRequest request) {
+                PaginationParams params = extractPaginationParams(request);
+                String keyword = request.queryParam("keyword").orElse(null);
+                String degrees = request.queryParam("degrees").orElse(null);
+                
+                return authenticateAndExecute(request, currentUser -> 
+                        paginationService.paginateReactive(
+                                userService.getAvailableLecturersForInstructor(params.facultyId, params.sortBy, params.direction, keyword, degrees),
+                                params.page, params.size));
+        }
+
+        public Mono<ServerResponse> getAvailableLecturersForCommitteeMember(ServerRequest request) {
+                PaginationParams params = extractPaginationParams(request);
+                String keyword = request.queryParam("keyword").orElse(null);
+                String degrees = request.queryParam("degrees").orElse(null);
+                
+                return authenticateAndExecute(request, currentUser -> 
+                        paginationService.paginateReactive(
+                                userService.getAvailableLecturersForCommitteeMember(params.facultyId, params.sortBy, params.direction, keyword, degrees),
+                                params.page, params.size));
+        }
+
         public Mono<ServerResponse> getCommitteeMembers(ServerRequest request) {
                 PaginationParams params = extractPaginationParams(request);
                 String keyword = request.queryParam("keyword").orElse(null);

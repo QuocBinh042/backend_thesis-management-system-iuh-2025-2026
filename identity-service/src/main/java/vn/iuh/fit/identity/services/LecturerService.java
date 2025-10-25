@@ -21,5 +21,19 @@ public interface LecturerService {
             Sort.Direction direction, 
             String keyword, 
             String degrees);
+    
+    Flux<ResGetAllInstructorsDTO> getAvailableLecturersForInstructor(
+            String facultyId, 
+            String sortBy, 
+            Sort.Direction direction, 
+            String keyword, 
+            String degrees);
+    
+    Flux<ResGetAllInstructorsDTO> getAvailableLecturersForCommitteeMember(
+            String facultyId, 
+            String sortBy, 
+            Sort.Direction direction, 
+            String keyword, 
+            String degrees);
 }
 
