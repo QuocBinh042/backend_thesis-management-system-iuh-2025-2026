@@ -77,6 +77,8 @@ public interface UserService {
 
         Mono<ResStudentFindByIdDTO> getStudentById(String id);
 
+        Mono<ResStudentFindByIdDTO> updateStudent(String studentId, ReqCreateUserDto reqUpdateStudentDto);
+
         Mono<Boolean> incrementInstructorStudentCount(String instructorId, double addValue, boolean isDoctoral);
 
         Flux<ResUserByIdDTO> getAllUsers(String sortBy, Sort.Direction direction);
