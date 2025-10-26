@@ -22,7 +22,7 @@ import vn.iuh.fit.identity.domain.Auditable;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class ResInstructorByIdDTO extends Auditable {
+public class ResInstructorByIdDTO {
     private String id;
     private String username;
     private String fullName;
@@ -37,11 +37,8 @@ public class ResInstructorByIdDTO extends Auditable {
     private String position;
     private List<AcademicDegree> academicDegrees;
     private Boolean isInternal;
-    private String createdBy;
+    private Double masterStudentCount;
+    private Double doctoralStudentCount;
 
     private Instant createdAt;
-
-    private String updatedBy;
-
-    private Instant updatedAt;
 }

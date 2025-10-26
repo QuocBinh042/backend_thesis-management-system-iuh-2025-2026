@@ -7,6 +7,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.fit.iuh.thesis_service.constants.enums.CommitteeStatus;
+import vn.fit.iuh.thesis_service.constants.enums.CommitteeType;
 import vn.fit.iuh.thesis_service.constants.enums.DecisionType;
 import vn.fit.iuh.thesis_service.constants.enums.MemberStatus;
 import vn.fit.iuh.thesis_service.constants.enums.SessionStatus;
@@ -14,6 +15,7 @@ import vn.fit.iuh.thesis_service.domain.committee.Committee;
 import vn.fit.iuh.thesis_service.domain.committee.CommitteeMember;
 import vn.fit.iuh.thesis_service.domain.committee.CommitteeSession;
 import vn.fit.iuh.thesis_service.domain.committee.Decision;
+import vn.fit.iuh.thesis_service.domain.registration.CommitteeRegistrationPeriod;
 import vn.fit.iuh.thesis_service.dtos.request.committee.DecisionRequest;
 import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.DecisionResponse;
@@ -22,9 +24,13 @@ import vn.fit.iuh.thesis_service.repositories.committee.DecisionRepository;
 import vn.fit.iuh.thesis_service.repositories.committee.CommitteeRepository;
 import vn.fit.iuh.thesis_service.repositories.committee.CommitteeMemberRepository;
 import vn.fit.iuh.thesis_service.repositories.committee.CommitteeSessionRepository;
+import vn.fit.iuh.thesis_service.repositories.registration.CommitteeRegistrationPeriodRepository;
 import vn.fit.iuh.thesis_service.services.PaginationService;
+import vn.fit.iuh.thesis_service.services.registration.InstructorAssignmentService;
+import vn.fit.iuh.thesis_service.services.registration.StudentRegistrationService;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * @author IUH Software Development Team
@@ -45,6 +51,9 @@ public class DecisionServiceImpl implements DecisionService {
     private final CommitteeRepository committeeRepository;
     private final CommitteeMemberRepository committeeMemberRepository;
     private final CommitteeSessionRepository committeeSessionRepository;
+    private final CommitteeRegistrationPeriodRepository committeeRegistrationPeriodRepository;
+    private final StudentRegistrationService studentRegistrationService;
+    private final InstructorAssignmentService instructorAssignmentService;
 
     @Override
     @Transactional
@@ -83,12 +92,92 @@ public class DecisionServiceImpl implements DecisionService {
                 }
                 
                 log.info("Successfully updated {} committees and related members/sessions to ACTIVE", draftCommittees.size());
+                
+                handleCommitteeTypeSpecificLogic(request);
+                
             } catch (Exception e) {
                 log.error("Error updating committee status: {}", e.getMessage());
             }
         }
         
         return decisionMapper.toResponse(saved);
+    }
+    
+    private void handleCommitteeTypeSpecificLogic(DecisionRequest request) {
+        log.info("[COMMITTEE-TYPE-LOGIC] Checking period type for period: {}", request.getPeriodId());
+        
+        try {
+            Optional<CommitteeRegistrationPeriod> periodOpt = committeeRegistrationPeriodRepository.findById(request.getPeriodId());
+            
+            if (periodOpt.isEmpty()) {
+                log.warn("[COMMITTEE-TYPE-LOGIC] Period not found: {}", request.getPeriodId());
+                return;
+            }
+            
+            CommitteeRegistrationPeriod period = periodOpt.get();
+            CommitteeType periodType = period.getType();
+            
+            log.info("[COMMITTEE-TYPE-LOGIC] Period type: {}", periodType);
+            
+            if (periodType == CommitteeType.PROPOSAL_APPROVAL) {
+                handleProposalApprovalLogic(request, period);
+            } else if (periodType == CommitteeType.DEFENSE) {
+                handleDefenseLogic(request, period);
+            } else {
+                log.debug("[COMMITTEE-TYPE-LOGIC] Period type {} does not require additional processing", periodType);
+            }
+            
+        } catch (Exception e) {
+            log.error("[COMMITTEE-TYPE-LOGIC] Error processing committee type logic: {}", e.getMessage(), e);
+        }
+    }
+    
+    private void handleProposalApprovalLogic(DecisionRequest request, CommitteeRegistrationPeriod period) {
+        log.info("[PROPOSAL-APPROVAL] Processing ESTABLISHMENT decision for PROPOSAL_APPROVAL committee");
+        
+        try {
+            List<String> studentIds = period.getStudentIds();
+            if (studentIds == null || studentIds.isEmpty()) {
+                log.warn("[PROPOSAL-APPROVAL] No students in period: {}", request.getPeriodId());
+                return;
+            }
+            
+            log.info("[PROPOSAL-APPROVAL] Marking {} students as OFFICIAL with assignedDate: {}", 
+                    studentIds.size(), request.getDecisionDate());
+            
+            studentRegistrationService.markStudentsAsOfficial(studentIds, request.getDecisionDate());
+            
+            instructorAssignmentService.markAssignmentsAsOfficial(studentIds, request.getIssuedBy());
+            
+            log.info("[PROPOSAL-APPROVAL] Successfully processed {} students", studentIds.size());
+            
+        } catch (Exception e) {
+            log.error("[PROPOSAL-APPROVAL] Error processing PROPOSAL_APPROVAL logic: {}", e.getMessage(), e);
+        }
+    }
+
+    private void handleDefenseLogic(DecisionRequest request, CommitteeRegistrationPeriod period) {
+        log.info("[DEFENSE] Processing ESTABLISHMENT decision for DEFENSE committee");
+        
+        try {
+            List<String> studentIds = period.getStudentIds();
+            if (studentIds == null || studentIds.isEmpty()) {
+                log.warn("[DEFENSE] No students in period: {}", request.getPeriodId());
+                return;
+            }
+            
+            log.info("[DEFENSE] Marking {} students as ENDED with endedDate: {}", 
+                    studentIds.size(), request.getDecisionDate());
+            
+            studentRegistrationService.markStudentsAsEnded(studentIds, request.getDecisionDate());
+            
+            instructorAssignmentService.endAssignmentsAndDecrementCounts(studentIds, request.getIssuedBy());
+            
+            log.info("[DEFENSE] Successfully processed {} students", studentIds.size());
+            
+        } catch (Exception e) {
+            log.error("[DEFENSE] Error processing DEFENSE logic: {}", e.getMessage(), e);
+        }
     }
 
     @Override

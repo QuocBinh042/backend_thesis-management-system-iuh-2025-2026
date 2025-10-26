@@ -11,4 +11,6 @@ public interface AcademicHistoryService {
     List<AcademicCreateResponse> createAcademicHistory(AcademicCreateRequest request);
 
     AcademicHistoryResponse getAcademicHistoriesSnapshot(String id, Instant effectiveDate);
+    
+    List<AcademicHistoryResponse> getAllAcademicHistories(String userId);
 }

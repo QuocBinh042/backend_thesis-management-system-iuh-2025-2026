@@ -20,6 +20,7 @@ import vn.fit.iuh.thesis_service.repositories.registration.StudentRegistrationRe
 import vn.fit.iuh.thesis_service.services.PaginationService;
 import vn.fit.iuh.thesis_service.services.UserTransformationService;
 
+import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -324,6 +325,92 @@ public class StudentRegistrationServiceImpl implements StudentRegistrationServic
         }
 
         return paginationService.paginate(filteredResponses, page, pageSize);
+    }
+
+    @Override
+    @Transactional
+    public void markStudentsAsOfficial(List<String> studentIds, LocalDate assignedDate) {
+        log.info("[MARK-STUDENTS-OFFICIAL] Marking {} students as OFFICIAL with assignedDate={}", 
+                studentIds.size(), assignedDate);
+        
+        if (studentIds == null || studentIds.isEmpty()) {
+            log.warn("[MARK-STUDENTS-OFFICIAL] No students provided");
+            return;
+        }
+        
+        int updatedCount = 0;
+        for (String studentId : studentIds) {
+            try {
+                List<StudentRegistration> registrations = studentRegistrationRepository.findByStudentId(studentId);
+                
+                if (registrations.isEmpty()) {
+                    log.debug("[MARK-STUDENTS-OFFICIAL] No registration found for studentId={}", studentId);
+                    continue;
+                }
+                
+                // Update the most recent registration
+                StudentRegistration registration = registrations.get(0);
+                registration.setStatus(AssignmentStatus.OFFICIAL);
+                registration.setAssignedDate(assignedDate);
+                studentRegistrationRepository.save(registration);
+                updatedCount++;
+                
+                log.debug("[MARK-STUDENTS-OFFICIAL] Updated registration for studentId={}, registrationId={}", 
+                        studentId, registration.getId());
+                
+            } catch (Exception e) {
+                log.error("[MARK-STUDENTS-OFFICIAL] Error updating studentId={}, error={}", 
+                        studentId, e.getMessage());
+            }
+        }
+        
+        log.info("[MARK-STUDENTS-OFFICIAL] Successfully updated {} out of {} students", 
+                updatedCount, studentIds.size());
+    }
+
+    @Override
+    @Transactional
+    public void markStudentsAsEnded(List<String> studentIds, LocalDate endedDate) {
+        log.info("[MARK-STUDENTS-ENDED] Marking {} students as ENDED with endedDate={}", 
+                studentIds.size(), endedDate);
+        
+        if (studentIds == null || studentIds.isEmpty()) {
+            log.warn("[MARK-STUDENTS-ENDED] No students provided");
+            return;
+        }
+        
+        int updatedCount = 0;
+        for (String studentId : studentIds) {
+            try {
+                List<StudentRegistration> registrations = studentRegistrationRepository.findByStudentId(studentId);
+                
+                if (registrations.isEmpty()) {
+                    log.debug("[MARK-STUDENTS-ENDED] No registration found for studentId={}", studentId);
+                    continue;
+                }
+                
+                // Update all registrations (or just the most recent one)
+                for (StudentRegistration registration : registrations) {
+                    if (registration.getStatus() == AssignmentStatus.OFFICIAL || 
+                        registration.getStatus() == AssignmentStatus.APPROVED) {
+                        registration.setStatus(AssignmentStatus.ENDED);
+                        registration.setEndedDate(endedDate);
+                        studentRegistrationRepository.save(registration);
+                        updatedCount++;
+                        
+                        log.debug("[MARK-STUDENTS-ENDED] Updated registration for studentId={}, registrationId={}", 
+                                studentId, registration.getId());
+                    }
+                }
+                
+            } catch (Exception e) {
+                log.error("[MARK-STUDENTS-ENDED] Error updating studentId={}, error={}", 
+                        studentId, e.getMessage());
+            }
+        }
+        
+        log.info("[MARK-STUDENTS-ENDED] Successfully updated {} registrations for {} students", 
+                updatedCount, studentIds.size());
     }
     
 }
