@@ -68,9 +68,6 @@ public interface UserMapper {
 
         @Mapping(target = "academicDegrees", source = "degrees")
         @Mapping(target = "createdAt", source = "createdAt")
-        @Mapping(target = "createdBy", source = "createdBy")
-        @Mapping(target = "updatedAt", source = "updatedAt")
-        @Mapping(target = "updatedBy", source = "updatedBy")
         ResInstructorByIdDTO toResInstructorByIdDTO(User user);
 
         User toUserSaveLecturesDTO(ReqSaveLecturesDTO dto);
