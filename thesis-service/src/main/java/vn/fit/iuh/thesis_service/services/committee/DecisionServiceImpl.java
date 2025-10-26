@@ -92,47 +92,50 @@ public class DecisionServiceImpl implements DecisionService {
                 }
                 
                 log.info("Successfully updated {} committees and related members/sessions to ACTIVE", draftCommittees.size());
+                
+                handleCommitteeTypeSpecificLogic(request);
+                
             } catch (Exception e) {
                 log.error("Error updating committee status: {}", e.getMessage());
             }
         }
         
-        // Handle PROPOSAL_APPROVAL committee type with APPROVAL decision
-        if (DecisionType.APPROVAL.equals(request.getDecisionType())) {
-            handleProposalApprovalDecision(request);
-        }
-        
-        // Handle DEFENSE committee type with RESULT decision
-        if (DecisionType.RESULT.equals(request.getDecisionType())) {
-            handleDefenseResultDecision(request);
-        }
-        
         return decisionMapper.toResponse(saved);
     }
     
-    /**
-     * Handle APPROVAL decision for PROPOSAL_APPROVAL committee type
-     * Updates student registrations and instructor assignments to OFFICIAL status
-     */
-    private void handleProposalApprovalDecision(DecisionRequest request) {
-        log.info("[PROPOSAL-APPROVAL] Processing APPROVAL decision for period: {}", request.getPeriodId());
+    private void handleCommitteeTypeSpecificLogic(DecisionRequest request) {
+        log.info("[COMMITTEE-TYPE-LOGIC] Checking period type for period: {}", request.getPeriodId());
         
         try {
             Optional<CommitteeRegistrationPeriod> periodOpt = committeeRegistrationPeriodRepository.findById(request.getPeriodId());
             
             if (periodOpt.isEmpty()) {
-                log.warn("[PROPOSAL-APPROVAL] Period not found: {}", request.getPeriodId());
+                log.warn("[COMMITTEE-TYPE-LOGIC] Period not found: {}", request.getPeriodId());
                 return;
             }
             
             CommitteeRegistrationPeriod period = periodOpt.get();
+            CommitteeType periodType = period.getType();
             
-            // Only process if this is a PROPOSAL_APPROVAL committee
-            if (period.getType() != CommitteeType.PROPOSAL_APPROVAL) {
-                log.debug("[PROPOSAL-APPROVAL] Period type is {}, skipping PROPOSAL_APPROVAL logic", period.getType());
-                return;
+            log.info("[COMMITTEE-TYPE-LOGIC] Period type: {}", periodType);
+            
+            if (periodType == CommitteeType.PROPOSAL_APPROVAL) {
+                handleProposalApprovalLogic(request, period);
+            } else if (periodType == CommitteeType.DEFENSE) {
+                handleDefenseLogic(request, period);
+            } else {
+                log.debug("[COMMITTEE-TYPE-LOGIC] Period type {} does not require additional processing", periodType);
             }
             
+        } catch (Exception e) {
+            log.error("[COMMITTEE-TYPE-LOGIC] Error processing committee type logic: {}", e.getMessage(), e);
+        }
+    }
+    
+    private void handleProposalApprovalLogic(DecisionRequest request, CommitteeRegistrationPeriod period) {
+        log.info("[PROPOSAL-APPROVAL] Processing ESTABLISHMENT decision for PROPOSAL_APPROVAL committee");
+        
+        try {
             List<String> studentIds = period.getStudentIds();
             if (studentIds == null || studentIds.isEmpty()) {
                 log.warn("[PROPOSAL-APPROVAL] No students in period: {}", request.getPeriodId());
@@ -142,61 +145,38 @@ public class DecisionServiceImpl implements DecisionService {
             log.info("[PROPOSAL-APPROVAL] Marking {} students as OFFICIAL with assignedDate: {}", 
                     studentIds.size(), request.getDecisionDate());
             
-            // Update student registrations
             studentRegistrationService.markStudentsAsOfficial(studentIds, request.getDecisionDate());
             
-            // Update instructor assignments
             instructorAssignmentService.markAssignmentsAsOfficial(studentIds, request.getIssuedBy());
             
-            log.info("[PROPOSAL-APPROVAL] Successfully processed APPROVAL decision for {} students", studentIds.size());
+            log.info("[PROPOSAL-APPROVAL] Successfully processed {} students", studentIds.size());
             
         } catch (Exception e) {
-            log.error("[PROPOSAL-APPROVAL] Error processing APPROVAL decision: {}", e.getMessage(), e);
+            log.error("[PROPOSAL-APPROVAL] Error processing PROPOSAL_APPROVAL logic: {}", e.getMessage(), e);
         }
     }
-    
-    /**
-     * Handle RESULT decision for DEFENSE committee type
-     * Updates student registrations to ENDED status and decrements instructor counts
-     */
-    private void handleDefenseResultDecision(DecisionRequest request) {
-        log.info("[DEFENSE-RESULT] Processing RESULT decision for period: {}", request.getPeriodId());
+
+    private void handleDefenseLogic(DecisionRequest request, CommitteeRegistrationPeriod period) {
+        log.info("[DEFENSE] Processing ESTABLISHMENT decision for DEFENSE committee");
         
         try {
-            Optional<CommitteeRegistrationPeriod> periodOpt = committeeRegistrationPeriodRepository.findById(request.getPeriodId());
-            
-            if (periodOpt.isEmpty()) {
-                log.warn("[DEFENSE-RESULT] Period not found: {}", request.getPeriodId());
-                return;
-            }
-            
-            CommitteeRegistrationPeriod period = periodOpt.get();
-            
-            // Only process if this is a DEFENSE committee
-            if (period.getType() != CommitteeType.DEFENSE) {
-                log.debug("[DEFENSE-RESULT] Period type is {}, skipping DEFENSE logic", period.getType());
-                return;
-            }
-            
             List<String> studentIds = period.getStudentIds();
             if (studentIds == null || studentIds.isEmpty()) {
-                log.warn("[DEFENSE-RESULT] No students in period: {}", request.getPeriodId());
+                log.warn("[DEFENSE] No students in period: {}", request.getPeriodId());
                 return;
             }
             
-            log.info("[DEFENSE-RESULT] Marking {} students as ENDED with endedDate: {}", 
+            log.info("[DEFENSE] Marking {} students as ENDED with endedDate: {}", 
                     studentIds.size(), request.getDecisionDate());
             
-            // Update student registrations
             studentRegistrationService.markStudentsAsEnded(studentIds, request.getDecisionDate());
             
-            // End instructor assignments and decrement counts
             instructorAssignmentService.endAssignmentsAndDecrementCounts(studentIds, request.getIssuedBy());
             
-            log.info("[DEFENSE-RESULT] Successfully processed RESULT decision for {} students", studentIds.size());
+            log.info("[DEFENSE] Successfully processed {} students", studentIds.size());
             
         } catch (Exception e) {
-            log.error("[DEFENSE-RESULT] Error processing RESULT decision: {}", e.getMessage(), e);
+            log.error("[DEFENSE] Error processing DEFENSE logic: {}", e.getMessage(), e);
         }
     }
 
