@@ -399,55 +399,43 @@ public class InstructorServiceImpl implements InstructorService {
                             });
                 });
     }
-
     @Override
     public Mono<User> createInstructor(ReqCreateInstructor reqCreateInstructor) {
         log.info("createInstructor called with username: {}, email: {}",
                 reqCreateInstructor.getUsername(), reqCreateInstructor.getEmail());
+        
         Mono<Boolean> usernameExists = userRepository.findByUsername(reqCreateInstructor.getUsername()).hasElement();
         Mono<Boolean> emailExists = userRepository.findByEmail(reqCreateInstructor.getEmail()).hasElement();
-
+    
         return Mono.zip(usernameExists, emailExists)
                 .flatMap(tuple -> {
                     boolean usernameTaken = tuple.getT1();
                     boolean emailTaken = tuple.getT2();
-
+    
                     if (usernameTaken) {
                         return Mono.error(new UserNotFoundException(
                                 "Người dùng đã tồn tại với username: " + reqCreateInstructor.getUsername()));
                     }
-
+    
                     if (emailTaken) {
                         return Mono.error(new UserNotFoundException(
                                 "Người dùng đã tồn tại với email: " + reqCreateInstructor.getEmail()));
                     }
-
+    
                     User user = userMapper.toUserCreateInstructor(reqCreateInstructor);
                     user.setRoles(Set.of(Roles.INSTRUCTOR.toString()));
                     user.setEnabled(true);
-
+    
                     String rawPassword = "Iuh@" + reqCreateInstructor.getUsername() + Year.now().getValue();
                     user.setPassword(passwordEncoder.encode(rawPassword));
-
+    
                     return userRepository.save(user)
-                            .flatMap(savedUser -> {
-                                AcademicHistoryCreateRequest grpcRequest = AcademicHistoryCreateRequest.newBuilder()
-                                        .setUserId(savedUser.getId())
-                                        .setOrganization(reqCreateInstructor.getOrganization())
-                                        .setPosition(reqCreateInstructor.getPosition())
-                                        .setEffectiveDate(Instant.now().toString())
-                                        .addAllDegrees(reqCreateInstructor.getDegrees().stream()
-                                                .map(Enum::name)
-                                                .toList())
-                                        .build();
-
-                                return academicGrpcClientService.createAcademicHistory(grpcRequest)
-                                        .doOnNext(response -> log.info("Created academic history with ID: {}",
-                                                response.getId()))
-                                        .thenReturn(savedUser);
-                            });
+                            .doOnSuccess(savedUser ->
+                                    log.info("Created instructor with ID: {}", savedUser.getId())
+                            );
                 });
     }
+    
 
     @Override
     public Mono<ResInstructorByIdDTO> getInstructorById(String instructorId) {
