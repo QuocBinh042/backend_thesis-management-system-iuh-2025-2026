@@ -41,4 +41,12 @@ public class AcademicHistoryServiceImpl implements AcademicHistoryService {
         return academicMapper.toAcademicHistoryResponse(history.get(0));
     }
 
+    @Override
+    public List<AcademicHistoryResponse> getAllAcademicHistories(String userId) {
+        List<AcademicHistory> histories = academicHistoryRepository.findByUserIdOrderByEffectiveDateDesc(userId);
+        return histories.stream()
+                .map(academicMapper::toAcademicHistoryResponse)
+                .toList();
+    }
+
 }

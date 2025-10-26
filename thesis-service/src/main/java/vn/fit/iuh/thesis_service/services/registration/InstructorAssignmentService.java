@@ -44,4 +44,16 @@ public interface InstructorAssignmentService {
     boolean decideAndUpdateStatus(String assignmentId, InstructorAssignmentUpdateRequest updateRequest);
 
     BulkAssignmentResultResponse bulkCreateAndApprove(BulkInstructorAssignmentRequest request);
+    
+    /**
+     * Mark instructor assignments as OFFICIAL for students and update status
+     * Used when PROPOSAL_APPROVAL decision is created
+     */
+    void markAssignmentsAsOfficial(List<String> studentIds, String actorId);
+    
+    /**
+     * End instructor assignments for students and decrement instructor counts
+     * Used when DEFENSE decision is created
+     */
+    void endAssignmentsAndDecrementCounts(List<String> studentIds, String actorId);
 }

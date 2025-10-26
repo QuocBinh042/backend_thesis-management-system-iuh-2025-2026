@@ -170,6 +170,11 @@ public class AuthServiceImpl implements AuthService {
         return reactiveRedisTemplate.opsForValue()
                 .set(key, "1", ttl)
                 .doOnSuccess(ok -> log.info("Blacklisted token for sub={} with jti={}, TTL={}", sub, jti, ttl))
+                .doOnError(error -> log.warn("Failed to blacklist token in Redis (Redis may be disabled): {}", error.getMessage()))
+                .onErrorResume(error -> {
+                    log.warn("Redis unavailable, continuing logout without blacklisting token");
+                    return Mono.empty();
+                })
                 .then();
     }
 
@@ -188,6 +193,12 @@ public class AuthServiceImpl implements AuthService {
                 .set("refresh_blacklist_" + sub + "_" + jti, "1", ttl)
                 .doOnSuccess(
                         ok -> log.info("Blacklisted old refresh token for sub={} with jti={}, TTL={}", sub, jti, ttl))
+                .doOnError(error -> log.warn("Failed to blacklist refresh token in Redis (Redis may be disabled): {}", error.getMessage()))
+                .onErrorResume(error -> {
+                    // If Redis fails, just log and continue - refresh should still work
+                    log.warn("Redis unavailable, continuing refresh without blacklisting old token");
+                    return Mono.empty();
+                })
                 .then(userRepository.findById(sub))
                 .flatMap(user -> {
                     if (user == null) {

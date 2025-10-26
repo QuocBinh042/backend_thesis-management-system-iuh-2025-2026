@@ -77,6 +77,8 @@ public interface UserService {
 
         Mono<ResStudentFindByIdDTO> getStudentById(String id);
 
+        Mono<ResStudentFindByIdDTO> updateStudent(String studentId, ReqCreateUserDto reqUpdateStudentDto);
+
         Mono<Boolean> incrementInstructorStudentCount(String instructorId, double addValue, boolean isDoctoral);
 
         Flux<ResUserByIdDTO> getAllUsers(String sortBy, Sort.Direction direction);
@@ -98,6 +100,18 @@ public interface UserService {
                         String degrees);
 
         Flux<ResGetAllInstructorsDTO> getByLecturer(String facultyId, String sortBy, Sort.Direction direction, String keyword, String degrees);
+
+        Flux<ResGetAllInstructorsDTO> getAvailableLecturersForInstructor(String facultyId, String sortBy, Sort.Direction direction, String keyword, String degrees);
+
+        Flux<ResGetAllInstructorsDTO> getAvailableLecturersForCommitteeMember(String facultyId, String sortBy, Sort.Direction direction, String keyword, String degrees);
+
+        Mono<ResInstructorByIdDTO> getLecturerById(String lecturerId);
+
+        Mono<User> createLecturer(ReqCreateInstructor reqCreateLecturer);
+
+        Mono<ResInstructorByIdDTO> updateLecturer(String lecturerId, ReqUpdateDetailsInstructorDTO reqUpdateDetailsInstructorDTO);
+
+        Mono<ResInstructorByIdDTO> getCommitteeMemberById(String committeeMemberId);
 
         Flux<ResGetAllInstructorsDTO> getCommitteeMembers(String facultyId, String sortBy, Sort.Direction direction, String keyword, String degrees);
 
