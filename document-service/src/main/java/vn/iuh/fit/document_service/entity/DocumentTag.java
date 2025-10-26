@@ -10,10 +10,10 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.MapsId;
-import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
+import lombok.Builder.Default;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -32,7 +32,7 @@ public class DocumentTag {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @MapsId("documentId")
-    @JoinColumn(name = "document_id", nullable = false)
+    @JoinColumn(name = "document_id")
     private Document document;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -40,16 +40,10 @@ public class DocumentTag {
     @JoinColumn(name = "tag_id", nullable = false)
     private Tag tag;
 
-    @Column(name = "applied_at", nullable = false, updatable = false)
-    private Instant appliedAt;
+    @Column(name = "applied_at", nullable = false)
+    @Default
+    private Instant appliedAt = Instant.now();
 
     @Column(name = "applied_by")
     private UUID appliedBy;
-
-    @PrePersist
-    public void onCreate() {
-        if (appliedAt == null) {
-            appliedAt = Instant.now();
-        }
-    }
 }

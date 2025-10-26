@@ -9,9 +9,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 import lombok.RequiredArgsConstructor;
 import vn.iuh.fit.document_service.dtos.document_tag.request.DocumentTagAssignRequest;
-import vn.iuh.fit.document_service.entity.DocumentTag;
-import vn.iuh.fit.document_service.entity.DocumentTagId;
+import vn.iuh.fit.document_service.dtos.document_tag.request.DocumentTagRequest;
+import vn.iuh.fit.document_service.dtos.document_tag.response.DocumentTagResponse;
 import vn.iuh.fit.document_service.repository.DocumentTagRepository;
+import vn.iuh.fit.document_service.services.DocumentTagService;
 
 @RestController
 @RequestMapping("/api/v1/document-tags")
@@ -19,19 +20,11 @@ import vn.iuh.fit.document_service.repository.DocumentTagRepository;
 public class DocumentTagController {
 
     private final DocumentTagRepository documentTagRepository;
+    private final DocumentTagService documentTagService;
 
-    @PostMapping
-    public ResponseEntity<?> assignTag(@RequestBody DocumentTagAssignRequest req) {
-        DocumentTagId id = new DocumentTagId(req.getDocumentId(), req.getTagId());
-        if (documentTagRepository.existsById(id)) {
-            return ResponseEntity.badRequest().body("Tag already assigned");
-        }
-        DocumentTag tag = DocumentTag.builder()
-                .id(id)
-                .appliedBy(req.getAppliedBy())
-                .build();
-        documentTagRepository.save(tag);
-        return ResponseEntity.ok("Tag assigned");
+    @PostMapping("/assign")
+    public ResponseEntity<DocumentTagResponse> assignTag(@RequestBody DocumentTagRequest request) {
+        return ResponseEntity.ok(documentTagService.assignTag(request));
     }
 
     @DeleteMapping
