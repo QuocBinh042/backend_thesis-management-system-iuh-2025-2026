@@ -1,17 +1,22 @@
 package vn.iuh.fit.document_service.services.Impl;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.data.rest.webmvc.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import lombok.RequiredArgsConstructor;
 import vn.iuh.fit.document_service.dtos.document_tag.request.DocumentTagAssignRequest;
+import vn.iuh.fit.document_service.dtos.document_tag.request.DocumentTagRequest;
+import vn.iuh.fit.document_service.dtos.document_tag.response.DocumentTagResponse;
 import vn.iuh.fit.document_service.entity.Document;
 import vn.iuh.fit.document_service.entity.DocumentTag;
 import vn.iuh.fit.document_service.entity.DocumentTagId;
 import vn.iuh.fit.document_service.entity.Tag;
+import vn.iuh.fit.document_service.mappers.DocumentTagMapper;
 import vn.iuh.fit.document_service.repository.DocumentRepository;
 import vn.iuh.fit.document_service.repository.DocumentTagRepository;
 import vn.iuh.fit.document_service.repository.TagRepository;
@@ -25,32 +30,32 @@ public class DocumentTagServiceImpl implements DocumentTagService {
     private final DocumentTagRepository documentTagRepository;
     private final DocumentRepository documentRepository;
     private final TagRepository tagRepository;
+    private final DocumentTagMapper documentTagMapper;
 
     @Override
-    public DocumentTag assignTag(DocumentTagAssignRequest request) {
-        UUID documentId = request.getDocumentId();
-        UUID tagId = request.getTagId();
+    @Transactional
+    public DocumentTagResponse assignTag(DocumentTagRequest request) {
+        Document document = documentRepository.findById(request.getDocumentId())
+                .orElseThrow(() -> new ResourceNotFoundException("Document not found"));
+        Tag tag = tagRepository.findById(request.getTagId())
+                .orElseThrow(() -> new ResourceNotFoundException("Tag not found"));
 
-        Document document = documentRepository.findById(documentId)
-                .orElseThrow(() -> new IllegalArgumentException("Document not found: " + documentId));
-
-        Tag tag = tagRepository.findById(tagId)
-                .orElseThrow(() -> new IllegalArgumentException("Tag not found: " + tagId));
-
-        DocumentTagId id = new DocumentTagId(documentId, tagId);
-
-        if (documentTagRepository.existsById(id)) {
-            throw new IllegalStateException("Tag already assigned to this document");
+        if (documentTagRepository.existsById(new DocumentTagId(request.getDocumentId(), request.getTagId()))) {
+            throw new RuntimeException("Tag already assigned to this document");
         }
 
-        DocumentTag documentTag = DocumentTag.builder()
-                .id(id)
-                .document(document)
-                .tag(tag)
-                .appliedBy(request.getAppliedBy())
-                .build();
+        DocumentTagId id = new DocumentTagId(document.getId(), tag.getId());
 
-        return documentTagRepository.save(documentTag);
+        DocumentTag documentTag = new DocumentTag();
+        documentTag.setId(id);
+        documentTag.setDocument(document);
+        documentTag.setTag(tag);
+        documentTag.setAppliedBy(request.getAppliedBy());
+        documentTag.setAppliedAt(Instant.now());
+
+        documentTagRepository.save(documentTag);
+
+        return documentTagMapper.toResponse(documentTag);
     }
 
     @Override
