@@ -6,6 +6,7 @@ import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationI
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentWithAssignmentsResponse;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -53,5 +54,17 @@ public interface StudentRegistrationService {
             int pageSize);
 
     void addInstructorAssignmentToStudent(String studentId, String assignmentId);
+    
+    /**
+     * Update student registrations to OFFICIAL status and set assigned date for a list of students
+     * Used when PROPOSAL_APPROVAL decision is created
+     */
+    void markStudentsAsOfficial(List<String> studentIds, LocalDate assignedDate);
+    
+    /**
+     * Update student registrations to ENDED status and set ended date for a list of students
+     * Used when DEFENSE decision is created
+     */
+    void markStudentsAsEnded(List<String> studentIds, LocalDate endedDate);
     
 }

@@ -282,15 +282,68 @@ public class UserHandler {
                                 params.page, params.size));
         }
 
-        public Mono<ServerResponse> getCommitteeMembers(ServerRequest request) {
+        public Mono<ServerResponse> getAvailableLecturersForInstructor(ServerRequest request) {
                 PaginationParams params = extractPaginationParams(request);
                 String keyword = request.queryParam("keyword").orElse(null);
                 String degrees = request.queryParam("degrees").orElse(null);
                 
                 return authenticateAndExecute(request, currentUser -> 
                         paginationService.paginateReactive(
-                                userService.getCommitteeMembers(params.facultyId, params.sortBy, params.direction, keyword, degrees),
+                                userService.getAvailableLecturersForInstructor(params.facultyId, params.sortBy, params.direction, keyword, degrees),
                                 params.page, params.size));
+        }
+
+        public Mono<ServerResponse> getAvailableLecturersForCommitteeMember(ServerRequest request) {
+                PaginationParams params = extractPaginationParams(request);
+                String keyword = request.queryParam("keyword").orElse(null);
+                String degrees = request.queryParam("degrees").orElse(null);
+                
+                return authenticateAndExecute(request, currentUser -> 
+                        paginationService.paginateReactive(
+                                userService.getAvailableLecturersForCommitteeMember(params.facultyId, params.sortBy, params.direction, keyword, degrees),
+                                params.page, params.size));
+        }
+
+        public Mono<ServerResponse> getLecturerById(ServerRequest request) {
+                String lecturerId = request.pathVariable("id");
+                return userService.getLecturerById(lecturerId)
+                                .flatMap(lecturer -> ServerResponse.ok().bodyValue(lecturer))
+                                .switchIfEmpty(ServerResponse.status(HttpStatus.NOT_FOUND).build());
+        }
+
+        public Mono<ServerResponse> getCommitteeMemberById(ServerRequest request) {
+                String committeeMemberId = request.pathVariable("id");
+                return userService.getCommitteeMemberById(committeeMemberId)
+                                .flatMap(committeeMember -> ServerResponse.ok().bodyValue(committeeMember))
+                                .switchIfEmpty(ServerResponse.status(HttpStatus.NOT_FOUND).build());
+        }
+
+        public Mono<ServerResponse> createLecturer(ServerRequest request) {
+                return request.bodyToMono(ReqCreateInstructor.class)
+                                .flatMap(validator::validate)
+                                .flatMap(userService::createLecturer)
+                                .flatMap(savedUser -> ServerResponse.ok().bodyValue(savedUser));
+        }
+
+        public Mono<ServerResponse> updateLecturer(ServerRequest request) {
+                String lecturerId = request.pathVariable("id");
+                return request.bodyToMono(ReqUpdateDetailsInstructorDTO.class)
+                                .flatMap(validator::validate)
+                                .flatMap(req -> userService.updateLecturer(lecturerId, req))
+                                .flatMap(updatedLecturer -> ServerResponse.ok().bodyValue(updatedLecturer))
+                                .switchIfEmpty(ServerResponse.status(HttpStatus.NOT_FOUND).build());
+        }
+
+        public Mono<ServerResponse> getCommitteeMembers(ServerRequest request) {
+                PaginationParams params = extractPaginationParams(request);
+                String keyword = request.queryParam("keyword").orElse(null);
+                String degrees = request.queryParam("degrees").orElse(null);
+                String facultyId = request.pathVariable("facultyId");
+                
+                return paginationService.paginateReactive(
+                        userService.getCommitteeMembers(facultyId, params.sortBy, params.direction, keyword, degrees),
+                        params.page, params.size)
+                        .flatMap(res -> ServerResponse.ok().bodyValue(res));
         }
 
         public Mono<ServerResponse> getAvailableCommitteeMembers(ServerRequest request) {
@@ -298,22 +351,32 @@ public class UserHandler {
                 String keyword = request.queryParam("keyword").orElse(null);
                 String degrees = request.queryParam("degrees").orElse(null);
                 String committeeId = request.pathVariable("committeeId");
+                String facultyId = request.queryParam("facultyId").orElse(null);
                 
-                return authenticateAndExecute(request, currentUser -> 
-                        paginationService.paginateReactive(
-                                userService.getAvailableCommitteeMembers(params.facultyId, committeeId, params.sortBy, params.direction, keyword, degrees),
-                                params.page, params.size));
+                if (facultyId == null || facultyId.isBlank()) {
+                        return ServerResponse.badRequest().bodyValue("facultyId is required");
+                }
+                
+                return paginationService.paginateReactive(
+                        userService.getAvailableCommitteeMembers(facultyId, committeeId, params.sortBy, params.direction, keyword, degrees),
+                        params.page, params.size)
+                        .flatMap(res -> ServerResponse.ok().bodyValue(res));
         }
 
         public Mono<ServerResponse> getAvailableCommitteeMembersByFaculty(ServerRequest request) {
                 PaginationParams params = extractPaginationParams(request);
                 String keyword = request.queryParam("keyword").orElse(null);
                 String degrees = request.queryParam("degrees").orElse(null);
+                String facultyId = request.pathVariable("facultyId");
                 
-                return authenticateAndExecute(request, currentUser -> 
-                        paginationService.paginateReactive(
-                                userService.getAvailableCommitteeMembersByFaculty(params.facultyId, params.sortBy, params.direction, keyword, degrees),
-                                params.page, params.size));
+                if (facultyId == null || facultyId.isBlank()) {
+                        return ServerResponse.badRequest().bodyValue("facultyId is required");
+                }
+                
+                return paginationService.paginateReactive(
+                        userService.getAvailableCommitteeMembersByFaculty(facultyId, params.sortBy, params.direction, keyword, degrees),
+                        params.page, params.size)
+                        .flatMap(res -> ServerResponse.ok().bodyValue(res));
         }
 
         public Mono<ServerResponse> getInstructorsNotInPeriod(ServerRequest request) {

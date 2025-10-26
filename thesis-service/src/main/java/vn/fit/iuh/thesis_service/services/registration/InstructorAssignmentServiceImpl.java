@@ -1005,5 +1005,150 @@ public class InstructorAssignmentServiceImpl implements InstructorAssignmentServ
         return instructorAssignmentMapper.toResponse(savedAssignment);
     }
 
+    @Override
+    @Transactional
+    public void markAssignmentsAsOfficial(List<String> studentIds, String actorId) {
+        log.info("[MARK-ASSIGNMENTS-OFFICIAL] Marking assignments as OFFICIAL for {} students, actorId={}", 
+                studentIds.size(), actorId);
+        
+        if (studentIds == null || studentIds.isEmpty()) {
+            log.warn("[MARK-ASSIGNMENTS-OFFICIAL] No students provided");
+            return;
+        }
+        
+        int updatedCount = 0;
+        for (String studentId : studentIds) {
+            try {
+                List<InstructorAssignment> assignments = instructorAssignmentRepository.findByStudentId(studentId);
+                
+                for (InstructorAssignment assignment : assignments) {
+                    // Only update APPROVED assignments
+                    if (assignment.getStatus() == AssignmentStatus.APPROVED) {
+                        assignment.setStatus(AssignmentStatus.OFFICIAL);
+                        addHistoryToAssignment(assignment, ActionType.APPROVED, actorId, 
+                                "Chuyển sang trạng thái chính thức sau quyết định phê duyệt");
+                        instructorAssignmentRepository.save(assignment);
+                        updatedCount++;
+                        
+                        log.debug("[MARK-ASSIGNMENTS-OFFICIAL] Updated assignment to OFFICIAL, assignmentId={}, studentId={}, instructorId={}", 
+                                assignment.getId(), studentId, assignment.getInstructorId());
+                    }
+                }
+                
+            } catch (Exception e) {
+                log.error("[MARK-ASSIGNMENTS-OFFICIAL] Error updating assignments for studentId={}, error={}", 
+                        studentId, e.getMessage());
+            }
+        }
+        
+        log.info("[MARK-ASSIGNMENTS-OFFICIAL] Successfully updated {} assignments", updatedCount);
+    }
+
+    @Override
+    @Transactional
+    public void endAssignmentsAndDecrementCounts(List<String> studentIds, String actorId) {
+        log.info("[END-ASSIGNMENTS] Ending assignments and decrementing counts for {} students, actorId={}", 
+                studentIds.size(), actorId);
+        
+        if (studentIds == null || studentIds.isEmpty()) {
+            log.warn("[END-ASSIGNMENTS] No students provided");
+            return;
+        }
+        
+        int updatedCount = 0;
+        int decrementedCount = 0;
+        
+        for (String studentId : studentIds) {
+            try {
+                List<InstructorAssignment> assignments = instructorAssignmentRepository.findByStudentId(studentId);
+                
+                // Get student info to determine cohort and program version
+                FetcherUserByIdResponse studentInfo = fetchUserById(studentId);
+                String cohortId = studentInfo.getCohortId();
+                
+                var cohortOpt = cohortRepository.findById(cohortId);
+                if (cohortOpt.isEmpty()) {
+                    log.warn("[END-ASSIGNMENTS] Cohort not found for studentId={}, cohortId={}", studentId, cohortId);
+                    continue;
+                }
+                
+                var cohort = cohortOpt.get();
+                if (cohort.getProgramVersionInfo() == null || cohort.getProgramVersionInfo().isEmpty()) {
+                    log.warn("[END-ASSIGNMENTS] No program version info for cohortId={}", cohortId);
+                    continue;
+                }
+                
+                String programVersionId = cohort.getProgramVersionInfo().get(0).getProgramVersionId();
+                var programVersionOpt = programVersionRepository.findById(programVersionId);
+                if (programVersionOpt.isEmpty()) {
+                    log.warn("[END-ASSIGNMENTS] Program version not found, programVersionId={}", programVersionId);
+                    continue;
+                }
+                
+                var programVersion = programVersionOpt.get();
+                boolean isDoctoral = programVersion.getDegreeLevel() == DegreeLevel.DOCTORAL;
+                
+                for (InstructorAssignment assignment : assignments) {
+                    // Only process OFFICIAL or APPROVED assignments
+                    if (assignment.getStatus() == AssignmentStatus.OFFICIAL || 
+                        assignment.getStatus() == AssignmentStatus.APPROVED) {
+                        
+                        try {
+                            // Calculate the guidance value to decrement
+                            double guidanceValue = getGuidanceValueFromProgramOrDefault(
+                                    programVersion,
+                                    assignment.getMode(),
+                                    isDoctoral
+                            );
+                            
+                            // Adjust for master's degree internal/external instructor
+                            if (!isDoctoral && (assignment.getMode() == GuidanceMode.INTERNAL_INSTRUCTOR 
+                                    || assignment.getMode() == GuidanceMode.EXTERNAL_INSTRUCTOR)) {
+                                guidanceValue = adjustMasterInstructorValue(
+                                        studentId,
+                                        assignment.getMode(),
+                                        guidanceValue,
+                                        programVersion
+                                );
+                            }
+                            
+                            // Decrement instructor count (use negative value)
+                            grpcUtil.incrementInstructorStudentCount(
+                                    assignment.getInstructorId(),
+                                    -guidanceValue,  // Negative to decrement
+                                    isDoctoral
+                            );
+                            
+                            decrementedCount++;
+                            log.info("[END-ASSIGNMENTS] Decremented instructor count, instructorId={}, guidanceValue={}, isDoctoral={}", 
+                                    assignment.getInstructorId(), guidanceValue, isDoctoral);
+                            
+                        } catch (Exception e) {
+                            log.error("[END-ASSIGNMENTS] Error decrementing count for instructorId={}, assignmentId={}, error={}", 
+                                    assignment.getInstructorId(), assignment.getId(), e.getMessage());
+                        }
+                        
+                        // Update assignment status
+                        assignment.setStatus(AssignmentStatus.ENDED);
+                        addHistoryToAssignment(assignment, ActionType.ENDED, actorId, 
+                                "Kết thúc hướng dẫn sau quyết định bảo vệ");
+                        instructorAssignmentRepository.save(assignment);
+                        updatedCount++;
+                        
+                        log.debug("[END-ASSIGNMENTS] Ended assignment, assignmentId={}, studentId={}, instructorId={}", 
+                                assignment.getId(), studentId, assignment.getInstructorId());
+                    }
+                }
+                
+            } catch (Exception e) {
+                log.error("[END-ASSIGNMENTS] Error processing studentId={}, error={}", 
+                        studentId, e.getMessage());
+            }
+        }
+        
+        log.info("[END-ASSIGNMENTS] Successfully ended {} assignments and decremented {} instructor counts", 
+                updatedCount, decrementedCount);
+    }
+
     private enum Role {STUDENT, INSTRUCTOR, BOTH}
 }
