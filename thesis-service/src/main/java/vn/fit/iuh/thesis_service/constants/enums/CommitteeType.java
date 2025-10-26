@@ -11,8 +11,9 @@ package vn.fit.iuh.thesis_service.constants.enums;
  */
 public enum CommitteeType {
     PROPOSAL_APPROVAL,
+    OVERVIEW_ESSAY,
+    INDEPENDENT_REVIEW,
+    DOCTORAL_UNIT,
     DEFENSE,
-    DISSERTATION_COMPONENT_REVIEW,
-    EXTERNAL_REVIEW,
-    SCHOOL_LEVEL_DEFENSE
+
 }
