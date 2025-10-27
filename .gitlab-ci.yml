@@ -3,6 +3,9 @@ stages:
   - build
   - deploy
 
+##################################
+# VPN Connection
+##################################
 connect_vpn:
   stage: vpn
   image: ubuntu:22.04
@@ -24,6 +27,9 @@ connect_vpn:
     - ip a | grep tun || (echo "VPN chưa hoạt động!" && exit 1)
     - ip route
 
+##################################
+# Build Backend
+##################################
 build_backend:
   stage: build
   image: openjdk:21-jdk-slim
@@ -31,56 +37,58 @@ build_backend:
     - if: '$CI_COMMIT_BRANCH == "dev"'
   before_script:
     - apt-get update && apt-get install -y git unzip wget
-    - echo "Cài Gradle tạm thời..."
-    - wget https://services.gradle.org/distributions/gradle-8.10.2-bin.zip -O gradle.zip
-    - unzip gradle.zip -d /opt/
     - java -version
     - javac -version
-    - gradle -v 
+    # Cài Gradle tạm thời nếu chưa có gradlew
+    - if [ ! -f "./gradlew" ]; then
+        wget https://services.gradle.org/distributions/gradle-8.10.2-bin.zip -O gradle.zip;
+        unzip gradle.zip -d /opt/;
+        export GRADLE_HOME=/opt/gradle-8.10.2;
+        export PATH=$GRADLE_HOME/bin:$PATH;
+      fi
+    - gradle -v || echo "Sử dụng gradlew nếu gradle global không tồn tại"
+
   script:
     - echo "Clone project nhánh dev..."
     - git clone -b dev https://gitlab.com/thesis-management-system-iuh-2025-2026/01-backend-eureka.git
     - cd 01-backend-eureka
     - echo "Thư mục sau khi clone:" && ls -la
 
-    # Build common-library
-    - if [ -d "common-library" ]; then
-        cd common-library;
-        gradle clean build -x test -Pprofile=dev;
-        cd ..;
-      else
-        echo "⚠️ Folder common-library không tồn tại, bỏ qua!";
-      fi
-
-    # Build document-service
-    - if [ -d "document-service" ]; then
-        cd document-service;
-        gradle clean build -x test -Pprofile=default;
-        cd ..;
-      else
-        echo "⚠️ Folder document-service không tồn tại, bỏ qua!";
-      fi
-
-    # Build các service khác
-    - for dir in api-gateway identity-service notification-service service-registry thesis-service; do
+    # Build function
+    - |
+      build_if_exists() {
+        local dir=$1
+        local profile=$2
         if [ -d "$dir" ]; then
-          echo "🔧 Building $dir ...";
-          cd $dir;
-          gradle clean build -x test -Pprofile=dev;
-          cd ..;
+          echo "🔧 Building $dir ..."
+          cd "$dir"
+          if [ -f "./gradlew" ]; then
+            ./gradlew clean build -x test -Pprofile="$profile"
+          else
+            gradle clean build -x test -Pprofile="$profile"
+          fi
+          cd ..
         else
-          echo "⚠️ Folder $dir không tồn tại, bỏ qua!";
+          echo "⚠️ Folder $dir không tồn tại, bỏ qua!"
         fi
+      }
+
+    # Build các module tuần tự
+    - build_if_exists "common-library" "dev"
+    - build_if_exists "document-service" "default"
+    - for dir in api-gateway identity-service notification-service service-registry thesis-service; do
+        build_if_exists "$dir" "dev";
       done
 
-    - echo "Chuẩn bị output..."
+    # Chuẩn bị output
     - mkdir -p ../build_output
     - find . -name "*.jar" -exec cp {} ../build_output/ \;
-    - echo "Copy file .env..."
     - cp docker-compose/default/.env ../build_output/.env
+    - echo "✅ Build xong, output copy vào ../build_output"
 
-
-
+##################################
+# Deploy Backend
+##################################
 deploy_backend:
   stage: deploy
   image: ubuntu:22.04
@@ -92,16 +100,14 @@ deploy_backend:
   script:
     - echo "Deploy backend qua SSH..."
     - sshpass -p '123' ssh -o StrictHostKeyChecking=no -o ConnectTimeout=20 binhlq@192.168.2.27 "
-        mkdir -p ~/backend/build_output &&
-        mkdir -p ~/backend/logs
+        mkdir -p ~/backend/build_output ~/backend/logs
       "
     - echo "Copy file .jar và .env lên server..."
     - sshpass -p '123' scp -o StrictHostKeyChecking=no build_output/* binhlq@192.168.2.27:~/backend/build_output/
-
     - echo "▶Restart các service..."
     - sshpass -p '123' ssh -o StrictHostKeyChecking=no binhlq@192.168.2.27 "
-        cd ~/backend/build_output &&
-        export $(grep -v '^#' .env | xargs);
+        cd ~/backend/build_output;
+        export \$(grep -v '^#' .env | xargs);
         for jar in *.jar; do
           name=\${jar%.jar};
           echo 'Restarting' \$name;
