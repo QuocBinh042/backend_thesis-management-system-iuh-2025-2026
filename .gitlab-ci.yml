@@ -14,50 +14,51 @@ connect_vpn:
   script:
     - echo "📡 Giải mã file cấu hình VPN..."
     - echo "$OVPN_CONFIG" | base64 -d > vpn.ovpn
-
     - echo "🔑 Tạo file xác thực..."
     - echo "BinhTLQ" > vpn_auth.txt
     - echo "$VPN_PASS" >> vpn_auth.txt
     - echo "auth-user-pass vpn_auth.txt" >> vpn.ovpn
-
     - echo "🔌 Kết nối VPN (chỉ route nội bộ)..."
     - openvpn --config vpn.ovpn --daemon --auth-nocache --route-nopull --route 192.168.0.0 255.255.0.0
     - sleep 10
-
     - echo "🔍 Kiểm tra kết nối VPN:"
     - ip a | grep tun || (echo "VPN chưa hoạt động!" && exit 1)
     - ip route
 
-# 2️⃣ Build toàn bộ backend
+# 2️⃣ Build toàn bộ backend với Java 21
 build_backend:
   stage: build
-  image: gradle:8.10.2-jdk17
+  image: azul/prime:21
   rules:
     - if: '$CI_COMMIT_BRANCH == "dev"'
+  before_script:
+    - apt-get update && apt-get install -y git unzip
   script:
-    - echo "📥 Clone project..."
-    - git clone https://gitlab.com/thesis-management-system-iuh-2025-2026/01-backend-eureka.git
+    - echo "📥 Clone project nhánh dev..."
+    - git clone -b dev https://gitlab.com/thesis-management-system-iuh-2025-2026/01-backend-eureka.git
     - cd 01-backend-eureka
 
     - echo "🏗️ Build common-library..."
-    - cd common-library && gradle clean build -x test -Pprofile=dev
+    - cd common-library
+    - ./gradlew clean build -x test -Pprofile=dev
     - cd ..
 
     - echo "🏗️ Build document-service (profile=default)..."
-    - cd document-service && gradle clean build -x test -Pprofile=default
+    - cd document-service
+    - ./gradlew clean build -x test -Pprofile=default
     - cd ..
 
     - echo "🏗️ Build các service khác (profile=dev)..."
     - for dir in api-gateway identity-service notification-service service-registry thesis-service; do
         echo "🔧 Building $dir ...";
-        cd $dir && gradle clean build -x test -Pprofile=dev;
+        cd $dir;
+        ./gradlew clean build -x test -Pprofile=dev;
         cd ..;
       done
 
     - echo "📦 Chuẩn bị output..."
     - mkdir -p ../build_output
     - find . -name "*.jar" -exec cp {} ../build_output/ \;
-
     - echo "📦 Copy file .env..."
     - cp docker-compose/default/.env ../build_output/.env
 
