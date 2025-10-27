@@ -62,7 +62,9 @@ build_backend:
         if [ -d "$dir" ]; then
           echo "🔧 Building $dir ..."
           cd "$dir"
+          # Thêm quyền thực thi cho gradlew nếu có
           if [ -f "./gradlew" ]; then
+            chmod +x ./gradlew
             ./gradlew clean build -x test -Pprofile="$profile"
           else
             gradle clean build -x test -Pprofile="$profile"
