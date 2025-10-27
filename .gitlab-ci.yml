@@ -2,7 +2,6 @@ stages:
   - vpn
   - deploy
 
-# --- Bước 1: Kết nối VPN ---
 connect_vpn:
   stage: vpn
   image: ubuntu:22.04
@@ -39,7 +38,6 @@ connect_vpn:
 
 
 
-# --- Bước 2: Deploy qua SSH ---
 deploy_to_server:
   stage: deploy
   image: ubuntu:22.04
@@ -53,8 +51,5 @@ deploy_to_server:
     - ip route
 
     - echo "🚀 Kết nối SSH tới server nội bộ..."
-    - sshpass -p '123' ssh -o StrictHostKeyChecking=no -o ConnectTimeout=15 binhlq@192.168.2.27 "echo '✅ SSH connected successfully!'; hostname; uptime"
+    - sshpass -p '123' ssh -o StrictHostKeyChecking=no binhlq@192.168.2.27 "echo '✅ SSH connected successfully!'; hostname; uptime"
 
-  after_script:
-    - echo "🧹 Dọn dẹp VPN..."
-    - killall openvpn || true
