@@ -38,9 +38,8 @@ public class FolderController {
     @GetMapping("/{id}")
     public ResponseEntity<FolderGetByIdResponse> getFolderById(
             @PathVariable("id") UUID id,
-            @RequestParam(value = "includeChildren", required = false, defaultValue = "false") boolean includeChildren,
-            @RequestParam(value = "includeAncestors", required = false, defaultValue = "false") boolean includeAncestors) {
-        FolderGetByIdResponse response = folderService.getFolderById(id, includeChildren, includeAncestors);
+            @RequestParam(value = "includeChildren", defaultValue = "true") boolean includeChildren) {
+        FolderGetByIdResponse response = folderService.getFolderById(id, includeChildren);
         return ResponseEntity.ok(response);
     }
 
