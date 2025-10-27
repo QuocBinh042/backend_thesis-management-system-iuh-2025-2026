@@ -1,13 +1,16 @@
 stages:
+  - vpn
+  - build
   - deploy
 
-deploy_with_vpn:
-  stage: deploy
-  image: gradle:8.5-jdk17
+# 1️⃣ Kết nối VPN
+connect_vpn:
+  stage: vpn
+  image: ubuntu:22.04
   rules:
     - if: '$CI_COMMIT_BRANCH == "dev"'
   before_script:
-    - apt-get update && apt-get install -y openvpn iproute2 net-tools sshpass openssh-client git
+    - apt-get update && apt-get install -y openvpn iproute2 net-tools curl
   script:
     - echo "📡 Giải mã file cấu hình VPN..."
     - echo "$OVPN_CONFIG" | base64 -d > vpn.ovpn
@@ -17,35 +20,78 @@ deploy_with_vpn:
     - echo "$VPN_PASS" >> vpn_auth.txt
     - echo "auth-user-pass vpn_auth.txt" >> vpn.ovpn
 
-    - echo "🚀 Kết nối VPN..."
-    - openvpn --config vpn.ovpn --daemon --auth-nocache
-    - echo "⏳ Chờ VPN kết nối..."
+    - echo "🔌 Kết nối VPN (chỉ route nội bộ)..."
+    - openvpn --config vpn.ovpn --daemon --auth-nocache --route-nopull --route 192.168.0.0 255.255.0.0
     - sleep 10
 
-    - echo "✅ Kiểm tra mạng VPN:"
-    - ip a | grep tun || (echo "❌ VPN chưa hoạt động!" && exit 1)
+    - echo "🔍 Kiểm tra kết nối VPN:"
+    - ip a | grep tun || (echo "VPN chưa hoạt động!" && exit 1)
     - ip route
 
-    - echo "💾 Clone code project backend..."
+# 2️⃣ Build toàn bộ backend
+build_backend:
+  stage: build
+  image: gradle:8.10.2-jdk17
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "dev"'
+  script:
+    - echo "📥 Clone project..."
     - git clone https://gitlab.com/thesis-management-system-iuh-2025-2026/01-backend-eureka.git
     - cd 01-backend-eureka
-    - git checkout dev
 
-    - echo "⚙️ Build module common trước..."
-    - cd common-library
-    - gradle clean build -x test
+    - echo "🏗️ Build common-library..."
+    - cd common-library && gradle clean build -x test -Pprofile=dev
     - cd ..
 
-    - echo "🏗️ Build toàn bộ project..."
-    - gradle clean build -x test
+    - echo "🏗️ Build document-service (profile=default)..."
+    - cd document-service && gradle clean build -x test -Pprofile=default
+    - cd ..
 
-    - echo "🚀 Chạy ứng dụng (background)..."
-    - nohup gradle bootRun &
+    - echo "🏗️ Build các service khác (profile=dev)..."
+    - for dir in api-gateway identity-service notification-service service-registry thesis-service; do
+        echo "🔧 Building $dir ...";
+        cd $dir && gradle clean build -x test -Pprofile=dev;
+        cd ..;
+      done
 
-    - echo "🧠 Kiểm tra ứng dụng khởi động..."
-    - sleep 10
-    - ps aux | grep java || echo "⚠️ Ứng dụng chưa chạy!"
+    - echo "📦 Chuẩn bị output..."
+    - mkdir -p ../build_output
+    - find . -name "*.jar" -exec cp {} ../build_output/ \;
 
-  after_script:
-    - echo "🧹 Dọn dẹp VPN..."
-    - pkill openvpn || true
+    - echo "📦 Copy file .env..."
+    - cp docker-compose/default/.env ../build_output/.env
+
+  artifacts:
+    paths:
+      - build_output/
+    expire_in: 1h
+
+# 3️⃣ Deploy lên server nội bộ
+deploy_backend:
+  stage: deploy
+  image: ubuntu:22.04
+  needs: ["connect_vpn", "build_backend"]
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "dev"'
+  before_script:
+    - apt-get update && apt-get install -y sshpass openssh-client
+  script:
+    - echo "🚀 Deploy backend qua SSH..."
+    - sshpass -p '123' ssh -o StrictHostKeyChecking=no -o ConnectTimeout=20 binhlq@192.168.2.27 "
+        mkdir -p ~/backend/build_output &&
+        mkdir -p ~/backend/logs
+      "
+    - echo "📤 Copy file .jar và .env lên server..."
+    - sshpass -p '123' scp -o StrictHostKeyChecking=no build_output/* binhlq@192.168.2.27:~/backend/build_output/
+
+    - echo "▶️ Restart các service..."
+    - sshpass -p '123' ssh -o StrictHostKeyChecking=no binhlq@192.168.2.27 "
+        cd ~/backend/build_output &&
+        export $(grep -v '^#' .env | xargs);
+        for jar in *.jar; do
+          name=\${jar%.jar};
+          echo '🟢 Restarting' \$name;
+          pkill -f \$jar || true;
+          nohup java -jar \$jar --spring.profiles.active=dev > ../logs/\$name.log 2>&1 &
+        done
+      "
