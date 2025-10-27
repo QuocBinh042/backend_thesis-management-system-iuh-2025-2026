@@ -233,11 +233,19 @@ public class UserHandler {
 
         public Mono<ServerResponse> updateStudent(ServerRequest request) {
                 String studentId = request.pathVariable("id");
+                log.info("Updating student with ID: {}", studentId);
                 return request.bodyToMono(ReqCreateUserDto.class)
+                                .doOnNext(req -> log.info("Received update request: {}", req))
                                 .flatMap(validator::validate)
                                 .flatMap(req -> userService.updateStudent(studentId, req))
+                                .doOnSuccess(result -> log.info("Successfully updated student: {}", studentId))
+                                .doOnError(error -> log.error("Error updating student {}: {}", studentId, error.getMessage()))
                                 .flatMap(updatedStudent -> ServerResponse.ok().bodyValue(updatedStudent))
-                                .switchIfEmpty(ServerResponse.status(HttpStatus.NOT_FOUND).build());
+                                .onErrorResume(error -> {
+                                        log.error("Failed to update student {}: {}", studentId, error.getMessage());
+                                        return ServerResponse.status(HttpStatus.BAD_REQUEST)
+                                                .bodyValue(Map.of("error", error.getMessage()));
+                                });
         }
 
         public Mono<ServerResponse> getInstructorById(ServerRequest request) {
