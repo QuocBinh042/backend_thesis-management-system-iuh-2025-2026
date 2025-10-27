@@ -30,26 +30,29 @@ connect_vpn:
 ##################################
 # Build Backend
 ##################################
+##################################
+# Build Backend (common-library chỉ compile class)
+##################################
 build_backend:
   stage: build
   image: openjdk:21-jdk-slim
+  dependencies:
+    - connect_vpn
   rules:
     - if: '$CI_COMMIT_BRANCH == "dev"'
   before_script:
     - apt-get update && apt-get install -y git unzip wget
     - java -version
     - javac -version
-    # Cài Gradle tạm thời nếu chưa có gradlew
-    - if [ ! -f "./gradlew" ]; then
-        wget https://services.gradle.org/distributions/gradle-8.10.2-bin.zip -O gradle.zip;
-        unzip gradle.zip -d /opt/;
-        export GRADLE_HOME=/opt/gradle-8.10.2;
-        export PATH=$GRADLE_HOME/bin:$PATH;
-      fi
-    - gradle -v || echo "Sử dụng gradlew nếu gradle global không tồn tại"
+    # Cài Gradle tạm thời
+    - wget https://services.gradle.org/distributions/gradle-8.10.2-bin.zip -O gradle.zip
+    - unzip gradle.zip -d /opt/
+    - export GRADLE_HOME=/opt/gradle-8.10.2
+    - export PATH=$GRADLE_HOME/bin:$PATH
+    - gradle -v
 
   script:
-    - echo "Clone project nhánh dev..."
+    - echo "Clone project backend dev..."
     - git clone -b dev https://gitlab.com/thesis-management-system-iuh-2025-2026/01-backend-eureka.git
     - cd 01-backend-eureka
     - echo "Thư mục sau khi clone:" && ls -la
@@ -63,12 +66,8 @@ build_backend:
         if [ -d "$dir" ]; then
           echo "🔧 Building $dir ..."
           cd "$dir"
-          if [ -f "./gradlew" ]; then
-            chmod +x ./gradlew
-            ./gradlew "$task" -x test -Pprofile="$profile"
-          else
-            gradle "$task" -x test -Pprofile="$profile"
-          fi
+          # Chỉ dùng Gradle global
+          gradle "$task" -x test -Pprofile="$profile"
           cd ..
         else
           echo "⚠️ Folder $dir không tồn tại, bỏ qua!"
@@ -89,6 +88,7 @@ build_backend:
     - find . -name "*.jar" -exec cp {} ../build_output/ \;
     - cp docker-compose/default/.env ../build_output/.env
     - echo "✅ Build xong, output copy vào ../build_output"
+
 
 ##################################
 # Deploy Backend
