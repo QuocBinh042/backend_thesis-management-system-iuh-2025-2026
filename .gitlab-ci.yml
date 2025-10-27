@@ -34,8 +34,11 @@ build_backend:
     - echo "Cài Gradle tạm thời..."
     - wget https://services.gradle.org/distributions/gradle-8.10.2-bin.zip -O gradle.zip
     - unzip gradle.zip -d /opt/
-    - export PATH=/opt/gradle-8.10.2/bin:$PATH
-    - gradle -v  # kiểm tra Gradle
+    - export JAVA_HOME=/opt/zing/zing25.09.0.0-3-jdk21.0.8
+    - export PATH=$JAVA_HOME/bin:$PATH
+    - java -version
+    - javac -version
+    - gradle -v 
   script:
     - echo "Clone project nhánh dev..."
     - git clone -b dev https://gitlab.com/thesis-management-system-iuh-2025-2026/01-backend-eureka.git
