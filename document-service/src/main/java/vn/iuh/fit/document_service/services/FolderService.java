@@ -9,6 +9,6 @@ import vn.iuh.fit.document_service.dtos.folder.response.FolderGetByIdResponse;
 public interface FolderService {
     FolderCreateResponse createFolder(FolderCreateRequest request);
 
-    FolderGetByIdResponse getFolderById(UUID id, boolean includeChildren, boolean includeAncestors);
+    FolderGetByIdResponse getFolderById(UUID id, boolean includeChildren);
 
 }

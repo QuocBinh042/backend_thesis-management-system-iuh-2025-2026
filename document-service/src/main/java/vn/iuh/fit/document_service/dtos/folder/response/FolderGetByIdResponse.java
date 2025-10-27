@@ -24,32 +24,21 @@ public class FolderGetByIdResponse {
     private Integer docCount;
     private Long totalSizeBytes;
     private String visibility;
+    private String type;
 
     private List<FolderGetByIdResponse> children;
-    private List<AncestorDTO> ancestors;
-    private List<DocumentItemResponse> documents;
+
+    private String mimeType;
+    private Long sizeBytes;
+    private String status;
+    private String reviewStatus;
+    private Boolean isTemplate;
 
     @AllArgsConstructor
     @NoArgsConstructor
     @Getter
     @Setter
     @Builder
-    public static class DocumentItemResponse {
-        private UUID id;
-        private String title;
-        private String mimeType;
-        private Long sizeBytes;
-        private String status;
-        private String reviewStatus;
-        private String visibility;
-        private Boolean isTemplate;
-    }
-
-    @Getter
-    @Setter
-    @Builder
-    @AllArgsConstructor
-    @NoArgsConstructor
     public static class AncestorDTO {
         private UUID id;
         private String name;
