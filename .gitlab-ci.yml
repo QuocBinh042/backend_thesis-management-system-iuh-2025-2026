@@ -3,11 +3,11 @@ stages:
 
 deploy_with_vpn:
   stage: deploy
-  image: ubuntu:22.04
+  image: gradle:8.5-jdk17
   rules:
     - if: '$CI_COMMIT_BRANCH == "dev"'
   before_script:
-    - apt-get update && apt-get install -y openvpn iproute2 net-tools sshpass openssh-client
+    - apt-get update && apt-get install -y openvpn iproute2 net-tools sshpass openssh-client git
   script:
     - echo "📡 Giải mã file cấu hình VPN..."
     - echo "$OVPN_CONFIG" | base64 -d > vpn.ovpn
@@ -22,13 +22,29 @@ deploy_with_vpn:
     - echo "⏳ Chờ VPN kết nối..."
     - sleep 10
 
-    - echo "✅ Kiểm tra mạng:"
+    - echo "✅ Kiểm tra mạng VPN:"
     - ip a | grep tun || (echo "❌ VPN chưa hoạt động!" && exit 1)
     - ip route
 
-    # SSH vào server nội bộ
-    - echo "🚀 SSH vào 192.168.2.27..."
-    - sshpass -p '123' ssh -o StrictHostKeyChecking=no -o ConnectTimeout=15 binhlq@192.168.2.27 "echo '✅ SSH thành công!'; hostname; uptime"
+    - echo "💾 Clone code project backend..."
+    - git clone https://gitlab.com/thesis-management-system-iuh-2025-2026/01-backend-eureka.git
+    - cd 01-backend-eureka
+    - git checkout dev
+
+    - echo "⚙️ Build module common trước..."
+    - cd common-library
+    - gradle clean build -x test
+    - cd ..
+
+    - echo "🏗️ Build toàn bộ project..."
+    - gradle clean build -x test
+
+    - echo "🚀 Chạy ứng dụng (background)..."
+    - nohup gradle bootRun &
+
+    - echo "🧠 Kiểm tra ứng dụng khởi động..."
+    - sleep 10
+    - ps aux | grep java || echo "⚠️ Ứng dụng chưa chạy!"
 
   after_script:
     - echo "🧹 Dọn dẹp VPN..."
