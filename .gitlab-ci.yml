@@ -30,31 +30,45 @@ build_backend:
   rules:
     - if: '$CI_COMMIT_BRANCH == "dev"'
   before_script:
-    - apt-get update && apt-get install -y git unzip
+    - apt-get update && apt-get install -y git unzip wget
+    - echo "Cài Gradle tạm thời..."
+    - wget https://services.gradle.org/distributions/gradle-8.10.2-bin.zip -O gradle.zip
+    - unzip gradle.zip -d /opt/
+    - export PATH=/opt/gradle-8.10.2/bin:$PATH
+    - gradle -v  # kiểm tra Gradle
   script:
     - echo "Clone project nhánh dev..."
     - git clone -b dev https://gitlab.com/thesis-management-system-iuh-2025-2026/01-backend-eureka.git
     - cd 01-backend-eureka
-    - echo "Cấp quyền thực thi cho Gradle wrapper..."
-    - chmod +x gradlew
+    - echo "Thư mục sau khi clone:" && ls -la
 
-    - echo "Build common-library..."
-    - cd common-library
-    - ../gradlew clean build -x test -Pprofile=dev
-    - cd ..
+    # Build common-library
+    - if [ -d "common-library" ]; then
+        cd common-library;
+        gradle clean build -x test -Pprofile=dev;
+        cd ..;
+      else
+        echo "⚠️ Folder common-library không tồn tại, bỏ qua!";
+      fi
 
-    - echo "Build document-service (profile=default)..."
-    - cd document-service
-    - ../gradlew clean build -x test -Pprofile=default
-    - cd ..
+    # Build document-service
+    - if [ -d "document-service" ]; then
+        cd document-service;
+        gradle clean build -x test -Pprofile=default;
+        cd ..;
+      else
+        echo "⚠️ Folder document-service không tồn tại, bỏ qua!";
+      fi
 
-    - echo "Build các service khác (profile=dev)..."
+    # Build các service khác
     - for dir in api-gateway identity-service notification-service service-registry thesis-service; do
         if [ -d "$dir" ]; then
-          echo "Building $dir ...";
+          echo "🔧 Building $dir ...";
           cd $dir;
-          ../gradlew clean build -x test -Pprofile=dev;
+          gradle clean build -x test -Pprofile=dev;
           cd ..;
+        else
+          echo "⚠️ Folder $dir không tồn tại, bỏ qua!";
         fi
       done
 
@@ -63,6 +77,7 @@ build_backend:
     - find . -name "*.jar" -exec cp {} ../build_output/ \;
     - echo "Copy file .env..."
     - cp docker-compose/default/.env ../build_output/.env
+
 
 
 deploy_backend:
