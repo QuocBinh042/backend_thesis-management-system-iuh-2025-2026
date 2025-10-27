@@ -54,20 +54,20 @@ build_backend:
     - cd 01-backend-eureka
     - echo "Thư mục sau khi clone:" && ls -la
 
-    # Build function
+    # Hàm build module
     - |
       build_if_exists() {
         local dir=$1
         local profile=$2
+        local task=$3
         if [ -d "$dir" ]; then
           echo "🔧 Building $dir ..."
           cd "$dir"
-          # Thêm quyền thực thi cho gradlew nếu có
           if [ -f "./gradlew" ]; then
             chmod +x ./gradlew
-            ./gradlew clean build -x test -Pprofile="$profile"
+            ./gradlew "$task" -x test -Pprofile="$profile"
           else
-            gradle clean build -x test -Pprofile="$profile"
+            gradle "$task" -x test -Pprofile="$profile"
           fi
           cd ..
         else
@@ -75,11 +75,13 @@ build_backend:
         fi
       }
 
-    # Build các module tuần tự
-    - build_if_exists "common-library" "dev"
-    - build_if_exists "document-service" "default"
+    # Build common-library chỉ compile class
+    - build_if_exists "common-library" "dev" "classes"
+
+    # Build các service khác full jar
+    - build_if_exists "document-service" "default" "build"
     - for dir in api-gateway identity-service notification-service service-registry thesis-service; do
-        build_if_exists "$dir" "dev";
+        build_if_exists "$dir" "dev" "build";
       done
 
     # Chuẩn bị output
