@@ -322,7 +322,7 @@ public class StudentServiceImpl implements StudentService {
                     existingStudent.setCohortId(reqUpdateStudentDto.getCohortId());
                     existingStudent.setFacultyId(reqUpdateStudentDto.getFacultyId());
                     existingStudent.setMajorId(reqUpdateStudentDto.getMajorId());
-
+                    existingStudent.setMasterTrack(reqUpdateStudentDto.getMasterTrack());
                     return userRepository.save(existingStudent);
                 })
                 .flatMap(user -> Mono.just(userMapper.toResStudentFindByIdDTO(user)));
