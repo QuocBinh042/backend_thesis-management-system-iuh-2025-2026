@@ -4,9 +4,11 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import vn.fit.iuh.thesis_service.constants.enums.AssignmentStatus;
 import vn.fit.iuh.thesis_service.constants.enums.GuidanceMode;
 import vn.fit.iuh.thesis_service.dtos.response.user.StudentInfoResponse;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Data
@@ -19,6 +21,10 @@ public class StudentAssignTopicInstructorResponse {
     private StudentInfoResponse student;
     private List<InstructorBasicInfo> instructors;
     private TopicBasicInfo topic;
+    private LocalDate assignedDate;
+    private LocalDate expectedEndDate;
+    private LocalDate endedDate;
+    private AssignmentStatus status;
 
     @Data
     @Builder

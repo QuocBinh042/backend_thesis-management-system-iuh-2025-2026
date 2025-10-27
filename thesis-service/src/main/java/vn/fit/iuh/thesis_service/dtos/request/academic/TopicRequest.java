@@ -19,5 +19,6 @@ import lombok.NoArgsConstructor;
 public class TopicRequest {
     private String title;
     private String titleEn;
+    private String actorId; // ID of the user creating/updating the topic
 
 } 

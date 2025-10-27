@@ -15,5 +15,4 @@ public enum CommitteeType {
     INDEPENDENT_REVIEW,
     DOCTORAL_UNIT,
     DEFENSE,
-
 }

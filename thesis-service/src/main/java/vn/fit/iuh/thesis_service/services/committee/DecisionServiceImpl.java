@@ -70,7 +70,8 @@ public class DecisionServiceImpl implements DecisionService {
                 for (Committee committee : draftCommittees) {
                     committee.setStatus(CommitteeStatus.ACTIVE);
                     committeeRepository.save(committee);
-                    log.info("Updated committee {} status from DRAFT to ACTIVE", committee.getId());
+                    log.info("Updated committee {} status from DRAFT to ACTIVE with decisionDate {}", 
+                            committee.getId(), request.getDecisionDate());
                     
                     List<CommitteeMember> committeeMembers = committeeMemberRepository.findByCommitteeId(committee.getId());
                     for (CommitteeMember member : committeeMembers) {
@@ -93,47 +94,83 @@ public class DecisionServiceImpl implements DecisionService {
                 
                 log.info("Successfully updated {} committees and related members/sessions to ACTIVE", draftCommittees.size());
                 
-                handleCommitteeTypeSpecificLogic(request);
+                // Only handle DEFENSE logic for ESTABLISHMENT decisions
+                handleDefenseLogicForEstablishment(request);
                 
             } catch (Exception e) {
                 log.error("Error updating committee status: {}", e.getMessage());
             }
         }
         
+        // Handle PROPOSAL_APPROVAL logic for RESULT decisions
+        if (DecisionType.RESULT.equals(request.getDecisionType())) {
+            log.info("RESULT decision created, processing PROPOSAL_APPROVAL logic for period: {}", request.getPeriodId());
+            try {
+                handleProposalApprovalLogicForResult(request);
+            } catch (Exception e) {
+                log.error("Error processing RESULT decision logic: {}", e.getMessage());
+            }
+        }
+        
         return decisionMapper.toResponse(saved);
     }
     
-    private void handleCommitteeTypeSpecificLogic(DecisionRequest request) {
-        log.info("[COMMITTEE-TYPE-LOGIC] Checking period type for period: {}", request.getPeriodId());
+    private void handleDefenseLogicForEstablishment(DecisionRequest request) {
+        log.info("[DEFENSE-ESTABLISHMENT] Checking period type for period: {}", request.getPeriodId());
         
         try {
             Optional<CommitteeRegistrationPeriod> periodOpt = committeeRegistrationPeriodRepository.findById(request.getPeriodId());
             
             if (periodOpt.isEmpty()) {
-                log.warn("[COMMITTEE-TYPE-LOGIC] Period not found: {}", request.getPeriodId());
+                log.warn("[DEFENSE-ESTABLISHMENT] Period not found: {}", request.getPeriodId());
                 return;
             }
             
             CommitteeRegistrationPeriod period = periodOpt.get();
             CommitteeType periodType = period.getType();
             
-            log.info("[COMMITTEE-TYPE-LOGIC] Period type: {}", periodType);
+            log.info("[DEFENSE-ESTABLISHMENT] Period type: {}", periodType);
             
-            if (periodType == CommitteeType.PROPOSAL_APPROVAL) {
-                handleProposalApprovalLogic(request, period);
-            } else if (periodType == CommitteeType.DEFENSE) {
+            if (periodType == CommitteeType.DEFENSE) {
                 handleDefenseLogic(request, period);
             } else {
-                log.debug("[COMMITTEE-TYPE-LOGIC] Period type {} does not require additional processing", periodType);
+                log.debug("[DEFENSE-ESTABLISHMENT] Period type {} does not require additional processing", periodType);
             }
             
         } catch (Exception e) {
-            log.error("[COMMITTEE-TYPE-LOGIC] Error processing committee type logic: {}", e.getMessage(), e);
+            log.error("[DEFENSE-ESTABLISHMENT] Error processing DEFENSE establishment logic: {}", e.getMessage(), e);
+        }
+    }
+    
+    private void handleProposalApprovalLogicForResult(DecisionRequest request) {
+        log.info("[PROPOSAL-APPROVAL-RESULT] Checking period type for period: {}", request.getPeriodId());
+        
+        try {
+            Optional<CommitteeRegistrationPeriod> periodOpt = committeeRegistrationPeriodRepository.findById(request.getPeriodId());
+            
+            if (periodOpt.isEmpty()) {
+                log.warn("[PROPOSAL-APPROVAL-RESULT] Period not found: {}", request.getPeriodId());
+                return;
+            }
+            
+            CommitteeRegistrationPeriod period = periodOpt.get();
+            CommitteeType periodType = period.getType();
+            
+            log.info("[PROPOSAL-APPROVAL-RESULT] Period type: {}", periodType);
+            
+            if (periodType == CommitteeType.PROPOSAL_APPROVAL) {
+                handleProposalApprovalLogic(request, period);
+            } else {
+                log.debug("[PROPOSAL-APPROVAL-RESULT] Period type {} does not require additional processing", periodType);
+            }
+            
+        } catch (Exception e) {
+            log.error("[PROPOSAL-APPROVAL-RESULT] Error processing PROPOSAL_APPROVAL result logic: {}", e.getMessage(), e);
         }
     }
     
     private void handleProposalApprovalLogic(DecisionRequest request, CommitteeRegistrationPeriod period) {
-        log.info("[PROPOSAL-APPROVAL] Processing ESTABLISHMENT decision for PROPOSAL_APPROVAL committee");
+        log.info("[PROPOSAL-APPROVAL] Processing decision for PROPOSAL_APPROVAL committee");
         
         try {
             List<String> studentIds = period.getStudentIds();

@@ -30,8 +30,10 @@ import vn.fit.iuh.thesis_service.mappers.committee.CommitteeMapper;
 import vn.fit.iuh.thesis_service.repositories.committee.CommitteeRepository;
 import vn.fit.iuh.thesis_service.repositories.committee.CommitteeMemberRepository;
 import vn.fit.iuh.thesis_service.repositories.committee.CommitteeSessionRepository;
+import vn.fit.iuh.thesis_service.services.EstablishmentDecisionHelper;
 import vn.fit.iuh.thesis_service.services.registration.CommitteeRegistrationPeriodService;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -62,6 +64,7 @@ public class CommitteeServiceImpl implements CommitteeService {
     private final UserTransformationService transformationService;
     private final CommitteeSessionRepository committeeSessionRepository;
     private final CommitteeRegistrationPeriodService committeeRegistrationPeriodService;
+    private final EstablishmentDecisionHelper establishmentDecisionHelper;
 
     @Override
     @Transactional
@@ -305,9 +308,14 @@ public class CommitteeServiceImpl implements CommitteeService {
             return List.of();
         }
 
+        LocalDate decisionDate = establishmentDecisionHelper.getEstablishmentDecisionDate(committee.getPeriodId());
+        log.info("[GET-COMMITTEE-STUDENTS] Using decisionDate: {} for committee {}", decisionDate, committeeId);
+
         List<StudentRegistration> registrations = studentRegistrationRepository.findByStudentIdIn(studentIds);
+        final LocalDate finalDecisionDate = decisionDate;
+        
         return registrations.stream()
-                .map(transformationService::buildStudentRegistrationDetailResponse)
+                .map(registration -> transformationService.buildStudentRegistrationDetailResponse(registration, finalDecisionDate))
                 .filter(java.util.Objects::nonNull)
                 .toList();
     }
