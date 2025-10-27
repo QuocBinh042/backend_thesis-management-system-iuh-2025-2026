@@ -104,7 +104,7 @@ public class CommitteeMemberServiceImpl implements CommitteeMemberService {
         log.info("[GET-AVAILABLE-COMMITTEE-MEMBERS-BY-FACULTY] facultyId={}, keyword={}, degrees={}", 
                 facultyId, keyword, degrees);
 
-        Flux<User> allLecturers = userRepository.findAllByFacultyIdAndIsCommitteeMember(facultyId, false, Sort.by(Sort.Direction.ASC, "fullName"))
+        Flux<User> allLecturers = userRepository.findAllByFacultyIdAndIsCommitteeMemberNotTrue(facultyId, Sort.by(Sort.Direction.ASC, "fullName"))
                 .filter(user -> user.getRoles().contains(Roles.LECTURER.toString()));
 
         if (keyword != null && !keyword.trim().isEmpty() && degrees != null && !degrees.trim().isEmpty()) {
