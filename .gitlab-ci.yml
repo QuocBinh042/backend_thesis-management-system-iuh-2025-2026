@@ -1,7 +1,6 @@
 stages:
   - vpn
-  - build
-
+  - deploy
 connect_vpn:
   stage: vpn
   image: ubuntu:22.04
@@ -19,16 +18,20 @@ connect_vpn:
 
     - openvpn --config vpn.ovpn --daemon --auth-nocache
 
-    - echo "⏳ Waiting for VPN to connect..."
+    - echo "Waiting for VPN to connect..."
     - sleep 10
     - ip a
-    - echo "✅ VPN connected successfully."
+    - echo "VPN connected successfully."
 
 
-build_job:
-  stage: build
+deploy_to_server:
+  stage: deploy
+  image: ubuntu:22.04
+  needs: ["connect_vpn"]
   rules:
     - if: '$CI_COMMIT_BRANCH == "dev"'
+  before_script:
+    - apt-get update && apt-get install -y sshpass openssh-client
   script:
-    - echo "🏗 Running build inside VPN (dev branch)"
-    - curl -I http://internal-service.local || echo "⚠️ Could not reach internal service"
+    - echo "Connecting to internal server via VPN..."
+    - sshpass -p '123' ssh -o StrictHostKeyChecking=no binhlq@192.168.2.27 "echo 'SSH connected successfully!'; hostname; uptime"
