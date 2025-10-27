@@ -1,29 +1,121 @@
 stages:
+  - vpn
+  - build
   - deploy
 
-deploy:
-  stage: deploy
-  image: alpine:latest
+##################################
+# VPN Connection
+##################################
+connect_vpn:
+  stage: vpn
+  image: ubuntu:22.04
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "dev"'
   before_script:
-    - apk add --no-cache openssh git
-    - mkdir -p ~/.ssh
-    - echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
-    - chmod 600 ~/.ssh/id_rsa
-    - ssh-keyscan -H $SERVER_IP >> ~/.ssh/known_hosts
+    - apt-get update && apt-get install -y openvpn iproute2 net-tools curl
   script:
+    - echo "Giải mã file cấu hình VPN..."
+    - echo "$OVPN_CONFIG" | base64 -d > vpn.ovpn
+    - echo "Tạo file xác thực..."
+    - echo "BinhTLQ" > vpn_auth.txt
+    - echo "$VPN_PASS" >> vpn_auth.txt
+    - echo "auth-user-pass vpn_auth.txt" >> vpn.ovpn
+    - echo "Kết nối VPN (chỉ route nội bộ)..."
+    - openvpn --config vpn.ovpn --daemon --auth-nocache --route-nopull --route 192.168.0.0 255.255.0.0
+    - sleep 10
+    - echo "Kiểm tra kết nối VPN:"
+    - ip a | grep tun || (echo "VPN chưa hoạt động!" && exit 1)
+    - ip route
+
+##################################
+# Build Backend
+##################################
+##################################
+# Build Backend (common-library chỉ compile class)
+##################################
+build_backend:
+  stage: build
+  image: openjdk:21-jdk-slim
+  dependencies:
+    - connect_vpn
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "dev"'
+  before_script:
+    - apt-get update && apt-get install -y git unzip wget
+    - java -version
+    - javac -version
+    # Cài Gradle tạm thời
+    - wget https://services.gradle.org/distributions/gradle-8.10.2-bin.zip -O gradle.zip
+    - unzip gradle.zip -d /opt/
+    - export GRADLE_HOME=/opt/gradle-8.10.2
+    - export PATH=$GRADLE_HOME/bin:$PATH
+    - gradle -v
+
+  script:
+    - echo "Clone project backend dev..."
+    - git clone -b dev https://gitlab.com/thesis-management-system-iuh-2025-2026/01-backend-eureka.git
+    - cd 01-backend-eureka
+    - echo "Thư mục sau khi clone:" && ls -la
+
+    # Hàm build module
     - |
-      echo "SSH vào VPS để deploy..."
-      ssh root@$SERVER_IP <<EOF
-        echo "🧹 Xoá thư mục cũ..."
-        rm -rf /app
+      build_if_exists() {
+        local dir=$1
+        local profile=$2
+        local task=$3
+        if [ -d "$dir" ]; then
+          echo "🔧 Building $dir ..."
+          cd "$dir"
+          # Chỉ dùng Gradle global
+          gradle "$task" -x test -Pprofile="$profile"
+          cd ..
+        else
+          echo "⚠️ Folder $dir không tồn tại, bỏ qua!"
+        fi
+      }
 
-        echo "Clone repo từ GitLab SSH..."
-       git clone -b dev https://$GITLAB_USERNAME:$GITLAB_TOKEN@gitlab.com/thesis-management-system-iuh-2025-2026/01-backend-eureka.git /app
+    # Build common-library chỉ compile class
+    - build_if_exists "common-library" "dev" "classes"
 
-        echo " Build & run docker compose..."
-        cd /app/docker-compose/staging
-        docker compose -f compose.infrastructure.yaml -f compose.staging.yaml build
-        docker compose -f compose.infrastructure.yaml -f compose.staging.yaml up -d
-      EOF
-  only:
-    - staging
+    # Build các service khác full jar
+    - build_if_exists "document-service" "default" "build"
+    - for dir in api-gateway identity-service notification-service service-registry thesis-service; do
+        build_if_exists "$dir" "dev" "build";
+      done
+
+    # Chuẩn bị output
+    - mkdir -p ../build_output
+    - find . -name "*.jar" -exec cp {} ../build_output/ \;
+    - cp docker-compose/default/.env ../build_output/.env
+    - echo "✅ Build xong, output copy vào ../build_output"
+
+
+##################################
+# Deploy Backend
+##################################
+deploy_backend:
+  stage: deploy
+  image: ubuntu:22.04
+  needs: ["connect_vpn", "build_backend"]
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "dev"'
+  before_script:
+    - apt-get update && apt-get install -y sshpass openssh-client
+  script:
+    - echo "Deploy backend qua SSH..."
+    - sshpass -p '123' ssh -o StrictHostKeyChecking=no -o ConnectTimeout=20 binhlq@192.168.2.27 "
+        mkdir -p ~/backend/build_output ~/backend/logs
+      "
+    - echo "Copy file .jar và .env lên server..."
+    - sshpass -p '123' scp -o StrictHostKeyChecking=no build_output/* binhlq@192.168.2.27:~/backend/build_output/
+    - echo "▶Restart các service..."
+    - sshpass -p '123' ssh -o StrictHostKeyChecking=no binhlq@192.168.2.27 "
+        cd ~/backend/build_output;
+        export \$(grep -v '^#' .env | xargs);
+        for jar in *.jar; do
+          name=\${jar%.jar};
+          echo 'Restarting' \$name;
+          pkill -f \$jar || true;
+          nohup java -jar \$jar --spring.profiles.active=dev > ../logs/\$name.log 2>&1 &
+        done
+      "
