@@ -1,29 +1,45 @@
 stages:
   - vpn
   - deploy
+
+# --- Bước 1: Kết nối VPN ---
 connect_vpn:
   stage: vpn
   image: ubuntu:22.04
   rules:
     - if: '$CI_COMMIT_BRANCH == "dev"'
   before_script:
-    - apt-get update && apt-get install -y openvpn iproute2
+    - apt-get update && apt-get install -y openvpn iproute2 net-tools iputils-ping
   script:
+    - echo "📡 Giải mã file cấu hình VPN..."
     - echo "$OVPN_CONFIG" | base64 -d > vpn.ovpn
 
+    - echo "🔑 Tạo file xác thực người dùng..."
     - echo "BinhTLQ" > vpn_auth.txt
     - echo "$VPN_PASS" >> vpn_auth.txt
-
     - echo "auth-user-pass vpn_auth.txt" >> vpn.ovpn
 
+    - echo "🚀 Đang kết nối VPN..."
     - openvpn --config vpn.ovpn --daemon --auth-nocache
-
-    - echo "Waiting for VPN to connect..."
+    - echo "⏳ Chờ VPN kết nối..."
     - sleep 10
-    - ip a
-    - echo "VPN connected successfully."
+
+    - echo "✅ Kiểm tra giao diện mạng:"
+    - ip a | grep tun || (echo "❌ VPN không kết nối được!" && exit 1)
+
+    # ✅ Thêm route thủ công tới mạng nội bộ (192.168.2.0/24)
+    - echo "📍 Thêm route nội bộ..."
+    - ip route add 192.168.2.0/24 dev tun0 || echo "⚠️ Route đã tồn tại hoặc không cần thiết"
+
+    # Test kết nối
+    - echo "📶 Ping thử tới server nội bộ..."
+    - ping -c 3 192.168.2.27 || echo "⚠️ Không ping được tới 192.168.2.27, có thể firewall chặn"
+
+    - echo "🎉 VPN connected successfully."
 
 
+
+# --- Bước 2: Deploy qua SSH ---
 deploy_to_server:
   stage: deploy
   image: ubuntu:22.04
@@ -31,7 +47,14 @@ deploy_to_server:
   rules:
     - if: '$CI_COMMIT_BRANCH == "dev"'
   before_script:
-    - apt-get update && apt-get install -y sshpass openssh-client
+    - apt-get update && apt-get install -y sshpass openssh-client iproute2
   script:
-    - echo "Connecting to internal server via VPN..."
-    - sshpass -p '123' ssh -o StrictHostKeyChecking=no binhlq@192.168.2.27 "echo 'SSH connected successfully!'; hostname; uptime"
+    - echo "🌐 Kiểm tra route hiện tại:"
+    - ip route
+
+    - echo "🚀 Kết nối SSH tới server nội bộ..."
+    - sshpass -p '123' ssh -o StrictHostKeyChecking=no -o ConnectTimeout=15 binhlq@192.168.2.27 "echo '✅ SSH connected successfully!'; hostname; uptime"
+
+  after_script:
+    - echo "🧹 Dọn dẹp VPN..."
+    - killall openvpn || true
