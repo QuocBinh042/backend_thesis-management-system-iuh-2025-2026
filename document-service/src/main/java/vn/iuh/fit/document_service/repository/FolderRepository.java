@@ -14,6 +14,10 @@ import vn.iuh.fit.document_service.entity.Folder;
 public interface FolderRepository extends JpaRepository<Folder, UUID> {
     Optional<Folder> findByNameAndParentId(String name, UUID parentId);
 
-    @Query("SELECT f FROM Folder f LEFT JOIN FETCH f.ancestors WHERE f.id = :id")
+    @Query("SELECT f FROM Folder f LEFT JOIN FETCH f.children WHERE f.id = :id")
+    Optional<Folder> findByIdWithChildren(@Param("id") UUID id);
+
+    @Query("SELECT f FROM Folder f LEFT JOIN FETCH f.ancestors fa LEFT JOIN FETCH fa.ancestor WHERE f.id = :id")
     Optional<Folder> findByIdWithAncestors(@Param("id") UUID id);
+
 }

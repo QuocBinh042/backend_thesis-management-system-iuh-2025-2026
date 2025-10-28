@@ -27,6 +27,23 @@ public class FolderGetByIdResponse {
 
     private List<FolderGetByIdResponse> children;
     private List<AncestorDTO> ancestors;
+    private List<DocumentItemResponse> documents;
+
+    @AllArgsConstructor
+    @NoArgsConstructor
+    @Getter
+    @Setter
+    @Builder
+    public static class DocumentItemResponse {
+        private UUID id;
+        private String title;
+        private String mimeType;
+        private Long sizeBytes;
+        private String status;
+        private String reviewStatus;
+        private String visibility;
+        private Boolean isTemplate;
+    }
 
     @Getter
     @Setter

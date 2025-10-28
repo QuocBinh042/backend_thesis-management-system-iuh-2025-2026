@@ -10,4 +10,5 @@ public interface FolderService {
     FolderCreateResponse createFolder(FolderCreateRequest request);
 
     FolderGetByIdResponse getFolderById(UUID id, boolean includeChildren, boolean includeAncestors);
+
 }
