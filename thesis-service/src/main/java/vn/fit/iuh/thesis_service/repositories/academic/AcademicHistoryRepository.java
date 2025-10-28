@@ -10,7 +10,7 @@ import vn.fit.iuh.thesis_service.domain.academic.AcademicHistory;
 
 @Repository
 public interface AcademicHistoryRepository extends MongoRepository<AcademicHistory, String> {
-    List<AcademicHistory> findByUserIdAndEffectiveDateLessThanEqualOrderByEffectiveDateDesc(
+    List<AcademicHistory> findByUserIdAndEffectiveDateGreaterThanEqualOrderByEffectiveDateAsc(
             String userId,
             Instant effectiveDate);
     

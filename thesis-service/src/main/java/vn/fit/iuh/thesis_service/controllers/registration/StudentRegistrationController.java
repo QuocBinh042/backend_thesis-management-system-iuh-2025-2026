@@ -102,5 +102,13 @@ public class StudentRegistrationController {
                 studentRegistrationService.getStudentsWithAssignmentsByCohortAndMajor(cohortId, majorId, page, pageSize)
         );
     }
+
+    @PutMapping("/student/{studentId}/assign-topic")
+    public ResponseEntity<Void> assignTopicToStudent(
+            @PathVariable String studentId,
+            @RequestParam String topicId) {
+        studentRegistrationService.assignTopicToStudent(studentId, topicId);
+        return ResponseEntity.ok().build();
+    }
     
 }

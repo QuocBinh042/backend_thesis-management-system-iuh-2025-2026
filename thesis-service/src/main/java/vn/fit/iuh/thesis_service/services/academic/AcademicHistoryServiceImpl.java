@@ -1,11 +1,14 @@
 package vn.fit.iuh.thesis_service.services.academic;
 
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import vn.fit.iuh.thesis_service.domain.academic.AcademicHistory;
 import vn.fit.iuh.thesis_service.dtos.request.academic.AcademicCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.response.academic.AcademicCreateResponse;
@@ -13,6 +16,7 @@ import vn.fit.iuh.thesis_service.dtos.response.academic.AcademicHistoryResponse;
 import vn.fit.iuh.thesis_service.mappers.academic.AcademicMapper;
 import vn.fit.iuh.thesis_service.repositories.academic.AcademicHistoryRepository;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class AcademicHistoryServiceImpl implements AcademicHistoryService {
@@ -31,14 +35,28 @@ public class AcademicHistoryServiceImpl implements AcademicHistoryService {
     }
 
     @Override
-    public AcademicHistoryResponse getAcademicHistoriesSnapshot(String id, Instant effectiveDate) {
+    public AcademicHistoryResponse getAcademicHistoriesSnapshot(String userId, LocalDate effectiveDate) {
+        log.info("[GET-ACADEMIC-HISTORY-SNAPSHOT] Finding academic history for userId={}, effectiveDate={}", userId, effectiveDate);
+        
+        Instant effectiveInstant = effectiveDate.atStartOfDay(ZoneId.systemDefault()).toInstant();
+        
         List<AcademicHistory> history = academicHistoryRepository
-                .findByUserIdAndEffectiveDateLessThanEqualOrderByEffectiveDateDesc(id, effectiveDate);
+                .findByUserIdAndEffectiveDateGreaterThanEqualOrderByEffectiveDateAsc(userId, effectiveInstant);
+
+        log.info("[GET-ACADEMIC-HISTORY-SNAPSHOT] Found {} history records for userId={}, effectiveDate={}", 
+                history.size(), userId, effectiveDate);
 
         if (history.isEmpty()) {
+            log.info("[GET-ACADEMIC-HISTORY-SNAPSHOT] No academic history found for userId={}, will return null", userId);
             return null;
         }
-        return academicMapper.toAcademicHistoryResponse(history.get(0));
+        
+        AcademicHistory selectedHistory = history.get(0);
+        log.info("[GET-ACADEMIC-HISTORY-SNAPSHOT] Selected history with effectiveDate={} for userId={}, organization={}, position={}, degrees={}", 
+                selectedHistory.getEffectiveDate(), userId, selectedHistory.getOrganization(), 
+                selectedHistory.getPosition(), selectedHistory.getDegrees());
+        
+        return academicMapper.toAcademicHistoryResponse(selectedHistory);
     }
 
     @Override

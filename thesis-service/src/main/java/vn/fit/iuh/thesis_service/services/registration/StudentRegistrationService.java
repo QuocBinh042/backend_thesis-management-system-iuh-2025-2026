@@ -55,16 +55,10 @@ public interface StudentRegistrationService {
 
     void addInstructorAssignmentToStudent(String studentId, String assignmentId);
     
-    /**
-     * Update student registrations to OFFICIAL status and set assigned date for a list of students
-     * Used when PROPOSAL_APPROVAL decision is created
-     */
     void markStudentsAsOfficial(List<String> studentIds, LocalDate assignedDate);
     
-    /**
-     * Update student registrations to ENDED status and set ended date for a list of students
-     * Used when DEFENSE decision is created
-     */
     void markStudentsAsEnded(List<String> studentIds, LocalDate endedDate);
+    
+    void assignTopicToStudent(String studentId, String topicId);
     
 }

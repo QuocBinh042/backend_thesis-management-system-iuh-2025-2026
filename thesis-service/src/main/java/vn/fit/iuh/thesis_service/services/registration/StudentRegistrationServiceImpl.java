@@ -58,9 +58,16 @@ public class StudentRegistrationServiceImpl implements StudentRegistrationServic
 
         validateNoDuplicateRegistrationForUpdate(id, request.getStudentId(), request.getTopicId());
 
-        StudentRegistration updated = studentRegistrationMapper.toEntity(request);
-        updated.setId(id);
-        StudentRegistration savedEntity = studentRegistrationRepository.save(updated);
+        // Update existing entity
+        entity.setRegistrationPeriodId(request.getRegistrationPeriodId());
+        entity.setStudentId(request.getStudentId());
+        entity.setTopicId(request.getTopicId());
+        entity.setInstructorAssignmentIds(request.getInstructorAssignmentIds());
+        entity.setAssignedDate(request.getAssignedDate());
+        entity.setEndedDate(request.getEndedDate());
+        entity.setStatus(request.getStatus());
+        
+        StudentRegistration savedEntity = studentRegistrationRepository.save(entity);
         StudentRegistrationResponse response = studentRegistrationMapper.toResponse(savedEntity);
 
         log.info("[UPDATE] Updated successfully, registrationId={}", response.getId());
@@ -411,6 +418,32 @@ public class StudentRegistrationServiceImpl implements StudentRegistrationServic
         
         log.info("[MARK-STUDENTS-ENDED] Successfully updated {} registrations for {} students", 
                 updatedCount, studentIds.size());
+    }
+
+    @Override
+    @Transactional
+    public void assignTopicToStudent(String studentId, String topicId) {
+        log.info("[ASSIGN-TOPIC] studentId={}, topicId={}", studentId, topicId);
+        
+        List<StudentRegistration> registrations = studentRegistrationRepository.findByStudentId(studentId);
+        
+        if (registrations.isEmpty()) {
+            log.warn("[ASSIGN-TOPIC] No registration found for studentId={}", studentId);
+            throw new ResourceNotFoundException("Student Registration", "studentId", studentId);
+        }
+        
+        StudentRegistration registration = registrations.get(0);
+        
+        if (topicId.equals(registration.getTopicId())) {
+            log.info("[ASSIGN-TOPIC] Topic already assigned, studentId={}, topicId={}", studentId, topicId);
+            return;
+        }
+        
+        registration.setTopicId(topicId);
+        studentRegistrationRepository.save(registration);
+        
+        log.info("[ASSIGN-TOPIC] Successfully assigned topic to student, studentId={}, topicId={}, registrationId={}", 
+                studentId, topicId, registration.getId());
     }
     
 }
