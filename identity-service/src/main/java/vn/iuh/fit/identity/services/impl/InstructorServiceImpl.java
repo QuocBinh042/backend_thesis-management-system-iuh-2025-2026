@@ -465,9 +465,8 @@ public class InstructorServiceImpl implements InstructorService {
             ReqUpdateDetailsInstructorDTO reqUpdateDetailsInstructorDTO) {
 
         return userRepository.findById(instructorId)
-                .filter(user -> user.getRoles().contains(Roles.INSTRUCTOR.toString()))
                 .switchIfEmpty(Mono.error(new UserNotFoundException(
-                        "Không tìm thấy giảng viên với ID: " + instructorId)))
+                        "Không tìm thấy người dùng với ID: " + instructorId)))
                 .flatMap(existingUser -> {
                     Mono<User> emailCheckMono;
 

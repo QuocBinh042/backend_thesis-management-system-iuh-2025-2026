@@ -42,18 +42,65 @@ public class TopicServiceImpl implements TopicService {
 
     @Override
     public TopicResponse create(TopicRequest request) {
+        log.info("[CREATE] Creating topic, title={}, actorId={}", request.getTitle(), request.getActorId());
+        
         Topic topic = topicMapper.toEntity(request);
-        return topicMapper.toResponse(topicRepository.save(topic));
+        
+        // Add creation history if actorId is provided
+        if (request.getActorId() != null && !request.getActorId().isBlank()) {
+            TopicHistory history = TopicHistory.builder()
+                    .action(ActionType.CREATED)
+                    .actorId(request.getActorId())
+                    .note("Đề tài được tạo mới")
+                    .createdAt(Instant.now())
+                    .build();
+            
+            List<TopicHistory> histories = new ArrayList<>();
+            histories.add(history);
+            topic.setHistories(histories);
+        }
+        
+        Topic savedTopic = topicRepository.save(topic);
+        log.info("[CREATE] Topic created successfully, id={}", savedTopic.getId());
+        
+        return topicMapper.toResponse(savedTopic);
     }
 
     @Override
     public TopicResponse update(String id, TopicRequest request) {
-        if (!topicRepository.existsById(id)) {
-            throw new RuntimeException("Topic not found");
+        log.info("[UPDATE] Updating topic id={}, actorId={}", id, request.getActorId());
+        
+        Topic existingTopic = topicRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Topic not found"));
+        
+        String oldTitle = existingTopic.getTitle();
+        String oldTitleEn = existingTopic.getTitleEn();
+        
+        existingTopic.setTitle(request.getTitle());
+        existingTopic.setTitleEn(request.getTitleEn());
+        
+        if (request.getActorId() != null && !request.getActorId().isBlank()) {
+            TopicHistory history = TopicHistory.builder()
+                    .action(ActionType.UPDATED)
+                    .actorId(request.getActorId())
+                    .oldTitle(oldTitle)
+                    .oldTitleEn(oldTitleEn)
+                    .note("Đề tài được cập nhật")
+                    .createdAt(Instant.now())
+                    .build();
+            
+            List<TopicHistory> histories = existingTopic.getHistories();
+            if (histories == null) {
+                histories = new ArrayList<>();
+            }
+            histories.add(history);
+            existingTopic.setHistories(histories);
         }
-        Topic updated = topicMapper.toEntity(request);
-        updated.setId(id);
-        return topicMapper.toResponse(topicRepository.save(updated));
+        
+        Topic savedTopic = topicRepository.save(existingTopic);
+        log.info("[UPDATE] Topic updated successfully, id={}", savedTopic.getId());
+        
+        return topicMapper.toResponse(savedTopic);
     }
 
     @Override

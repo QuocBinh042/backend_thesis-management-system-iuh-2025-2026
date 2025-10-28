@@ -7,6 +7,7 @@ import org.springframework.transaction.annotation.Transactional;
 import vn.fit.iuh.thesis_service.constants.enums.MemberStatus;
 import vn.fit.iuh.thesis_service.domain.committee.Committee;
 import vn.fit.iuh.thesis_service.domain.committee.CommitteeMember;
+import java.time.LocalDate;
 import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeMemberRequest;
 import vn.fit.iuh.thesis_service.dtos.request.committee.UpdateMemberStatusRequest;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeMemberResponse;
@@ -20,6 +21,7 @@ import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;
 import vn.fit.iuh.thesis_service.exceptions.ValidationException;
 import vn.fit.iuh.thesis_service.repositories.committee.CommitteeRepository;
 import vn.fit.iuh.thesis_service.repositories.committee.CommitteeMemberRepository;
+import vn.fit.iuh.thesis_service.services.EstablishmentDecisionHelper;
 import vn.fit.iuh.thesis_service.services.UserTransformationService;
 
 import java.util.ArrayList;
@@ -44,6 +46,7 @@ public class CommitteeMemberServiceImpl implements CommitteeMemberService {
 
     private final CommitteeMemberRepository committeeMemberRepository;
     private final CommitteeRepository committeeRepository;
+    private final EstablishmentDecisionHelper establishmentDecisionHelper;
     private final UserTransformationService transformationService;
 
     @Override
@@ -54,7 +57,6 @@ public class CommitteeMemberServiceImpl implements CommitteeMemberService {
         Committee committee = committeeRepository.findById(committeeId)
                 .orElseThrow(() -> new ResourceNotFoundException("Committee", "id", committeeId));
 
-        // Kiểm tra xem user đã có trong hội đồng chưa
         validateMemberNotExists(committee, request.getUserId());
 
         CommitteeMember member = CommitteeMember.builder()
@@ -67,7 +69,6 @@ public class CommitteeMemberServiceImpl implements CommitteeMemberService {
 
         CommitteeMember savedMember = committeeMemberRepository.save(member);
 
-        // Thêm member ID vào committee
         if (committee.getMembers() == null) {
             committee.setMembers(new ArrayList<>());
         }
@@ -249,10 +250,19 @@ public class CommitteeMemberServiceImpl implements CommitteeMemberService {
         log.info("[GET-MEMBER-DETAILS] Getting member details for committee {}", committeeId);
 
         List<CommitteeMember> members = committeeMemberRepository.findByCommitteeId(committeeId);
+        
+        LocalDate decisionDate = getEstablishmentDecisionDate(committeeId);
+        final LocalDate finalDecisionDate = decisionDate;
 
         return members.stream()
                 .map(member -> {
-                    InstructorInfoResponse instructorInfo = transformationService.getInstructorInfoById(member.getUserId());
+                    InstructorInfoResponse instructorInfo;
+                    if (finalDecisionDate != null) {
+                        instructorInfo = transformationService.getInstructorInfoByIdWithSnapshot(member.getUserId(), finalDecisionDate);
+                    } else {
+                        instructorInfo = transformationService.getInstructorInfoById(member.getUserId());
+                    }
+                    
                     if (instructorInfo == null) {
                         log.warn("[GET-MEMBER-DETAILS] Instructor info not found for userId={}", member.getUserId());
                         return null;
@@ -268,10 +278,19 @@ public class CommitteeMemberServiceImpl implements CommitteeMemberService {
         log.info("[GET-MEMBER-DETAILS-WITH-IDS] Getting member details with IDs for committee {}", committeeId);
 
         List<CommitteeMember> members = committeeMemberRepository.findByCommitteeId(committeeId);
+        
+        LocalDate decisionDate = getEstablishmentDecisionDate(committeeId);
+        final LocalDate finalDecisionDate = decisionDate;
 
         return members.stream()
                 .map(member -> {
-                    InstructorInfoResponse instructorInfo = transformationService.getInstructorInfoById(member.getUserId());
+                    InstructorInfoResponse instructorInfo;
+                    if (finalDecisionDate != null) {
+                        instructorInfo = transformationService.getInstructorInfoByIdWithSnapshot(member.getUserId(), finalDecisionDate);
+                    } else {
+                        instructorInfo = transformationService.getInstructorInfoById(member.getUserId());
+                    }
+                    
                     if (instructorInfo == null) {
                         log.warn("[GET-MEMBER-DETAILS-WITH-IDS] Instructor info not found for userId={}", member.getUserId());
                         return null;
@@ -302,10 +321,19 @@ public class CommitteeMemberServiceImpl implements CommitteeMemberService {
         log.info("[GET-ACTIVE-MEMBERS] Getting active members for committee {}", committeeId);
 
         List<CommitteeMember> members = committeeMemberRepository.findByCommitteeId(committeeId);
+        
+        LocalDate decisionDate = getEstablishmentDecisionDate(committeeId);
+        final LocalDate finalDecisionDate = decisionDate;
 
         return members.stream()
                 .map(member -> {
-                    InstructorInfoResponse instructorInfo = transformationService.getInstructorInfoById(member.getUserId());
+                    InstructorInfoResponse instructorInfo;
+                    
+                    if (finalDecisionDate != null) {
+                        instructorInfo = transformationService.getInstructorInfoByIdWithSnapshot(member.getUserId(), finalDecisionDate);
+                    } else {
+                        instructorInfo = transformationService.getInstructorInfoById(member.getUserId());
+                    }
                     
                     if (instructorInfo == null) {
                         log.warn("[GET-ACTIVE-MEMBERS] Instructor not found for userId: {}", member.getUserId());
@@ -438,6 +466,16 @@ public class CommitteeMemberServiceImpl implements CommitteeMemberService {
         response.setNotes(member.getNotes());
         response.setAvailableSchedules(member.getAvailableSchedules());
         return response;
+    }
+
+    private LocalDate getEstablishmentDecisionDate(String committeeId) {
+        Committee committee = committeeRepository.findById(committeeId).orElse(null);
+        
+        if (committee == null || committee.getPeriodId() == null) {
+            return null;
+        }
+        
+        return establishmentDecisionHelper.getEstablishmentDecisionDate(committee.getPeriodId());
     }
 
     private void validateMemberNotExists(Committee committee, String userId) {

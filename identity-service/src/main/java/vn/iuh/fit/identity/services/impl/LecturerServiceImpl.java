@@ -11,6 +11,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+import vn.iuh.fit.identity.constants.AcademicDegree;
 import vn.iuh.fit.identity.constants.Roles;
 import vn.iuh.fit.identity.domain.User;
 import vn.iuh.fit.identity.domain.request.ReqCreateInstructor;
@@ -22,12 +23,15 @@ import vn.iuh.fit.identity.exceptions.UserNotFoundException;
 import vn.iuh.fit.identity.mappers.UserMapper;
 import vn.iuh.fit.identity.repositories.UserRepository;
 import vn.iuh.fit.identity.services.LecturerService;
+import vn.iuh.fit.identity.services.grpc.client.AcademicGrpcClientService;
 import vn.iuh.fit.identity.utils.FacultyContextUtil;
 import vn.iuh.fit.identity.utils.NameUtils;
+import vn.iuh.grpc.AcademicHistoryCreateRequest;
 import vn.iuh.grpc.FacultyFindByIdRequest;
 import vn.iuh.grpc.FacultyFindByIdResponse;
 import vn.iuh.grpc.FacultyServiceGrpc;
 
+import java.time.Instant;
 import java.time.Year;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -41,6 +45,7 @@ public class LecturerServiceImpl implements LecturerService {
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
     private final FacultyContextUtil facultyContextUtil;
+    private final AcademicGrpcClientService academicGrpcClientService;
     
     @GrpcClient("thesis-service")
     private FacultyServiceGrpc.FacultyServiceBlockingStub facultyServiceStub;
@@ -375,9 +380,8 @@ public class LecturerServiceImpl implements LecturerService {
     @Override
     public Mono<ResInstructorByIdDTO> updateLecturer(String lecturerId, ReqUpdateDetailsInstructorDTO reqUpdateDetailsInstructorDTO) {
         return userRepository.findById(lecturerId)
-                .filter(user -> user.getRoles().contains(Roles.LECTURER.toString()))
                 .switchIfEmpty(Mono.error(new UserNotFoundException(
-                        "Không tìm thấy giảng viên với ID: " + lecturerId)))
+                        "Không tìm thấy người dùng với ID: " + lecturerId)))
                 .flatMap(existingUser -> {
                     Mono<User> emailCheckMono;
 
@@ -405,6 +409,51 @@ public class LecturerServiceImpl implements LecturerService {
                         user.setIsInternal(reqUpdateDetailsInstructorDTO.getIsInternal());
                         user.setFacultyId(reqUpdateDetailsInstructorDTO.getFacultyId());
 
+                        final List<AcademicDegree> currentDegrees = user.getDegrees();
+                        final String currentOrganization = user.getOrganization();
+                        final String currentPosition = user.getPosition();
+
+                        final boolean willDegreesChange;
+                        final boolean willOrganizationChange;
+                        final boolean willPositionChange;
+
+                        if (reqUpdateDetailsInstructorDTO.getAcademicDegrees() != null) {
+                            willDegreesChange = !reqUpdateDetailsInstructorDTO.getAcademicDegrees()
+                                    .equals(currentDegrees);
+                            if (willDegreesChange) {
+                                log.info("Degrees will change for lecturer {}: {} -> {}", 
+                                    lecturerId, currentDegrees, reqUpdateDetailsInstructorDTO.getAcademicDegrees());
+                            }
+                        } else {
+                            willDegreesChange = false;
+                        }
+
+                        if (reqUpdateDetailsInstructorDTO.getOrganization() != null) {
+                            String currentOrg = currentOrganization != null ? currentOrganization : "";
+                            String newOrg = reqUpdateDetailsInstructorDTO.getOrganization();
+                            willOrganizationChange = !currentOrg.equals(newOrg);
+                            if (willOrganizationChange) {
+                                log.info("Organization will change for lecturer {}: '{}' -> '{}'", 
+                                    lecturerId, currentOrg, newOrg);
+                            }
+                        } else {
+                            willOrganizationChange = false;
+                        }
+
+                        if (reqUpdateDetailsInstructorDTO.getPosition() != null) {
+                            String currentPos = currentPosition != null ? currentPosition : "";
+                            String newPos = reqUpdateDetailsInstructorDTO.getPosition();
+                            willPositionChange = !currentPos.equals(newPos);
+                            if (willPositionChange) {
+                                log.info("Position will change for lecturer {}: '{}' -> '{}'", 
+                                    lecturerId, currentPos, newPos);
+                            }
+                        } else {
+                            willPositionChange = false;
+                        }
+
+                        final boolean hasAcademicChanges = willDegreesChange || willOrganizationChange || willPositionChange;
+
                         if (reqUpdateDetailsInstructorDTO.getAcademicDegrees() != null) {
                             user.setDegrees(reqUpdateDetailsInstructorDTO.getAcademicDegrees());
                         }
@@ -415,7 +464,32 @@ public class LecturerServiceImpl implements LecturerService {
                             user.setPosition(reqUpdateDetailsInstructorDTO.getPosition());
                         }
 
-                        return userRepository.save(user);
+                        return userRepository.save(user)
+                                .flatMap(updatedUser -> {
+                                    if (hasAcademicChanges) {
+                                        log.info("Creating academic history record for lecturer {} with PREVIOUS values. Changes: degrees={}, organization={}, position={}", 
+                                            lecturerId, willDegreesChange, willOrganizationChange, willPositionChange);
+                                        
+                                        AcademicHistoryCreateRequest historyRequest = AcademicHistoryCreateRequest
+                                                .newBuilder()
+                                                .setUserId(updatedUser.getId())
+                                                .setOrganization(currentOrganization != null ? currentOrganization : "")
+                                                .setPosition(currentPosition != null ? currentPosition : "")
+                                                .setEffectiveDate(Instant.now().toString())
+                                                .addAllDegrees(currentDegrees != null 
+                                                    ? currentDegrees.stream().map(Enum::name).toList() 
+                                                    : List.of())
+                                                .build();
+
+                                        return academicGrpcClientService.createAcademicHistory(historyRequest)
+                                                .doOnNext(response -> log.info(
+                                                        "Created academic history with ID: {} containing previous values", response.getId()))
+                                                .thenReturn(updatedUser);
+                                    } else {
+                                        log.info("No academic changes detected for lecturer {}", lecturerId);
+                                        return Mono.just(updatedUser);
+                                    }
+                                });
                     });
                 })
                 .map(userMapper::toResInstructorByIdDTO);

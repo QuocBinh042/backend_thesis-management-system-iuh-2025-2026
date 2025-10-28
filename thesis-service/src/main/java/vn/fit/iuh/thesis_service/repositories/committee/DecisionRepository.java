@@ -4,6 +4,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.stereotype.Repository;
+import vn.fit.iuh.thesis_service.constants.enums.DecisionType;
 import vn.fit.iuh.thesis_service.domain.committee.Decision;
 
 import java.util.List;
@@ -22,4 +23,6 @@ public interface DecisionRepository extends MongoRepository<Decision, String> {
     List<Decision> findByPeriodId(String periodId);
     
     Page<Decision> findByPeriodId(String periodId, Pageable pageable);
+    
+    List<Decision> findByPeriodIdAndDecisionType(String periodId, DecisionType decisionType);
 }
