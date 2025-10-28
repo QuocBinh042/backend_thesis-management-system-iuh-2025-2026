@@ -310,8 +310,7 @@ public class StudentServiceImpl implements StudentService {
     @Override
     public Mono<ResStudentFindByIdDTO> updateStudent(String studentId, ReqCreateUserDto reqUpdateStudentDto) {
         return userRepository.findById(studentId)
-                .filter(user -> user.getRoles().contains(Roles.STUDENT.toString()))
-                .switchIfEmpty(Mono.error(new UserNotFoundException("Không tìm thấy sinh viên với ID: " + studentId)))
+                .switchIfEmpty(Mono.error(new UserNotFoundException("Không tìm thấy người dùng với ID: " + studentId)))
                 .flatMap(existingStudent -> {
                     existingStudent.setUsername(reqUpdateStudentDto.getUsername());
                     existingStudent.setFullName(reqUpdateStudentDto.getFullName());

@@ -888,14 +888,15 @@ public class UserTransformationService {
             Optional<StageMeta> thesisExecutionMeta = programVersion.getStageMeta().stream()
                     .filter(meta -> meta.getStageKey() == StageKey.THESIS_EXECUTION)
                     .findFirst();
-
+            log.info("[CALCULATE-EXPECTED-END] Thesis execution meta: {}", thesisExecutionMeta);
             if (thesisExecutionMeta.isEmpty() || thesisExecutionMeta.get().getDuration() == null) {
                 log.warn("[CALCULATE-EXPECTED-END] No THESIS_EXECUTION duration found");
                 return null;
             }
 
-            Integer durationMonths = thesisExecutionMeta.get().getDuration();
-            return assignedDate.plusMonths(durationMonths);
+            Integer durationDays = thesisExecutionMeta.get().getDuration();
+            log.info("[CALCULATE-EXPECTED-END] Duration days: {}", durationDays);
+            return assignedDate.plusDays(durationDays);
 
         } catch (Exception e) {
             log.error("[CALCULATE-EXPECTED-END] Error calculating expected end date, cohortId={}, error={}",
