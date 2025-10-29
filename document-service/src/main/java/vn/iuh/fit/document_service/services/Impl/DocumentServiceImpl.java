@@ -1,6 +1,7 @@
 package vn.iuh.fit.document_service.services.Impl;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -11,6 +12,7 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import vn.iuh.fit.document_service.dtos.document.response.DocumentCreateResponse;
+import vn.iuh.fit.document_service.dtos.document.response.DownloadFileResponse;
 import vn.iuh.fit.document_service.dtos.document.resquest.DocumentCreateRequest;
 import vn.iuh.fit.document_service.entity.Document;
 import vn.iuh.fit.document_service.entity.DocumentType;
@@ -127,5 +129,31 @@ public class DocumentServiceImpl implements DocumentService {
                 } catch (IOException e) {
                         throw new RuntimeException("Failed to upload file: " + e.getMessage(), e);
                 }
+        }
+
+        @Override
+        public DownloadFileResponse downloadDocument(UUID versionId) {
+                DocumentVersion version = documentVersionRepository.findById(versionId)
+                                .orElseThrow(() -> new RuntimeException(
+                                                "DocumentVersion not found with id: " + versionId));
+
+                vn.iuh.fit.document_service.entity.Object storageObject = version.getObject();
+
+                if (storageObject == null) {
+                        throw new RuntimeException("Storage object not found for version: " + versionId);
+                }
+
+                log.info("Downloading document version '{}' using storage object key '{}'",
+                                versionId, storageObject.getMinioObjectKey());
+
+                InputStream inputStream = storageService.downloadFile(
+                                "documents",
+                                storageObject.getMinioObjectKey());
+
+                return new DownloadFileResponse(
+                                inputStream,
+                                version.getFileName(),
+                                version.getMimeType(),
+                                version.getSizeBytes());
         }
 }

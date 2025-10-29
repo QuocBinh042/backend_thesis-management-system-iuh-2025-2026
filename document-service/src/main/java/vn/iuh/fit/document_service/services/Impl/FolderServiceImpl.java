@@ -1,8 +1,11 @@
 package vn.iuh.fit.document_service.services.Impl;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.springframework.stereotype.Service;
 
@@ -12,7 +15,6 @@ import lombok.extern.slf4j.Slf4j;
 import vn.iuh.fit.document_service.dtos.folder.request.FolderCreateRequest;
 import vn.iuh.fit.document_service.dtos.folder.response.FolderCreateResponse;
 import vn.iuh.fit.document_service.dtos.folder.response.FolderGetByIdResponse;
-import vn.iuh.fit.document_service.entity.Document;
 import vn.iuh.fit.document_service.entity.DocumentVersion;
 import vn.iuh.fit.document_service.entity.Folder;
 import vn.iuh.fit.document_service.entity.FolderHierarchy;
@@ -90,86 +92,97 @@ public class FolderServiceImpl implements FolderService {
 
         @Override
         @org.springframework.transaction.annotation.Transactional(readOnly = true)
-        public FolderGetByIdResponse getFolderById(UUID id, boolean includeChildren, boolean includeAncestors) {
-                Folder folder;
+        public FolderGetByIdResponse getFolderById(UUID id, boolean includeDescendants) {
+                Folder folder = folderRepository.findById(id)
+                                .orElseThrow(() -> new IllegalArgumentException("Folder not found"));
 
-                if (includeChildren) {
-                        folder = folderRepository.findByIdWithChildren(id)
-                                        .orElseThrow(() -> new IllegalArgumentException("Folder not found"));
-                } else if (includeAncestors) {
-                        folder = folderRepository.findByIdWithAncestors(id)
-                                        .orElseThrow(() -> new IllegalArgumentException("Folder not found"));
-                } else {
-                        folder = folderRepository.findById(id)
-                                        .orElseThrow(() -> new IllegalArgumentException("Folder not found"));
-                }
-
-                return mapFolderToResponse(folder, includeChildren, includeAncestors);
+                return mapFolderToDriveResponse(folder, includeDescendants);
         }
 
-        private FolderGetByIdResponse mapFolderToResponse(Folder folder, boolean includeChildren,
-                        boolean includeAncestors) {
-                // Load documents cho folder hiện tại
-                List<Document> documents = documentRepository.findAllByFolderId(folder.getId());
-
-                FolderGetByIdResponse response = FolderGetByIdResponse.builder()
+        private FolderGetByIdResponse mapFolderToBasicResponse(Folder folder) {
+                return FolderGetByIdResponse.builder()
                                 .id(folder.getId())
                                 .name(folder.getName())
                                 .parentId(folder.getParent() != null ? folder.getParent().getId() : null)
                                 .ownerId(folder.getOwnerId())
-                                .inheritPermissions(folder.getInheritPermissions())
                                 .folderType(folder.getFolderType() != null ? folder.getFolderType().name() : null)
                                 .docCount(folder.getDocCount())
                                 .totalSizeBytes(folder.getSize())
                                 .visibility(folder.getVisibility() != null ? folder.getVisibility().name() : null)
+                                .inheritPermissions(folder.getInheritPermissions())
+                                .type("FOLDER")
+                                .children(List.of())
+                                .ancestors(List.of())
                                 .build();
-
-                // Map documents
-                if (documents != null && !documents.isEmpty()) {
-                        List<FolderGetByIdResponse.DocumentItemResponse> docResponses = ((List<Document>) documents)
-                                        .stream()
-                                        .map(doc -> {
-                                                DocumentVersion version = doc.getCurrentVersion();
-                                                return FolderGetByIdResponse.DocumentItemResponse.builder()
-                                                                .id(doc.getId())
-                                                                .title(doc.getTitle())
-                                                                .mimeType(version != null ? version.getMimeType()
-                                                                                : null)
-                                                                .status(doc.getStatus() != null ? doc.getStatus().name()
-                                                                                : null)
-                                                                .reviewStatus(doc.getReviewStatus() != null
-                                                                                ? doc.getReviewStatus().name()
-                                                                                : null)
-                                                                .visibility(doc.getVisibility() != null
-                                                                                ? doc.getVisibility().name()
-                                                                                : null)
-                                                                .build();
-                                        }).collect(Collectors.toList());
-                        response.setDocuments(docResponses);
-                }
-
-                // Map children
-                if (includeChildren && folder.getChildren() != null && !folder.getChildren().isEmpty()) {
-                        List<FolderGetByIdResponse> childrenResponses = folder.getChildren().stream()
-                                        .map(child -> mapFolderToResponse(child, true, false)) // gọi lại
-                                                                                               // mapFolderToResponse
-                                                                                               // cho từng child
-                                        .collect(Collectors.toList());
-                        response.setChildren(childrenResponses);
-                }
-
-                // Map ancestors
-                if (includeAncestors && folder.getAncestors() != null && !folder.getAncestors().isEmpty()) {
-                        List<FolderGetByIdResponse.AncestorDTO> ancestorResponses = folder.getAncestors().stream()
-                                        .filter(fa -> fa.getAncestor() != null
-                                                        && !fa.getAncestor().getId().equals(folder.getId()))
-                                        .map(fa -> new FolderGetByIdResponse.AncestorDTO(fa.getAncestor().getId(),
-                                                        fa.getAncestor().getName()))
-                                        .collect(Collectors.toList());
-                        response.setAncestors(ancestorResponses);
-                }
-
-                return response;
         }
 
+        private FolderGetByIdResponse mapFolderToDriveResponse(Folder folder, boolean includeDescendants) {
+
+                List<FolderGetByIdResponse> documentResponses = documentRepository.findByFolderId(folder.getId())
+                                .stream()
+                                .map(doc -> {
+                                        DocumentVersion version = doc.getCurrentVersion();
+                                        return FolderGetByIdResponse.builder()
+                                                        .id(doc.getId())
+                                                        .name(doc.getTitle())
+                                                        .parentId(folder.getId())
+                                                        .ownerId(doc.getOwnerId())
+                                                        .type("DOCUMENT")
+                                                        .mimeType(version != null ? version.getMimeType() : null)
+                                                        .sizeBytes(version != null ? version.getSizeBytes() : null)
+                                                        .status(doc.getStatus() != null ? doc.getStatus().name() : null)
+                                                        .reviewStatus(doc.getReviewStatus() != null
+                                                                        ? doc.getReviewStatus().name()
+                                                                        : null)
+                                                        .visibility(doc.getVisibility() != null
+                                                                        ? doc.getVisibility().name()
+                                                                        : null)
+                                                        .children(null)
+                                                        .build();
+                                })
+                                .collect(Collectors.toList());
+
+                List<FolderGetByIdResponse> childrenResponses;
+                if (includeDescendants) {
+                        childrenResponses = folder.getChildren() != null
+                                        ? folder.getChildren().stream()
+                                                        .map(child -> mapFolderToDriveResponse(child, true))
+                                                        .toList()
+                                        : List.of();
+                } else {
+                        childrenResponses = folder.getChildren() != null
+                                        ? folder.getChildren().stream()
+                                                        .map(this::mapFolderToBasicResponse)
+                                                        .toList()
+                                        : List.of();
+                }
+
+                List<FolderGetByIdResponse> combinedChildren = Stream
+                                .concat(childrenResponses.stream(), documentResponses.stream())
+                                .toList();
+
+                List<FolderGetByIdResponse.AncestorDTO> ancestors = new ArrayList<>();
+                Folder current = folder.getParent();
+                while (current != null) {
+                        ancestors.add(new FolderGetByIdResponse.AncestorDTO(current.getId(), current.getName()));
+
+                        current = current.getParent();
+                }
+                Collections.reverse(ancestors);
+
+                return FolderGetByIdResponse.builder()
+                                .id(folder.getId())
+                                .name(folder.getName())
+                                .parentId(folder.getParent() != null ? folder.getParent().getId() : null)
+                                .ownerId(folder.getOwnerId())
+                                .folderType(folder.getFolderType() != null ? folder.getFolderType().name() : null)
+                                .docCount(folder.getDocCount())
+                                .totalSizeBytes(folder.getSize())
+                                .visibility(folder.getVisibility() != null ? folder.getVisibility().name() : null)
+                                .inheritPermissions(folder.getInheritPermissions())
+                                .type("FOLDER")
+                                .children(combinedChildren)
+                                .ancestors(ancestors)
+                                .build();
+        }
 }
