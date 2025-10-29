@@ -1,5 +1,7 @@
 package vn.iuh.fit.document_service.services.Impl;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -13,7 +15,6 @@ import lombok.extern.slf4j.Slf4j;
 import vn.iuh.fit.document_service.dtos.folder.request.FolderCreateRequest;
 import vn.iuh.fit.document_service.dtos.folder.response.FolderCreateResponse;
 import vn.iuh.fit.document_service.dtos.folder.response.FolderGetByIdResponse;
-import vn.iuh.fit.document_service.entity.Document;
 import vn.iuh.fit.document_service.entity.DocumentVersion;
 import vn.iuh.fit.document_service.entity.Folder;
 import vn.iuh.fit.document_service.entity.FolderHierarchy;
@@ -91,21 +92,35 @@ public class FolderServiceImpl implements FolderService {
 
         @Override
         @org.springframework.transaction.annotation.Transactional(readOnly = true)
-        public FolderGetByIdResponse getFolderById(UUID id, boolean includeChildren) {
-                Folder folder = includeChildren
-                                ? folderRepository.findByIdWithChildren(id)
-                                                .orElseThrow(() -> new IllegalArgumentException("Folder not found"))
-                                : folderRepository.findById(id)
-                                                .orElseThrow(() -> new IllegalArgumentException("Folder not found"));
+        public FolderGetByIdResponse getFolderById(UUID id, boolean includeDescendants) {
+                Folder folder = folderRepository.findById(id)
+                                .orElseThrow(() -> new IllegalArgumentException("Folder not found"));
 
-                return mapFolderToDriveResponse(folder, includeChildren);
+                return mapFolderToDriveResponse(folder, includeDescendants);
         }
 
-        private FolderGetByIdResponse mapFolderToDriveResponse(Folder folder, boolean includeChildren) {
-                // Map documents
+        private FolderGetByIdResponse mapFolderToBasicResponse(Folder folder) {
+                return FolderGetByIdResponse.builder()
+                                .id(folder.getId())
+                                .name(folder.getName())
+                                .parentId(folder.getParent() != null ? folder.getParent().getId() : null)
+                                .ownerId(folder.getOwnerId())
+                                .folderType(folder.getFolderType() != null ? folder.getFolderType().name() : null)
+                                .docCount(folder.getDocCount())
+                                .totalSizeBytes(folder.getSize())
+                                .visibility(folder.getVisibility() != null ? folder.getVisibility().name() : null)
+                                .inheritPermissions(folder.getInheritPermissions())
+                                .type("FOLDER")
+                                .children(List.of())
+                                .ancestors(List.of())
+                                .build();
+        }
+
+        private FolderGetByIdResponse mapFolderToDriveResponse(Folder folder, boolean includeDescendants) {
+
                 List<FolderGetByIdResponse> documentResponses = documentRepository.findByFolderId(folder.getId())
                                 .stream()
-                                .map((Document doc) -> {
+                                .map(doc -> {
                                         DocumentVersion version = doc.getCurrentVersion();
                                         return FolderGetByIdResponse.builder()
                                                         .id(doc.getId())
@@ -127,19 +142,34 @@ public class FolderServiceImpl implements FolderService {
                                 })
                                 .collect(Collectors.toList());
 
-                // Map child folders recursively
-                List<FolderGetByIdResponse> childrenResponses = includeChildren && folder.getChildren() != null
-                                ? folder.getChildren().stream()
-                                                .map(child -> mapFolderToDriveResponse(child, true))
-                                                .toList()
-                                : List.of();
+                List<FolderGetByIdResponse> childrenResponses;
+                if (includeDescendants) {
+                        childrenResponses = folder.getChildren() != null
+                                        ? folder.getChildren().stream()
+                                                        .map(child -> mapFolderToDriveResponse(child, true))
+                                                        .toList()
+                                        : List.of();
+                } else {
+                        childrenResponses = folder.getChildren() != null
+                                        ? folder.getChildren().stream()
+                                                        .map(this::mapFolderToBasicResponse)
+                                                        .toList()
+                                        : List.of();
+                }
 
-                // Combine child folders + documents
                 List<FolderGetByIdResponse> combinedChildren = Stream
                                 .concat(childrenResponses.stream(), documentResponses.stream())
                                 .toList();
 
-                // Build and return folder response directly
+                List<FolderGetByIdResponse.AncestorDTO> ancestors = new ArrayList<>();
+                Folder current = folder.getParent();
+                while (current != null) {
+                        ancestors.add(new FolderGetByIdResponse.AncestorDTO(current.getId(), current.getName()));
+
+                        current = current.getParent();
+                }
+                Collections.reverse(ancestors);
+
                 return FolderGetByIdResponse.builder()
                                 .id(folder.getId())
                                 .name(folder.getName())
@@ -152,7 +182,7 @@ public class FolderServiceImpl implements FolderService {
                                 .inheritPermissions(folder.getInheritPermissions())
                                 .type("FOLDER")
                                 .children(combinedChildren)
+                                .ancestors(ancestors)
                                 .build();
         }
-
 }

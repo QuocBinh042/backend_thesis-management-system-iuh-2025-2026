@@ -9,7 +9,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import vn.iuh.fit.document_service.entity.Document;
+import vn.iuh.fit.document_service.dtos.document.response.DocumentResponse;
 
 @AllArgsConstructor
 @NoArgsConstructor
@@ -27,7 +27,7 @@ public class DocumentTypeResponse {
 
     private String programId;
 
-    private List<Document> documents;
+    private List<DocumentResponse> documents;
 
     private Instant createdAt;
 

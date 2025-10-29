@@ -28,6 +28,8 @@ public class FolderGetByIdResponse {
 
     private List<FolderGetByIdResponse> children;
 
+    private List<AncestorDTO> ancestors;
+
     private String mimeType;
     private Long sizeBytes;
     private String status;
