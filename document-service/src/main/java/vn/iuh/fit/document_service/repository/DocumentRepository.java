@@ -20,4 +20,6 @@ public interface DocumentRepository extends JpaRepository<Document, UUID> {
             """)
     List<Document> findAllByFolderId(@Param("folderId") UUID folderId);
 
+    List<Document> findByFolderId(UUID folderId);
+
 }

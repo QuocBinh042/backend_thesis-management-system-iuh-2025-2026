@@ -26,7 +26,7 @@ public class StorageService {
             }
             minioClient.putObject(
                     PutObjectArgs.builder().bucket(bucketName).object(objectName).stream(
-                            inputStream, fileSize, -1) // <--- SỬA Ở ĐÂY
+                            inputStream, fileSize, -1)
                             .contentType(contentType)
                             .build());
         } catch (Exception e) {
