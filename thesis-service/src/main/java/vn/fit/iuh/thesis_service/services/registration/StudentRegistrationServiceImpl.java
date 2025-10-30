@@ -308,7 +308,6 @@ public class StudentRegistrationServiceImpl implements StudentRegistrationServic
                 .filter(Objects::nonNull)
                 .collect(Collectors.toList());
 
-        // Filter by keyword (search in fullName or personCode)
         List<StudentWithAssignmentsResponse> filteredResponses = allResponses;
         
         if (keyword != null && !keyword.trim().isEmpty()) {
