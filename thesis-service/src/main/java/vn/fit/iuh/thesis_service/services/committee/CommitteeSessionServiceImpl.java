@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 import vn.fit.iuh.thesis_service.domain.committee.CommitteeSession;
 import vn.fit.iuh.thesis_service.domain.committee.RoleAssignment;
 import vn.fit.iuh.thesis_service.constants.enums.MemberStatus;
+import vn.fit.iuh.thesis_service.constants.enums.SessionResult;
 import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeSessionCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeSessionUpdateRequest;
 import vn.fit.iuh.thesis_service.dtos.request.committee.BulkUpdateSessionResultRequest;
@@ -256,6 +257,69 @@ public class CommitteeSessionServiceImpl implements CommitteeSessionService {
 
         log.info("[BULK-UPDATE-SESSION-RESULT] Completed bulk update: {} successful, {} failed", totalUpdated, totalFailed);
 
+        return new BulkUpdateSessionResultResponse(totalUpdated, totalFailed, results);
+    }
+
+    @Override
+    @Transactional
+    public BulkUpdateSessionResultResponse bulkUpdateMemberScores(
+        String committeeId, 
+        java.util.List<vn.fit.iuh.thesis_service.dtos.request.committee.BulkUpdateMemberScoresRequest.StudentMemberScores> studentScores
+    ) {
+        java.util.List<BulkUpdateSessionResultResponse.UpdateResult> results = new java.util.ArrayList<>();
+        int totalUpdated = 0;
+        int totalFailed = 0;
+        for (var studentScore : studentScores) {
+            try {
+                CommitteeSession session = committeeSessionRepository.findByCommitteeIdAndStudentId(committeeId, studentScore.getStudentId())
+                    .orElseThrow(() -> new vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException(
+                        "CommitteeSession", "committeeId and studentId", committeeId + " and " + studentScore.getStudentId()
+                    ));
+                for (var memScore : studentScore.getMemberScores()) {
+                    boolean updated = false;
+                    for (RoleAssignment assignment : session.getRoleAssignments()) {
+                        if (assignment != null && memScore.getCommitteeMemberId().equals(assignment.getCommitteeMemberId())) {
+                            assignment.setFinalScore(memScore.getFinalScore());
+                            updated = true;
+                            break;
+                        }
+                    }
+                    if (!updated) {
+                        throw new vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException(
+                            "RoleAssignment", "committeeMemberId", memScore.getCommitteeMemberId());
+                    }
+                }
+                
+                List<Double> scores = session.getRoleAssignments().stream()
+                    .filter(ra -> ra.getFinalScore() != null)
+                    .map(RoleAssignment::getFinalScore)
+                    .toList();
+
+                if (!scores.isEmpty()) {
+                    double avg = scores.stream().mapToDouble(Double::doubleValue).average().orElse(0.0);
+                    session.setFinalScore(avg);
+                    
+                    session.setFinalResult(avg >= 6.0 
+                        ? SessionResult.PASS 
+                        : SessionResult.FAIL);
+                    
+                    log.info("[BULK-UPDATE-MEMBER-SCORES] Calculated finalScore={}, finalResult={} for studentId={}", 
+                        avg, session.getFinalResult(), studentScore.getStudentId());
+                }
+                
+                CommitteeSession updatedSession = committeeSessionRepository.save(session);
+                CommitteeSessionResponse sessionResponse = committeeSessionMapper.toResponse(updatedSession);
+                results.add(new BulkUpdateSessionResultResponse.UpdateResult(
+                    studentScore.getStudentId(), true, "Successfully updated member scores", sessionResponse
+                ));
+                totalUpdated++;
+            } catch (Exception e) {
+                results.add(new BulkUpdateSessionResultResponse.UpdateResult(
+                    studentScore.getStudentId(), false, e.getMessage(), null
+                ));
+                totalFailed++;
+            }
+        }
         return new BulkUpdateSessionResultResponse(totalUpdated, totalFailed, results);
     }
 }
