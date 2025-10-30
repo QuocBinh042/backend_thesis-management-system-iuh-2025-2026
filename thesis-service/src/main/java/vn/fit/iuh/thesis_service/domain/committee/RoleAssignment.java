@@ -23,4 +23,8 @@ public class RoleAssignment {
     private String committeeMemberId;
 
     private CommitteeRole role;
+
+    
+    @Field(name = "final_score")
+    private Double finalScore;
 }

@@ -215,6 +215,8 @@ public class UserTransformationService {
 
                 instructors = assignments
                         .stream()
+                        .filter(a -> a.getStatus() != AssignmentStatus.REPLACED
+                                && a.getStatus() != AssignmentStatus.REJECTED)
                         .map(assignment -> {
                             try {
                                 log.info(
@@ -305,6 +307,8 @@ public class UserTransformationService {
             instructorDetailAssignments = instructorAssignmentRepository
                     .findAllById(studentRegistration.getInstructorAssignmentIds())
                     .stream()
+                    .filter(a -> a.getStatus() != AssignmentStatus.REPLACED
+                            && a.getStatus() != AssignmentStatus.REJECTED)
                     .map(assignment -> {
                         try {
                             InstructorInfoResponse instructor;
@@ -468,6 +472,8 @@ public class UserTransformationService {
 
                 instructors = assignments
                         .stream()
+                        .filter(a -> a.getStatus() != AssignmentStatus.REPLACED
+                                && a.getStatus() != AssignmentStatus.REJECTED)
                         .map(assignment -> {
                             try {
                                 log.info(
@@ -576,6 +582,8 @@ public class UserTransformationService {
 
                 instructors = assignments
                         .stream()
+                        .filter(a -> a.getStatus() != AssignmentStatus.REPLACED
+                                && a.getStatus() != AssignmentStatus.REJECTED)
                         .map(assignment -> {
                             try {
                                 InstructorInfoResponse instructorInfo;
