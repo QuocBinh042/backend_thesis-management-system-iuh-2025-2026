@@ -45,4 +45,6 @@ public interface CommitteeSessionService {
     List<CommitteeSessionResponse> findByCommitteeId(String committeeId);
 
     BulkUpdateSessionResultResponse bulkUpdateSessionResult(BulkUpdateSessionResultRequest request);
+
+    BulkUpdateSessionResultResponse bulkUpdateMemberScores(String committeeId, java.util.List<vn.fit.iuh.thesis_service.dtos.request.committee.BulkUpdateMemberScoresRequest.StudentMemberScores> studentScores);
 }
