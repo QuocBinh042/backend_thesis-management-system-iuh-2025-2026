@@ -8,6 +8,7 @@ import vn.fit.iuh.thesis_service.constants.AppConstants;
 import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeSessionCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeSessionUpdateRequest;
 import vn.fit.iuh.thesis_service.dtos.request.committee.BulkUpdateSessionResultRequest;
+import vn.fit.iuh.thesis_service.dtos.request.committee.BulkUpdateMemberScoresRequest;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeSessionResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.BulkUpdateSessionResultResponse;
 import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
@@ -108,5 +109,15 @@ public class CommitteeSessionController {
     public ResponseEntity<BulkUpdateSessionResultResponse> bulkUpdateSessionResult(
             @Valid @RequestBody BulkUpdateSessionResultRequest request) {
         return ResponseEntity.ok(committeeSessionService.bulkUpdateSessionResult(request));
+    }
+
+    @PutMapping("/committee/{committeeId}/member-scores")
+    public ResponseEntity<BulkUpdateSessionResultResponse> bulkUpdateMemberScores(
+        @PathVariable String committeeId,
+        @Valid @RequestBody BulkUpdateMemberScoresRequest request
+    ) {
+        return ResponseEntity.ok(
+            committeeSessionService.bulkUpdateMemberScores(committeeId, request.getStudentScores())
+        );
     }
 }

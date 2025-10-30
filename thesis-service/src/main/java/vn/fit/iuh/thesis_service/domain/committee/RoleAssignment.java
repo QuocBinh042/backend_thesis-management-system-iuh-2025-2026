@@ -24,7 +24,6 @@ public class RoleAssignment {
 
     private CommitteeRole role;
 
-    
     @Field(name = "final_score")
     private Double finalScore;
 }
