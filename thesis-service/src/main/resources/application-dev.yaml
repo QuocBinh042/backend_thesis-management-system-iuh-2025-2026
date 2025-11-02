@@ -2,21 +2,13 @@ spring:
   config:
     activate:
       on-profile: ${SPRING_PROFILES_ACTIVE:dev}
-  #  data:
-  #    mongodb:
-  #      uri: ${SPRING_DATA_MONGODB_URI}
-  #      database: thesis_db
   data:
     mongodb:
       database: "thesis_db_dev"
-      uri: ${MONOGO_URL}
+      uri: ${SPRING_DATA_MONGODB_URI}
   output:
     ansi:
       enabled: ALWAYS
-#  cloud:
-#    kubernetes:
-#      discovery:
-#        discovery-server-url: ${SPRING_CLOUD_KUBERNETES_DISCOVERY_DISCOVERY_SERVER_URL}
 management:
   endpoints:
     web:
@@ -25,7 +17,7 @@ management:
 eureka:
   client:
     service-url:
-      defaultZone: http://localhost:8761/eureka
+      defaultZone: ${MS_SERVICE_REGISTRY_URL:http://localhost:8761/eureka}
 logging:
   level:
     org:
@@ -44,7 +36,7 @@ grpc:
     port: 9999
   client:
     identity-service:
-      address: "static://localhost:9998"
+      address: "static://${MS_IDENTITY_SERVICE_GRPC_HOST:-localhost}:${MS_IDENTITY_SERVICE_GRPC_PORT:-9998}"
       negotiationType: plaintext
     file-service:
       address: "static://localhost:9090"

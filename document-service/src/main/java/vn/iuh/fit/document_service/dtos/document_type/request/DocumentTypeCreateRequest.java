@@ -21,6 +21,6 @@ public class DocumentTypeCreateRequest {
 
     private String description;
 
-    private String programId;
+    private String degreeLevel;
 
 }

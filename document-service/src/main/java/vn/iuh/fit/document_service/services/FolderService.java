@@ -11,4 +11,11 @@ public interface FolderService {
 
     FolderGetByIdResponse getFolderById(UUID id, boolean includeDescendants);
 
+    FolderCreateResponse renameFolder(UUID id, String newName);
+
+    void deleteFolder(UUID id, String actorId);
+
+    FolderCreateResponse restoreFolder(UUID id);
+
+    void purgeFolder(UUID id);
 }

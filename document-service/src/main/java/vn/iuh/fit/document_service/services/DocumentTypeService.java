@@ -12,13 +12,23 @@ import vn.iuh.fit.document_service.dtos.document_type.response.DocumentTypeCreat
 import vn.iuh.fit.document_service.dtos.document_type.response.DocumentTypeDropDownResponse;
 import vn.iuh.fit.document_service.dtos.document_type.response.DocumentTypeResponse;
 import vn.iuh.fit.document_service.entity.DocumentType;
+import vn.iuh.fit.document_service.enums.DegreeLevel;
 
 public interface DocumentTypeService {
     DocumentTypeCreateResponse createDocumentType(DocumentTypeCreateRequest request);
 
-    Page<DocumentTypeResponse> getAllDocumentTypesPaged(Specification<DocumentType> spec, Pageable pageable);
+    Page<DocumentTypeResponse> getAllDocumentTypesPaged(Specification<DocumentType> spec, Pageable pageable,
+            DegreeLevel degreeLevel);
 
-    List<DocumentTypeResponse> getAllDocumentTypes(Specification<DocumentType> spec);
+    default Page<DocumentTypeResponse> getAllDocumentTypesPaged(Specification<DocumentType> spec, Pageable pageable) {
+        return getAllDocumentTypesPaged(spec, pageable, null);
+    }
+
+    List<DocumentTypeResponse> getAllDocumentTypes(Specification<DocumentType> spec, DegreeLevel degreeLevel);
+
+    default List<DocumentTypeResponse> getAllDocumentTypes(Specification<DocumentType> spec) {
+        return getAllDocumentTypes(spec, null);
+    }
 
     List<DocumentTypeResponse> getAllDocumentTypes();
 
@@ -26,5 +36,9 @@ public interface DocumentTypeService {
 
     void deleteDocumentTypeById(UUID id);
 
-    List<DocumentTypeDropDownResponse> getDocumentTypesForDropdown();
+    List<DocumentTypeDropDownResponse> getDocumentTypesForDropdown(DegreeLevel degreeLevel);
+
+    default List<DocumentTypeDropDownResponse> getDocumentTypesForDropdown() {
+        return getDocumentTypesForDropdown(null);
+    }
 }

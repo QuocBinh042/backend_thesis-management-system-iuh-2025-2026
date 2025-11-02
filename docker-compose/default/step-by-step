@@ -1,7 +1,0 @@
-docker exec -it mongo1 mongosh
-mongodb://127.0.0.1:27017/?directConnection=true&serverSelectionTimeoutMS=2000&appName=mongosh+2.5.0
-
-
-mc alias set myminio http://localhost:9000 admin sapassword
-mc anonymous set download myminio/file-storage
-mc anonymous get myminio/file-storage
