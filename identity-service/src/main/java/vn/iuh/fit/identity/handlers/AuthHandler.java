@@ -1,7 +1,8 @@
 package vn.iuh.fit.identity.handlers;
 
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import java.time.Instant;
+import java.util.Map;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpCookie;
 import org.springframework.http.HttpStatus;
@@ -12,6 +13,9 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.server.ServerRequest;
 import org.springframework.web.reactive.function.server.ServerResponse;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import reactor.core.publisher.Mono;
 import vn.iuh.fit.identity.configurations.RequestValidator;
 import vn.iuh.fit.identity.domain.request.ReqSignInDTO;
@@ -19,9 +23,6 @@ import vn.iuh.fit.identity.domain.response.ResRolesToPermissionsDTO;
 import vn.iuh.fit.identity.repositories.PermissionRepository;
 import vn.iuh.fit.identity.services.AuthService;
 import vn.iuh.fit.identity.utils.SecurityUtil;
-
-import java.time.Instant;
-import java.util.Map;
 
 /**
  * @author IUH Software Development Team
@@ -60,6 +61,7 @@ public class AuthHandler {
                                                         .from("refresh_token", resSignInDTO.getRefreshToken())
                                                         .httpOnly(true)
                                                         .path("/")
+                                                        // .sameSite("None")
                                                         .secure(false)
                                                         .maxAge(refreshTokenValidityInSeconds)
                                                         .build();
@@ -67,6 +69,7 @@ public class AuthHandler {
                                                         .from("access_token", resSignInDTO.getAccessToken())
                                                         .httpOnly(true)
                                                         .path("/")
+                                                        // .sameSite("None")
                                                         .secure(false)
                                                         .maxAge(accessTokenValidityInSeconds)
                                                         .build();

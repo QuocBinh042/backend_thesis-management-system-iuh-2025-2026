@@ -25,7 +25,7 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class DocumentTag {
+public class DocumentTag extends AuditableEntity {
 
     @EmbeddedId
     private DocumentTagId id;

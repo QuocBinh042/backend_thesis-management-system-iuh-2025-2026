@@ -1,0 +1,100 @@
+services:
+  ms-service-registry:
+    build:
+      context: ../../service-registry
+      dockerfile: docker/Dockerfile.dev
+    container_name: ${MS_SERVICE_REGISTRY_HOST:-ms-service-registry}
+    ports:
+      - "${MS_SERVICE_REGISTRY_PORT}:8761"
+    environment:
+      - MS_SERVICE_REGISTRY_PORT=${MS_SERVICE_REGISTRY_PORT:-8761}
+      - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE:-dev}
+    networks:
+      - app-network
+  ms-api-gateway:
+    build:
+      context: ../../api-gateway
+      dockerfile: docker/Dockerfile.dev
+    container_name: ${MS_API_GATEWAY_HOST:-ms-api-gateway}
+    ports:
+      - "${MS_API_GATEWAY_PORT}:8080"
+    environment:
+      - MS_API_GATEWAY_PORT=${MS_API_GATEWAY_PORT:-8080}
+      - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE:-dev}
+      - MS_SERVICE_REGISTRY_URL=${MS_SERVICE_REGISTRY_URL:-http://ms-service-registry:8761/eureka/}
+      - AUTH_INTROSPECT_URL=http://${MS_IDENTITY_SERVICE_HOST:-ms-identity-service}:${MS_IDENTITY_SERVICE_PORT:-8081}/api/v1/auth/introspect
+    depends_on:
+      - ms-service-registry
+    networks:
+      - app-network
+  ms-identity-service:
+    build:
+      context: ../../
+      dockerfile: identity-service/docker/Dockerfile.dev
+    container_name: ${MS_IDENTITY_SERVICE_HOST:-ms-identity-service}
+    ports:
+      - "${MS_IDENTITY_SERVICE_PORT}:8081"
+    environment:
+      - MS_IDENTITY_SERVICE_PORT=${MS_IDENTITY_SERVICE_PORT:-8081}
+      - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE:-dev}
+      - MS_SERVICE_REGISTRY_URL=${MS_SERVICE_REGISTRY_URL:-http://ms-service-registry:8761/eureka/}
+      - SPRING_DATA_MONGODB_URI=${MONGO_URL:-mongodb+srv://klms_app_dev:1gUVWTY0rTPLexJ6@thesis-2025.ciai5hk.mongodb.net/?retryWrites=true&w=majority&appName=thesis-2025}
+      - JWT_SECRET=${JWT_SECRET}
+      - JWT_EXPIRATION=${JWT_EXPIRATION}
+      - JWT_REFRESH_EXPIRATION=${JWT_REFRESH_EXPIRATION}
+      - REDIS_HOST=${REDIS_HOST}
+      - REDIS_PORT=${REDIS_PORT}
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - MS_IDENTITY_SERVICE_GRPC_PORT=${MS_IDENTITY_SERVICE_GRPC_PORT}
+      - MS_THESIS_SERVICE_GRPC_HOST=${MS_THESIS_SERVICE_GRPC_HOST}
+      - MS_THESIS_SERVICE_GRPC_PORT=${MS_THESIS_SERVICE_GRPC_PORT}
+    depends_on:
+      - ms-service-registry
+    networks:
+      - app-network
+
+  ms-thesis-service:
+    build:
+      context: ../../
+      dockerfile: thesis-service/docker/Dockerfile.dev
+    container_name: ${MS_THESIS_SERVICE_HOST:-ms-thesis-service}
+    ports:
+      - "${MS_THESIS_SERVICE_PORT}:8083"
+    environment:
+      - MS_THESIS_SERVICE_PORT=${MS_THESIS_SERVICE_PORT:-8083}
+      - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE:-dev}
+      - MS_SERVICE_REGISTRY_URL=${MS_SERVICE_REGISTRY_URL:-http://ms-service-registry:8761/eureka/}
+      - SPRING_DATA_MONGODB_URI=${MONGO_URL:-mongodb+srv://klms_app_dev:1gUVWTY0rTPLexJ6@thesis-2025.ciai5hk.mongodb.net/?retryWrites=true&w=majority&appName=thesis-2025}
+      - MS_THESIS_SERVICE_GRPC_PORT=${MS_THESIS_SERVICE_GRPC_PORT}
+      - MS_IDENTITY_SERVICE_GRPC_HOST=${MS_IDENTITY_SERVICE_GRPC_HOST}
+      - MS_IDENTITY_SERVICE_GRPC_PORT=${MS_IDENTITY_SERVICE_GRPC_PORT}
+    depends_on:
+      - ms-service-registry
+    networks:
+      - app-network
+  ms-document-service:
+    build:
+      context: ../../
+      dockerfile: document-service/docker/Dockerfile.dev
+    container_name: ${MS_DOCUMENT_SERVICE_HOST:-ms-document-service}
+    ports:
+      - "${MS_DOCUMENT_SERVICE_PORT}:8082"
+    environment:
+      - MS_DOCUMENT_SERVICE_PORT=${MS_DOCUMENT_SERVICE_PORT:-8082}
+      - MS_SERVICE_REGISTRY_URL=${MS_SERVICE_REGISTRY_URL:-http://ms-service-registry:8761/eureka/}
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - MINIO_ROOT_USER=${MINIO_ROOT_USER}
+      - MINIO_ROOT_PASSWORD=${MINIO_ROOT_PASSWORD}
+      - MS_DOCUMENT_SERVICE_GRPC_PORT=${MS_DOCUMENT_SERVICE_GRPC_PORT}
+      - MS_THESIS_SERVICE_GRPC_HOST=${MS_THESIS_SERVICE_GRPC_HOST}
+      - MS_THESIS_SERVICE_GRPC_PORT=${MS_THESIS_SERVICE_GRPC_PORT}
+      - MS_IDENTITY_SERVICE_GRPC_HOST=${MS_IDENTITY_SERVICE_GRPC_HOST}
+      - MS_IDENTITY_SERVICE_GRPC_PORT=${MS_IDENTITY_SERVICE_GRPC_PORT}
+    depends_on:
+      - ms-service-registry
+    networks:
+      - app-network
+networks:
+  app-network:
+    external: true

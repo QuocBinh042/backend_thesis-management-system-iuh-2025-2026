@@ -49,11 +49,11 @@ dependencies {
     implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310")
 
 
-//    if (project.findProject(":common-library") != null) {
-    implementation(project(":common-library"))
-//    } else {
-//        implementation("com.github.Hoangle1072003:common-library:1.0.3")
-//    }
+    if (project.findProject(":common-library") != null) {
+        implementation(project(":common-library"))
+    } else {
+        implementation("com.github.Hoangle1072003:common-library:1.0.0")
+    }
 
 }
 dependencyManagement {
