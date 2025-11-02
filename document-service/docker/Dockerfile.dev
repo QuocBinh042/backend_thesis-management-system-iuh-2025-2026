@@ -1,0 +1,25 @@
+# syntax=docker/dockerfile:1.7
+
+FROM gradle:8.10.2-jdk21 AS build
+
+WORKDIR /workspace
+ENV GRADLE_USER_HOME=/home/gradle/.gradle
+
+COPY document-service/settings.gradle.kts document-service/build.gradle.kts document-service/gradle.properties* /workspace/document-service/
+
+COPY document-service/src /workspace/document-service/src
+
+COPY common-library /workspace/common-library
+
+WORKDIR /workspace/document-service
+RUN --mount=type=cache,target=/home/gradle/.gradle/caches \
+    gradle --no-daemon clean bootJar -x test
+
+RUN mkdir -p /out && cp build/libs/*.jar /out/app.jar
+
+FROM gcr.io/distroless/java21-debian12:nonroot
+ENV TZ=Asia/Ho_Chi_Minh
+WORKDIR /app
+COPY --from=build /out/app.jar /app/document-service.jar
+EXPOSE 8082
+ENTRYPOINT ["java","-jar","/app/document-service.jar"]

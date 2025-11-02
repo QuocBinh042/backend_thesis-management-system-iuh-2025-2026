@@ -46,7 +46,11 @@ dependencies {
     implementation("org.mapstruct:mapstruct:1.5.5.Final")
     annotationProcessor("org.mapstruct:mapstruct-processor:1.5.5.Final")
 	implementation("io.minio:minio:8.5.17")
-    implementation(project(":common-library"))
+    if (project.findProject(":common-library") != null) {
+        implementation(project(":common-library"))
+    } else {
+        implementation("com.github.Hoangle1072003:common-library:1.0.0")
+    }
 	implementation("io.hypersistence:hypersistence-utils-hibernate-60:3.9.4")
 	implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310")
 	implementation("com.github.ben-manes.caffeine:caffeine:3.1.7")

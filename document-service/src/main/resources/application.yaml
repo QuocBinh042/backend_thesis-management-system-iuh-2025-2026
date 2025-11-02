@@ -6,12 +6,9 @@ spring:
       enabled: ALWAYS
 
   datasource:
-    # url: jdbc:postgresql://127.0.0.1:5432/${POSTGRES_DB}?sslMode=allow
-    # username: ${POSTGRES_USER}
-    # password: ${POSTGRES_PASSWORD}
-    url: jdbc:postgresql://dpg-d3eprpbipnbc73e1tk60-a.oregon-postgres.render.com:5432/documents_1i5b
-    username: documents_1i5b_user
-    password: dD68fMWUCWMn0Fl7JBxfKuwXzZuixw5O
+    url: jdbc:postgresql://192.168.2.27:5432/document_db
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
     driver-class-name: org.postgresql.Driver
     hikari:
       connection-timeout: 20000
@@ -33,14 +30,14 @@ spring:
           "[batch_size]": 20
         "[order_inserts]": true
         "[order_updates]": true
-  eureka:
-    instance:
-      lease-renewal-interval-in-seconds: 5 # Gửi heartbeat mỗi 5 giây
-      lease-expiration-duration-in-seconds: 10 # Xóa instance nếu không nhận heartbeat trong 10 giây
-    client:
-      registry-fetch-interval-seconds: 5
-      service-url:
-        defaultZone: http://localhost:8761/eureka
+eureka:
+  instance:
+    lease-renewal-interval-in-seconds: 5
+    lease-expiration-duration-in-seconds: 10
+  client:
+    registry-fetch-interval-seconds: 5
+    service-url:
+      defaultZone: ${MS_SERVICE_REGISTRY_URL:http://localhost:8761/eureka}
 management:
   endpoints:
     web:
@@ -52,19 +49,12 @@ management:
 logging:
   level:
     root: info
-
-# minio:
-#   access:
-#     name: ${MINIO_ROOT_USER}
-#     secret: ${MINIO_ROOT_PASSWORD}
-#     endpoint: http://localhost:9000
-#   bucket: ${MINIO_DEFAULT_BUCKETS}
 minio:
   access:
-    name: minioadmin
-    secret: minio12345
-    endpoint: https://minio-q0zj.onrender.com
-  bucket: document-storage
+    name: ${MINIO_ROOT_USER}
+    secret: ${MINIO_ROOT_PASSWORD}
+    endpoint: http://192.168.2.27:9000
+  bucket: documents
 
 server:
   port: 8082
@@ -73,10 +63,10 @@ grpc:
     port: 9090
   client:
     thesis-service:
-      address: "static://localhost:9999"
+      address: "static://${MS_THESIS_SERVICE_GRPC_HOST:-localhost}:${MS_THESIS_SERVICE_GRPC_PORT:-9999}"
       negotiationType: plaintext
     identity-service:
-      address: "static://localhost:9998"
+      address: "static://${MS_IDENTITY_SERVICE_GRPC_HOST:-localhost}:${MS_IDENTITY_SERVICE_GRPC_PORT:-9998}"
       negotiationType: plaintext
 springdoc:
   api-docs:
