@@ -14,6 +14,7 @@ import vn.iuh.fit.document_service.dtos.document_type.response.DocumentTypeCreat
 import vn.iuh.fit.document_service.dtos.document_type.response.DocumentTypeDropDownResponse;
 import vn.iuh.fit.document_service.dtos.document_type.response.DocumentTypeResponse;
 import vn.iuh.fit.document_service.entity.DocumentType;
+import vn.iuh.fit.document_service.enums.DegreeLevel;
 import vn.iuh.fit.document_service.mappers.DocumentTypeMapper;
 import vn.iuh.fit.document_service.repository.DocumentTypeRepository;
 import vn.iuh.fit.document_service.services.DocumentTypeService;
@@ -35,14 +36,17 @@ public class DocumentTypeServiceImpl implements DocumentTypeService {
     }
 
     @Override
-    public Page<DocumentTypeResponse> getAllDocumentTypesPaged(Specification<DocumentType> spec, Pageable pageable) {
-        Page<DocumentType> pageResult = documentTypeRepository.findAll(spec, pageable);
+    public Page<DocumentTypeResponse> getAllDocumentTypesPaged(Specification<DocumentType> spec, Pageable pageable,
+            DegreeLevel degreeLevel) {
+        Specification<DocumentType> specWithDegreeLevel = appendDegreeLevelFilter(spec, degreeLevel);
+        Page<DocumentType> pageResult = documentTypeRepository.findAll(specWithDegreeLevel, pageable);
         return pageResult.map(documentTypeMapper::toResponse);
     }
 
     @Override
-    public List<DocumentTypeResponse> getAllDocumentTypes(Specification<DocumentType> spec) {
-        List<DocumentType> documentTypes = documentTypeRepository.findAll(spec);
+    public List<DocumentTypeResponse> getAllDocumentTypes(Specification<DocumentType> spec, DegreeLevel degreeLevel) {
+        Specification<DocumentType> specWithDegreeLevel = appendDegreeLevelFilter(spec, degreeLevel);
+        List<DocumentType> documentTypes = documentTypeRepository.findAll(specWithDegreeLevel);
         return documentTypes.stream()
                 .map(documentTypeMapper::toResponse)
                 .toList();
@@ -73,11 +77,23 @@ public class DocumentTypeServiceImpl implements DocumentTypeService {
     }
 
     @Override
-    public List<DocumentTypeDropDownResponse> getDocumentTypesForDropdown() {
-        List<DocumentType> documentTypes = documentTypeRepository.findAll();
+    public List<DocumentTypeDropDownResponse> getDocumentTypesForDropdown(DegreeLevel degreeLevel) {
+        Specification<DocumentType> specWithDegreeLevel = appendDegreeLevelFilter(null, degreeLevel);
+        List<DocumentType> documentTypes = specWithDegreeLevel == null
+                ? documentTypeRepository.findAll()
+                : documentTypeRepository.findAll(specWithDegreeLevel);
         return documentTypes.stream()
                 .map(documentTypeMapper::toDropDownResponse)
                 .toList();
+    }
+
+    private Specification<DocumentType> appendDegreeLevelFilter(Specification<DocumentType> spec, DegreeLevel degreeLevel) {
+        if (degreeLevel == null) {
+            return spec;
+        }
+        Specification<DocumentType> degreeLevelSpec = (root, query, cb) -> cb.equal(root.get("degreeLevel"),
+                degreeLevel);
+        return spec == null ? degreeLevelSpec : spec.and(degreeLevelSpec);
     }
 
 }

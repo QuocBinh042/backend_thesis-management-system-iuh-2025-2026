@@ -35,7 +35,11 @@ dependencies {
 //		implementation("org.springframework.cloud:spring-cloud-starter-kubernetes-discoveryclient")
     implementation("org.springframework.boot:spring-boot-starter-webflux")
     implementation("org.springframework.cloud:spring-cloud-starter-netflix-eureka-client")
-    implementation(project(":common-library"))
+     if (project.findProject(":common-library") != null) {
+        implementation(project(":common-library"))
+    } else {
+        implementation("com.github.Hoangle1072003:common-library:1.0.0")
+    }
     implementation("org.springframework.boot:spring-boot-starter-validation")
     implementation("org.mapstruct:mapstruct:1.5.5.Final")
     annotationProcessor("org.mapstruct:mapstruct-processor:1.5.5.Final")

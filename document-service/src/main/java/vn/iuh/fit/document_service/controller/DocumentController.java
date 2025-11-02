@@ -8,20 +8,27 @@ import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import vn.iuh.fit.document_service.dtos.document.response.DocumentCreateResponse;
+import vn.iuh.fit.document_service.dtos.document.response.DocumentResponse;
 import vn.iuh.fit.document_service.dtos.document.response.DownloadFileResponse;
 import vn.iuh.fit.document_service.dtos.document.resquest.DocumentCreateRequest;
 import vn.iuh.fit.document_service.dtos.document.resquest.DocumentMetadataRequest;
+import vn.iuh.fit.document_service.dtos.document.resquest.DocumentRenameRequest;
 import vn.iuh.fit.document_service.services.DocumentService;
 
 @RestController
@@ -29,42 +36,90 @@ import vn.iuh.fit.document_service.services.DocumentService;
 @Slf4j
 @RequiredArgsConstructor
 public class DocumentController {
-    private final DocumentService documentService;
+        private final DocumentService documentService;
 
-    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<DocumentCreateResponse> createDocument(
-            @RequestPart("file") MultipartFile file,
-            @RequestPart("metadata") DocumentMetadataRequest metadata) {
+        @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+        public ResponseEntity<DocumentCreateResponse> createDocument(
+                        @RequestPart("file") MultipartFile file,
+                        @RequestPart("metadata") DocumentMetadataRequest metadata) {
 
-        DocumentCreateRequest request = DocumentCreateRequest.builder()
-                .file(file)
-                .title(metadata.getTitle())
-                .description(metadata.getDescription())
-                .ownerId(metadata.getOwnerId())
-                .documentTypeId(metadata.getDocumentTypeId())
-                .folderId(metadata.getFolderId())
-                .build();
+                DocumentCreateRequest request = DocumentCreateRequest.builder()
+                                .file(file)
+                                .title(metadata.getTitle())
+                                .description(metadata.getDescription())
+                                .ownerId(metadata.getOwnerId())
+                                .documentTypeId(metadata.getDocumentTypeId())
+                                .folderId(metadata.getFolderId())
+                                .build();
 
-        return ResponseEntity.ok(documentService.createDocument(request));
-    }
+                return ResponseEntity.ok(documentService.createDocument(request));
+        }
 
-    @GetMapping("/versions/{versionId}/download")
-    public ResponseEntity<InputStreamResource> downloadDocument(@PathVariable("versionId") UUID versionId) {
-        DownloadFileResponse response = documentService.downloadDocument(versionId);
+        @GetMapping("/{documentId}/download")
+        public ResponseEntity<InputStreamResource> downloadDocument(@PathVariable("documentId") UUID documentId) {
+                DownloadFileResponse response = documentService.downloadDocument(documentId);
 
-        InputStreamResource resource = new InputStreamResource(response.inputStream());
+                InputStreamResource resource = new InputStreamResource(response.inputStream());
 
-        ContentDisposition contentDisposition = ContentDisposition.builder("attachment")
-                .filename(response.fileName(), StandardCharsets.UTF_8)
-                .build();
+                ContentDisposition contentDisposition = ContentDisposition.builder("attachment")
+                                .filename(response.fileName(), StandardCharsets.UTF_8)
+                                .build();
 
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentDisposition(contentDisposition);
-        headers.setContentType(MediaType.parseMediaType(response.mimeType()));
-        headers.setContentLength(response.sizeBytes());
+                HttpHeaders headers = new HttpHeaders();
+                headers.setContentDisposition(contentDisposition);
+                headers.setContentType(MediaType.parseMediaType(response.mimeType()));
+                headers.setContentLength(response.sizeBytes());
 
-        return ResponseEntity.ok()
-                .headers(headers)
-                .body(resource);
-    }
+                return ResponseEntity.ok()
+                                .headers(headers)
+                                .body(resource);
+        }
+
+        @GetMapping("/folders/{folderId}/download")
+        public ResponseEntity<InputStreamResource> downloadFolder(@PathVariable("folderId") UUID folderId) {
+                DownloadFileResponse response = documentService.downloadFolder(folderId);
+
+                InputStreamResource resource = new InputStreamResource(response.inputStream());
+
+                ContentDisposition contentDisposition = ContentDisposition.builder("attachment")
+                                .filename(response.fileName(), StandardCharsets.UTF_8)
+                                .build();
+
+                HttpHeaders headers = new HttpHeaders();
+                headers.setContentDisposition(contentDisposition);
+                headers.setContentType(MediaType.parseMediaType(response.mimeType()));
+                headers.setContentLength(response.sizeBytes());
+
+                return ResponseEntity.ok()
+                                .headers(headers)
+                                .body(resource);
+        }
+
+        @PatchMapping("/{documentId}/rename")
+        public ResponseEntity<DocumentResponse> renameDocument(
+                        @PathVariable("documentId") UUID documentId,
+                        @Valid @RequestBody DocumentRenameRequest request) {
+                DocumentResponse response = documentService.renameDocument(documentId, request.getNewName());
+                return ResponseEntity.ok(response);
+        }
+
+        @DeleteMapping("/{documentId}")
+        public ResponseEntity<Void> moveDocumentToTrash(
+                        @PathVariable("documentId") UUID documentId,
+                        @RequestParam("actorId") String actorId) {
+                documentService.deleteDocument(documentId, actorId);
+                return ResponseEntity.noContent().build();
+        }
+
+        @PostMapping("/{documentId}/restore")
+        public ResponseEntity<DocumentResponse> restoreDocument(@PathVariable("documentId") UUID documentId) {
+                DocumentResponse response = documentService.restoreDocument(documentId);
+                return ResponseEntity.ok(response);
+        }
+
+        @DeleteMapping("/{documentId}/permanent")
+        public ResponseEntity<Void> purgeDocument(@PathVariable("documentId") UUID documentId) {
+                documentService.purgeDocument(documentId);
+                return ResponseEntity.noContent().build();
+        }
 }

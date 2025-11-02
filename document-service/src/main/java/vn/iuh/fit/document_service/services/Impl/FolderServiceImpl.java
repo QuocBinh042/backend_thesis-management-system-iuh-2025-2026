@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.springframework.stereotype.Service;
@@ -15,13 +14,16 @@ import lombok.extern.slf4j.Slf4j;
 import vn.iuh.fit.document_service.dtos.folder.request.FolderCreateRequest;
 import vn.iuh.fit.document_service.dtos.folder.response.FolderCreateResponse;
 import vn.iuh.fit.document_service.dtos.folder.response.FolderGetByIdResponse;
+import vn.iuh.fit.document_service.entity.Document;
 import vn.iuh.fit.document_service.entity.DocumentVersion;
 import vn.iuh.fit.document_service.entity.Folder;
 import vn.iuh.fit.document_service.entity.FolderHierarchy;
+import vn.iuh.fit.document_service.enums.EntityStatus;
 import vn.iuh.fit.document_service.mappers.FolderMapper;
 import vn.iuh.fit.document_service.repository.DocumentRepository;
 import vn.iuh.fit.document_service.repository.FolderHierarchyRepository;
 import vn.iuh.fit.document_service.repository.FolderRepository;
+import vn.iuh.fit.document_service.services.DocumentService;
 import vn.iuh.fit.document_service.services.FolderService;
 import vn.iuh.fit.document_service.services.grpc.client.UserServiceGrpcClient;
 import vn.iuh.grpc.FetcherUserByIdRequest;
@@ -35,6 +37,7 @@ public class FolderServiceImpl implements FolderService {
         private final UserServiceGrpcClient userServiceGrpcClient;
         private final FolderHierarchyRepository folderHierarchyRepository;
         private final DocumentRepository documentRepository;
+        private final DocumentService documentService;
 
         @Override
         @Transactional
@@ -96,21 +99,115 @@ public class FolderServiceImpl implements FolderService {
                 Folder folder = folderRepository.findById(id)
                                 .orElseThrow(() -> new IllegalArgumentException("Folder not found"));
 
+                if (!isActive(folder.getStatus())) {
+                        throw new IllegalStateException("Folder is not active. Please check the trash to view it.");
+                }
+
                 return mapFolderToDriveResponse(folder, includeDescendants);
         }
 
+        @Override
+        @Transactional
+        public FolderCreateResponse renameFolder(UUID id, String newName) {
+                if (newName == null) {
+                        throw new IllegalArgumentException("New folder name must not be null");
+                }
+
+                String trimmedName = newName.trim();
+                if (trimmedName.isEmpty()) {
+                        throw new IllegalArgumentException("New folder name must not be empty");
+                }
+
+                Folder folder = folderRepository.findById(id)
+                                .orElseThrow(() -> new IllegalArgumentException("Folder not found"));
+
+                if (trimmedName.equals(folder.getName())) {
+                        return folderMapper.toResponse(folder);
+                }
+
+                UUID parentId = folder.getParent() != null ? folder.getParent().getId() : null;
+
+                boolean duplicateName = parentId == null
+                                ? folderRepository.existsByParentIsNullAndNameIgnoreCaseAndIdNot(trimmedName, id)
+                                : folderRepository.existsByParent_IdAndNameIgnoreCaseAndIdNot(parentId, trimmedName,
+                                                id);
+
+                if (duplicateName) {
+                        throw new IllegalArgumentException(
+                                        "Folder with the same name already exists in this parent folder.");
+                }
+
+                folder.setName(trimmedName);
+                Folder updatedFolder = folderRepository.save(folder);
+
+                log.info("Renamed folder {} to '{}'", id, trimmedName);
+
+                return folderMapper.toResponse(updatedFolder);
+        }
+
+        @Override
+        @Transactional
+        public void deleteFolder(UUID id, String actorId) {
+                if (actorId == null) {
+                        throw new IllegalArgumentException("actorId is required to delete a folder");
+                }
+
+                Folder folder = folderRepository.findById(id)
+                                .orElseThrow(() -> new IllegalArgumentException("Folder not found"));
+
+                if (folder.isDeleted()) {
+                        return;
+                }
+
+                deleteFolderRecursive(folder, actorId);
+        }
+
+        @Override
+        @Transactional
+        public FolderCreateResponse restoreFolder(UUID id) {
+                Folder folder = folderRepository.findById(id)
+                                .orElseThrow(() -> new IllegalArgumentException("Folder not found"));
+
+                restoreFolderRecursive(folder);
+
+                log.info("Restored folder {}", id);
+                return folderMapper.toResponse(folder);
+        }
+
+        @Override
+        @Transactional
+        public void purgeFolder(UUID id) {
+                Folder folder = folderRepository.findById(id)
+                                .orElseThrow(() -> new IllegalArgumentException("Folder not found"));
+
+                purgeFolderRecursive(folder);
+        }
+
         private FolderGetByIdResponse mapFolderToBasicResponse(Folder folder) {
+                List<Folder> activeChildren = getActiveChildFolders(folder);
+                List<Document> activeDocuments = getActiveDocuments(folder);
+
+                int activeDocumentCount = activeDocuments.size();
+                int totalItems = activeDocumentCount + activeChildren.size();
+                long totalSizeBytes = calculateTotalSize(activeDocuments);
+
                 return FolderGetByIdResponse.builder()
                                 .id(folder.getId())
                                 .name(folder.getName())
                                 .parentId(folder.getParent() != null ? folder.getParent().getId() : null)
                                 .ownerId(folder.getOwnerId())
                                 .folderType(folder.getFolderType() != null ? folder.getFolderType().name() : null)
-                                .docCount(folder.getDocCount())
-                                .totalSizeBytes(folder.getSize())
+                                .docCount(activeDocumentCount)
+                                .totalSizeBytes(totalSizeBytes)
+                                .itemsCount(totalItems)
                                 .visibility(folder.getVisibility() != null ? folder.getVisibility().name() : null)
                                 .inheritPermissions(folder.getInheritPermissions())
                                 .type("FOLDER")
+                                .createdAt(folder.getCreatedAt())
+                                .updatedAt(folder.getUpdatedAt())
+                                .deletedAt(folder.getDeletedAt())
+                                .deletedBy(folder.getDeletedBy())
+                                .status(folder.getStatus() != null ? folder.getStatus().name() : null)
                                 .children(List.of())
                                 .ancestors(List.of())
                                 .build();
@@ -118,8 +215,10 @@ public class FolderServiceImpl implements FolderService {
 
         private FolderGetByIdResponse mapFolderToDriveResponse(Folder folder, boolean includeDescendants) {
 
-                List<FolderGetByIdResponse> documentResponses = documentRepository.findByFolderId(folder.getId())
-                                .stream()
+                List<Document> activeDocuments = getActiveDocuments(folder);
+                List<Folder> activeChildren = getActiveChildFolders(folder);
+
+                List<FolderGetByIdResponse> documentResponses = activeDocuments.stream()
                                 .map(doc -> {
                                         DocumentVersion version = doc.getCurrentVersion();
                                         return FolderGetByIdResponse.builder()
@@ -137,24 +236,24 @@ public class FolderServiceImpl implements FolderService {
                                                         .visibility(doc.getVisibility() != null
                                                                         ? doc.getVisibility().name()
                                                                         : null)
+                                                        .createdAt(doc.getCreatedAt())
+                                                        .updatedAt(doc.getUpdatedAt())
+                                                        .deletedAt(doc.getDeletedAt())
+                                                        .deletedBy(doc.getDeletedBy())
                                                         .children(null)
                                                         .build();
                                 })
-                                .collect(Collectors.toList());
+                                .toList();
 
                 List<FolderGetByIdResponse> childrenResponses;
                 if (includeDescendants) {
-                        childrenResponses = folder.getChildren() != null
-                                        ? folder.getChildren().stream()
-                                                        .map(child -> mapFolderToDriveResponse(child, true))
-                                                        .toList()
-                                        : List.of();
+                        childrenResponses = activeChildren.stream()
+                                        .map(child -> mapFolderToDriveResponse(child, true))
+                                        .toList();
                 } else {
-                        childrenResponses = folder.getChildren() != null
-                                        ? folder.getChildren().stream()
-                                                        .map(this::mapFolderToBasicResponse)
-                                                        .toList()
-                                        : List.of();
+                        childrenResponses = activeChildren.stream()
+                                        .map(this::mapFolderToBasicResponse)
+                                        .toList();
                 }
 
                 List<FolderGetByIdResponse> combinedChildren = Stream
@@ -170,19 +269,112 @@ public class FolderServiceImpl implements FolderService {
                 }
                 Collections.reverse(ancestors);
 
+                int activeDocumentCount = activeDocuments.size();
+                int totalItems = activeDocumentCount + activeChildren.size();
+                long totalSizeBytes = calculateTotalSize(activeDocuments);
+
                 return FolderGetByIdResponse.builder()
                                 .id(folder.getId())
                                 .name(folder.getName())
                                 .parentId(folder.getParent() != null ? folder.getParent().getId() : null)
                                 .ownerId(folder.getOwnerId())
                                 .folderType(folder.getFolderType() != null ? folder.getFolderType().name() : null)
-                                .docCount(folder.getDocCount())
-                                .totalSizeBytes(folder.getSize())
+                                .docCount(activeDocumentCount)
+                                .totalSizeBytes(totalSizeBytes)
+                                .itemsCount(totalItems)
                                 .visibility(folder.getVisibility() != null ? folder.getVisibility().name() : null)
                                 .inheritPermissions(folder.getInheritPermissions())
                                 .type("FOLDER")
+                                .createdAt(folder.getCreatedAt())
+                                .updatedAt(folder.getUpdatedAt())
+                                .deletedAt(folder.getDeletedAt())
+                                .deletedBy(folder.getDeletedBy())
+                                .status(folder.getStatus() != null ? folder.getStatus().name() : null)
                                 .children(combinedChildren)
                                 .ancestors(ancestors)
                                 .build();
+        }
+
+        private List<Folder> getActiveChildFolders(Folder folder) {
+                return safeChildren(folder).stream()
+                                .filter(child -> isActive(child.getStatus()))
+                                .toList();
+        }
+
+        private List<Document> getActiveDocuments(Folder folder) {
+                return documentRepository.findByFolderId(folder.getId()).stream()
+                                .filter(doc -> isActive(doc.getStatus()))
+                                .toList();
+        }
+
+        private long calculateTotalSize(List<Document> documents) {
+                return documents.stream()
+                                .map(Document::getCurrentVersion)
+                                .filter(version -> version != null && version.getSizeBytes() != null)
+                                .mapToLong(DocumentVersion::getSizeBytes)
+                                .sum();
+        }
+
+        private boolean isActive(EntityStatus status) {
+                return status == null || status == EntityStatus.ACTIVE;
+        }
+
+        private void deleteFolderRecursive(Folder folder, String actorId) {
+                if (folder.isDeleted()) {
+                        return;
+                }
+
+                for (Folder child : new ArrayList<>(safeChildren(folder))) {
+                        deleteFolderRecursive(child, actorId);
+                }
+
+                for (Document doc : new ArrayList<>(safeDocuments(folder))) {
+                        documentService.deleteDocument(doc.getId(), actorId);
+                }
+
+                folder.markAsDeleted(actorId);
+                folderRepository.save(folder);
+                log.info("Moved folder {} to trash", folder.getId());
+        }
+
+        private void restoreFolderRecursive(Folder folder) {
+                if (folder.isDeleted()) {
+                        folder.restore();
+                        folderRepository.save(folder);
+                }
+
+                for (Document doc : new ArrayList<>(safeDocuments(folder))) {
+                        documentService.restoreDocument(doc.getId());
+                }
+
+                for (Folder child : new ArrayList<>(safeChildren(folder))) {
+                        restoreFolderRecursive(child);
+                }
+        }
+
+        private void purgeFolderRecursive(Folder folder) {
+                if (!folder.isDeleted()) {
+                        throw new IllegalStateException(
+                                        "Folder must be moved to trash before it can be permanently deleted.");
+                }
+
+                for (Folder child : new ArrayList<>(safeChildren(folder))) {
+                        purgeFolderRecursive(child);
+                }
+
+                for (Document doc : new ArrayList<>(safeDocuments(folder))) {
+                        documentService.purgeDocument(doc.getId());
+                }
+
+                folderRepository.delete(folder);
+                log.info("Permanently deleted folder {}", folder.getId());
+        }
+
+        private List<Folder> safeChildren(Folder folder) {
+                return folder.getChildren() != null ? folder.getChildren() : List.of();
+        }
+
+        private List<Document> safeDocuments(Folder folder) {
+                return folder.getDocuments() != null ? folder.getDocuments() : List.of();
         }
 }

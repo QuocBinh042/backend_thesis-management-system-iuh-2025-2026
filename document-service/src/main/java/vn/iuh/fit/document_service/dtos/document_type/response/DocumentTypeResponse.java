@@ -2,7 +2,6 @@ package vn.iuh.fit.document_service.dtos.document_type.response;
 
 import java.time.Instant;
 import java.util.List;
-import java.util.UUID;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -17,7 +16,7 @@ import vn.iuh.fit.document_service.dtos.document.response.DocumentResponse;
 @Setter
 @Builder
 public class DocumentTypeResponse {
-    private UUID id;
+    private String id;
 
     private String code;
 
@@ -25,20 +24,20 @@ public class DocumentTypeResponse {
 
     private String description;
 
-    private String programId;
+    private String degreeLevel;
 
     private List<DocumentResponse> documents;
 
     private Instant createdAt;
 
-    private UUID createdBy;
+    private String createdBy;
 
     private Instant updatedAt;
 
-    private UUID updatedBy;
+    private String updatedBy;
 
     private Instant deletedAt;
 
-    private UUID deletedBy;
+    private String deletedBy;
 
 }

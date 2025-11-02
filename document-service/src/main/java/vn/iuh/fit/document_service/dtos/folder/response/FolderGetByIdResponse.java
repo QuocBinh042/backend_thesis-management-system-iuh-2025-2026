@@ -1,5 +1,6 @@
 package vn.iuh.fit.document_service.dtos.folder.response;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -23,8 +24,13 @@ public class FolderGetByIdResponse {
     private String folderType;
     private Integer docCount;
     private Long totalSizeBytes;
+    private Integer itemsCount;
     private String visibility;
     private String type;
+    private Instant createdAt;
+    private Instant updatedAt;
+    private Instant deletedAt;
+    private String deletedBy;
 
     private List<FolderGetByIdResponse> children;
 

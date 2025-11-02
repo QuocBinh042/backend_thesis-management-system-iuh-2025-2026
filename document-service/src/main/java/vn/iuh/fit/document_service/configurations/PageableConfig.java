@@ -11,4 +11,5 @@ public class PageableConfig {
     PageableHandlerMethodArgumentResolverCustomizer pageableResolverCustomizer() {
         return pageableResolver -> pageableResolver.setOneIndexedParameters(true);
     }
+
 }

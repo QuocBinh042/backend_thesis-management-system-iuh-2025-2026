@@ -1,0 +1,24 @@
+# syntax=docker/dockerfile:1.7
+
+FROM gradle:8.10.2-jdk21-alpine AS build
+LABEL org.opencontainers.image.authors="IUH Development Team"
+
+WORKDIR /app
+ENV GRADLE_USER_HOME=/home/gradle/.gradle
+
+COPY settings.gradle.kts build.gradle.kts gradle.properties* ./
+COPY src ./src
+
+RUN --mount=type=cache,target=/home/gradle/.gradle/caches \
+    gradle --no-daemon clean bootJar -x test
+
+RUN mkdir -p /out && cp build/libs/*.jar /out/app.jar
+
+FROM gcr.io/distroless/java21-debian12:nonroot
+ENV TZ=Asia/Ho_Chi_Minh
+ENV SPRING_PROFILES_ACTIVE=dev
+
+WORKDIR /app
+COPY --from=build /out/app.jar /app/service-registry.jar
+EXPOSE 8761
+ENTRYPOINT ["java","-jar","/app/service-registry.jar"]
