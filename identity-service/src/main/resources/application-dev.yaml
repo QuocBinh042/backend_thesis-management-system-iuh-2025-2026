@@ -58,5 +58,5 @@ grpc:
     port: 9998
   client:
     thesis-service:
-      address: "static://${MS_THESIS_SERVICE_GRPC_HOST:-localhost}:${MS_THESIS_SERVICE_GRPC_PORT:-9999}"
+      address: "static://${MS_THESIS_SERVICE_GRPC_HOST:localhost}:${MS_THESIS_SERVICE_GRPC_PORT:9999}"
       negotiationType: plaintext
