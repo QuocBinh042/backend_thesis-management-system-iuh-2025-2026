@@ -63,10 +63,10 @@ grpc:
     port: 9090
   client:
     thesis-service:
-      address: "static://${MS_THESIS_SERVICE_GRPC_HOST:-localhost}:${MS_THESIS_SERVICE_GRPC_PORT:-9999}"
+      address: "static://${MS_THESIS_SERVICE_GRPC_HOST:localhost}:${MS_THESIS_SERVICE_GRPC_PORT:9999}"
       negotiationType: plaintext
     identity-service:
-      address: "static://${MS_IDENTITY_SERVICE_GRPC_HOST:-localhost}:${MS_IDENTITY_SERVICE_GRPC_PORT:-9998}"
+      address: "static://${MS_IDENTITY_SERVICE_GRPC_HOST:localhost}:${MS_IDENTITY_SERVICE_GRPC_PORT:9998}"
       negotiationType: plaintext
 springdoc:
   api-docs:
