@@ -22,4 +22,5 @@ public class DocumentCreateRequest {
     private UUID documentTypeId;
     private UUID folderId;
     private MultipartFile file;
+    private Boolean isTemplate;
 }

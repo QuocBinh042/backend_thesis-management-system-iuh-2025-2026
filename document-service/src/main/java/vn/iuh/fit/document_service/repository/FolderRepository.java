@@ -27,4 +27,19 @@ public interface FolderRepository extends JpaRepository<Folder, UUID> {
     boolean existsByParentIsNullAndNameIgnoreCaseAndIdNot(String name, UUID id);
 
     List<Folder> findAllByStatus(EntityStatus status);
+
+    List<Folder> findAllByParent_Id(UUID parentId);
+
+    List<Folder> findAllByParentIsNull();
+
+    @Query("""
+            SELECT f.parent.id, COUNT(f.id)
+            FROM Folder f
+            WHERE f.parent.id IN :parentIds
+              AND (f.status IS NULL OR f.status = :activeStatus)
+            GROUP BY f.parent.id
+            """)
+    List<Object[]> countActiveChildren(
+            @Param("parentIds") List<UUID> parentIds,
+            @Param("activeStatus") EntityStatus activeStatus);
 }
