@@ -16,6 +16,8 @@ public interface DocumentService {
 
     DocumentResponse renameDocument(UUID documentId, String newName);
 
+    DocumentResponse moveDocument(UUID documentId, UUID targetFolderId);
+
     void deleteDocument(UUID documentId, String actorId);
 
     DocumentResponse restoreDocument(UUID documentId);
