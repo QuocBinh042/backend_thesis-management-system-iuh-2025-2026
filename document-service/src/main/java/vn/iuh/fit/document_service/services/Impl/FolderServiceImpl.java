@@ -51,6 +51,7 @@ public class FolderServiceImpl implements FolderService {
                 UUID parentId = request.getParentId();
 
                 folderRepository.findByNameAndParentId(request.getName(), parentId)
+                                .filter(existing -> isActive(existing.getStatus()))
                                 .ifPresent(f -> {
                                         throw new IllegalArgumentException(
                                                         "Folder with the same name already exists in this parent folder.");
@@ -73,6 +74,10 @@ public class FolderServiceImpl implements FolderService {
 
                 Folder folder = folderMapper.toEntity(request);
                 folder.setParent(parent);
+                folder.setOwnerId(request.getOwnerId());
+                folder.setInheritPermissions(request.getInheritPermissions());
+                folder.setFolderType(request.getFolderType());
+                folder.setVisibility(request.getVisibility());
 
                 Folder savedFolder = folderRepository.save(folder);
                 log.info("Folder created successfully: {} (Parent: {})",
@@ -169,7 +174,8 @@ public class FolderServiceImpl implements FolderService {
                 Folder targetParent = null;
                 if (targetParentId != null) {
                         targetParent = folderRepository.findByIdWithAncestors(targetParentId)
-                                        .orElseThrow(() -> new IllegalArgumentException("Target parent folder not found"));
+                                        .orElseThrow(() -> new IllegalArgumentException(
+                                                        "Target parent folder not found"));
 
                         if (targetParent.isDeleted()) {
                                 throw new IllegalStateException("Cannot move folder into a deleted folder.");
@@ -249,7 +255,8 @@ public class FolderServiceImpl implements FolderService {
                                 .map(folder -> FolderTreeNodeResponse.builder()
                                                 .id(folder.getId())
                                                 .name(folder.getName())
-                                                .parentId(folder.getParent() != null ? folder.getParent().getId() : null)
+                                                .parentId(folder.getParent() != null ? folder.getParent().getId()
+                                                                : null)
                                                 .hasChildren(childCountMap.getOrDefault(folder.getId(), 0L) > 0)
                                                 .build())
                                 .toList();
@@ -262,7 +269,8 @@ public class FolderServiceImpl implements FolderService {
                         Folder root = folderRepository.findById(rootFolderId)
                                         .orElseThrow(() -> new IllegalArgumentException("Folder not found"));
                         if (!isActive(root.getStatus())) {
-                                throw new IllegalStateException("Folder is not active. Please check the trash to view it.");
+                                throw new IllegalStateException(
+                                                "Folder is not active. Please check the trash to view it.");
                         }
                         return List.of(mapFolderToDriveResponse(root, true));
                 }
