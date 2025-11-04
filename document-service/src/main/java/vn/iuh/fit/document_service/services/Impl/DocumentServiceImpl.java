@@ -12,6 +12,7 @@ import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.zip.ZipEntry;
@@ -98,7 +99,7 @@ public class DocumentServiceImpl implements DocumentService {
                                         .ownerId(request.getOwnerId())
                                         .documentType(documentType)
                                         .folder(folder)
-                                        .isTemplate(false)
+                                        .isTemplate(request.getIsTemplate())
                                         .visibility(vn.iuh.fit.document_service.enums.VisibilityType.PRIVATE)
                                         .build();
                         documentRepository.save(document);
@@ -383,6 +384,52 @@ public class DocumentServiceImpl implements DocumentService {
                 documentRepository.save(document);
 
                 log.info("Renamed document {} to '{}'", documentId, trimmedName);
+
+                return mapToDocumentResponse(document);
+        }
+
+        @Override
+        @Transactional
+        public DocumentResponse moveDocument(UUID documentId, UUID targetFolderId) {
+                Document document = documentRepository.findById(documentId)
+                                .orElseThrow(() -> new RuntimeException("Document not found with id: " + documentId));
+
+                ensureNotDeleted(document, "Cannot move a deleted document");
+
+                Folder currentFolder = document.getFolder();
+                UUID currentFolderId = currentFolder != null ? currentFolder.getId() : null;
+
+                if (Objects.equals(currentFolderId, targetFolderId)) {
+                        return mapToDocumentResponse(document);
+                }
+
+                Folder targetFolder = null;
+                if (targetFolderId != null) {
+                        targetFolder = folderRepository.findById(targetFolderId)
+                                        .orElseThrow(() -> new IllegalArgumentException("Target folder not found"));
+                        ensureNotDeleted(targetFolder, "Cannot move document into a deleted folder");
+                }
+
+                String title = document.getTitle();
+                boolean duplicateName = targetFolderId == null
+                                ? documentRepository.existsByFolderIsNullAndTitleIgnoreCaseAndIdNot(title,
+                                                documentId)
+                                : documentRepository.existsByFolder_IdAndTitleIgnoreCaseAndIdNot(targetFolderId, title,
+                                                documentId);
+
+                if (duplicateName) {
+                        throw new IllegalArgumentException("Document name already exists in the target folder.");
+                }
+
+                DocumentVersion version = document.getCurrentVersion();
+
+                adjustFolderMetricsOnDelete(currentFolder, version);
+                document.setFolder(targetFolder);
+                documentRepository.save(document);
+                adjustFolderMetricsOnRestore(targetFolder, version);
+
+                log.info("Moved document {} to folder {}", documentId,
+                                targetFolder != null ? targetFolder.getId() : "root");
 
                 return mapToDocumentResponse(document);
         }
