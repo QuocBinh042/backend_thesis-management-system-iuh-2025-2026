@@ -2,7 +2,12 @@ package vn.iuh.fit.document_service.services.Impl;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Stream;
 
@@ -14,6 +19,7 @@ import lombok.extern.slf4j.Slf4j;
 import vn.iuh.fit.document_service.dtos.folder.request.FolderCreateRequest;
 import vn.iuh.fit.document_service.dtos.folder.response.FolderCreateResponse;
 import vn.iuh.fit.document_service.dtos.folder.response.FolderGetByIdResponse;
+import vn.iuh.fit.document_service.dtos.folder.response.FolderTreeNodeResponse;
 import vn.iuh.fit.document_service.entity.Document;
 import vn.iuh.fit.document_service.entity.DocumentVersion;
 import vn.iuh.fit.document_service.entity.Folder;
@@ -45,6 +51,7 @@ public class FolderServiceImpl implements FolderService {
                 UUID parentId = request.getParentId();
 
                 folderRepository.findByNameAndParentId(request.getName(), parentId)
+                                .filter(existing -> isActive(existing.getStatus()))
                                 .ifPresent(f -> {
                                         throw new IllegalArgumentException(
                                                         "Folder with the same name already exists in this parent folder.");
@@ -67,6 +74,10 @@ public class FolderServiceImpl implements FolderService {
 
                 Folder folder = folderMapper.toEntity(request);
                 folder.setParent(parent);
+                folder.setOwnerId(request.getOwnerId());
+                folder.setInheritPermissions(request.getInheritPermissions());
+                folder.setFolderType(request.getFolderType());
+                folder.setVisibility(request.getVisibility());
 
                 Folder savedFolder = folderRepository.save(folder);
                 log.info("Folder created successfully: {} (Parent: {})",
@@ -147,6 +158,143 @@ public class FolderServiceImpl implements FolderService {
 
         @Override
         @Transactional
+        public FolderCreateResponse moveFolder(UUID id, UUID targetParentId) {
+                Folder folder = folderRepository.findByIdWithChildren(id)
+                                .orElseThrow(() -> new IllegalArgumentException("Folder not found"));
+
+                if (folder.isDeleted()) {
+                        throw new IllegalStateException("Cannot move a folder that is in the trash.");
+                }
+
+                UUID currentParentId = folder.getParent() != null ? folder.getParent().getId() : null;
+                if (Objects.equals(currentParentId, targetParentId)) {
+                        return folderMapper.toResponse(folder);
+                }
+
+                Folder targetParent = null;
+                if (targetParentId != null) {
+                        targetParent = folderRepository.findByIdWithAncestors(targetParentId)
+                                        .orElseThrow(() -> new IllegalArgumentException(
+                                                        "Target parent folder not found"));
+
+                        if (targetParent.isDeleted()) {
+                                throw new IllegalStateException("Cannot move folder into a deleted folder.");
+                        }
+
+                        if (targetParent.getId().equals(id)) {
+                                throw new IllegalArgumentException("Cannot move a folder into itself.");
+                        }
+
+                        boolean targetIsDescendant = folderHierarchyRepository.findByDescendant_Id(targetParentId)
+                                        .stream()
+                                        .anyMatch(rel -> rel.getAncestor().getId().equals(id));
+
+                        if (targetIsDescendant) {
+                                throw new IllegalArgumentException("Cannot move a folder into its descendant.");
+                        }
+                }
+
+                boolean duplicateName = targetParentId == null
+                                ? folderRepository.existsByParentIsNullAndNameIgnoreCaseAndIdNot(folder.getName(), id)
+                                : folderRepository.existsByParent_IdAndNameIgnoreCaseAndIdNot(targetParentId,
+                                                folder.getName(),
+                                                id);
+
+                if (duplicateName) {
+                        throw new IllegalArgumentException(
+                                        "Folder with the same name already exists in the target location.");
+                }
+
+                folder.setParent(targetParent);
+                folderRepository.save(folder);
+
+                rebuildHierarchyForSubtree(folder);
+
+                log.info("Moved folder {} under parent {}", id,
+                                targetParent != null ? targetParent.getId() : "root");
+
+                return folderMapper.toResponse(folder);
+        }
+
+        @Override
+        @org.springframework.transaction.annotation.Transactional(readOnly = true)
+        public List<FolderTreeNodeResponse> getFolderTree(UUID parentId) {
+                List<Folder> folders;
+                if (parentId == null) {
+                        folders = folderRepository.findAllByParentIsNull();
+                } else {
+                        Folder parent = folderRepository.findById(parentId)
+                                        .orElseThrow(() -> new IllegalArgumentException("Parent folder not found"));
+                        if (!isActive(parent.getStatus())) {
+                                throw new IllegalStateException("Cannot browse folders under a deleted parent.");
+                        }
+                        folders = folderRepository.findAllByParent_Id(parentId);
+                }
+
+                List<Folder> activeFolders = folders.stream()
+                                .filter(folder -> isActive(folder.getStatus()))
+                                .toList();
+
+                if (activeFolders.isEmpty()) {
+                        return List.of();
+                }
+
+                List<UUID> folderIds = activeFolders.stream()
+                                .map(Folder::getId)
+                                .toList();
+
+                Map<UUID, Long> childCountMap = new HashMap<>();
+                List<Object[]> counts = folderRepository.countActiveChildren(folderIds, EntityStatus.ACTIVE);
+                for (Object[] row : counts) {
+                        UUID parentKey = (UUID) row[0];
+                        Long childCount = row[1] != null ? ((Number) row[1]).longValue() : 0L;
+                        childCountMap.put(parentKey, childCount);
+                }
+
+                return activeFolders.stream()
+                                .map(folder -> FolderTreeNodeResponse.builder()
+                                                .id(folder.getId())
+                                                .name(folder.getName())
+                                                .parentId(folder.getParent() != null ? folder.getParent().getId()
+                                                                : null)
+                                                .hasChildren(childCountMap.getOrDefault(folder.getId(), 0L) > 0)
+                                                .build())
+                                .toList();
+        }
+
+        @Override
+        @org.springframework.transaction.annotation.Transactional(readOnly = true)
+        public List<FolderGetByIdResponse> getFullTree(UUID rootFolderId) {
+                if (rootFolderId != null) {
+                        Folder root = folderRepository.findById(rootFolderId)
+                                        .orElseThrow(() -> new IllegalArgumentException("Folder not found"));
+                        if (!isActive(root.getStatus())) {
+                                throw new IllegalStateException(
+                                                "Folder is not active. Please check the trash to view it.");
+                        }
+                        return List.of(mapFolderToDriveResponse(root, true));
+                }
+
+                List<FolderGetByIdResponse> tree = new ArrayList<>();
+
+                List<Folder> rootFolders = folderRepository.findAllByParentIsNull().stream()
+                                .filter(folder -> isActive(folder.getStatus()))
+                                .toList();
+
+                for (Folder folder : rootFolders) {
+                        tree.add(mapFolderToDriveResponse(folder, true));
+                }
+
+                documentRepository.findByFolderIsNull().stream()
+                                .filter(doc -> isActive(doc.getStatus()))
+                                .map(doc -> mapDocumentToTreeNode(doc, null))
+                                .forEach(tree::add);
+
+                return tree;
+        }
+
+        @Override
+        @Transactional
         public void deleteFolder(UUID id, String actorId) {
                 if (actorId == null) {
                         throw new IllegalArgumentException("actorId is required to delete a folder");
@@ -219,30 +367,7 @@ public class FolderServiceImpl implements FolderService {
                 List<Folder> activeChildren = getActiveChildFolders(folder);
 
                 List<FolderGetByIdResponse> documentResponses = activeDocuments.stream()
-                                .map(doc -> {
-                                        DocumentVersion version = doc.getCurrentVersion();
-                                        return FolderGetByIdResponse.builder()
-                                                        .id(doc.getId())
-                                                        .name(doc.getTitle())
-                                                        .parentId(folder.getId())
-                                                        .ownerId(doc.getOwnerId())
-                                                        .type("DOCUMENT")
-                                                        .mimeType(version != null ? version.getMimeType() : null)
-                                                        .sizeBytes(version != null ? version.getSizeBytes() : null)
-                                                        .status(doc.getStatus() != null ? doc.getStatus().name() : null)
-                                                        .reviewStatus(doc.getReviewStatus() != null
-                                                                        ? doc.getReviewStatus().name()
-                                                                        : null)
-                                                        .visibility(doc.getVisibility() != null
-                                                                        ? doc.getVisibility().name()
-                                                                        : null)
-                                                        .createdAt(doc.getCreatedAt())
-                                                        .updatedAt(doc.getUpdatedAt())
-                                                        .deletedAt(doc.getDeletedAt())
-                                                        .deletedBy(doc.getDeletedBy())
-                                                        .children(null)
-                                                        .build();
-                                })
+                                .map(doc -> mapDocumentToTreeNode(doc, folder.getId()))
                                 .toList();
 
                 List<FolderGetByIdResponse> childrenResponses;
@@ -317,6 +442,78 @@ public class FolderServiceImpl implements FolderService {
 
         private boolean isActive(EntityStatus status) {
                 return status == null || status == EntityStatus.ACTIVE;
+        }
+
+        private void rebuildHierarchyForSubtree(Folder root) {
+                Set<UUID> descendantIds = new HashSet<>();
+                descendantIds.add(root.getId());
+
+                folderHierarchyRepository.findByAncestor_Id(root.getId()).forEach(rel -> {
+                        descendantIds.add(rel.getDescendant().getId());
+                });
+
+                for (UUID descendantId : descendantIds) {
+                        List<FolderHierarchy> descendantRelations = folderHierarchyRepository
+                                        .findByDescendant_Id(descendantId);
+                        if (!descendantRelations.isEmpty()) {
+                                folderHierarchyRepository.deleteAll(descendantRelations);
+                        }
+                }
+
+                List<Folder> subtreeFolders = new ArrayList<>();
+                collectSubtree(root, subtreeFolders);
+
+                for (Folder node : subtreeFolders) {
+                        folderHierarchyRepository.save(FolderHierarchy.builder()
+                                        .ancestor(node)
+                                        .descendant(node)
+                                        .depth(0)
+                                        .build());
+
+                        Folder ancestor = node.getParent();
+                        int depth = 1;
+                        while (ancestor != null) {
+                                folderHierarchyRepository.save(FolderHierarchy.builder()
+                                                .ancestor(ancestor)
+                                                .descendant(node)
+                                                .depth(depth)
+                                                .build());
+                                ancestor = ancestor.getParent();
+                                depth++;
+                        }
+                }
+        }
+
+        private void collectSubtree(Folder current, List<Folder> acc) {
+                acc.add(current);
+                for (Folder child : safeChildren(current)) {
+                        collectSubtree(child, acc);
+                }
+        }
+
+        private FolderGetByIdResponse mapDocumentToTreeNode(Document document, UUID parentId) {
+                DocumentVersion version = document.getCurrentVersion();
+                return FolderGetByIdResponse.builder()
+                                .id(document.getId())
+                                .name(document.getTitle())
+                                .parentId(parentId)
+                                .ownerId(document.getOwnerId())
+                                .type("DOCUMENT")
+                                .mimeType(version != null ? version.getMimeType() : null)
+                                .sizeBytes(version != null ? version.getSizeBytes() : null)
+                                .status(document.getStatus() != null ? document.getStatus().name() : null)
+                                .reviewStatus(document.getReviewStatus() != null
+                                                ? document.getReviewStatus().name()
+                                                : null)
+                                .visibility(document.getVisibility() != null
+                                                ? document.getVisibility().name()
+                                                : null)
+                                .createdAt(document.getCreatedAt())
+                                .updatedAt(document.getUpdatedAt())
+                                .deletedAt(document.getDeletedAt())
+                                .deletedBy(document.getDeletedBy())
+                                .children(null)
+                                .build();
         }
 
         private void deleteFolderRecursive(Folder folder, String actorId) {

@@ -1,5 +1,6 @@
 package vn.iuh.fit.document_service.controller;
 
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.http.ResponseEntity;
@@ -18,8 +19,10 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import vn.iuh.fit.document_service.dtos.folder.request.FolderCreateRequest;
 import vn.iuh.fit.document_service.dtos.folder.request.FolderRenameRequest;
+import vn.iuh.fit.document_service.dtos.folder.request.FolderMoveRequest;
 import vn.iuh.fit.document_service.dtos.folder.response.FolderCreateResponse;
 import vn.iuh.fit.document_service.dtos.folder.response.FolderGetByIdResponse;
+import vn.iuh.fit.document_service.dtos.folder.response.FolderTreeNodeResponse;
 import vn.iuh.fit.document_service.services.FolderService;
 
 @RestController
@@ -46,11 +49,34 @@ public class FolderController {
         return ResponseEntity.ok(response);
     }
 
+    @GetMapping("/tree")
+    public ResponseEntity<List<FolderTreeNodeResponse>> getFolderTree(
+            @RequestParam(value = "parentId", required = false) UUID parentId) {
+        List<FolderTreeNodeResponse> response = folderService.getFolderTree(parentId);
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/tree/full")
+    public ResponseEntity<List<FolderGetByIdResponse>> getFullFolderTree(
+            @RequestParam(value = "rootId", required = false) UUID rootId) {
+        List<FolderGetByIdResponse> response = folderService.getFullTree(rootId);
+        return ResponseEntity.ok(response);
+    }
+
     @PatchMapping("/{id}/rename")
     public ResponseEntity<FolderCreateResponse> renameFolder(
             @PathVariable("id") UUID id,
             @Valid @RequestBody FolderRenameRequest request) {
         FolderCreateResponse response = folderService.renameFolder(id, request.getNewName());
+        return ResponseEntity.ok(response);
+    }
+
+    @PatchMapping("/{id}/move")
+    public ResponseEntity<FolderCreateResponse> moveFolder(
+            @PathVariable("id") UUID id,
+            @RequestBody FolderMoveRequest request) {
+        UUID targetParentId = request != null ? request.getTargetParentId() : null;
+        FolderCreateResponse response = folderService.moveFolder(id, targetParentId);
         return ResponseEntity.ok(response);
     }
 

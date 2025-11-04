@@ -23,4 +23,5 @@ public class FolderCreateRequest {
     private String ownerId;
     private FolderType folderType;
     private VisibilityType visibility;
+    private Boolean inheritPermissions;
 }
