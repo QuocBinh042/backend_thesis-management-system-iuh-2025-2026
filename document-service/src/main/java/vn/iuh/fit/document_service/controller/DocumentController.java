@@ -29,6 +29,7 @@ import vn.iuh.fit.document_service.dtos.document.response.DownloadFileResponse;
 import vn.iuh.fit.document_service.dtos.document.resquest.DocumentCreateRequest;
 import vn.iuh.fit.document_service.dtos.document.resquest.DocumentMetadataRequest;
 import vn.iuh.fit.document_service.dtos.document.resquest.DocumentRenameRequest;
+import vn.iuh.fit.document_service.dtos.document.resquest.DocumentMoveRequest;
 import vn.iuh.fit.document_service.services.DocumentService;
 
 @RestController
@@ -50,6 +51,7 @@ public class DocumentController {
                                 .ownerId(metadata.getOwnerId())
                                 .documentTypeId(metadata.getDocumentTypeId())
                                 .folderId(metadata.getFolderId())
+                                .isTemplate(metadata.getIsTemplate())
                                 .build();
 
                 return ResponseEntity.ok(documentService.createDocument(request));
@@ -100,6 +102,15 @@ public class DocumentController {
                         @PathVariable("documentId") UUID documentId,
                         @Valid @RequestBody DocumentRenameRequest request) {
                 DocumentResponse response = documentService.renameDocument(documentId, request.getNewName());
+                return ResponseEntity.ok(response);
+        }
+
+        @PatchMapping("/{documentId}/move")
+        public ResponseEntity<DocumentResponse> moveDocument(
+                        @PathVariable("documentId") UUID documentId,
+                        @RequestBody DocumentMoveRequest request) {
+                UUID targetFolderId = request != null ? request.getTargetFolderId() : null;
+                DocumentResponse response = documentService.moveDocument(documentId, targetFolderId);
                 return ResponseEntity.ok(response);
         }
 

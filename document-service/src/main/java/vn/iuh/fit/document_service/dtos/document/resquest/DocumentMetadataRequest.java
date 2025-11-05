@@ -19,4 +19,5 @@ public class DocumentMetadataRequest {
     private String ownerId;
     private UUID documentTypeId;
     private UUID folderId;
+    private Boolean isTemplate;
 }
