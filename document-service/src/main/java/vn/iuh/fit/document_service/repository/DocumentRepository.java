@@ -31,6 +31,8 @@ public interface DocumentRepository extends JpaRepository<Document, UUID> {
 
     List<Document> findByFolderId(UUID folderId);
 
+    List<Document> findByFolderIsNull();
+
     boolean existsByFolder_IdAndTitleIgnoreCaseAndIdNot(UUID folderId, String title, UUID id);
 
     boolean existsByFolderIsNullAndTitleIgnoreCaseAndIdNot(String title, UUID id);
