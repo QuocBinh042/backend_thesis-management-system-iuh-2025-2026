@@ -4,6 +4,8 @@ import vn.fit.iuh.thesis_service.constants.enums.CommitteeType;
 import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
 import vn.fit.iuh.thesis_service.dtos.request.registration.CommitteeRegistrationPeriodCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.registration.ActiveCommitteePeriodResponse;
+import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeApprovalDetailResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistrationPeriodCreateResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistrationPeriodResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistrationPeriodSelectOptionsResponse;
@@ -62,6 +64,14 @@ public interface CommitteeRegistrationPeriodService {
 
     PaginationResponse<StudentApprovalDetailResponse> getStudentApprovalsById(
             String id,
+            int page,
+            int pageSize,
+            String search);
+
+    ActiveCommitteePeriodResponse getActiveCommitteePeriodForCurrentStudent(CommitteeType type);
+
+    PaginationResponse<CommitteeApprovalDetailResponse> getCommitteeApprovalsById(
+            String periodId,
             int page,
             int pageSize,
             String search);

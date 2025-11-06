@@ -28,6 +28,8 @@ import vn.fit.iuh.thesis_service.repositories.registration.CommitteeRegistration
 import vn.fit.iuh.thesis_service.services.PaginationService;
 import vn.fit.iuh.thesis_service.services.registration.InstructorAssignmentService;
 import vn.fit.iuh.thesis_service.services.registration.StudentRegistrationService;
+import vn.fit.iuh.thesis_service.domain.registration.StudentRegistration;
+import vn.fit.iuh.thesis_service.repositories.registration.StudentRegistrationRepository;
 
 import java.util.List;
 import java.util.Optional;
@@ -54,6 +56,7 @@ public class DecisionServiceImpl implements DecisionService {
     private final CommitteeRegistrationPeriodRepository committeeRegistrationPeriodRepository;
     private final StudentRegistrationService studentRegistrationService;
     private final InstructorAssignmentService instructorAssignmentService;
+    private final StudentRegistrationRepository studentRegistrationRepository;
 
     @Override
     @Transactional
@@ -106,7 +109,7 @@ public class DecisionServiceImpl implements DecisionService {
         if (DecisionType.RESULT.equals(request.getDecisionType())) {
             log.info("RESULT decision created, processing PROPOSAL_APPROVAL logic for period: {}", request.getPeriodId());
             try {
-                handleProposalApprovalLogicForResult(request);
+                handleProposalApprovalLogicForResult(saved.getId(), request);
             } catch (Exception e) {
                 log.error("Error processing RESULT decision logic: {}", e.getMessage());
             }
@@ -142,7 +145,7 @@ public class DecisionServiceImpl implements DecisionService {
         }
     }
     
-    private void handleProposalApprovalLogicForResult(DecisionRequest request) {
+    private void handleProposalApprovalLogicForResult(String decisionId, DecisionRequest request) {
         log.info("[PROPOSAL-APPROVAL-RESULT] Checking period type for period: {}", request.getPeriodId());
         
         try {
@@ -159,7 +162,7 @@ public class DecisionServiceImpl implements DecisionService {
             log.info("[PROPOSAL-APPROVAL-RESULT] Period type: {}", periodType);
             
             if (periodType == CommitteeType.PROPOSAL_APPROVAL) {
-                handleProposalApprovalLogic(request, period);
+                handleProposalApprovalLogic(decisionId, request, period);
             } else {
                 log.debug("[PROPOSAL-APPROVAL-RESULT] Period type {} does not require additional processing", periodType);
             }
@@ -169,24 +172,50 @@ public class DecisionServiceImpl implements DecisionService {
         }
     }
     
-    private void handleProposalApprovalLogic(DecisionRequest request, CommitteeRegistrationPeriod period) {
+    private void handleProposalApprovalLogic(String decisionId, DecisionRequest request, CommitteeRegistrationPeriod period) {
         log.info("[PROPOSAL-APPROVAL] Processing decision for PROPOSAL_APPROVAL committee");
         
         try {
-            List<String> studentIds = period.getStudentIds();
-            if (studentIds == null || studentIds.isEmpty()) {
-                log.warn("[PROPOSAL-APPROVAL] No students in period: {}", request.getPeriodId());
+            // Get the list of passed students from the request
+            List<String> passedStudentIds = request.getPassedStudentIds();
+            
+            if (passedStudentIds == null || passedStudentIds.isEmpty()) {
+                log.warn("[PROPOSAL-APPROVAL] No passed students provided in request for period: {}", request.getPeriodId());
                 return;
             }
             
-            log.info("[PROPOSAL-APPROVAL] Marking {} students as OFFICIAL with assignedDate: {}", 
-                    studentIds.size(), request.getDecisionDate());
+            log.info("[PROPOSAL-APPROVAL] Processing {} passed students with decisionId: {}", 
+                    passedStudentIds.size(), decisionId);
             
-            studentRegistrationService.markStudentsAsOfficial(studentIds, request.getDecisionDate());
+            // Mark students as OFFICIAL and assign decision ID
+            for (String studentId : passedStudentIds) {
+                try {
+                    List<StudentRegistration> registrations = studentRegistrationRepository.findByStudentId(studentId);
+                    
+                    if (registrations.isEmpty()) {
+                        log.warn("[PROPOSAL-APPROVAL] No registration found for studentId: {}", studentId);
+                        continue;
+                    }
+                    
+                    StudentRegistration registration = registrations.get(0);
+                    registration.setDecisionId(decisionId);
+                    registration.setAssignedDate(request.getDecisionDate());
+                    studentRegistrationRepository.save(registration);
+                    
+                    log.debug("[PROPOSAL-APPROVAL] Assigned decisionId {} to student {}", decisionId, studentId);
+                    
+                } catch (Exception e) {
+                    log.error("[PROPOSAL-APPROVAL] Error updating studentId {}: {}", studentId, e.getMessage());
+                }
+            }
             
-            instructorAssignmentService.markAssignmentsAsOfficial(studentIds, request.getIssuedBy());
+            // Mark students as OFFICIAL
+            studentRegistrationService.markStudentsAsOfficial(passedStudentIds, request.getDecisionDate());
             
-            log.info("[PROPOSAL-APPROVAL] Successfully processed {} students", studentIds.size());
+            // Mark instructor assignments as OFFICIAL
+            instructorAssignmentService.markAssignmentsAsOfficial(passedStudentIds, request.getIssuedBy());
+            
+            log.info("[PROPOSAL-APPROVAL] Successfully processed {} passed students", passedStudentIds.size());
             
         } catch (Exception e) {
             log.error("[PROPOSAL-APPROVAL] Error processing PROPOSAL_APPROVAL logic: {}", e.getMessage(), e);

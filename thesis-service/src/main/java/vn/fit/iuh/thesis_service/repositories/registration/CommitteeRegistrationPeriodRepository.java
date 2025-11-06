@@ -10,6 +10,7 @@ import vn.fit.iuh.thesis_service.domain.registration.CommitteeRegistrationPeriod
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * @author IUH Software Development Team
@@ -84,5 +85,20 @@ public interface CommitteeRegistrationPeriodRepository extends MongoRepository<C
 
     Page<CommitteeRegistrationPeriod> findAllByTypeAndMasterTrackAndMajorIdAndCohortId(
             CommitteeType type, MasterTrack masterTrack, String majorId, String cohortId, Pageable pageable);
+
+    Optional<CommitteeRegistrationPeriod> findFirstByTypeAndMajorIdAndCohortIdAndEnabledTrueAndEndDateAfterOrderByStartDateDescCreatedAtDesc(
+            CommitteeType type,
+            String majorId,
+            String cohortId,
+            Instant currentTime
+    );
+
+    Optional<CommitteeRegistrationPeriod> findFirstByTypeAndMasterTrackAndMajorIdAndCohortIdAndEnabledTrueAndEndDateAfterOrderByStartDateDescCreatedAtDesc(
+            CommitteeType type,
+            MasterTrack masterTrack,
+            String majorId,
+            String cohortId,
+            Instant currentTime
+    );
 
 }

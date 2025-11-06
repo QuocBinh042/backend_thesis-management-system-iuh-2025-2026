@@ -511,7 +511,15 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
             return paginationService.paginate(Collections.emptyList(), page, pageSize);
         }
         
-        List<StudentAssignTopicInstructorResponse> studentAssignResponses = registrations.stream()
+        // Filter only students who have passed (have decisionId)
+        List<StudentRegistration> passedRegistrations = registrations.stream()
+                .filter(reg -> reg.getDecisionId() != null && !reg.getDecisionId().isEmpty())
+                .collect(Collectors.toList());
+        
+        log.info("[GET-ASSIGN-TOPIC-INSTRUCTOR] Found {} passed students (with decisionId) out of {} total registrations",
+                passedRegistrations.size(), registrations.size());
+        
+        List<StudentAssignTopicInstructorResponse> studentAssignResponses = passedRegistrations.stream()
                 .map(transformationService::buildStudentAssignTopicInstructorResponse)
                 .filter(Objects::nonNull)
                 .collect(Collectors.toList());

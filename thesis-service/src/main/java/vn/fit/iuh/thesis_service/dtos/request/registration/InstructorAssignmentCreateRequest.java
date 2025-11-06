@@ -22,6 +22,7 @@ import vn.fit.iuh.thesis_service.constants.enums.GuidanceMode;
 public class InstructorAssignmentCreateRequest {
     private String studentId;
     private String instructorId;
+    private String registrationPeriodId;
     private GuidanceMode mode;
     private AssignmentStatus status;
 }

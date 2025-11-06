@@ -36,24 +36,44 @@ public class UserContextUtil {
     }
 
     public String getCurrentUserFacultyId() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth instanceof JwtAuthenticationToken jwtAuth) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication instanceof JwtAuthenticationToken jwtAuthToken) {
 
-            // Lấy trực tiếp claim facultyId nếu có
-            Object facultyIdClaim = jwtAuth.getToken().getClaim("facultyId");
+            Object facultyIdClaim = jwtAuthToken.getToken().getClaim("facultyId");
             if (facultyIdClaim != null && !facultyIdClaim.toString().isBlank()) {
                 return facultyIdClaim.toString();
             }
 
-            // Fallback: dùng sub gọi gRPC
-            String sub = jwtAuth.getToken().getSubject();
-            Assert.notNull(sub, "JWT subject (user id) must not be null");
+            String userId = jwtAuthToken.getToken().getSubject();
+            Assert.notNull(userId, "JWT subject (user id) must not be null");
 
-            FetcherUserByIdRequest grpcReq = FetcherUserByIdRequest.newBuilder()
-                    .setId(sub)
+            FetcherUserByIdRequest request = FetcherUserByIdRequest.newBuilder()
+                    .setId(userId)
                     .build();
-            FetcherUserByIdResponse grpcResp = studentServiceBlockingStub.fetcherUserById(grpcReq);
-            return grpcResp.getFacultyId();
+            FetcherUserByIdResponse response = studentServiceBlockingStub.fetcherUserById(request);
+            return response.getFacultyId();
+        }
+        return null;
+    }
+
+    public FetcherUserByIdResponse getCurrentUserInfo() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication instanceof JwtAuthenticationToken jwtAuthToken) {
+            String userId = jwtAuthToken.getToken().getSubject();
+            Assert.notNull(userId, "JWT subject (user id) must not be null");
+
+            FetcherUserByIdRequest request = FetcherUserByIdRequest.newBuilder()
+                    .setId(userId)
+                    .build();
+            return studentServiceBlockingStub.fetcherUserById(request);
+        }
+        return null;
+    }
+
+    public String getCurrentUserId() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication instanceof JwtAuthenticationToken jwtAuthToken) {
+            return jwtAuthToken.getToken().getSubject();
         }
         return null;
     }

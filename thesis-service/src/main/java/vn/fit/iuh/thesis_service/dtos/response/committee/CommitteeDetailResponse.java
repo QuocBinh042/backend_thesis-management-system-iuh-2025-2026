@@ -6,6 +6,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import vn.fit.iuh.thesis_service.constants.enums.CommitteeStatus;
 
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -28,5 +29,6 @@ public class CommitteeDetailResponse {
     private CommitteeStatus status;
     private List<String> students;
     private List<String> members;
+    private LocalDate establishmentDate;
 }
 

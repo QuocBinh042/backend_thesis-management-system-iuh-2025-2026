@@ -83,6 +83,14 @@ public class StudentRegistrationController {
                 .orElse(ResponseEntity.noContent().build());
     }
 
+    @GetMapping("/student/{studentId}/details-full")
+    public ResponseEntity<StudentRegistrationInstructorDetailResponse> getStudentDetailWithFullHistory(
+            @PathVariable String studentId) {
+        return studentRegistrationService.getStudentDetailWithFullHistory(studentId)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.noContent().build());
+    }
+
     @GetMapping("/students-with-assignments")
     public ResponseEntity<PaginationResponse<StudentWithAssignmentsResponse>> getStudentsWithAssignments(
             @RequestParam String cohortId,
