@@ -5,8 +5,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.fit.iuh.thesis_service.constants.enums.CommitteeStatus;
-import vn.fit.iuh.thesis_service.constants.enums.SessionStatus;
-import vn.fit.iuh.thesis_service.constants.enums.SessionResult;
 import vn.fit.iuh.thesis_service.domain.committee.Committee;
 import vn.fit.iuh.thesis_service.domain.committee.CommitteeMember;
 import vn.fit.iuh.thesis_service.domain.committee.CommitteeSession;
@@ -22,7 +20,13 @@ import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationI
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeBasicInfo;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeWithMembersResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeExportDataResponse;
+import vn.fit.iuh.thesis_service.dtos.response.committee.PeriodStudentResultsResponse;
+import vn.fit.iuh.thesis_service.dtos.response.committee.StudentResultSummary;
 import vn.fit.iuh.thesis_service.domain.registration.StudentRegistration;
+import vn.fit.iuh.thesis_service.domain.registration.CommitteeRegistrationPeriod;
+import vn.fit.iuh.thesis_service.repositories.registration.CommitteeRegistrationPeriodRepository;
+import vn.fit.iuh.thesis_service.constants.enums.SessionResult;
+import vn.fit.iuh.thesis_service.constants.enums.SessionStatus;
 import vn.fit.iuh.thesis_service.repositories.registration.StudentRegistrationRepository;
 import vn.fit.iuh.thesis_service.services.UserTransformationService;
 import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;
@@ -65,6 +69,7 @@ public class CommitteeServiceImpl implements CommitteeService {
     private final CommitteeSessionRepository committeeSessionRepository;
     private final CommitteeRegistrationPeriodService committeeRegistrationPeriodService;
     private final EstablishmentDecisionHelper establishmentDecisionHelper;
+    private final CommitteeRegistrationPeriodRepository committeeRegistrationPeriodRepository;
 
     @Override
     @Transactional
@@ -187,18 +192,35 @@ public class CommitteeServiceImpl implements CommitteeService {
                     .distinct()
                     .toList();
             
+            Map<String, CommitteeSession> studentSessionMap = new HashMap<>();
+            for (String studentId : allStudentIds) {
+                List<CommitteeSession> studentSessions = committeeSessionRepository.findByStudentId(studentId);
+                for (CommitteeSession session : studentSessions) {
+                    if (!studentSessionMap.containsKey(studentId) ||
+                        (session.getFinalResult() != null && studentSessionMap.get(studentId).getFinalResult() == null)) {
+                        studentSessionMap.put(studentId, session);
+                    }
+                }
+            }
+            
+            int passedStudents = 0;
+            int failedStudents = 0;
+            for (CommitteeSession session : studentSessionMap.values()) {
+                SessionResult finalResult = session.getFinalResult();
+                if (finalResult != null) {
+                    if (SessionResult.PASS.equals(finalResult) || SessionResult.CONDITIONAL_PASS.equals(finalResult)) {
+                        passedStudents++;
+                    } else if (SessionResult.FAIL.equals(finalResult)) {
+                        failedStudents++;
+                    }
+                }
+            }
+            
+            // Get all sessions for total count (not just one per student)
             List<CommitteeSession> allSessions = new ArrayList<>();
             for (String studentId : allStudentIds) {
                 allSessions.addAll(committeeSessionRepository.findByStudentId(studentId));
             }
-            
-            int passedStudents = (int) allSessions.stream()
-                    .filter(s -> SessionStatus.COMPLETED.equals(s.getStatus()) && 
-                               (SessionResult.PASS.equals(s.getFinalResult()) || SessionResult.CONDITIONAL_PASS.equals(s.getFinalResult())))
-                    .count();
-            int failedStudents = (int) allSessions.stream()
-                    .filter(s -> SessionStatus.COMPLETED.equals(s.getStatus()) && SessionResult.FAIL.equals(s.getFinalResult()))
-                    .count();
 
             int totalSessions = allSessions.size();
             int scheduledSessions = (int) allSessions.stream()
@@ -237,8 +259,16 @@ public class CommitteeServiceImpl implements CommitteeService {
         List<Committee> committees = committeeRepository.findByPeriodId(periodId);
         
         log.info("[FIND-BY-PERIOD] Found {} committees for periodId={}", committees.size(), periodId);
+        
+        LocalDate establishmentDate = establishmentDecisionHelper.getEstablishmentDecisionDate(periodId);
+        log.debug("[FIND-BY-PERIOD] Establishment date for period {}: {}", periodId, establishmentDate);
+        
         return committees.stream()
-                .map(committeeMapper::toDetailResponse)
+                .map(committee -> {
+                    CommitteeDetailResponse response = committeeMapper.toDetailResponse(committee);
+                    response.setEstablishmentDate(establishmentDate);
+                    return response;
+                })
                 .collect(Collectors.toList());
     }
 
@@ -530,6 +560,155 @@ public class CommitteeServiceImpl implements CommitteeService {
         log.info("[GET-EXPORT-DATA] Generated {} export records for period {}", exportDataList.size(), periodId);
         log.info("[GET-EXPORT-DATA] Export data summary: {} committees processed", committeesInPeriod.size());
         return exportDataList;
+    }
+    
+    @Override
+    @Transactional(readOnly = true)
+    public PeriodStudentResultsResponse getStudentResultsForPeriod(String periodId) {
+        log.info("[GET-STUDENT-RESULTS] Getting student results for period: {}", periodId);
+        
+        try {
+            Optional<CommitteeRegistrationPeriod> periodOpt = committeeRegistrationPeriodRepository.findById(periodId);
+            if (periodOpt.isEmpty()) {
+                log.warn("[GET-STUDENT-RESULTS] Period not found: {}", periodId);
+                return PeriodStudentResultsResponse.builder()
+                        .periodId(periodId)
+                        .totalStudents(0)
+                        .passedCount(0)
+                        .failedCount(0)
+                        .pendingCount(0)
+                        .passedStudents(List.of())
+                        .failedStudents(List.of())
+                        .pendingStudents(List.of())
+                        .build();
+            }
+            
+            CommitteeRegistrationPeriod period = periodOpt.get();
+            List<Committee> committees = committeeRepository.findByPeriodId(periodId);
+            
+            // Get all student IDs from all committees in the period
+            Set<String> allStudentIds = new HashSet<>();
+            for (Committee committee : committees) {
+                if (committee.getStudentIds() != null && !committee.getStudentIds().isEmpty()) {
+                    allStudentIds.addAll(committee.getStudentIds());
+                }
+            }
+            
+            // Get all sessions for all committees in the period
+            Map<String, CommitteeSession> studentSessionMap = new HashMap<>();
+            for (Committee committee : committees) {
+                List<CommitteeSession> committeeSessions = committeeSessionRepository.findByCommitteeId(committee.getId());
+                for (CommitteeSession session : committeeSessions) {
+                    String studentId = session.getStudentId();
+                    if (!studentSessionMap.containsKey(studentId) || 
+                        (session.getFinalResult() != null && studentSessionMap.get(studentId).getFinalResult() == null)) {
+                        studentSessionMap.put(studentId, session);
+                    }
+                }
+            }
+            
+            List<StudentResultSummary> passedStudents = new ArrayList<>();
+            List<StudentResultSummary> failedStudents = new ArrayList<>();
+            List<StudentResultSummary> pendingStudents = new ArrayList<>();
+            
+            for (String studentId : allStudentIds) {
+                try {
+                    CommitteeSession session = studentSessionMap.get(studentId);
+                    
+                    List<StudentRegistration> registrations = studentRegistrationRepository.findByStudentId(studentId);
+                    StudentRegistration registration = registrations.isEmpty() ? null : registrations.get(0);
+                    
+                    StudentRegistrationInstructorDetailResponse studentDetail = null;
+                    if (registration != null) {
+                        studentDetail = transformationService.buildStudentRegistrationResponse(registration);
+                    }
+                    
+                    Committee studentCommittee = null;
+                    for (Committee committee : committees) {
+                        if (committee.getStudentIds() != null && committee.getStudentIds().contains(studentId)) {
+                            studentCommittee = committee;
+                            break;
+                        }
+                    }
+                    
+                    List<StudentResultSummary.InstructorInfo> instructorInfoList = new ArrayList<>();
+                    if (studentDetail != null && studentDetail.getInstructorDetailAssignments() != null) {
+                        for (var instructorAssignment : studentDetail.getInstructorDetailAssignments()) {
+                            if (instructorAssignment.getInstructor() != null) {
+                                StudentResultSummary.InstructorInfo instructorInfo = StudentResultSummary.InstructorInfo.builder()
+                                        .fullName(instructorAssignment.getInstructor().getFullName())
+                                        .degrees(instructorAssignment.getInstructor().getDegrees())
+                                        .mode(instructorAssignment.getMode() != null ? instructorAssignment.getMode().name() : null)
+                                        .build();
+                                instructorInfoList.add(instructorInfo);
+                            }
+                        }
+                    }
+                    
+                    StudentResultSummary summary = StudentResultSummary.builder()
+                            .studentId(studentId)
+                            .personCode(studentDetail != null && studentDetail.getStudent() != null ? 
+                                    studentDetail.getStudent().getPersonCode() : studentId)
+                            .fullName(studentDetail != null && studentDetail.getStudent() != null ? 
+                                    studentDetail.getStudent().getFullName() : "Unknown")
+                            .classGroup(studentDetail != null && studentDetail.getStudent() != null ? 
+                                    studentDetail.getStudent().getClassGroup() : "")
+                            .topicTitle(studentDetail != null && studentDetail.getTopic() != null ? 
+                                    studentDetail.getTopic().getTitle() : "")
+                            .topicTitleEn(studentDetail != null && studentDetail.getTopic() != null ? 
+                                    studentDetail.getTopic().getTitleEn() : "")
+                            .committeeId(studentCommittee != null ? studentCommittee.getId() : "")
+                            .committeeName(studentCommittee != null ? studentCommittee.getName() : "")
+                            .instructors(instructorInfoList)
+                            .build();
+                    
+                    if (session != null) {
+                        SessionResult finalResult = session.getFinalResult();
+                        summary.setResult(finalResult);
+                        summary.setFinalScore(session.getFinalScore());
+                        
+                        // Categorize based on finalResult - same logic as frontend table
+                        if (finalResult != null) {
+                            if (SessionResult.PASS.equals(finalResult) || SessionResult.CONDITIONAL_PASS.equals(finalResult)) {
+                                passedStudents.add(summary);
+                            } else if (SessionResult.FAIL.equals(finalResult)) {
+                                failedStudents.add(summary);
+                            } else {
+                                pendingStudents.add(summary);
+                            }
+                        } else {
+                            pendingStudents.add(summary);
+                        }
+                    } else {
+                        pendingStudents.add(summary);
+                    }
+                    
+                } catch (Exception e) {
+                    log.error("[GET-STUDENT-RESULTS] Error processing student {}: {}", studentId, e.getMessage());
+                }
+            }
+            
+            PeriodStudentResultsResponse response = PeriodStudentResultsResponse.builder()
+                    .periodId(periodId)
+                    .periodName(period.getName())
+                    .totalStudents(allStudentIds.size())
+                    .passedCount(passedStudents.size())
+                    .failedCount(failedStudents.size())
+                    .pendingCount(pendingStudents.size())
+                    .passedStudents(passedStudents)
+                    .failedStudents(failedStudents)
+                    .pendingStudents(pendingStudents)
+                    .build();
+            
+            log.info("[GET-STUDENT-RESULTS] Found {} passed, {} failed, {} pending students", 
+                    passedStudents.size(), failedStudents.size(), pendingStudents.size());
+            
+            return response;
+            
+        } catch (Exception e) {
+            log.error("[GET-STUDENT-RESULTS] Error getting student results: {}", e.getMessage(), e);
+            throw new RuntimeException("Failed to get student results", e);
+        }
     }
     
 }

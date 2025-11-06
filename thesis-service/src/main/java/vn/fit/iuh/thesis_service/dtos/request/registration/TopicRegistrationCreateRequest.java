@@ -19,13 +19,10 @@ import lombok.Setter;
 public class TopicRegistrationCreateRequest {
     private String studentId;
 
-    private String facultyId;
-
     private String registrationPeriodId;
 
     @NotBlank(message = "Tên đề tài không được để trống")
     private String title;
 
-    @NotBlank(message = "Mô tả đề tài không được để trống")
-    private String description;
+    private String titleEn;
 }

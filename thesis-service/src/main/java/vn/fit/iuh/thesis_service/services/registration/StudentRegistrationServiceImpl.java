@@ -17,6 +17,8 @@ import vn.fit.iuh.thesis_service.exceptions.DuplicateResourceException;
 import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;
 import vn.fit.iuh.thesis_service.mappers.registration.StudentRegistrationMapper;
 import vn.fit.iuh.thesis_service.repositories.registration.StudentRegistrationRepository;
+import vn.fit.iuh.thesis_service.repositories.registration.InstructorRegistrationPeriodRepository;
+import vn.fit.iuh.thesis_service.domain.registration.InstructorRegistrationPeriod;
 import vn.fit.iuh.thesis_service.services.PaginationService;
 import vn.fit.iuh.thesis_service.services.UserTransformationService;
 
@@ -32,6 +34,7 @@ public class StudentRegistrationServiceImpl implements StudentRegistrationServic
     private final StudentRegistrationMapper studentRegistrationMapper;
     private final UserTransformationService transformationService;
     private final PaginationService paginationService;
+    private final InstructorRegistrationPeriodRepository instructorRegistrationPeriodRepository;
 
     @Override
     @Transactional
@@ -58,7 +61,6 @@ public class StudentRegistrationServiceImpl implements StudentRegistrationServic
 
         validateNoDuplicateRegistrationForUpdate(id, request.getStudentId(), request.getTopicId());
 
-        // Update existing entity
         entity.setRegistrationPeriodId(request.getRegistrationPeriodId());
         entity.setStudentId(request.getStudentId());
         entity.setTopicId(request.getTopicId());
@@ -105,6 +107,26 @@ public class StudentRegistrationServiceImpl implements StudentRegistrationServic
         StudentRegistrationInstructorDetailResponse transformed = transformationService
                 .buildStudentRegistrationResponse(registration);
         log.info("[OVERVIEW] Found overview, studentId={}", studentId);
+        return Optional.of(transformed);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<StudentRegistrationInstructorDetailResponse> getStudentDetailWithFullHistory(String studentId) {
+        log.info("[OVERVIEW-FULL-HISTORY] studentId={}", studentId);
+
+        StudentRegistration registration = studentRegistrationRepository
+                .findTopByStudentIdOrderByAssignedDateDesc(studentId)
+                .orElse(null);
+
+        if (registration == null) {
+            log.info("[OVERVIEW-FULL-HISTORY] No registration found, studentId={}", studentId);
+            return Optional.empty();
+        }
+
+        StudentRegistrationInstructorDetailResponse transformed = transformationService
+                .buildStudentRegistrationResponseWithFullHistory(registration);
+        log.info("[OVERVIEW-FULL-HISTORY] Found overview with full history, studentId={}", studentId);
         return Optional.of(transformed);
     }
 
@@ -219,20 +241,23 @@ public class StudentRegistrationServiceImpl implements StudentRegistrationServic
 
     @Override
     @Transactional
-    public void addInstructorAssignmentToStudent(String studentId, String assignmentId) {
-        log.info("[ADD-INSTRUCTOR-ASSIGNMENT] studentId={}, assignmentId={}", studentId, assignmentId);
+    public void addInstructorAssignmentToStudent(String studentId, String assignmentId, String registrationPeriodId) {
+        log.info("[ADD-INSTRUCTOR-ASSIGNMENT] studentId={}, assignmentId={}, periodId={}", studentId, assignmentId, registrationPeriodId);
 
         List<StudentRegistration> registrations = studentRegistrationRepository.findByStudentId(studentId);
         
         StudentRegistration registration;
+        boolean isNewRegistration = false;
         
         if (registrations.isEmpty()) {
             log.info("[ADD-INSTRUCTOR-ASSIGNMENT] No registration found, creating new one for studentId={}", studentId);
             registration = StudentRegistration.builder()
                     .studentId(studentId)
+                    .registrationPeriodId(registrationPeriodId)
                     .instructorAssignmentIds(new ArrayList<>())
                     .status(AssignmentStatus.PENDING)
                     .build();
+            isNewRegistration = true;
         } else {
             registration = registrations.get(0);
             
@@ -243,12 +268,39 @@ public class StudentRegistrationServiceImpl implements StudentRegistrationServic
         }
         
         if (!registration.getInstructorAssignmentIds().contains(assignmentId)) {
+            boolean isFirstAssignment = registration.getInstructorAssignmentIds().isEmpty();
+            
             registration.getInstructorAssignmentIds().add(assignmentId);
             log.debug("[ADD-INSTRUCTOR-ASSIGNMENT] Adding assignmentId={} to list, totalCount={}", 
                     assignmentId, registration.getInstructorAssignmentIds().size());
-            studentRegistrationRepository.save(registration);
+            StudentRegistration savedRegistration = studentRegistrationRepository.save(registration);
+            
+            if (isFirstAssignment && savedRegistration.getRegistrationPeriodId() != null) {
+                try {
+                    Optional<InstructorRegistrationPeriod> periodOpt = instructorRegistrationPeriodRepository
+                            .findById(savedRegistration.getRegistrationPeriodId());
+                    
+                    if (periodOpt.isPresent()) {
+                        InstructorRegistrationPeriod period = periodOpt.get();
+                        if (period.getStudentIds() == null) {
+                            period.setStudentIds(new ArrayList<>());
+                        }
+                        
+                        if (!period.getStudentIds().contains(studentId)) {
+                            period.getStudentIds().add(studentId);
+                            instructorRegistrationPeriodRepository.save(period);
+                            log.info("[ADD-INSTRUCTOR-ASSIGNMENT] Added studentId to period, periodId={}, studentId={}", 
+                                    period.getId(), studentId);
+                        }
+                    }
+                } catch (Exception e) {
+                    log.warn("[ADD-INSTRUCTOR-ASSIGNMENT] Failed to add student to period, studentId={}, error={}", 
+                            studentId, e.getMessage());
+                }
+            }
+            
             log.info("[ADD-INSTRUCTOR-ASSIGNMENT] Added assignment to registration, studentId={}, assignmentId={}, isNew={}, totalAssignments={}", 
-                    studentId, assignmentId, registrations.isEmpty(), registration.getInstructorAssignmentIds().size());
+                    studentId, assignmentId, isNewRegistration, registration.getInstructorAssignmentIds().size());
         } else {
             log.debug("[ADD-INSTRUCTOR-ASSIGNMENT] Assignment already exists in registration, studentId={}, assignmentId={}", 
                     studentId, assignmentId);

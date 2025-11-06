@@ -10,6 +10,7 @@ import vn.fit.iuh.thesis_service.constants.enums.DecisionType;
 
 import java.time.LocalDate;
 import java.time.Instant;
+import java.util.List;
 
 /**
  * @author IUH Software Development Team
@@ -43,4 +44,9 @@ public class DecisionRequest {
     private String evidence;
 
     private Instant createdAt = Instant.now();
+    
+    /**
+     * List of student IDs who passed (for RESULT decision type)
+     */
+    private List<String> passedStudentIds;
 }

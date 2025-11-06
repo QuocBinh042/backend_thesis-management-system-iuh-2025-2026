@@ -1,5 +1,6 @@
 package vn.fit.iuh.thesis_service.dtos.request.registration;
 
+import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -19,8 +20,13 @@ public class TopicRegistrationUpdateRequest {
 
     private String studentId;
 
-    private String facultyId;
-    
-    private String registrationPeriodId;
+    @NotBlank(message = "Tên đề tài không được để trống")
+    private String title;
+
+    private String titleEn;
+
+    private String oldTitle;
+
+    private String oldTitleEn;
 
 }

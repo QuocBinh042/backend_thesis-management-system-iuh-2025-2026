@@ -79,7 +79,8 @@ public class InstructorAssignmentServiceImpl implements InstructorAssignmentServ
         try {
             studentRegistrationService.addInstructorAssignmentToStudent(
                     request.getStudentId(), 
-                    savedAssignment.getId()
+                    savedAssignment.getId(),
+                    request.getRegistrationPeriodId()
             );
         } catch (Exception e) {
             log.warn("[CREATE] Failed to update student registration, studentId={}, assignmentId={}, error={}", 
@@ -428,12 +429,207 @@ public class InstructorAssignmentServiceImpl implements InstructorAssignmentServ
             
             return adjustedValue;
         } else {
-            // Chỉ có một loại instructor → giữ nguyên value
-            log.debug("[ADJUST-MASTER-VALUE] Student has only one instructor type. " +
-                    "studentId={}, currentMode={}, value={}", 
-                    studentId, currentMode, currentValue);
+            // Chỉ có một loại instructor → kiểm tra số lượng instructor cùng loại đã được APPROVED
+            long approvedSameTypeCount = activeAssignments.stream()
+                    .filter(a -> a.getMode() == currentMode)
+                    .filter(a -> a.getStatus() == AssignmentStatus.APPROVED)
+                    .count();
             
-            return currentValue;
+            // Tổng số instructor cùng loại = đã APPROVED + 1 (instructor hiện tại đang được duyệt)
+            long totalSameTypeInstructors = approvedSameTypeCount + 1;
+            
+            // Chia đều value cho các instructor cùng loại (tổng luôn là 1.0)
+            double adjustedValue = 1.0 / totalSameTypeInstructors;
+            
+            log.info("[ADJUST-MASTER-VALUE] Student has {} instructor(s) of same type ({}). " +
+                    "studentId={}, currentMode={}, approvedCount={}, totalCount={}, adjustedValue={}", 
+                    totalSameTypeInstructors, currentMode, studentId, currentMode, 
+                    approvedSameTypeCount, totalSameTypeInstructors, adjustedValue);
+            
+            return adjustedValue;
+        }
+    }
+    
+    private void rebalanceSameTypeInstructorCounts(
+            String studentId, 
+            GuidanceMode mode, 
+            String currentAssignmentId,
+            boolean isDoctoral) {
+        
+        log.info("[REBALANCE-INSTRUCTORS] Starting rebalance for studentId={}, mode={}", studentId, mode);
+        
+        try {
+            List<InstructorAssignment> existingAssignments = instructorAssignmentRepository.findByStudentId(studentId);
+            
+            List<InstructorAssignment> approvedSameType = existingAssignments.stream()
+                    .filter(a -> a.getStatus() == AssignmentStatus.APPROVED)
+                    .filter(a -> a.getMode() == mode)
+                    .filter(a -> !a.getId().equals(currentAssignmentId))
+                    .collect(Collectors.toList());
+            
+            if (approvedSameType.isEmpty()) {
+                log.info("[REBALANCE-INSTRUCTORS] No previous approved instructors to rebalance, studentId={}, mode={}", 
+                        studentId, mode);
+                return;
+            }
+            
+            GuidanceMode otherMode = mode == GuidanceMode.INTERNAL_INSTRUCTOR 
+                    ? GuidanceMode.EXTERNAL_INSTRUCTOR 
+                    : GuidanceMode.INTERNAL_INSTRUCTOR;
+            
+            boolean hasOtherType = existingAssignments.stream()
+                    .filter(a -> a.getStatus() == AssignmentStatus.APPROVED || a.getStatus() == AssignmentStatus.PENDING)
+                    .anyMatch(a -> a.getMode() == otherMode);
+            
+            if (hasOtherType) {
+                log.info("[REBALANCE-INSTRUCTORS] Student has both instructor types, no rebalance needed for same type. " +
+                        "studentId={}, mode={}", studentId, mode);
+                return;
+            }
+            
+            int previousCount = approvedSameType.size();
+            int newCount = previousCount + 1;
+            
+            double oldValuePerInstructor = 1.0 / previousCount;
+            double newValuePerInstructor = 1.0 / newCount;
+            double adjustmentPerInstructor = newValuePerInstructor - oldValuePerInstructor;
+            
+            log.info("[REBALANCE-INSTRUCTORS] Rebalancing {} approved instructors. " +
+                    "oldValue={}, newValue={}, adjustment={}, studentId={}, mode={}", 
+                    approvedSameType.size(), oldValuePerInstructor, newValuePerInstructor, 
+                    adjustmentPerInstructor, studentId, mode);
+            
+            int successCount = 0;
+            for (InstructorAssignment assignment : approvedSameType) {
+                try {
+                    grpcUtil.incrementInstructorStudentCount(
+                            assignment.getInstructorId(), 
+                            adjustmentPerInstructor,
+                            isDoctoral
+                    );
+                    successCount++;
+                    log.debug("[REBALANCE-INSTRUCTORS] Adjusted count for instructorId={}, adjustment={}", 
+                            assignment.getInstructorId(), adjustmentPerInstructor);
+                } catch (Exception e) {
+                    log.error("[REBALANCE-INSTRUCTORS] Failed to adjust instructor count, " +
+                            "instructorId={}, adjustment={}, error={}", 
+                            assignment.getInstructorId(), adjustmentPerInstructor, e.getMessage());
+                }
+            }
+            
+            log.info("[REBALANCE-INSTRUCTORS] Rebalance completed successfully. " +
+                    "adjusted={}/{}, studentId={}, mode={}", 
+                    successCount, approvedSameType.size(), studentId, mode);
+            
+        } catch (Exception e) {
+            log.error("[REBALANCE-INSTRUCTORS] Error during rebalance, studentId={}, mode={}, error={}", 
+                    studentId, mode, e.getMessage(), e);
+        }
+    }
+    
+    private double calculateCurrentInstructorValue(
+            String studentId,
+            GuidanceMode mode,
+            String assignmentId,
+            ProgramVersion programVersion) {
+        
+        List<InstructorAssignment> existingAssignments = instructorAssignmentRepository.findByStudentId(studentId);
+        
+        long approvedSameTypeCount = existingAssignments.stream()
+                .filter(a -> a.getStatus() == AssignmentStatus.APPROVED)
+                .filter(a -> a.getMode() == mode)
+                .count();
+        
+        GuidanceMode otherMode = mode == GuidanceMode.INTERNAL_INSTRUCTOR 
+                ? GuidanceMode.EXTERNAL_INSTRUCTOR 
+                : GuidanceMode.INTERNAL_INSTRUCTOR;
+        
+        boolean hasOtherType = existingAssignments.stream()
+                .filter(a -> a.getStatus() == AssignmentStatus.APPROVED || a.getStatus() == AssignmentStatus.PENDING)
+                .anyMatch(a -> a.getMode() == otherMode);
+        
+        if (hasOtherType) {
+            double otherValue = getGuidanceValueFromProgramOrDefault(programVersion, otherMode, false);
+            return 1.0 - otherValue;
+        } else {
+            return 1.0 / approvedSameTypeCount;
+        }
+    }
+    
+    private void rebalanceAfterRemoval(
+            String studentId,
+            GuidanceMode mode,
+            String removedAssignmentId,
+            boolean isDoctoral) {
+        
+        log.info("[REBALANCE-AFTER-REMOVAL] Starting rebalance after removal, studentId={}, mode={}", studentId, mode);
+        
+        try {
+            List<InstructorAssignment> existingAssignments = instructorAssignmentRepository.findByStudentId(studentId);
+            
+            List<InstructorAssignment> remainingApproved = existingAssignments.stream()
+                    .filter(a -> a.getStatus() == AssignmentStatus.APPROVED)
+                    .filter(a -> a.getMode() == mode)
+                    .filter(a -> !a.getId().equals(removedAssignmentId))
+                    .collect(Collectors.toList());
+            
+            if (remainingApproved.isEmpty()) {
+                log.info("[REBALANCE-AFTER-REMOVAL] No remaining approved instructors, studentId={}, mode={}", 
+                        studentId, mode);
+                return;
+            }
+            
+            GuidanceMode otherMode = mode == GuidanceMode.INTERNAL_INSTRUCTOR 
+                    ? GuidanceMode.EXTERNAL_INSTRUCTOR 
+                    : GuidanceMode.INTERNAL_INSTRUCTOR;
+            
+            boolean hasOtherType = existingAssignments.stream()
+                    .filter(a -> a.getStatus() == AssignmentStatus.APPROVED || a.getStatus() == AssignmentStatus.PENDING)
+                    .anyMatch(a -> a.getMode() == otherMode);
+            
+            if (hasOtherType) {
+                log.info("[REBALANCE-AFTER-REMOVAL] Student has both instructor types, no rebalance needed. " +
+                        "studentId={}, mode={}", studentId, mode);
+                return;
+            }
+            
+            int oldCount = remainingApproved.size() + 1;
+            int newCount = remainingApproved.size();
+            
+            double oldValuePerInstructor = 1.0 / oldCount;
+            double newValuePerInstructor = 1.0 / newCount;
+            double adjustmentPerInstructor = newValuePerInstructor - oldValuePerInstructor;
+            
+            log.info("[REBALANCE-AFTER-REMOVAL] Rebalancing {} remaining instructors. " +
+                    "oldValue={}, newValue={}, adjustment={}, studentId={}, mode={}", 
+                    remainingApproved.size(), oldValuePerInstructor, newValuePerInstructor, 
+                    adjustmentPerInstructor, studentId, mode);
+            
+            int successCount = 0;
+            for (InstructorAssignment assignment : remainingApproved) {
+                try {
+                    grpcUtil.incrementInstructorStudentCount(
+                            assignment.getInstructorId(),
+                            adjustmentPerInstructor,
+                            isDoctoral
+                    );
+                    successCount++;
+                    log.debug("[REBALANCE-AFTER-REMOVAL] Adjusted count for instructorId={}, adjustment={}", 
+                            assignment.getInstructorId(), adjustmentPerInstructor);
+                } catch (Exception e) {
+                    log.error("[REBALANCE-AFTER-REMOVAL] Failed to adjust instructor count, " +
+                            "instructorId={}, adjustment={}, error={}", 
+                            assignment.getInstructorId(), adjustmentPerInstructor, e.getMessage());
+                }
+            }
+            
+            log.info("[REBALANCE-AFTER-REMOVAL] Rebalance completed successfully. " +
+                    "adjusted={}/{}, studentId={}, mode={}", 
+                    successCount, remainingApproved.size(), studentId, mode);
+            
+        } catch (Exception e) {
+            log.error("[REBALANCE-AFTER-REMOVAL] Error during rebalance, studentId={}, mode={}, error={}", 
+                    studentId, mode, e.getMessage(), e);
         }
     }
     
@@ -503,9 +699,11 @@ public class InstructorAssignmentServiceImpl implements InstructorAssignmentServ
         log.debug("[DECIDE-STATUS] Retrieved assignment, assignmentId={}, currentStatus={}, mode={}",
                 assignmentId, assignment.getStatus(), assignment.getMode());
 
-        if (assignment.getStatus() != AssignmentStatus.PENDING) {
-            log.warn("[DECIDE-STATUS] Cannot decide non-pending assignment, assignmentId={}, currentStatus={}",
-                    assignmentId, assignment.getStatus());
+        if (assignment.getStatus() != AssignmentStatus.PENDING 
+                && assignment.getStatus() != AssignmentStatus.APPROVED 
+                && assignment.getStatus() != AssignmentStatus.REJECTED) {
+            log.warn("[DECIDE-STATUS] Cannot decide assignment with status={}, assignmentId={}",
+                    assignment.getStatus(), assignmentId);
             return false;
         }
 
@@ -526,22 +724,41 @@ public class InstructorAssignmentServiceImpl implements InstructorAssignmentServ
         log.debug("[DECIDE-STATUS] Retrieved student info, studentId={}, name={}, cohortId={}",
                 studentInfo.getId(), studentInfo.getFullName(), cohortId);
 
-        ApprovalResultResponse approvalResult =
-                        preApproveAssignment(assignment, cohortId, instructorInfo, true); // Skip student count check for bulk
-        boolean canApprove = approvalResult.isApproved();
-
-        log.info("[DECIDE-STATUS] Pre-approval result, assignmentId={}, canApprove={}, reason={}, addValue={}",
-                assignmentId, canApprove, approvalResult.getReason(), approvalResult.getAddValue());
+        AssignmentStatus oldStatus = assignment.getStatus();
+        boolean requestedApproval = updateRequest.getStatus() == AssignmentStatus.APPROVED;
+        boolean isRejection = updateRequest.getStatus() == AssignmentStatus.REJECTED;
+        boolean wasApproved = oldStatus == AssignmentStatus.APPROVED;
+        
+        ApprovalResultResponse approvalResult = null;
+        boolean canApprove = false;
+        
+        if (requestedApproval) {
+            approvalResult = preApproveAssignment(assignment, cohortId, instructorInfo, true);
+            canApprove = approvalResult.isApproved();
+            
+            log.info("[DECIDE-STATUS] Pre-approval result, assignmentId={}, canApprove={}, reason={}, addValue={}",
+                    assignmentId, canApprove, approvalResult.getReason(), approvalResult.getAddValue());
+            
+            if (!canApprove) {
+                log.warn("[DECIDE-STATUS] Cannot approve - constraints not met, assignmentId={}, reason={}",
+                        assignmentId, approvalResult.getReason());
+            }
+        } else {
+            log.info("[DECIDE-STATUS] Rejection requested by admin, assignmentId={}", assignmentId);
+        }
 
         InstructorAssignmentUpdateRequest req = new InstructorAssignmentUpdateRequest();
-        req.setStatus(canApprove ? AssignmentStatus.APPROVED : AssignmentStatus.REJECTED);
+        req.setStatus(requestedApproval ? 
+                (canApprove ? AssignmentStatus.APPROVED : AssignmentStatus.REJECTED) : 
+                AssignmentStatus.REJECTED);
         req.setMode(
                 updateRequest.getMode() != null
                         ? updateRequest.getMode()
                         : assignment.getMode()
         );
         req.setUpdatedBy(updateRequest.getUpdatedBy());
-        if (!canApprove) {
+        
+        if (requestedApproval && !canApprove) {
             String reason = approvalResult.getReason();
             if (reason == null || reason.isBlank()) {
                 reason = "Từ chối: Người hướng dẫn đã hết slot hướng dẫn cho bậc đào tạo này.";
@@ -555,7 +772,7 @@ public class InstructorAssignmentServiceImpl implements InstructorAssignmentServ
 
         update(assignmentId, req);
 
-        if (canApprove) {
+        if (requestedApproval && canApprove) {
             try {
                 log.info("[DECIDE-STATUS] About to increment instructor count: instructorId={}, addValue={}, isDoctoral={}, assignmentMode={}",
                         assignment.getInstructorId(), approvalResult.getAddValue(), approvalResult.isDoctoral(), assignment.getMode());
@@ -567,16 +784,73 @@ public class InstructorAssignmentServiceImpl implements InstructorAssignmentServ
                 );
                 log.info("[DECIDE-STATUS] Successfully incremented instructor count, instructorId={}, addValue={}, isDoctoral={}",
                         assignment.getInstructorId(), approvalResult.getAddValue(), approvalResult.isDoctoral());
+                
+                if (!approvalResult.isDoctoral() && 
+                    (assignment.getMode() == GuidanceMode.INTERNAL_INSTRUCTOR || 
+                     assignment.getMode() == GuidanceMode.EXTERNAL_INSTRUCTOR)) {
+                    rebalanceSameTypeInstructorCounts(
+                            assignment.getStudentId(), 
+                            assignment.getMode(), 
+                            assignment.getId(),
+                            approvalResult.isDoctoral()
+                    );
+                }
             } catch (Exception e) {
                 log.error("[DECIDE-STATUS] Failed to increment instructor count, instructorId={}, addValue={}, isDoctoral={}, error={}",
                         assignment.getInstructorId(), approvalResult.getAddValue(), approvalResult.isDoctoral(), e.getMessage(), e);
                 throw new RuntimeException("Failed to update instructor student count", e);
             }
+        } else if (isRejection && wasApproved) {
+            try {
+                var cohort = cohortRepository.findById(cohortId)
+                        .orElseThrow(() -> new ResourceNotFoundException("Cohort", "id", cohortId));
+                String programVersionId = cohort.getProgramVersionInfo().get(0).getProgramVersionId();
+                var programVersion = programVersionRepository.findById(programVersionId)
+                        .orElseThrow(() -> new ResourceNotFoundException("ProgramVersion", "id", programVersionId));
+                boolean isDoctoral = programVersion.getDegreeLevel() == DegreeLevel.DOCTORAL;
+                
+                double decrementValue = getGuidanceValueFromProgramOrDefault(programVersion, assignment.getMode(), isDoctoral);
+                
+                if (!isDoctoral && (assignment.getMode() == GuidanceMode.INTERNAL_INSTRUCTOR || 
+                                    assignment.getMode() == GuidanceMode.EXTERNAL_INSTRUCTOR)) {
+                    decrementValue = calculateCurrentInstructorValue(
+                            assignment.getStudentId(), 
+                            assignment.getMode(), 
+                            assignment.getId(),
+                            programVersion
+                    );
+                }
+                
+                log.info("[DECIDE-STATUS] Reverting approved assignment, instructorId={}, decrementValue={}, isDoctoral={}",
+                        assignment.getInstructorId(), decrementValue, isDoctoral);
+                
+                grpcUtil.incrementInstructorStudentCount(
+                        assignment.getInstructorId(),
+                        -decrementValue,
+                        isDoctoral
+                );
+                
+                if (!isDoctoral && (assignment.getMode() == GuidanceMode.INTERNAL_INSTRUCTOR || 
+                                    assignment.getMode() == GuidanceMode.EXTERNAL_INSTRUCTOR)) {
+                    rebalanceAfterRemoval(
+                            assignment.getStudentId(), 
+                            assignment.getMode(), 
+                            assignment.getId(),
+                            isDoctoral
+                    );
+                }
+                
+                log.info("[DECIDE-STATUS] Successfully reverted approved assignment");
+            } catch (Exception e) {
+                log.error("[DECIDE-STATUS] Failed to revert instructor count, error={}", e.getMessage(), e);
+                throw new RuntimeException("Failed to revert instructor student count", e);
+            }
         }
 
-        log.info("[DECIDE-STATUS] Decision process completed, assignmentId={}, finalStatus={}, canApprove={}",
-                assignmentId, req.getStatus(), canApprove);
-        return canApprove;
+        boolean finalApproved = req.getStatus() == AssignmentStatus.APPROVED;
+        log.info("[DECIDE-STATUS] Decision process completed, assignmentId={}, finalStatus={}, approved={}",
+                assignmentId, req.getStatus(), finalApproved);
+        return finalApproved;
     }
 
 
@@ -685,6 +959,18 @@ public class InstructorAssignmentServiceImpl implements InstructorAssignmentServ
             if (isApproved) {
                 grpcUtil.incrementInstructorStudentCount(assignment.getInstructorId(), 
                         approvalResult.getAddValue(), approvalResult.isDoctoral());
+                
+                // Rebalance các instructor cùng loại đã được APPROVED trước đó (chỉ cho Master)
+                if (!approvalResult.isDoctoral() && 
+                    (assignment.getMode() == GuidanceMode.INTERNAL_INSTRUCTOR || 
+                     assignment.getMode() == GuidanceMode.EXTERNAL_INSTRUCTOR)) {
+                    rebalanceSameTypeInstructorCounts(
+                            assignment.getStudentId(), 
+                            assignment.getMode(), 
+                            assignment.getId(),
+                            approvalResult.isDoctoral()
+                    );
+                }
             }
             
             return assignment;
@@ -879,17 +1165,15 @@ public class InstructorAssignmentServiceImpl implements InstructorAssignmentServ
                     );
                 }
 
-                // Decrement old instructor's count using negative value
                 grpcUtil.incrementInstructorStudentCount(
                         oldAssignment.getInstructorId(),
-                        -oldAddValue,  // Negative to decrement
+                        -oldAddValue,
                         isDoctoral
                 );
                 
                 log.info("[REPLACE-STUDENT-ASSIGNMENTS] Decremented instructor count, instructorId={}, oldAddValue={}, isDoctoral={}",
                         oldAssignment.getInstructorId(), oldAddValue, isDoctoral);
 
-                // Mark as REPLACED
                 oldAssignment.setStatus(AssignmentStatus.REPLACED);
                 addHistoryToAssignment(
                         oldAssignment,
@@ -968,11 +1252,11 @@ public class InstructorAssignmentServiceImpl implements InstructorAssignmentServ
         InstructorAssignment assignment = buildNewAssignment(request);
         InstructorAssignment savedAssignment = instructorAssignmentRepository.save(assignment);
         
-        // Add assignment to student registration
         try {
             studentRegistrationService.addInstructorAssignmentToStudent(
                     request.getStudentId(), 
-                    savedAssignment.getId()
+                    savedAssignment.getId(),
+                    request.getRegistrationPeriodId()
             );
         } catch (Exception e) {
             log.warn("[CREATE-WITHOUT-PRE-APPROVAL] Failed to update student registration, studentId={}, assignmentId={}, error={}", 
@@ -986,15 +1270,14 @@ public class InstructorAssignmentServiceImpl implements InstructorAssignmentServ
     private InstructorAssignmentResponse createWithoutPreApprovalForReplace(InstructorAssignmentCreateRequest request) {
         log.info("[CREATE-FOR-REPLACE] studentId={}, instructorId={}", request.getStudentId(), request.getInstructorId());
 
-        // Skip duplicate validation since we're replacing old assignments
         InstructorAssignment assignment = buildNewAssignment(request);
         InstructorAssignment savedAssignment = instructorAssignmentRepository.save(assignment);
         
-        // Add assignment to student registration
         try {
             studentRegistrationService.addInstructorAssignmentToStudent(
                     request.getStudentId(), 
-                    savedAssignment.getId()
+                    savedAssignment.getId(),
+                    request.getRegistrationPeriodId()
             );
         } catch (Exception e) {
             log.warn("[CREATE-FOR-REPLACE] Failed to update student registration, studentId={}, assignmentId={}, error={}", 
@@ -1062,7 +1345,6 @@ public class InstructorAssignmentServiceImpl implements InstructorAssignmentServ
             try {
                 List<InstructorAssignment> assignments = instructorAssignmentRepository.findByStudentId(studentId);
                 
-                // Get student info to determine cohort and program version
                 FetcherUserByIdResponse studentInfo = fetchUserById(studentId);
                 String cohortId = studentInfo.getCohortId();
                 
@@ -1089,19 +1371,16 @@ public class InstructorAssignmentServiceImpl implements InstructorAssignmentServ
                 boolean isDoctoral = programVersion.getDegreeLevel() == DegreeLevel.DOCTORAL;
                 
                 for (InstructorAssignment assignment : assignments) {
-                    // Only process OFFICIAL or APPROVED assignments
                     if (assignment.getStatus() == AssignmentStatus.OFFICIAL || 
                         assignment.getStatus() == AssignmentStatus.APPROVED) {
                         
                         try {
-                            // Calculate the guidance value to decrement
                             double guidanceValue = getGuidanceValueFromProgramOrDefault(
                                     programVersion,
                                     assignment.getMode(),
                                     isDoctoral
                             );
                             
-                            // Adjust for master's degree internal/external instructor
                             if (!isDoctoral && (assignment.getMode() == GuidanceMode.INTERNAL_INSTRUCTOR 
                                     || assignment.getMode() == GuidanceMode.EXTERNAL_INSTRUCTOR)) {
                                 guidanceValue = adjustMasterInstructorValue(
@@ -1112,10 +1391,9 @@ public class InstructorAssignmentServiceImpl implements InstructorAssignmentServ
                                 );
                             }
                             
-                            // Decrement instructor count (use negative value)
                             grpcUtil.incrementInstructorStudentCount(
                                     assignment.getInstructorId(),
-                                    -guidanceValue,  // Negative to decrement
+                                    -guidanceValue,
                                     isDoctoral
                             );
                             
@@ -1128,7 +1406,6 @@ public class InstructorAssignmentServiceImpl implements InstructorAssignmentServ
                                     assignment.getInstructorId(), assignment.getId(), e.getMessage());
                         }
                         
-                        // Update assignment status
                         assignment.setStatus(AssignmentStatus.ENDED);
                         addHistoryToAssignment(assignment, ActionType.ENDED, actorId, 
                                 "Kết thúc hướng dẫn sau quyết định bảo vệ");

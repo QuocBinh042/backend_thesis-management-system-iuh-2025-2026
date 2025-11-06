@@ -25,10 +25,13 @@ import vn.fit.iuh.thesis_service.domain.registration.CommitteeRegistrationPeriod
 import vn.fit.iuh.thesis_service.domain.registration.StudentRegistration;
 import vn.fit.iuh.thesis_service.dtos.request.registration.CommitteeRegistrationPeriodCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.registration.ActiveCommitteePeriodResponse;
+import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeApprovalDetailResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistrationPeriodCreateResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistrationPeriodResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistrationPeriodSelectOptionsResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentApprovalDetailResponse;
+import vn.fit.iuh.thesis_service.dtos.response.user.InstructorInfoResponse;
 import vn.fit.iuh.thesis_service.dtos.response.user.StudentInfoResponse;
 import vn.fit.iuh.thesis_service.dtos.response.user.StudentRegistrationDetailResponse;
 import vn.fit.iuh.thesis_service.exceptions.ConflictException;
@@ -38,9 +41,12 @@ import vn.fit.iuh.thesis_service.mappers.registration.CommitteeRegistrationPerio
 import vn.fit.iuh.thesis_service.repositories.registration.CommitteeApprovalRepository;
 import vn.fit.iuh.thesis_service.repositories.registration.CommitteeRegistrationPeriodRepository;
 import vn.fit.iuh.thesis_service.repositories.committee.CommitteeRepository;
+import vn.fit.iuh.thesis_service.repositories.registration.InstructorAssignmentRepository;
 import vn.fit.iuh.thesis_service.repositories.registration.StudentRegistrationRepository;
 import vn.fit.iuh.thesis_service.services.PaginationService;
 import vn.fit.iuh.thesis_service.services.UserTransformationService;
+import vn.fit.iuh.thesis_service.utils.UserContextUtil;
+import vn.iuh.grpc.FetcherUserByIdResponse;
 
 /**
  * @author IUH Software Development Team
@@ -62,6 +68,8 @@ public class CommitteeRegistrationPeriodServiceImpl implements CommitteeRegistra
     private final StudentRegistrationRepository studentRegistrationRepository;
     private final CommitteeRepository committeeRepository;
     private final CommitteeApprovalRepository committeeApprovalRepository;
+    private final InstructorAssignmentRepository instructorAssignmentRepository;
+    private final UserContextUtil userContextUtil;
 
     @Override
     @Transactional
@@ -113,10 +121,6 @@ public class CommitteeRegistrationPeriodServiceImpl implements CommitteeRegistra
         Instant startDate = request.getStartDate();
         Instant endDate = request.getEndDate();
         validateDateRange(startDate, endDate);
-        if (committeeRegistrationPeriodRepository.existsByMajorIdAndCohortIdAndEndDateAfterAndIdNot(
-                request.getMajorId(), request.getCohortId(), startDate, id)) {
-            throw new ConflictException("Ngày bắt đầu không thể trước ngày kết thúc của đợt hiện tại");
-        }
 
         boolean scopeChanged = hasScopeChanged(committeePeriod, request, startDate, endDate);
         if (scopeChanged) {
@@ -518,6 +522,218 @@ public class CommitteeRegistrationPeriodServiceImpl implements CommitteeRegistra
                 studentApprovals.size(), id);
         
         return paginationService.paginate(studentApprovals, page, pageSize);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ActiveCommitteePeriodResponse getActiveCommitteePeriodForCurrentStudent(CommitteeType type) {
+        log.info("[GET-ACTIVE-PERIOD] Getting active period for current student, type={}", type);
+        
+        FetcherUserByIdResponse currentUserInfo = userContextUtil.getCurrentUserInfo();
+        if (currentUserInfo == null) {
+            log.error("[GET-ACTIVE-PERIOD] Cannot get current user info");
+            throw new NotFoundException("Không thể lấy thông tin người dùng hiện tại");
+        }
+        
+        String currentStudentId = currentUserInfo.getId();
+        String studentMajorId = currentUserInfo.getMajorId();
+        String studentCohortId = currentUserInfo.getCohortId();
+        String studentMasterTrack = currentUserInfo.getMasterTrack();
+        
+        log.info("[GET-ACTIVE-PERIOD] Student: id={}, majorId={}, cohortId={}, masterTrack={}", 
+                currentStudentId, studentMajorId, studentCohortId, studentMasterTrack);
+        
+        if (studentMajorId == null || studentMajorId.isBlank() || studentCohortId == null || studentCohortId.isBlank()) {
+            log.error("[GET-ACTIVE-PERIOD] Student missing majorId or cohortId");
+            return null;
+        }
+        
+        Instant currentTime = Instant.now();
+        CommitteeRegistrationPeriod activePeriod = findActivePeriod(type, studentMajorId, studentCohortId, studentMasterTrack, currentTime);
+        
+        if (activePeriod == null) {
+            log.info("[GET-ACTIVE-PERIOD] No active period found");
+            return null;
+        }
+        
+        log.info("[GET-ACTIVE-PERIOD] Found period: id={}, name={}", activePeriod.getId(), activePeriod.getName());
+        
+        CommitteeApproval studentExistingApproval = findStudentApproval(currentStudentId, activePeriod.getId());
+        
+        ActiveCommitteePeriodResponse response = buildActivePeriodResponse(activePeriod, studentExistingApproval);
+        
+        log.info("[GET-ACTIVE-PERIOD] Response: periodId={}, approvalStatus={}", 
+                activePeriod.getId(), studentExistingApproval != null ? studentExistingApproval.getStatus() : "null");
+        
+        return response;
+    }
+
+    private CommitteeRegistrationPeriod findActivePeriod(CommitteeType type, String majorId, String cohortId, String masterTrack, Instant currentTime) {
+        CommitteeRegistrationPeriod period = null;
+        
+        if (masterTrack != null && !masterTrack.isBlank()) {
+            try {
+                MasterTrack masterTrackEnum = MasterTrack.valueOf(masterTrack);
+                period = committeeRegistrationPeriodRepository
+                        .findFirstByTypeAndMasterTrackAndMajorIdAndCohortIdAndEnabledTrueAndEndDateAfterOrderByStartDateDescCreatedAtDesc(
+                                type, masterTrackEnum, majorId, cohortId, currentTime)
+                        .orElse(null);
+            } catch (IllegalArgumentException invalidMasterTrack) {
+                log.warn("[GET-ACTIVE-PERIOD] Invalid masterTrack value: {}", masterTrack);
+            }
+        }
+        
+        if (period == null) {
+            period = committeeRegistrationPeriodRepository
+                    .findFirstByTypeAndMajorIdAndCohortIdAndEnabledTrueAndEndDateAfterOrderByStartDateDescCreatedAtDesc(
+                            type, majorId, cohortId, currentTime)
+                    .orElse(null);
+        }
+        
+        return period;
+    }
+
+    private CommitteeApproval findStudentApproval(String studentId, String periodId) {
+        return committeeApprovalRepository
+                .findByStudentIdAndPeriodId(studentId, periodId)
+                .orElse(null);
+    }
+
+    private ActiveCommitteePeriodResponse buildActivePeriodResponse(
+            CommitteeRegistrationPeriod period,
+            CommitteeApproval existingApproval) {
+        
+        return ActiveCommitteePeriodResponse.builder()
+                .periodId(period.getId())
+                .periodName(period.getName())
+                .startDate(period.getStartDate())
+                .endDate(period.getEndDate())
+                .description(period.getDescription())
+                .approvalStatus(existingApproval != null ? existingApproval.getStatus() : null)
+                .build();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PaginationResponse<CommitteeApprovalDetailResponse> getCommitteeApprovalsById(
+            String periodId,
+            int page,
+            int pageSize,
+            String search) {
+        log.info("[GET-COMMITTEE-APPROVALS] Getting committee approvals for periodId={}, page={}, pageSize={}, search={}", 
+                periodId, page, pageSize, search);
+        
+        if (!committeeRegistrationPeriodRepository.existsById(periodId)) {
+            throw new ResourceNotFoundException("CommitteeRegistrationPeriod", "id", periodId);
+        }
+
+        List<CommitteeApproval> approvals = committeeApprovalRepository.findByPeriodId(periodId);
+        log.info("[GET-COMMITTEE-APPROVALS] Found {} approvals for period id={}", approvals.size(), periodId);
+
+        if (approvals.isEmpty()) {
+            return paginationService.paginate(Collections.emptyList(), page, pageSize);
+        }
+
+        List<String> studentIds = approvals.stream()
+                .map(CommitteeApproval::getStudentId)
+                .distinct()
+                .collect(Collectors.toList());
+
+        List<StudentRegistration> registrations = studentRegistrationRepository.findByStudentIdIn(studentIds);
+
+        List<CommitteeApprovalDetailResponse> committeeApprovals = approvals.stream()
+                .map(approval -> buildCommitteeApprovalDetail(approval, registrations))
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+
+        if (search != null && !search.trim().isEmpty()) {
+            String searchQuery = search.trim().toLowerCase();
+            committeeApprovals = committeeApprovals.stream()
+                    .filter(detail ->
+                            (detail.getFullName() != null && detail.getFullName().toLowerCase().contains(searchQuery)) ||
+                            (detail.getPersonCode() != null && detail.getPersonCode().toLowerCase().contains(searchQuery))
+                    )
+                    .collect(Collectors.toList());
+        }
+
+        log.info("[GET-COMMITTEE-APPROVALS] Retrieved {} committee approvals for period id={}", 
+                committeeApprovals.size(), periodId);
+        
+        return paginationService.paginate(committeeApprovals, page, pageSize);
+    }
+
+    private CommitteeApprovalDetailResponse buildCommitteeApprovalDetail(
+            CommitteeApproval approval,
+            List<StudentRegistration> registrations) {
+        
+        StudentInfoResponse studentInfo = transformationService.getStudentInfoById(approval.getStudentId());
+        if (studentInfo == null) {
+            log.warn("[BUILD-COMMITTEE-APPROVAL-DETAIL] Student info not found for studentId={}", approval.getStudentId());
+            return null;
+        }
+
+        StudentRegistration registration = registrations.stream()
+                .filter(r -> r.getStudentId().equals(approval.getStudentId()))
+                .findFirst()
+                .orElse(null);
+
+        String topicTitle = null;
+        String topicTitleEn = null;
+        List<CommitteeApprovalDetailResponse.InstructorBasicInfo> instructors = new ArrayList<>();
+
+        if (registration != null) {
+            StudentRegistrationDetailResponse registrationDetail = 
+                    transformationService.buildStudentRegistrationDetailResponse(registration);
+            if (registrationDetail != null) {
+                topicTitle = registrationDetail.getTopicTitle();
+                topicTitleEn = registrationDetail.getTopicTitleEn();
+                
+                if (registration.getInstructorAssignmentIds() != null) {
+                    instructors = registration.getInstructorAssignmentIds().stream()
+                            .map(assignmentId -> {
+                                try {
+                                    return instructorAssignmentRepository.findById(assignmentId).orElse(null);
+                                } catch (Exception e) {
+                                    return null;
+                                }
+                            })
+                            .filter(Objects::nonNull)
+                            .map(assignment -> {
+                                InstructorInfoResponse instructorInfo = transformationService.getInstructorInfoById(assignment.getInstructorId());
+                                if (instructorInfo == null) return null;
+                                
+                                return CommitteeApprovalDetailResponse.InstructorBasicInfo.builder()
+                                        .instructorName(instructorInfo.getFullName())
+                                        .degrees(instructorInfo.getDegrees())
+                                        .mode(assignment.getMode() != null ? assignment.getMode().toString() : null)
+                                        .organization(instructorInfo.getOrganization())
+                                        .build();
+                            })
+                            .filter(Objects::nonNull)
+                            .collect(Collectors.toList());
+                }
+            }
+        }
+
+        return CommitteeApprovalDetailResponse.builder()
+                .id(approval.getId())
+                .studentId(approval.getStudentId())
+                .personCode(studentInfo.getPersonCode())
+                .fullName(studentInfo.getFullName())
+                .dateOfBirth(studentInfo.getDateOfBirth())
+                .classGroup(studentInfo.getClassGroup())
+                .gender(studentInfo.getGender())
+                .email(studentInfo.getEmail())
+                .topicTitle(topicTitle)
+                .topicTitleEn(topicTitleEn)
+                .instructors(instructors)
+                .approvalId(approval.getId())
+                .periodId(approval.getPeriodId())
+                .approvalType(approval.getApprovalType())
+                .approvalStatus(approval.getStatus())
+                .submitData(approval.getSubmitData())
+                .approvalHistory(approval.getHistory())
+                .build();
     }
 
 }
