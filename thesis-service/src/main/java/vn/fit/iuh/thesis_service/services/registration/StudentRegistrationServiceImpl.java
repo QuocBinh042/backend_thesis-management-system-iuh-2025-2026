@@ -65,6 +65,7 @@ public class StudentRegistrationServiceImpl implements StudentRegistrationServic
         entity.setStudentId(request.getStudentId());
         entity.setTopicId(request.getTopicId());
         entity.setInstructorAssignmentIds(request.getInstructorAssignmentIds());
+        entity.setThesisWorkDirection(request.getThesisWorkDirection());
         entity.setAssignedDate(request.getAssignedDate());
         entity.setEndedDate(request.getEndedDate());
         entity.setStatus(request.getStatus());
@@ -242,7 +243,14 @@ public class StudentRegistrationServiceImpl implements StudentRegistrationServic
     @Override
     @Transactional
     public void addInstructorAssignmentToStudent(String studentId, String assignmentId, String registrationPeriodId) {
-        log.info("[ADD-INSTRUCTOR-ASSIGNMENT] studentId={}, assignmentId={}, periodId={}", studentId, assignmentId, registrationPeriodId);
+        addInstructorAssignmentToStudent(studentId, assignmentId, registrationPeriodId, null);
+    }
+
+    @Override
+    @Transactional
+    public void addInstructorAssignmentToStudent(String studentId, String assignmentId, String registrationPeriodId, String thesisWorkDirection) {
+        log.info("[ADD-INSTRUCTOR-ASSIGNMENT] studentId={}, assignmentId={}, periodId={}, thesisWorkDirection={}", 
+                studentId, assignmentId, registrationPeriodId, thesisWorkDirection != null ? "provided" : "null");
 
         List<StudentRegistration> registrations = studentRegistrationRepository.findByStudentId(studentId);
         
@@ -255,6 +263,7 @@ public class StudentRegistrationServiceImpl implements StudentRegistrationServic
                     .studentId(studentId)
                     .registrationPeriodId(registrationPeriodId)
                     .instructorAssignmentIds(new ArrayList<>())
+                    .thesisWorkDirection(thesisWorkDirection)
                     .status(AssignmentStatus.PENDING)
                     .build();
             isNewRegistration = true;
@@ -264,6 +273,14 @@ public class StudentRegistrationServiceImpl implements StudentRegistrationServic
             if (registration.getInstructorAssignmentIds() == null) {
                 log.debug("[ADD-INSTRUCTOR-ASSIGNMENT] Initializing null instructorAssignmentIds list for studentId={}", studentId);
                 registration.setInstructorAssignmentIds(new ArrayList<>());
+            }
+            
+            // Update thesisWorkDirection if provided and not already set
+            if (thesisWorkDirection != null && !thesisWorkDirection.trim().isEmpty()) {
+                if (registration.getThesisWorkDirection() == null || registration.getThesisWorkDirection().trim().isEmpty()) {
+                    registration.setThesisWorkDirection(thesisWorkDirection);
+                    log.debug("[ADD-INSTRUCTOR-ASSIGNMENT] Setting thesisWorkDirection for studentId={}", studentId);
+                }
             }
         }
         
@@ -495,6 +512,27 @@ public class StudentRegistrationServiceImpl implements StudentRegistrationServic
         
         log.info("[ASSIGN-TOPIC] Successfully assigned topic to student, studentId={}, topicId={}, registrationId={}", 
                 studentId, topicId, registration.getId());
+    }
+
+    @Override
+    @Transactional
+    public void updateThesisWorkDirection(String studentId, String thesisWorkDirection) {
+        log.info("[UPDATE-THESIS-WORK-DIRECTION] studentId={}, thesisWorkDirection={}", 
+                studentId, thesisWorkDirection != null ? "provided" : "null");
+        
+        List<StudentRegistration> registrations = studentRegistrationRepository.findByStudentId(studentId);
+        
+        if (registrations.isEmpty()) {
+            log.warn("[UPDATE-THESIS-WORK-DIRECTION] No registration found for studentId={}", studentId);
+            throw new ResourceNotFoundException("Student Registration", "studentId", studentId);
+        }
+        
+        StudentRegistration registration = registrations.get(0);
+        registration.setThesisWorkDirection(thesisWorkDirection);
+        studentRegistrationRepository.save(registration);
+        
+        log.info("[UPDATE-THESIS-WORK-DIRECTION] Successfully updated thesisWorkDirection for studentId={}, registrationId={}", 
+                studentId, registration.getId());
     }
     
 }

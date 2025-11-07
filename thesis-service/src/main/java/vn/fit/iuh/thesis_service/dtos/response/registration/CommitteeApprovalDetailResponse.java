@@ -26,6 +26,7 @@ public class CommitteeApprovalDetailResponse {
     
     private String topicTitle;
     private String topicTitleEn;
+    private String thesisWorkDirection;
     
     private List<InstructorBasicInfo> instructors;
     

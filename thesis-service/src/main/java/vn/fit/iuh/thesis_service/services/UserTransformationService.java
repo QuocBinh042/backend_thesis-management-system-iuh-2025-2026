@@ -439,6 +439,12 @@ public class UserTransformationService {
             return null;
         }
 
+        List<StudentRegistration> registrations = studentRegistrationRepository.findByStudentId(studentId);
+        String thesisWorkDirection = null;
+        if (!registrations.isEmpty()) {
+            thesisWorkDirection = registrations.get(0).getThesisWorkDirection();
+        }
+
         List<InstructorAssignment> allAssignments = instructorAssignmentRepository.findByStudentId(studentId);
         
         List<InstructorAssignment> validAssignments = allAssignments.stream()
@@ -466,6 +472,7 @@ public class UserTransformationService {
                 .id(studentId)
                 .student(studentInfo)
                 .instructorDetailAssignments(instructorDetailAssignments)
+                .thesisWorkDirection(thesisWorkDirection)
                 .build();
     }
 
@@ -526,6 +533,12 @@ public class UserTransformationService {
                 return null;
             }
 
+            List<StudentRegistration> registrations = studentRegistrationRepository.findByStudentId(studentId);
+            String thesisWorkDirection = null;
+            if (!registrations.isEmpty()) {
+                thesisWorkDirection = registrations.get(0).getThesisWorkDirection();
+            }
+
             List<InstructorAssignment> assignments = instructorAssignmentRepository.findByStudentId(studentId);
 
             List<StudentInstructorApprovalResponse.InstructorApprovalAssignment> instructorDetailAssignments = assignments
@@ -570,7 +583,7 @@ public class UserTransformationService {
                     .registrationId(studentId)
                     .student(studentInfo)
                     .instructorDetailAssignments(instructorDetailAssignments)
-                    .thesisWorkDirection(null)
+                    .thesisWorkDirection(thesisWorkDirection)
                     .build();
         } catch (Exception e) {
             log.error("[BUILD-INSTRUCTOR-APPROVAL] Error building instructor approval for studentId={}, error={}",
@@ -640,7 +653,7 @@ public class UserTransformationService {
                 .student(studentInfo)
                 .instructors(instructorInfos)
                 .topic(topicResponse)
-                .thesisWorkDirection(studentUser.getThesisWorkDirection())
+                .thesisWorkDirection(registration.getThesisWorkDirection())
                 .build();
     }
 

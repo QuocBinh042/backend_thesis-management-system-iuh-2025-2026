@@ -24,5 +24,6 @@ public class StudentWithAssignmentsResponse {
     private String id;
     private StudentInfoResponse student;
     private List<InstructorDetailAssignmentResponse> instructorDetailAssignments;
+    private String thesisWorkDirection;
 }
 
