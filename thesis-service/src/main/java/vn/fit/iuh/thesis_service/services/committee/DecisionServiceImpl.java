@@ -15,6 +15,7 @@ import vn.fit.iuh.thesis_service.domain.committee.Committee;
 import vn.fit.iuh.thesis_service.domain.committee.CommitteeMember;
 import vn.fit.iuh.thesis_service.domain.committee.CommitteeSession;
 import vn.fit.iuh.thesis_service.domain.committee.Decision;
+import vn.fit.iuh.thesis_service.domain.committee.RoleAssignment;
 import vn.fit.iuh.thesis_service.domain.registration.CommitteeRegistrationPeriod;
 import vn.fit.iuh.thesis_service.dtos.request.committee.DecisionRequest;
 import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
@@ -31,8 +32,10 @@ import vn.fit.iuh.thesis_service.services.registration.StudentRegistrationServic
 import vn.fit.iuh.thesis_service.domain.registration.StudentRegistration;
 import vn.fit.iuh.thesis_service.repositories.registration.StudentRegistrationRepository;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * @author IUH Software Development Team
@@ -76,16 +79,34 @@ public class DecisionServiceImpl implements DecisionService {
                     log.info("Updated committee {} status from DRAFT to ACTIVE with decisionDate {}", 
                             committee.getId(), request.getDecisionDate());
                     
-                    List<CommitteeMember> committeeMembers = committeeMemberRepository.findByCommitteeId(committee.getId());
-                    for (CommitteeMember member : committeeMembers) {
-                        if (MemberStatus.DRAFT.equals(member.getStatus())) {
-                            member.setStatus(MemberStatus.ACTIVE);
-                            committeeMemberRepository.save(member);
-                            log.info("Updated committee member {} status from DRAFT to ACTIVE", member.getId());
+                    List<CommitteeSession> committeeSessions = committeeSessionRepository.findByCommitteeId(committee.getId());
+                    
+                    Set<String> assignedMemberIds = new HashSet<>();
+                    for (CommitteeSession session : committeeSessions) {
+                        if (session.getRoleAssignments() != null) {
+                            for (RoleAssignment roleAssignment : session.getRoleAssignments()) {
+                                if (roleAssignment != null && roleAssignment.getCommitteeMemberId() != null) {
+                                    assignedMemberIds.add(roleAssignment.getCommitteeMemberId());
+                                }
+                            }
                         }
                     }
                     
-                    List<CommitteeSession> committeeSessions = committeeSessionRepository.findByCommitteeId(committee.getId());
+                    log.info("Found {} assigned members in committee {} sessions", assignedMemberIds.size(), committee.getId());
+                    
+                    if (!assignedMemberIds.isEmpty()) {
+                        List<CommitteeMember> committeeMembers = committeeMemberRepository.findByCommitteeId(committee.getId());
+                        for (CommitteeMember member : committeeMembers) {
+                            if (assignedMemberIds.contains(member.getId()) && MemberStatus.DRAFT.equals(member.getStatus())) {
+                                member.setStatus(MemberStatus.ACTIVE);
+                                committeeMemberRepository.save(member);
+                                log.info("Updated assigned committee member {} status from DRAFT to ACTIVE", member.getId());
+                            }
+                        }
+                    } else {
+                        log.warn("No assigned members found in committee {} sessions. Skipping member status update.", committee.getId());
+                    }
+                    
                     for (CommitteeSession session : committeeSessions) {
                         if (SessionStatus.DRAFT.equals(session.getStatus())) {
                             session.setStatus(SessionStatus.ACTIVE);
@@ -97,7 +118,6 @@ public class DecisionServiceImpl implements DecisionService {
                 
                 log.info("Successfully updated {} committees and related members/sessions to ACTIVE", draftCommittees.size());
                 
-                // Only handle DEFENSE logic for ESTABLISHMENT decisions
                 handleDefenseLogicForEstablishment(request);
                 
             } catch (Exception e) {
