@@ -10,6 +10,7 @@ import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeBasicInfo;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeWithMembersResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeExportDataResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.PeriodStudentResultsResponse;
+import vn.fit.iuh.thesis_service.dtos.response.committee.InstructorCommitteeResponse;
 
 import java.util.List;
 
@@ -56,4 +57,9 @@ public interface CommitteeService {
      * Get student results (passed/failed/pending) for a committee period
      */
     PeriodStudentResultsResponse getStudentResultsForPeriod(String periodId);
+    
+    /**
+     * Get committees for current instructor with detailed information
+     */
+    List<InstructorCommitteeResponse> getMyCommittees();
 }

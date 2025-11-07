@@ -19,6 +19,7 @@ import vn.fit.iuh.thesis_service.dtos.response.committee.BulkUpdateAvailableSche
 import vn.fit.iuh.thesis_service.dtos.response.committee.ActiveCommitteeMemberResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeExportDataResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.PeriodStudentResultsResponse;
+import vn.fit.iuh.thesis_service.dtos.response.committee.InstructorCommitteeResponse;
 import vn.fit.iuh.thesis_service.services.committee.CommitteeService;
 
 import java.util.List;
@@ -135,5 +136,10 @@ public class CommitteeController {
             @PathVariable("periodId") String periodId
     ) {
         return ResponseEntity.ok(committeeService.getStudentResultsForPeriod(periodId));
+    }
+    
+    @GetMapping("/my-committees")
+    public ResponseEntity<List<InstructorCommitteeResponse>> getMyCommittees() {
+        return ResponseEntity.ok(committeeService.getMyCommittees());
     }
 }
