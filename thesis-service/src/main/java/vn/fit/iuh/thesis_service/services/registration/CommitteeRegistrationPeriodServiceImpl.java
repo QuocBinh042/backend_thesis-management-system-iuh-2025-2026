@@ -579,16 +579,29 @@ public class CommitteeRegistrationPeriodServiceImpl implements CommitteeRegistra
                         .findFirstByTypeAndMasterTrackAndMajorIdAndCohortIdAndEnabledTrueAndEndDateAfterOrderByStartDateDescCreatedAtDesc(
                                 type, masterTrackEnum, majorId, cohortId, currentTime)
                         .orElse(null);
+                        
+                if (period != null) {
+                    log.info("[GET-ACTIVE-PERIOD] Found period with matching masterTrack: periodId={}, track={}", 
+                            period.getId(), masterTrackEnum);
+                    return period;
+                }
+                
+                log.info("[GET-ACTIVE-PERIOD] No period found with masterTrack={}, trying general period (track=null)", masterTrackEnum);
             } catch (IllegalArgumentException invalidMasterTrack) {
                 log.warn("[GET-ACTIVE-PERIOD] Invalid masterTrack value: {}", masterTrack);
             }
         }
         
-        if (period == null) {
-            period = committeeRegistrationPeriodRepository
-                    .findFirstByTypeAndMajorIdAndCohortIdAndEnabledTrueAndEndDateAfterOrderByStartDateDescCreatedAtDesc(
-                            type, majorId, cohortId, currentTime)
-                    .orElse(null);
+        period = committeeRegistrationPeriodRepository
+                .findFirstByTypeAndMajorIdAndCohortIdAndMasterTrackIsNullAndEnabledTrueAndEndDateAfter(
+                        type, majorId, cohortId, currentTime)
+                .orElse(null);
+        
+        if (period != null) {
+            log.info("[GET-ACTIVE-PERIOD] Found general period (track=null): periodId={}", period.getId());
+        } else {
+            log.info("[GET-ACTIVE-PERIOD] No active period found for type={}, majorId={}, cohortId={}", 
+                    type, majorId, cohortId);
         }
         
         return period;

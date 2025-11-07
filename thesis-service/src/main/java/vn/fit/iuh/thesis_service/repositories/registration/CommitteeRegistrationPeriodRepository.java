@@ -101,4 +101,13 @@ public interface CommitteeRegistrationPeriodRepository extends MongoRepository<C
             Instant currentTime
     );
 
+    @Query(value = "{ 'type': ?0, 'major_id': ?1, 'cohort_id': ?2, 'enabled': true, 'end_date': { $gt: ?3 }, 'track': null }", 
+           sort = "{ 'start_date': -1, 'created_at': -1 }")
+    Optional<CommitteeRegistrationPeriod> findFirstByTypeAndMajorIdAndCohortIdAndMasterTrackIsNullAndEnabledTrueAndEndDateAfter(
+            CommitteeType type,
+            String majorId,
+            String cohortId,
+            Instant currentTime
+    );
+
 }
