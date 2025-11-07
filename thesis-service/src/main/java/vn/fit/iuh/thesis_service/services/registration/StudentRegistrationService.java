@@ -57,6 +57,10 @@ public interface StudentRegistrationService {
 
     void addInstructorAssignmentToStudent(String studentId, String assignmentId, String registrationPeriodId);
     
+    void addInstructorAssignmentToStudent(String studentId, String assignmentId, String registrationPeriodId, String thesisWorkDirection);
+    
+    void updateThesisWorkDirection(String studentId, String thesisWorkDirection);
+    
     void markStudentsAsOfficial(List<String> studentIds, LocalDate assignedDate);
     
     void markStudentsAsEnded(List<String> studentIds, LocalDate endedDate);

@@ -18,6 +18,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import vn.fit.iuh.thesis_service.constants.enums.AssignmentStatus;
 import vn.fit.iuh.thesis_service.constants.enums.CommitteeType;
 import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
 import vn.fit.iuh.thesis_service.domain.registration.CommitteeApproval;
@@ -679,9 +680,11 @@ public class CommitteeRegistrationPeriodServiceImpl implements CommitteeRegistra
 
         String topicTitle = null;
         String topicTitleEn = null;
+        String thesisWorkDirection = null;
         List<CommitteeApprovalDetailResponse.InstructorBasicInfo> instructors = new ArrayList<>();
 
         if (registration != null) {
+            thesisWorkDirection = registration.getThesisWorkDirection();
             StudentRegistrationDetailResponse registrationDetail = 
                     transformationService.buildStudentRegistrationDetailResponse(registration);
             if (registrationDetail != null) {
@@ -698,6 +701,7 @@ public class CommitteeRegistrationPeriodServiceImpl implements CommitteeRegistra
                                 }
                             })
                             .filter(Objects::nonNull)
+                            .filter(assignment -> assignment.getStatus() != AssignmentStatus.REPLACED && assignment.getStatus() != AssignmentStatus.REJECTED)
                             .map(assignment -> {
                                 InstructorInfoResponse instructorInfo = transformationService.getInstructorInfoById(assignment.getInstructorId());
                                 if (instructorInfo == null) return null;
@@ -726,6 +730,7 @@ public class CommitteeRegistrationPeriodServiceImpl implements CommitteeRegistra
                 .email(studentInfo.getEmail())
                 .topicTitle(topicTitle)
                 .topicTitleEn(topicTitleEn)
+                .thesisWorkDirection(thesisWorkDirection)
                 .instructors(instructors)
                 .approvalId(approval.getId())
                 .periodId(approval.getPeriodId())

@@ -118,5 +118,13 @@ public class StudentRegistrationController {
         studentRegistrationService.assignTopicToStudent(studentId, topicId);
         return ResponseEntity.ok().build();
     }
+
+    @PutMapping("/student/{studentId}/thesis-work-direction")
+    public ResponseEntity<Void> updateThesisWorkDirection(
+            @PathVariable String studentId,
+            @RequestParam String thesisWorkDirection) {
+        studentRegistrationService.updateThesisWorkDirection(studentId, thesisWorkDirection);
+        return ResponseEntity.ok().build();
+    }
     
 }
