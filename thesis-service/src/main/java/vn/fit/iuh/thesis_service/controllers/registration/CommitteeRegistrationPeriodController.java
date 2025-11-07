@@ -16,6 +16,7 @@ import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistratio
 import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistrationPeriodResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistrationPeriodSelectOptionsResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentApprovalDetailResponse;
+import vn.fit.iuh.thesis_service.dtos.response.registration.StudentAssignTopicInstructorResponse;
 import vn.fit.iuh.thesis_service.dtos.response.user.StudentRegistrationDetailResponse;
 import vn.fit.iuh.thesis_service.services.registration.CommitteeRegistrationPeriodService;
 
@@ -159,5 +160,15 @@ public class CommitteeRegistrationPeriodController {
             @RequestParam(defaultValue = "12") int pageSize,
             @RequestParam(required = false) String search) {
         return ResponseEntity.ok(committeeRegistrationPeriodService.getCommitteeApprovalsById(id, page, pageSize, search));
+    }
+
+    @GetMapping("/{id}/student-assign-topic-instructor")
+    public ResponseEntity<PaginationResponse<StudentAssignTopicInstructorResponse>> getStudentAssignTopicInstructor(
+            @PathVariable("id") String id,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "12") int pageSize,
+            @RequestParam(required = false) String search) {
+        return ResponseEntity.ok(committeeRegistrationPeriodService
+                .getStudentAssignTopicInstructorById(id, page, pageSize, search));
     }
 }

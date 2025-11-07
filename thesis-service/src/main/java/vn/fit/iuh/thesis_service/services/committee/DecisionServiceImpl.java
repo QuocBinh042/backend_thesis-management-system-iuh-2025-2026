@@ -64,7 +64,8 @@ public class DecisionServiceImpl implements DecisionService {
     @Override
     @Transactional
     public DecisionResponse create(DecisionRequest request) {
-        log.info("Creating new decision with decision number: {}", request.getDecisionNumber());
+        log.info("Creating new decision with decision number: {}, decisionType: {}", request.getDecisionNumber(), request.getDecisionType());
+        log.info("Request passedStudentIds: {}", request.getPassedStudentIds());
         Decision entity = decisionMapper.toEntity(request);
         Decision saved = decisionRepository.save(entity);
         
@@ -132,6 +133,15 @@ public class DecisionServiceImpl implements DecisionService {
                 handleProposalApprovalLogicForResult(saved.getId(), request);
             } catch (Exception e) {
                 log.error("Error processing RESULT decision logic: {}", e.getMessage());
+            }
+        }
+        
+        if (DecisionType.ASSIGNMENT.equals(request.getDecisionType())) {
+            log.info("ASSIGNMENT decision created, processing PROPOSAL_APPROVAL logic for period: {}", request.getPeriodId());
+            try {
+                handleAssignmentLogicForProposalApproval(saved.getId(), request);
+            } catch (Exception e) {
+                log.error("Error processing ASSIGNMENT decision logic: {}", e.getMessage());
             }
         }
         
@@ -239,6 +249,68 @@ public class DecisionServiceImpl implements DecisionService {
             
         } catch (Exception e) {
             log.error("[PROPOSAL-APPROVAL] Error processing PROPOSAL_APPROVAL logic: {}", e.getMessage(), e);
+        }
+    }
+    
+    private void handleAssignmentLogicForProposalApproval(String decisionId, DecisionRequest request) {
+        log.info("[ASSIGNMENT] Processing ASSIGNMENT decision for period: {}", request.getPeriodId());
+        
+        try {
+            Optional<CommitteeRegistrationPeriod> periodOpt = committeeRegistrationPeriodRepository.findById(request.getPeriodId());
+            
+            if (periodOpt.isEmpty()) {
+                log.warn("[ASSIGNMENT] Period not found: {}", request.getPeriodId());
+                return;
+            }
+            
+            CommitteeRegistrationPeriod period = periodOpt.get();
+            CommitteeType periodType = period.getType();
+            
+            log.info("[ASSIGNMENT] Period type: {}", periodType);
+            
+            if (periodType != CommitteeType.PROPOSAL_APPROVAL) {
+                log.debug("[ASSIGNMENT] Period type {} is not PROPOSAL_APPROVAL, skipping assignment logic", periodType);
+                return;
+            }
+            
+            List<String> passedStudentIds = request.getPassedStudentIds();
+            log.info("[ASSIGNMENT] Received passedStudentIds from request: {}", passedStudentIds);
+            
+            if (passedStudentIds == null || passedStudentIds.isEmpty()) {
+                log.warn("[ASSIGNMENT] No passed students provided in request for period: {}", request.getPeriodId());
+                return;
+            }
+            
+            log.info("[ASSIGNMENT] Processing {} passed students with decisionId: {}", 
+                    passedStudentIds.size(), decisionId);
+            
+            for (String studentId : passedStudentIds) {
+                try {
+                    List<StudentRegistration> registrations = studentRegistrationRepository.findByStudentId(studentId);
+                    
+                    if (registrations.isEmpty()) {
+                        log.warn("[ASSIGNMENT] No registration found for studentId: {}", studentId);
+                        continue;
+                    }
+                    
+                    StudentRegistration registration = registrations.get(0);
+                    registration.setDecisionId(decisionId);
+                    registration.setAssignedDate(request.getDecisionDate());
+                    studentRegistrationRepository.save(registration);
+                    
+                    log.debug("[ASSIGNMENT] Assigned decisionId {} to student {}", decisionId, studentId);
+                    
+                } catch (Exception e) {
+                    log.error("[ASSIGNMENT] Error updating studentId {}: {}", studentId, e.getMessage());
+                }
+            }
+            
+            studentRegistrationService.markStudentsAsOfficial(passedStudentIds, request.getDecisionDate());
+            
+            log.info("[ASSIGNMENT] Successfully assigned decisionId and marked {} passed students as OFFICIAL", passedStudentIds.size());
+            
+        } catch (Exception e) {
+            log.error("[ASSIGNMENT] Error processing ASSIGNMENT logic: {}", e.getMessage(), e);
         }
     }
 

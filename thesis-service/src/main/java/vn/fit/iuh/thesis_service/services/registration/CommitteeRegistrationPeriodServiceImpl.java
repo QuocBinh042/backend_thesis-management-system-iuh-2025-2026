@@ -32,6 +32,7 @@ import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistratio
 import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistrationPeriodResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistrationPeriodSelectOptionsResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentApprovalDetailResponse;
+import vn.fit.iuh.thesis_service.dtos.response.registration.StudentAssignTopicInstructorResponse;
 import vn.fit.iuh.thesis_service.dtos.response.user.InstructorInfoResponse;
 import vn.fit.iuh.thesis_service.dtos.response.user.StudentInfoResponse;
 import vn.fit.iuh.thesis_service.dtos.response.user.StudentRegistrationDetailResponse;
@@ -752,6 +753,66 @@ public class CommitteeRegistrationPeriodServiceImpl implements CommitteeRegistra
                 .submitData(approval.getSubmitData())
                 .approvalHistory(approval.getHistory())
                 .build();
+    }
+
+    @Override
+    public PaginationResponse<StudentAssignTopicInstructorResponse> getStudentAssignTopicInstructorById(
+            String id, int page, int pageSize, String search) {
+        log.info("[GET-ASSIGN-TOPIC-INSTRUCTOR] Getting assign topic instructor for committee period id={}, page={}, pageSize={}, search={}",
+                id, page, pageSize, search);
+        
+        CommitteeRegistrationPeriod period = committeeRegistrationPeriodRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("CommitteeRegistrationPeriod", "id", id));
+        
+        List<String> studentIds = period.getStudentIds();
+        if (studentIds == null || studentIds.isEmpty()) {
+            log.info("[GET-ASSIGN-TOPIC-INSTRUCTOR] No student IDs found in committee period id={}", id);
+            return paginationService.paginate(Collections.emptyList(), page, pageSize);
+        }
+        
+        log.info("[GET-ASSIGN-TOPIC-INSTRUCTOR] Found {} student IDs in committee period id={}", studentIds.size(), id);
+        
+        List<StudentRegistration> registrations = studentRegistrationRepository.findByStudentIdIn(studentIds);
+        
+        if (registrations.isEmpty()) {
+            log.info("[GET-ASSIGN-TOPIC-INSTRUCTOR] No registrations found for committee period id={}", id);
+            return paginationService.paginate(Collections.emptyList(), page, pageSize);
+        }
+        
+        List<StudentRegistration> passedRegistrations = registrations.stream()
+                .filter(reg -> reg.getDecisionId() != null && !reg.getDecisionId().isEmpty())
+                .collect(Collectors.toList());
+        
+        log.info("[GET-ASSIGN-TOPIC-INSTRUCTOR] Found {} passed students (with decisionId) out of {} total registrations",
+                passedRegistrations.size(), registrations.size());
+        
+        List<StudentAssignTopicInstructorResponse> studentAssignResponses = passedRegistrations.stream()
+                .map(transformationService::buildStudentAssignTopicInstructorResponse)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+        
+        if (search != null && !search.trim().isEmpty()) {
+            String searchLower = search.trim().toLowerCase();
+            studentAssignResponses = studentAssignResponses.stream()
+                    .filter(s -> {
+                        boolean matchStudent = (s.getStudent() != null && s.getStudent().getFullName() != null 
+                                && s.getStudent().getFullName().toLowerCase().contains(searchLower))
+                                || (s.getStudent() != null && s.getStudent().getPersonCode() != null 
+                                && s.getStudent().getPersonCode().toLowerCase().contains(searchLower));
+                        
+                        boolean matchTopic = s.getTopic() != null 
+                                && ((s.getTopic().getTitle() != null && s.getTopic().getTitle().toLowerCase().contains(searchLower))
+                                || (s.getTopic().getTitleEn() != null && s.getTopic().getTitleEn().toLowerCase().contains(searchLower)));
+                        
+                        return matchStudent || matchTopic;
+                    })
+                    .collect(Collectors.toList());
+        }
+        
+        log.info("[GET-ASSIGN-TOPIC-INSTRUCTOR] Retrieved {} assign responses for committee period id={}", 
+                studentAssignResponses.size(), id);
+        
+        return paginationService.paginate(studentAssignResponses, page, pageSize);
     }
 
 }
