@@ -41,6 +41,7 @@ public class CommitteeApprovalServiceImpl implements CommitteeApprovalService {
     private final CommitteeApprovalRepository committeeApprovalRepository;
     private final CommitteeApprovalMapper committeeApprovalMapper;
     private final PaginationService paginationService;
+    private final CommitteeRegistrationPeriodService committeeRegistrationPeriodService;
 
     @Override
     @Transactional
@@ -72,6 +73,18 @@ public class CommitteeApprovalServiceImpl implements CommitteeApprovalService {
         approval.setHistory(historyList);
 
         CommitteeApproval savedApproval = committeeApprovalRepository.save(approval);
+        
+        try {
+            committeeRegistrationPeriodService.addStudentToPeriod(
+                    request.getPeriodId(), 
+                    request.getStudentId());
+            log.info("[CREATE] Successfully added studentId={} to periodId={}", 
+                    request.getStudentId(), request.getPeriodId());
+        } catch (Exception e) {
+            log.warn("[CREATE] Failed to add studentId={} to periodId={}, error={}. Approval was still created.", 
+                    request.getStudentId(), request.getPeriodId(), e.getMessage());
+        }
+        
         CommitteeApprovalResponse response = committeeApprovalMapper.toResponse(savedApproval);
 
         log.info("[CREATE] Successfully created committee approval with id={}", response.getId());
