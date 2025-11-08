@@ -26,6 +26,7 @@ public class StudentRegistrationCreateRequest {
     private String studentId;
     private List<String> instructorAssignmentIds = new ArrayList<>();
     private String topicId;
+    private String thesisWorkDirection;
     private LocalDate assignedDate;
     private LocalDate endedDate;
     private AssignmentStatus status;

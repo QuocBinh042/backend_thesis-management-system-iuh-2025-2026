@@ -9,11 +9,14 @@ import vn.fit.iuh.thesis_service.constants.enums.CommitteeType;
 import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
 import vn.fit.iuh.thesis_service.dtos.request.registration.CommitteeRegistrationPeriodCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.registration.ActiveCommitteePeriodResponse;
+import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeApprovalDetailResponse;
 import vn.fit.iuh.thesis_service.dtos.response.user.StudentInfoResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistrationPeriodCreateResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistrationPeriodResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.CommitteeRegistrationPeriodSelectOptionsResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentApprovalDetailResponse;
+import vn.fit.iuh.thesis_service.dtos.response.registration.StudentAssignTopicInstructorResponse;
 import vn.fit.iuh.thesis_service.dtos.response.user.StudentRegistrationDetailResponse;
 import vn.fit.iuh.thesis_service.services.registration.CommitteeRegistrationPeriodService;
 
@@ -142,5 +145,30 @@ public class CommitteeRegistrationPeriodController {
             @RequestParam(defaultValue = "12") int pageSize,
             @RequestParam(required = false) String search) {
         return ResponseEntity.ok(committeeRegistrationPeriodService.getStudentApprovalsById(id, page, pageSize, search));
+    }
+
+    @GetMapping("/active")
+    public ResponseEntity<ActiveCommitteePeriodResponse> getActiveCommitteePeriod(
+            @RequestParam CommitteeType type) {
+        return ResponseEntity.ok(committeeRegistrationPeriodService.getActiveCommitteePeriodForCurrentStudent(type));
+    }
+
+    @GetMapping("/{id}/approvals")
+    public ResponseEntity<PaginationResponse<CommitteeApprovalDetailResponse>> getCommitteeApprovals(
+            @PathVariable("id") String id,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "12") int pageSize,
+            @RequestParam(required = false) String search) {
+        return ResponseEntity.ok(committeeRegistrationPeriodService.getCommitteeApprovalsById(id, page, pageSize, search));
+    }
+
+    @GetMapping("/{id}/student-assign-topic-instructor")
+    public ResponseEntity<PaginationResponse<StudentAssignTopicInstructorResponse>> getStudentAssignTopicInstructor(
+            @PathVariable("id") String id,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "12") int pageSize,
+            @RequestParam(required = false) String search) {
+        return ResponseEntity.ok(committeeRegistrationPeriodService
+                .getStudentAssignTopicInstructorById(id, page, pageSize, search));
     }
 }

@@ -5,6 +5,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import vn.fit.iuh.thesis_service.constants.enums.AssignmentStatus;
+import vn.fit.iuh.thesis_service.constants.enums.DecisionType;
 import vn.fit.iuh.thesis_service.constants.enums.GuidanceMode;
 import vn.fit.iuh.thesis_service.dtos.response.user.StudentInfoResponse;
 
@@ -25,6 +26,19 @@ public class StudentAssignTopicInstructorResponse {
     private LocalDate expectedEndDate;
     private LocalDate endedDate;
     private AssignmentStatus status;
+    private DecisionInfo decision;
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class DecisionInfo {
+        private String id;
+        private String decisionNumber;
+        private DecisionType decisionType;
+        private LocalDate decisionDate;
+        private String issuedBy;
+    }
 
     @Data
     @Builder

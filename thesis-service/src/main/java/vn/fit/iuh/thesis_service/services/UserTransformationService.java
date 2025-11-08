@@ -62,6 +62,7 @@ public class UserTransformationService {
     private final CohortRepository cohortRepository;
     private final ProgramVersionRepository programVersionRepository;
     private final AcademicHistoryService academicHistoryService;
+    private final vn.fit.iuh.thesis_service.repositories.committee.DecisionRepository decisionRepository;
     private final EstablishmentDecisionHelper establishmentDecisionHelper;
 
     @GrpcClient("identity-service")
@@ -113,6 +114,7 @@ public class UserTransformationService {
                 .degrees(instructor.getDegreesList())
                 .masterStudentCount(instructor.getMasterStudentCount())
                 .doctoralStudentCount(instructor.getDoctoralStudentCount())
+                .thesisWorkDirection(instructor.getThesisWorkDirection())
                 .build();
     }
 
@@ -159,6 +161,7 @@ public class UserTransformationService {
                 .degrees(degreeStrings != null ? degreeStrings : instructor.getDegreesList())
                 .masterStudentCount(instructor.getMasterStudentCount())
                 .doctoralStudentCount(instructor.getDoctoralStudentCount())
+                .thesisWorkDirection(instructor.getThesisWorkDirection())
                 .build();
     }
 
@@ -282,8 +285,32 @@ public class UserTransformationService {
     public StudentRegistrationInstructorDetailResponse buildStudentRegistrationResponse(
             StudentRegistration studentRegistration) {
         StudentInfoResponse studentInfo = getStudentInfoById(studentRegistration.getStudentId());
-        LocalDate decisionDate = establishmentDecisionHelper
-                .getEstablishmentDecisionDate(studentRegistration.getRegistrationPeriodId());
+        
+        LocalDate decisionDateTemp = null;
+        if (studentRegistration.getDecisionId() != null && !studentRegistration.getDecisionId().isEmpty()) {
+            try {
+                Optional<vn.fit.iuh.thesis_service.domain.committee.Decision> decisionOpt = 
+                        decisionRepository.findById(studentRegistration.getDecisionId());
+                if (decisionOpt.isPresent()) {
+                    decisionDateTemp = decisionOpt.get().getDecisionDate();
+                    log.debug("[BUILD-REGISTRATION-RESPONSE] Using decisionDate from RESULT decision: {} for student {}",
+                            decisionDateTemp, studentRegistration.getStudentId());
+                }
+            } catch (Exception e) {
+                log.warn("[BUILD-REGISTRATION-RESPONSE] Error fetching decision {}: {}, falling back to establishment decision",
+                        studentRegistration.getDecisionId(), e.getMessage());
+            }
+        }
+        
+        // Fallback to establishment decision date if no RESULT decision found
+        if (decisionDateTemp == null) {
+            decisionDateTemp = establishmentDecisionHelper
+                    .getEstablishmentDecisionDate(studentRegistration.getRegistrationPeriodId());
+            log.debug("[BUILD-REGISTRATION-RESPONSE] Using decisionDate from ESTABLISHMENT decision: {} for student {}",
+                    decisionDateTemp, studentRegistration.getStudentId());
+        }
+        
+        final LocalDate decisionDate = decisionDateTemp;
 
         List<InstructorAssignment> validAssignments = getValidAssignments(
                 studentRegistration.getInstructorAssignmentIds());
@@ -314,6 +341,71 @@ public class UserTransformationService {
                 .status(studentRegistration.getStatus())
                 .build();
     }
+
+    public StudentRegistrationInstructorDetailResponse buildStudentRegistrationResponseWithFullHistory(
+            StudentRegistration studentRegistration) {
+        StudentInfoResponse studentInfo = getStudentInfoById(studentRegistration.getStudentId());
+        
+        // Try to get decisionDate from RESULT decision first (if decisionId exists)
+        LocalDate decisionDateTemp = null;
+        if (studentRegistration.getDecisionId() != null && !studentRegistration.getDecisionId().isEmpty()) {
+            try {
+                Optional<vn.fit.iuh.thesis_service.domain.committee.Decision> decisionOpt = 
+                        decisionRepository.findById(studentRegistration.getDecisionId());
+                if (decisionOpt.isPresent()) {
+                    decisionDateTemp = decisionOpt.get().getDecisionDate();
+                    log.debug("[BUILD-REGISTRATION-RESPONSE-FULL] Using decisionDate from RESULT decision: {} for student {}",
+                            decisionDateTemp, studentRegistration.getStudentId());
+                }
+            } catch (Exception e) {
+                log.warn("[BUILD-REGISTRATION-RESPONSE-FULL] Error fetching decision {}: {}, falling back to establishment decision",
+                        studentRegistration.getDecisionId(), e.getMessage());
+            }
+        }
+        
+        // Fallback to establishment decision date if no RESULT decision found
+        if (decisionDateTemp == null) {
+            decisionDateTemp = establishmentDecisionHelper
+                    .getEstablishmentDecisionDate(studentRegistration.getRegistrationPeriodId());
+            log.debug("[BUILD-REGISTRATION-RESPONSE-FULL] Using decisionDate from ESTABLISHMENT decision: {} for student {}",
+                    decisionDateTemp, studentRegistration.getStudentId());
+        }
+        
+        final LocalDate decisionDate = decisionDateTemp;
+
+        List<String> assignmentIds = studentRegistration.getInstructorAssignmentIds();
+        List<InstructorAssignment> allAssignments = (assignmentIds == null || assignmentIds.isEmpty())
+                ? Collections.emptyList()
+                : instructorAssignmentRepository.findAllById(assignmentIds);
+
+        List<InstructorDetailAssignmentResponse> instructorDetailAssignments = mapAssignmentsToResponse(
+                allAssignments,
+                decisionDate,
+                assignment -> decisionDate != null
+                        ? getInstructorInfoByIdWithSnapshot(assignment.getInstructorId(), decisionDate)
+                        : getInstructorInfoById(assignment.getInstructorId()),
+                ctx -> InstructorDetailAssignmentResponse.builder()
+                        .instructor(ctx.instructorInfo)
+                        .mode(ctx.assignment.getMode())
+                        .status(ctx.assignment.getStatus())
+                        .histories(ctx.assignment.getHistories())
+                        .build());
+
+        TopicResponse topicInfo = buildTopicResponse(studentRegistration.getTopicId());
+
+        return StudentRegistrationInstructorDetailResponse.builder()
+                .id(studentRegistration.getId())
+                .registrationId(studentRegistration.getRegistrationPeriodId())
+                .student(studentInfo)
+                .instructorDetailAssignments(instructorDetailAssignments)
+                .topic(topicInfo)
+                .thesisWorkDirection(studentRegistration.getThesisWorkDirection())
+                .assignedDate(studentRegistration.getAssignedDate())
+                .endedDate(studentRegistration.getEndedDate())
+                .status(studentRegistration.getStatus())
+                .build();
+    }
+
 
     public List<String> getStudentIdsByCohortAndMajor(String cohortId, String majorId) {
         log.info("[GET-STUDENT-IDS] Fetching students for cohortId={}, majorId={}", cohortId, majorId);
@@ -347,9 +439,20 @@ public class UserTransformationService {
             return null;
         }
 
-        List<InstructorAssignment> allAssignments = instructorAssignmentRepository.findByStudentId(studentId);
+        List<StudentRegistration> registrations = studentRegistrationRepository.findByStudentId(studentId);
+        String thesisWorkDirection = null;
+        if (!registrations.isEmpty()) {
+            thesisWorkDirection = registrations.get(0).getThesisWorkDirection();
+        }
 
-        List<InstructorDetailAssignmentResponse> instructorDetailAssignments = allAssignments.stream()
+        List<InstructorAssignment> allAssignments = instructorAssignmentRepository.findByStudentId(studentId);
+        
+        List<InstructorAssignment> validAssignments = allAssignments.stream()
+                .filter(a -> a.getStatus() != AssignmentStatus.REPLACED
+                        && a.getStatus() != AssignmentStatus.REJECTED)
+                .collect(Collectors.toList());
+
+        List<InstructorDetailAssignmentResponse> instructorDetailAssignments = validAssignments.stream()
                 .map(assignment -> {
                     InstructorInfoResponse instructor = getInstructorInfoById(assignment.getInstructorId());
                     if (instructor == null) {
@@ -369,6 +472,7 @@ public class UserTransformationService {
                 .id(studentId)
                 .student(studentInfo)
                 .instructorDetailAssignments(instructorDetailAssignments)
+                .thesisWorkDirection(thesisWorkDirection)
                 .build();
     }
 
@@ -429,13 +533,15 @@ public class UserTransformationService {
                 return null;
             }
 
-            List<InstructorAssignment> assignments = instructorAssignmentRepository.findByStudentId(studentId);
-            List<InstructorAssignment> validAssignments = assignments.stream()
-                    .filter(a -> a.getStatus() != AssignmentStatus.REPLACED
-                            && a.getStatus() != AssignmentStatus.REJECTED)
-                    .collect(Collectors.toList());
+            List<StudentRegistration> registrations = studentRegistrationRepository.findByStudentId(studentId);
+            String thesisWorkDirection = null;
+            if (!registrations.isEmpty()) {
+                thesisWorkDirection = registrations.get(0).getThesisWorkDirection();
+            }
 
-            List<StudentInstructorApprovalResponse.InstructorApprovalAssignment> instructorDetailAssignments = validAssignments
+            List<InstructorAssignment> assignments = instructorAssignmentRepository.findByStudentId(studentId);
+
+            List<StudentInstructorApprovalResponse.InstructorApprovalAssignment> instructorDetailAssignments = assignments
                     .stream()
                     .map(assignment -> {
                         try {
@@ -477,7 +583,7 @@ public class UserTransformationService {
                     .registrationId(studentId)
                     .student(studentInfo)
                     .instructorDetailAssignments(instructorDetailAssignments)
-                    .thesisWorkDirection(null)
+                    .thesisWorkDirection(thesisWorkDirection)
                     .build();
         } catch (Exception e) {
             log.error("[BUILD-INSTRUCTOR-APPROVAL] Error building instructor approval for studentId={}, error={}",
@@ -547,7 +653,7 @@ public class UserTransformationService {
                 .student(studentInfo)
                 .instructors(instructorInfos)
                 .topic(topicResponse)
-                .thesisWorkDirection(studentUser.getThesisWorkDirection())
+                .thesisWorkDirection(registration.getThesisWorkDirection())
                 .build();
     }
 
@@ -623,6 +729,30 @@ public class UserTransformationService {
             expectedEndDate = calculateExpectedEndDate(cohortId, registration.getAssignedDate());
         }
 
+        // Build decision info if available
+        StudentAssignTopicInstructorResponse.DecisionInfo decisionInfo = null;
+        if (registration.getDecisionId() != null && !registration.getDecisionId().isEmpty()) {
+            try {
+                Optional<vn.fit.iuh.thesis_service.domain.committee.Decision> decisionOpt = 
+                        decisionRepository.findById(registration.getDecisionId());
+                if (decisionOpt.isPresent()) {
+                    vn.fit.iuh.thesis_service.domain.committee.Decision decision = decisionOpt.get();
+                    decisionInfo = StudentAssignTopicInstructorResponse.DecisionInfo.builder()
+                            .id(decision.getId())
+                            .decisionNumber(decision.getDecisionNumber())
+                            .decisionType(decision.getDecisionType())
+                            .decisionDate(decision.getDecisionDate())
+                            .issuedBy(decision.getIssuedBy())
+                            .build();
+                    log.debug("[BUILD-ASSIGN-TOPIC-INSTRUCTOR] Found decision info for student {}: {}", 
+                            studentId, decision.getDecisionNumber());
+                }
+            } catch (Exception e) {
+                log.error("[BUILD-ASSIGN-TOPIC-INSTRUCTOR] Error fetching decision for student {}: {}", 
+                        studentId, e.getMessage());
+            }
+        }
+
         return StudentAssignTopicInstructorResponse.builder()
                 .id(studentId)
                 .registrationId(registration.getId())
@@ -633,6 +763,7 @@ public class UserTransformationService {
                 .expectedEndDate(expectedEndDate)
                 .endedDate(registration.getEndedDate())
                 .status(registration.getStatus())
+                .decision(decisionInfo)
                 .build();
     }
 

@@ -23,6 +23,7 @@ public class InstructorInfoResponse {
     private List<String> degrees;
     private Double masterStudentCount;
     private Double doctoralStudentCount;
+    private String thesisWorkDirection;
 }
 
 

@@ -67,17 +67,18 @@ public class InstructorAssignmentController {
         return ResponseEntity.ok(instructorAssignmentService.findByStudentId(studentId));
     }
 
+    @GetMapping("/students/{studentId}/instructors/{instructorId}")
+    public ResponseEntity<List<InstructorAssignmentResponse>> findByStudentIdAndInstructorId(
+            @PathVariable("studentId") String studentId,
+            @PathVariable("instructorId") String instructorId) {
+        log.info("[CONTROLLER] findByStudentIdAndInstructorId called with studentId={}, instructorId={}", studentId, instructorId);
+        return ResponseEntity.ok(instructorAssignmentService.findByStudentIdAndInstructorId(studentId, instructorId));
+    }
+
     @GetMapping("/instructors/{instructorId}")
     public ResponseEntity<List<InstructorAssignmentInfoResponse>> findByInstructorId(
             @PathVariable("instructorId") String instructorId) {
         return ResponseEntity.ok(instructorAssignmentService.findByInstructorId(instructorId));
-    }
-
-    @GetMapping("/students/{studentId}/instructors/{instructorId}")
-    public ResponseEntity<List<InstructorAssignmentResponse>> findByStudentIdAndInstructorId(
-            @PathVariable String studentId,
-            @PathVariable String instructorId) {
-        return ResponseEntity.ok(instructorAssignmentService.findByStudentIdAndInstructorId(studentId, instructorId));
     }
 
     @PutMapping("/bulk-decision")
