@@ -52,4 +52,7 @@ public class StudentRegistration{
     @Field(name = "status")
     private AssignmentStatus status;
 
+    @Field(name = "decision_id")
+    private String decisionId;
+
 }

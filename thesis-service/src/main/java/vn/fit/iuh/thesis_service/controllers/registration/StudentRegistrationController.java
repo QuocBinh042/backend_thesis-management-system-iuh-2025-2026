@@ -83,6 +83,14 @@ public class StudentRegistrationController {
                 .orElse(ResponseEntity.noContent().build());
     }
 
+    @GetMapping("/student/{studentId}/details-full")
+    public ResponseEntity<StudentRegistrationInstructorDetailResponse> getStudentDetailWithFullHistory(
+            @PathVariable String studentId) {
+        return studentRegistrationService.getStudentDetailWithFullHistory(studentId)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.noContent().build());
+    }
+
     @GetMapping("/students-with-assignments")
     public ResponseEntity<PaginationResponse<StudentWithAssignmentsResponse>> getStudentsWithAssignments(
             @RequestParam String cohortId,
@@ -108,6 +116,14 @@ public class StudentRegistrationController {
             @PathVariable String studentId,
             @RequestParam String topicId) {
         studentRegistrationService.assignTopicToStudent(studentId, topicId);
+        return ResponseEntity.ok().build();
+    }
+
+    @PutMapping("/student/{studentId}/thesis-work-direction")
+    public ResponseEntity<Void> updateThesisWorkDirection(
+            @PathVariable String studentId,
+            @RequestParam String thesisWorkDirection) {
+        studentRegistrationService.updateThesisWorkDirection(studentId, thesisWorkDirection);
         return ResponseEntity.ok().build();
     }
     

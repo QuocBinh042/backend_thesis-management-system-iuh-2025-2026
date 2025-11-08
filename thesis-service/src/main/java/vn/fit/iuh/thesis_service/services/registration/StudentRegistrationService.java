@@ -34,6 +34,8 @@ public interface StudentRegistrationService {
     List<StudentRegistrationResponse> findByStudentId(String studentId);
 
     Optional<StudentRegistrationInstructorDetailResponse> getStudentDetail(String studentId);
+    
+    Optional<StudentRegistrationInstructorDetailResponse> getStudentDetailWithFullHistory(String studentId);
 
     PaginationResponse<StudentRegistrationInstructorDetailResponse> getStudentRegistrationByPeriod(
             String periodId,
@@ -53,7 +55,11 @@ public interface StudentRegistrationService {
             int page,
             int pageSize);
 
-    void addInstructorAssignmentToStudent(String studentId, String assignmentId);
+    void addInstructorAssignmentToStudent(String studentId, String assignmentId, String registrationPeriodId);
+    
+    void addInstructorAssignmentToStudent(String studentId, String assignmentId, String registrationPeriodId, String thesisWorkDirection);
+    
+    void updateThesisWorkDirection(String studentId, String thesisWorkDirection);
     
     void markStudentsAsOfficial(List<String> studentIds, LocalDate assignedDate);
     

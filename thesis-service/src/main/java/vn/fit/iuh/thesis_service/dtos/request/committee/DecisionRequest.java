@@ -1,5 +1,6 @@
 package vn.fit.iuh.thesis_service.dtos.request.committee;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -10,6 +11,7 @@ import vn.fit.iuh.thesis_service.constants.enums.DecisionType;
 
 import java.time.LocalDate;
 import java.time.Instant;
+import java.util.List;
 
 /**
  * @author IUH Software Development Team
@@ -43,4 +45,10 @@ public class DecisionRequest {
     private String evidence;
 
     private Instant createdAt = Instant.now();
+    
+    /**
+     * List of student IDs who passed (for RESULT and ASSIGNMENT decision types)
+     */
+    @JsonProperty("passedStudents")
+    private List<String> passedStudentIds;
 }

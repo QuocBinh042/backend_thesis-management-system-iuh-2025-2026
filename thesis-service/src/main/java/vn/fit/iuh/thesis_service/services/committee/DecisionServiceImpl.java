@@ -15,6 +15,7 @@ import vn.fit.iuh.thesis_service.domain.committee.Committee;
 import vn.fit.iuh.thesis_service.domain.committee.CommitteeMember;
 import vn.fit.iuh.thesis_service.domain.committee.CommitteeSession;
 import vn.fit.iuh.thesis_service.domain.committee.Decision;
+import vn.fit.iuh.thesis_service.domain.committee.RoleAssignment;
 import vn.fit.iuh.thesis_service.domain.registration.CommitteeRegistrationPeriod;
 import vn.fit.iuh.thesis_service.dtos.request.committee.DecisionRequest;
 import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
@@ -28,9 +29,13 @@ import vn.fit.iuh.thesis_service.repositories.registration.CommitteeRegistration
 import vn.fit.iuh.thesis_service.services.PaginationService;
 import vn.fit.iuh.thesis_service.services.registration.InstructorAssignmentService;
 import vn.fit.iuh.thesis_service.services.registration.StudentRegistrationService;
+import vn.fit.iuh.thesis_service.domain.registration.StudentRegistration;
+import vn.fit.iuh.thesis_service.repositories.registration.StudentRegistrationRepository;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * @author IUH Software Development Team
@@ -54,11 +59,13 @@ public class DecisionServiceImpl implements DecisionService {
     private final CommitteeRegistrationPeriodRepository committeeRegistrationPeriodRepository;
     private final StudentRegistrationService studentRegistrationService;
     private final InstructorAssignmentService instructorAssignmentService;
+    private final StudentRegistrationRepository studentRegistrationRepository;
 
     @Override
     @Transactional
     public DecisionResponse create(DecisionRequest request) {
-        log.info("Creating new decision with decision number: {}", request.getDecisionNumber());
+        log.info("Creating new decision with decision number: {}, decisionType: {}", request.getDecisionNumber(), request.getDecisionType());
+        log.info("Request passedStudentIds: {}", request.getPassedStudentIds());
         Decision entity = decisionMapper.toEntity(request);
         Decision saved = decisionRepository.save(entity);
         
@@ -73,16 +80,34 @@ public class DecisionServiceImpl implements DecisionService {
                     log.info("Updated committee {} status from DRAFT to ACTIVE with decisionDate {}", 
                             committee.getId(), request.getDecisionDate());
                     
-                    List<CommitteeMember> committeeMembers = committeeMemberRepository.findByCommitteeId(committee.getId());
-                    for (CommitteeMember member : committeeMembers) {
-                        if (MemberStatus.DRAFT.equals(member.getStatus())) {
-                            member.setStatus(MemberStatus.ACTIVE);
-                            committeeMemberRepository.save(member);
-                            log.info("Updated committee member {} status from DRAFT to ACTIVE", member.getId());
+                    List<CommitteeSession> committeeSessions = committeeSessionRepository.findByCommitteeId(committee.getId());
+                    
+                    Set<String> assignedMemberIds = new HashSet<>();
+                    for (CommitteeSession session : committeeSessions) {
+                        if (session.getRoleAssignments() != null) {
+                            for (RoleAssignment roleAssignment : session.getRoleAssignments()) {
+                                if (roleAssignment != null && roleAssignment.getCommitteeMemberId() != null) {
+                                    assignedMemberIds.add(roleAssignment.getCommitteeMemberId());
+                                }
+                            }
                         }
                     }
                     
-                    List<CommitteeSession> committeeSessions = committeeSessionRepository.findByCommitteeId(committee.getId());
+                    log.info("Found {} assigned members in committee {} sessions", assignedMemberIds.size(), committee.getId());
+                    
+                    if (!assignedMemberIds.isEmpty()) {
+                        List<CommitteeMember> committeeMembers = committeeMemberRepository.findByCommitteeId(committee.getId());
+                        for (CommitteeMember member : committeeMembers) {
+                            if (assignedMemberIds.contains(member.getId()) && MemberStatus.DRAFT.equals(member.getStatus())) {
+                                member.setStatus(MemberStatus.ACTIVE);
+                                committeeMemberRepository.save(member);
+                                log.info("Updated assigned committee member {} status from DRAFT to ACTIVE", member.getId());
+                            }
+                        }
+                    } else {
+                        log.warn("No assigned members found in committee {} sessions. Skipping member status update.", committee.getId());
+                    }
+                    
                     for (CommitteeSession session : committeeSessions) {
                         if (SessionStatus.DRAFT.equals(session.getStatus())) {
                             session.setStatus(SessionStatus.ACTIVE);
@@ -94,7 +119,6 @@ public class DecisionServiceImpl implements DecisionService {
                 
                 log.info("Successfully updated {} committees and related members/sessions to ACTIVE", draftCommittees.size());
                 
-                // Only handle DEFENSE logic for ESTABLISHMENT decisions
                 handleDefenseLogicForEstablishment(request);
                 
             } catch (Exception e) {
@@ -106,9 +130,18 @@ public class DecisionServiceImpl implements DecisionService {
         if (DecisionType.RESULT.equals(request.getDecisionType())) {
             log.info("RESULT decision created, processing PROPOSAL_APPROVAL logic for period: {}", request.getPeriodId());
             try {
-                handleProposalApprovalLogicForResult(request);
+                handleProposalApprovalLogicForResult(saved.getId(), request);
             } catch (Exception e) {
                 log.error("Error processing RESULT decision logic: {}", e.getMessage());
+            }
+        }
+        
+        if (DecisionType.ASSIGNMENT.equals(request.getDecisionType())) {
+            log.info("ASSIGNMENT decision created, processing PROPOSAL_APPROVAL logic for period: {}", request.getPeriodId());
+            try {
+                handleAssignmentLogicForProposalApproval(saved.getId(), request);
+            } catch (Exception e) {
+                log.error("Error processing ASSIGNMENT decision logic: {}", e.getMessage());
             }
         }
         
@@ -142,7 +175,7 @@ public class DecisionServiceImpl implements DecisionService {
         }
     }
     
-    private void handleProposalApprovalLogicForResult(DecisionRequest request) {
+    private void handleProposalApprovalLogicForResult(String decisionId, DecisionRequest request) {
         log.info("[PROPOSAL-APPROVAL-RESULT] Checking period type for period: {}", request.getPeriodId());
         
         try {
@@ -159,7 +192,7 @@ public class DecisionServiceImpl implements DecisionService {
             log.info("[PROPOSAL-APPROVAL-RESULT] Period type: {}", periodType);
             
             if (periodType == CommitteeType.PROPOSAL_APPROVAL) {
-                handleProposalApprovalLogic(request, period);
+                handleProposalApprovalLogic(decisionId, request, period);
             } else {
                 log.debug("[PROPOSAL-APPROVAL-RESULT] Period type {} does not require additional processing", periodType);
             }
@@ -169,27 +202,115 @@ public class DecisionServiceImpl implements DecisionService {
         }
     }
     
-    private void handleProposalApprovalLogic(DecisionRequest request, CommitteeRegistrationPeriod period) {
+    private void handleProposalApprovalLogic(String decisionId, DecisionRequest request, CommitteeRegistrationPeriod period) {
         log.info("[PROPOSAL-APPROVAL] Processing decision for PROPOSAL_APPROVAL committee");
         
         try {
-            List<String> studentIds = period.getStudentIds();
-            if (studentIds == null || studentIds.isEmpty()) {
-                log.warn("[PROPOSAL-APPROVAL] No students in period: {}", request.getPeriodId());
+            // Get the list of passed students from the request
+            List<String> passedStudentIds = request.getPassedStudentIds();
+            
+            if (passedStudentIds == null || passedStudentIds.isEmpty()) {
+                log.warn("[PROPOSAL-APPROVAL] No passed students provided in request for period: {}", request.getPeriodId());
                 return;
             }
             
-            log.info("[PROPOSAL-APPROVAL] Marking {} students as OFFICIAL with assignedDate: {}", 
-                    studentIds.size(), request.getDecisionDate());
+            log.info("[PROPOSAL-APPROVAL] Processing {} passed students with decisionId: {}", 
+                    passedStudentIds.size(), decisionId);
             
-            studentRegistrationService.markStudentsAsOfficial(studentIds, request.getDecisionDate());
+            // Mark students as OFFICIAL and assign decision ID
+            for (String studentId : passedStudentIds) {
+                try {
+                    List<StudentRegistration> registrations = studentRegistrationRepository.findByStudentId(studentId);
+                    
+                    if (registrations.isEmpty()) {
+                        log.warn("[PROPOSAL-APPROVAL] No registration found for studentId: {}", studentId);
+                        continue;
+                    }
+                    
+                    StudentRegistration registration = registrations.get(0);
+                    registration.setDecisionId(decisionId);
+                    registration.setAssignedDate(request.getDecisionDate());
+                    studentRegistrationRepository.save(registration);
+                    
+                    log.debug("[PROPOSAL-APPROVAL] Assigned decisionId {} to student {}", decisionId, studentId);
+                    
+                } catch (Exception e) {
+                    log.error("[PROPOSAL-APPROVAL] Error updating studentId {}: {}", studentId, e.getMessage());
+                }
+            }
             
-            instructorAssignmentService.markAssignmentsAsOfficial(studentIds, request.getIssuedBy());
+            // Mark students as OFFICIAL
+            studentRegistrationService.markStudentsAsOfficial(passedStudentIds, request.getDecisionDate());
             
-            log.info("[PROPOSAL-APPROVAL] Successfully processed {} students", studentIds.size());
+            // Mark instructor assignments as OFFICIAL
+            instructorAssignmentService.markAssignmentsAsOfficial(passedStudentIds, request.getIssuedBy());
+            
+            log.info("[PROPOSAL-APPROVAL] Successfully processed {} passed students", passedStudentIds.size());
             
         } catch (Exception e) {
             log.error("[PROPOSAL-APPROVAL] Error processing PROPOSAL_APPROVAL logic: {}", e.getMessage(), e);
+        }
+    }
+    
+    private void handleAssignmentLogicForProposalApproval(String decisionId, DecisionRequest request) {
+        log.info("[ASSIGNMENT] Processing ASSIGNMENT decision for period: {}", request.getPeriodId());
+        
+        try {
+            Optional<CommitteeRegistrationPeriod> periodOpt = committeeRegistrationPeriodRepository.findById(request.getPeriodId());
+            
+            if (periodOpt.isEmpty()) {
+                log.warn("[ASSIGNMENT] Period not found: {}", request.getPeriodId());
+                return;
+            }
+            
+            CommitteeRegistrationPeriod period = periodOpt.get();
+            CommitteeType periodType = period.getType();
+            
+            log.info("[ASSIGNMENT] Period type: {}", periodType);
+            
+            if (periodType != CommitteeType.PROPOSAL_APPROVAL) {
+                log.debug("[ASSIGNMENT] Period type {} is not PROPOSAL_APPROVAL, skipping assignment logic", periodType);
+                return;
+            }
+            
+            List<String> passedStudentIds = request.getPassedStudentIds();
+            log.info("[ASSIGNMENT] Received passedStudentIds from request: {}", passedStudentIds);
+            
+            if (passedStudentIds == null || passedStudentIds.isEmpty()) {
+                log.warn("[ASSIGNMENT] No passed students provided in request for period: {}", request.getPeriodId());
+                return;
+            }
+            
+            log.info("[ASSIGNMENT] Processing {} passed students with decisionId: {}", 
+                    passedStudentIds.size(), decisionId);
+            
+            for (String studentId : passedStudentIds) {
+                try {
+                    List<StudentRegistration> registrations = studentRegistrationRepository.findByStudentId(studentId);
+                    
+                    if (registrations.isEmpty()) {
+                        log.warn("[ASSIGNMENT] No registration found for studentId: {}", studentId);
+                        continue;
+                    }
+                    
+                    StudentRegistration registration = registrations.get(0);
+                    registration.setDecisionId(decisionId);
+                    registration.setAssignedDate(request.getDecisionDate());
+                    studentRegistrationRepository.save(registration);
+                    
+                    log.debug("[ASSIGNMENT] Assigned decisionId {} to student {}", decisionId, studentId);
+                    
+                } catch (Exception e) {
+                    log.error("[ASSIGNMENT] Error updating studentId {}: {}", studentId, e.getMessage());
+                }
+            }
+            
+            studentRegistrationService.markStudentsAsOfficial(passedStudentIds, request.getDecisionDate());
+            
+            log.info("[ASSIGNMENT] Successfully assigned decisionId and marked {} passed students as OFFICIAL", passedStudentIds.size());
+            
+        } catch (Exception e) {
+            log.error("[ASSIGNMENT] Error processing ASSIGNMENT logic: {}", e.getMessage(), e);
         }
     }
 
