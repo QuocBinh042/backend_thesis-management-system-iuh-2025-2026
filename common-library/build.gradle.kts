@@ -6,7 +6,7 @@ plugins {
     `java-library`
 }
 
-group = "com.github.Hoangle1072003"
+group = "vn.iuh.fit"
 version = "1.0.0"
 
 repositories {
