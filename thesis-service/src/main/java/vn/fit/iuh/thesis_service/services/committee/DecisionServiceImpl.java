@@ -134,6 +134,8 @@ public class DecisionServiceImpl implements DecisionService {
             } catch (Exception e) {
                 log.error("Error processing RESULT decision logic: {}", e.getMessage());
             }
+
+            markCommitteesAndSessionsAsCompleted(request.getPeriodId());
         }
         
         if (DecisionType.ASSIGNMENT.equals(request.getDecisionType())) {
@@ -143,6 +145,8 @@ public class DecisionServiceImpl implements DecisionService {
             } catch (Exception e) {
                 log.error("Error processing ASSIGNMENT decision logic: {}", e.getMessage());
             }
+
+            markCommitteesAndSessionsAsCompleted(request.getPeriodId());
         }
         
         return decisionMapper.toResponse(saved);
@@ -311,6 +315,54 @@ public class DecisionServiceImpl implements DecisionService {
             
         } catch (Exception e) {
             log.error("[ASSIGNMENT] Error processing ASSIGNMENT logic: {}", e.getMessage(), e);
+        }
+    }
+
+    private void markCommitteesAndSessionsAsCompleted(String periodId) {
+        log.info("[COMMITTEE-COMPLETION] Marking committees and sessions as COMPLETED for period: {}", periodId);
+
+        try {
+            List<Committee> committees = committeeRepository.findByPeriodId(periodId);
+
+            if (committees == null || committees.isEmpty()) {
+                log.info("[COMMITTEE-COMPLETION] No committees found for period: {}", periodId);
+                return;
+            }
+
+            int committeeUpdates = 0;
+            int sessionUpdates = 0;
+
+            for (Committee committee : committees) {
+                boolean committeeUpdated = false;
+
+                if (committee.getStatus() == null || !CommitteeStatus.COMPLETED.equals(committee.getStatus())) {
+                    committee.setStatus(CommitteeStatus.COMPLETED);
+                    committeeRepository.save(committee);
+                    committeeUpdated = true;
+                    committeeUpdates++;
+                }
+
+                List<CommitteeSession> sessions = committeeSessionRepository.findByCommitteeId(committee.getId());
+                if (sessions != null && !sessions.isEmpty()) {
+                    for (CommitteeSession session : sessions) {
+                        if (session.getStatus() != SessionStatus.COMPLETED) {
+                            session.setStatus(SessionStatus.COMPLETED);
+                            committeeSessionRepository.save(session);
+                            sessionUpdates++;
+                        }
+                    }
+                }
+
+                if (committeeUpdated) {
+                    log.debug("[COMMITTEE-COMPLETION] Committee {} marked as COMPLETED", committee.getId());
+                }
+            }
+
+            log.info("[COMMITTEE-COMPLETION] Completed status update for period {}. Committees updated: {}, sessions updated: {}",
+                    periodId, committeeUpdates, sessionUpdates);
+        } catch (Exception e) {
+            log.error("[COMMITTEE-COMPLETION] Error while marking committees/sessions as COMPLETED for period {}: {}",
+                    periodId, e.getMessage(), e);
         }
     }
 

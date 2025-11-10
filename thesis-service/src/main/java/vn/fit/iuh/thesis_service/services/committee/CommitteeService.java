@@ -11,6 +11,8 @@ import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeWithMembersRes
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeExportDataResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.PeriodStudentResultsResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.InstructorCommitteeResponse;
+import vn.fit.iuh.thesis_service.dtos.response.committee.InstructorCommitteeSummaryResponse;
+import vn.fit.iuh.thesis_service.dtos.response.committee.InstructorCommitteeDetailResponse;
 
 import java.util.List;
 
@@ -59,7 +61,12 @@ public interface CommitteeService {
     PeriodStudentResultsResponse getStudentResultsForPeriod(String periodId);
     
     /**
-     * Get committees for current instructor with detailed information
+     * Get committees for current instructor with summary information
      */
-    List<InstructorCommitteeResponse> getMyCommittees();
+    List<InstructorCommitteeSummaryResponse> getMyCommittees();
+    
+    /**
+     * Get committee detail for current instructor
+     */
+    InstructorCommitteeDetailResponse getMyCommitteeDetail(String committeeId);
 }

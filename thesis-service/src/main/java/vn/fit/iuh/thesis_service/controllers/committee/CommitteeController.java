@@ -20,6 +20,8 @@ import vn.fit.iuh.thesis_service.dtos.response.committee.ActiveCommitteeMemberRe
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeExportDataResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.PeriodStudentResultsResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.InstructorCommitteeResponse;
+import vn.fit.iuh.thesis_service.dtos.response.committee.InstructorCommitteeSummaryResponse;
+import vn.fit.iuh.thesis_service.dtos.response.committee.InstructorCommitteeDetailResponse;
 import vn.fit.iuh.thesis_service.services.committee.CommitteeService;
 
 import java.util.List;
@@ -139,7 +141,13 @@ public class CommitteeController {
     }
     
     @GetMapping("/my-committees")
-    public ResponseEntity<List<InstructorCommitteeResponse>> getMyCommittees() {
+    public ResponseEntity<List<InstructorCommitteeSummaryResponse>> getMyCommittees() {
         return ResponseEntity.ok(committeeService.getMyCommittees());
+    }
+    
+    @GetMapping("/my-committees/{committeeId}/detail")
+    public ResponseEntity<InstructorCommitteeDetailResponse> getMyCommitteeDetail(
+            @PathVariable("committeeId") String committeeId) {
+        return ResponseEntity.ok(committeeService.getMyCommitteeDetail(committeeId));
     }
 }
