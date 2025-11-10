@@ -28,7 +28,6 @@ import vn.iuh.fit.document_service.dtos.document_type.response.DocumentTypeCreat
 import vn.iuh.fit.document_service.dtos.document_type.response.DocumentTypeDropDownResponse;
 import vn.iuh.fit.document_service.dtos.document_type.response.DocumentTypeResponse;
 import vn.iuh.fit.document_service.entity.DocumentType;
-import vn.iuh.fit.document_service.enums.DegreeLevel;
 import vn.iuh.fit.document_service.services.DocumentTypeService;
 
 @RestController
@@ -47,11 +46,10 @@ public class DocumentTypeController {
     @GetMapping()
     public ResponseEntity<?> getAllDocumentTypes(
             @Filter Specification<DocumentType> spec,
-            @RequestParam(value = "degreeLevel", required = false) DegreeLevel degreeLevel,
             @RequestParam(value = "paged", required = false, defaultValue = "false") boolean paged,
             @PageableDefault(page = 0, size = 10) Pageable pageable) {
         if (paged) {
-            Page<DocumentTypeResponse> page = documentTypeService.getAllDocumentTypesPaged(spec, pageable, degreeLevel);
+            Page<DocumentTypeResponse> page = documentTypeService.getAllDocumentTypesPaged(spec, pageable);
             var response = PaginationResponse.<DocumentTypeResponse>builder()
                     .total(page.getTotalElements())
                     .page(page.getNumber())
@@ -61,7 +59,7 @@ public class DocumentTypeController {
             return ResponseEntity.ok(response);
         }
 
-        List<DocumentTypeResponse> list = documentTypeService.getAllDocumentTypes(spec, degreeLevel);
+        List<DocumentTypeResponse> list = documentTypeService.getAllDocumentTypes(spec);
         return ResponseEntity.ok(list);
     }
 
@@ -78,9 +76,8 @@ public class DocumentTypeController {
     }
 
     @GetMapping("/dropdown")
-    public ResponseEntity<List<DocumentTypeDropDownResponse>> getDocumentTypesForDropdown(
-            @RequestParam(value = "degreeLevel", required = false) DegreeLevel degreeLevel) {
-        List<DocumentTypeDropDownResponse> response = documentTypeService.getDocumentTypesForDropdown(degreeLevel);
+    public ResponseEntity<List<DocumentTypeDropDownResponse>> getDocumentTypesForDropdown() {
+        List<DocumentTypeDropDownResponse> response = documentTypeService.getDocumentTypesForDropdown();
         return ResponseEntity.ok(response);
     }
 }

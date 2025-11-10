@@ -14,5 +14,6 @@ package vn.iuh.fit.document_service.enums;
 public enum VisibilityType {
     PRIVATE,
     PUBLIC,
-    SHARED
+    SHARED,
+    PROTECTED
 }

@@ -11,7 +11,8 @@ import org.springframework.context.annotation.Profile;
  * @file DevProfile.java
  * @date 7/3/2025 6:07 PM
  * @project Thesis Management System
- * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
+ * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City
+ *            (IUH). All rights reserved.
  * @since 1.0
  */
 
