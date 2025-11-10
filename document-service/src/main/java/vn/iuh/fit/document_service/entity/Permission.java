@@ -48,7 +48,7 @@ public class Permission extends AuditableEntity {
     @Enumerated(EnumType.STRING)
     private PrincipalType principalType;
     @Column(name = "principal_id")
-    private UUID principalId;
+    private String principalId;
     @Type(JsonBinaryType.class)
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "rights", columnDefinition = "jsonb")
@@ -57,5 +57,11 @@ public class Permission extends AuditableEntity {
     private String grantorId;
     private Instant grantedAt;
     private Instant expiredAt;
+    @Column(name = "share_token_id")
+    private String shareTokenId;
+    @Column(name = "link_created_at")
+    private Instant linkCreatedAt;
+    @Column(name = "link_revoked_at")
+    private Instant linkRevokedAt;
 }
 

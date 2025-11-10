@@ -5,6 +5,8 @@ import io.grpc.stub.StreamObserver;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.devh.boot.grpc.server.service.GrpcService;
+import org.springframework.data.domain.Sort;
+import org.springframework.util.StringUtils;
 import vn.iuh.fit.identity.constants.MasterTrack;
 import vn.iuh.fit.identity.domain.request.ReqCreateUserDto;
 import vn.iuh.fit.identity.services.UserService;
@@ -264,5 +266,48 @@ public class StudentGrpcServer extends StudentServiceGrpc.StudentServiceImplBase
                             .withCause(error)
                             .asRuntimeException());
                 });
+    }
+
+    @Override
+    public void searchUsers(SearchUsersRequest request, StreamObserver<SearchUsersResponse> responseObserver) {
+        String keyword = request.getKeyword();
+        int page = request.getPage() <= 0 ? 1 : request.getPage();
+        int size = request.getSize() <= 0 ? 8 : Math.min(request.getSize(), 50);
+        long skip = (long) (page - 1) * size;
+
+        userService.getAllUsers("fullName", Sort.Direction.ASC)
+                .filter(user -> {
+                    if (!StringUtils.hasText(keyword)) {
+                        return true;
+                    }
+                    String lower = keyword.trim().toLowerCase();
+                    return defaultStr(user.getFullName()).toLowerCase().contains(lower)
+                            || defaultStr(user.getEmail()).toLowerCase().contains(lower)
+                            || defaultStr(user.getUsername()).toLowerCase().contains(lower);
+                })
+                .skip(skip)
+                .take(size)
+                .map(mapper::toUserSummary)
+                .collectList()
+                .subscribe(
+                        summaries -> {
+                            SearchUsersResponse response = SearchUsersResponse.newBuilder()
+                                    .addAllUsers(summaries)
+                                    .build();
+                            responseObserver.onNext(response);
+                            responseObserver.onCompleted();
+                        },
+                        error -> {
+                            log.error("Failed to search users via gRPC", error);
+                            responseObserver.onError(Status.INTERNAL
+                                    .withDescription("Failed to search users")
+                                    .withCause(error)
+                                    .asRuntimeException());
+                        }
+                );
+    }
+
+    private String defaultStr(String value) {
+        return value == null ? "" : value;
     }
 }
