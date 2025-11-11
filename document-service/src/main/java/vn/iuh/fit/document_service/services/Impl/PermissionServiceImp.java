@@ -154,10 +154,16 @@ public class PermissionServiceImp implements PermissionService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<PermissionPrincipalResponse> searchPrincipals(String keyword, int page, int size) {
-        int safePage = page <= 0 ? 1 : page;
-        int safeSize = size <= 0 ? 8 : Math.min(size, 50);
-        return principalDirectoryService.searchUsers(keyword, safePage, safeSize);
+    public PermissionPrincipalResponse searchPrincipals(String email) {
+        if (!StringUtils.hasText(email)) {
+            throw new IllegalArgumentException("Email is required");
+        }
+
+        PermissionPrincipalResponse principal = principalDirectoryService.findUserByEmail(email.trim());
+        if (principal == null) {
+            throw new ResourceNotFoundException("User not found with email: " + email);
+        }
+        return principal;
     }
 
     @Override

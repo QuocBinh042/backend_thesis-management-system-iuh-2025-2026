@@ -1,6 +1,5 @@
 package vn.iuh.fit.document_service.services;
 
-import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -26,8 +25,7 @@ public class PrincipalDirectoryService {
             return PermissionPrincipalResponse.builder()
                     .type(PrincipalType.PUBLIC)
                     .id(null)
-                    .displayName("Anyone with the link")
-                    .active(true)
+                    .fullName("Anyone with the link")
                     .build();
         }
 
@@ -41,8 +39,7 @@ public class PrincipalDirectoryService {
         return PermissionPrincipalResponse.builder()
                 .type(principalType)
                 .id(principalKey)
-                .displayName(principalType.name() + (principalKey != null ? " • " + principalKey : ""))
-                .active(true)
+                .fullName(principalType.name() + (principalKey != null ? " • " + principalKey : ""))
                 .build();
     }
 
@@ -51,8 +48,6 @@ public class PrincipalDirectoryService {
             return PermissionPrincipalResponse.builder()
                     .type(PrincipalType.USER)
                     .id(null)
-                    .displayName("Unknown user")
-                    .active(false)
                     .build();
         }
 
@@ -66,10 +61,8 @@ public class PrincipalDirectoryService {
                 return PermissionPrincipalResponse.builder()
                         .type(PrincipalType.USER)
                         .id(response.getId())
-                        .displayName(response.getFullName().isBlank() ? response.getUsername() : response.getFullName())
                         .email(response.getEmail())
-                        .organization(response.getOrganization())
-                        .active(response.getEnabled())
+                        .fullName(resolveDisplayName(response.getFullName(), response.getUsername()))
                         .build();
             }
         } catch (Exception ex) {
@@ -79,8 +72,7 @@ public class PrincipalDirectoryService {
         return PermissionPrincipalResponse.builder()
                 .type(PrincipalType.USER)
                 .id(userId)
-                .displayName(userId)
-                .active(false)
+                .fullName(userId)
                 .build();
     }
 
@@ -88,40 +80,45 @@ public class PrincipalDirectoryService {
         return resolveUserByString(ownerId);
     }
 
-    public List<PermissionPrincipalResponse> searchUsers(String keyword, int page, int size) {
-        int safePage = page <= 0 ? 1 : page;
-        int safeSize = size <= 0 ? 8 : Math.min(size, 50);
+    public PermissionPrincipalResponse findUserByEmail(String email) {
+        if (!StringUtils.hasText(email)) {
+            return null;
+        }
 
+        String trimmedEmail = email.trim();
         SearchUsersRequest request = SearchUsersRequest.newBuilder()
-                .setKeyword(keyword == null ? "" : keyword)
-                .setPage(safePage)
-                .setSize(safeSize)
+                .setEmail(trimmedEmail)
                 .build();
 
         try {
             SearchUsersResponse response = userServiceGrpcClient.searchUsers(request);
             return response.getUsersList().stream()
+                    .findFirst()
                     .map(this::mapToPrincipal)
-                    .toList();
+                    .orElse(null);
         } catch (Exception ex) {
-            log.error("Search users failed for keyword={}", keyword, ex);
-            return List.of();
+            log.error("Search user failed for email={}", email, ex);
+            return null;
         }
     }
 
     private PermissionPrincipalResponse mapToPrincipal(UserSummary summary) {
-        String displayName = StringUtils.hasText(summary.getFullName())
-                ? summary.getFullName()
-                : summary.getUsername();
-
+        String fullName = resolveDisplayName(summary.getFullName(), summary.getUsername());
         return PermissionPrincipalResponse.builder()
                 .type(PrincipalType.USER)
                 .id(summary.getId())
-                .displayName(displayName)
                 .email(summary.getEmail())
-                .organization(summary.getOrganization())
-                .active(summary.getEnabled())
+                .fullName(fullName)
                 .build();
     }
-}
 
+    private String resolveDisplayName(String preferred, String fallback) {
+        if (StringUtils.hasText(preferred)) {
+            return preferred;
+        }
+        if (StringUtils.hasText(fallback)) {
+            return fallback;
+        }
+        return "";
+    }
+}

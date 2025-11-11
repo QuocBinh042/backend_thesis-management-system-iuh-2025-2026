@@ -1,5 +1,6 @@
 package vn.iuh.fit.document_service.services;
 
+import java.util.List;
 import java.util.UUID;
 import vn.iuh.fit.document_service.dtos.permission.request.PermissionGrantRequest;
 import vn.iuh.fit.document_service.dtos.permission.request.PermissionUpdateRequest;
@@ -17,7 +18,7 @@ public interface PermissionService {
 
     void revokePermission(UUID permissionId);
 
-    java.util.List<PermissionPrincipalResponse> searchPrincipals(String keyword, int page, int size);
+    PermissionPrincipalResponse searchPrincipals(String email);
 
     PermissionResponse resolveShareLink(String token);
 }
