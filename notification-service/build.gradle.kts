@@ -1,68 +1,60 @@
-import com.google.protobuf.gradle.id
 plugins {
-	java
-	id("org.springframework.boot") version "3.4.5"
-	id("io.spring.dependency-management") version "1.1.7"
-	id("com.google.cloud.tools.jib") version "3.4.5"
-	id("com.google.protobuf") version "0.9.4"
+    id("java")
+    id("org.springframework.boot") version "3.4.11"
+    id("io.spring.dependency-management") version "1.1.7"
 }
 
 group = "vn.iuh.fit"
 version = "0.0.1-SNAPSHOT"
+description = "Demo project for Spring Boot"
 
 java {
-	toolchain {
-		languageVersion = JavaLanguageVersion.of(21)
-	}
+    toolchain {
+        languageVersion.set(JavaLanguageVersion.of(21))
+    }
+}
+
+configurations {
+    compileOnly {
+        extendsFrom(configurations.annotationProcessor.get())
+    }
 }
 
 repositories {
-	mavenCentral()
+    mavenCentral()
 }
-extra["springCloudVersion"] = "2024.0.0"
-extra["springGrpcVersion"] = "0.8.0"
+
+val springCloudVersion = "2024.0.2"
 
 dependencies {
-	implementation("org.springframework.boot:spring-boot-starter-actuator")
-	testImplementation("org.springframework.boot:spring-boot-starter-test")
-	implementation("org.springframework.boot:spring-boot-starter-data-mongodb-reactive")
-	implementation("org.springframework.boot:spring-boot-starter-webflux")
-	compileOnly("org.projectlombok:lombok")
-	annotationProcessor("org.projectlombok:lombok")
-	testImplementation("io.projectreactor:reactor-test")
-	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
-	implementation("org.mapstruct:mapstruct:1.5.5.Final")
-	annotationProcessor("org.mapstruct:mapstruct-processor:1.5.5.Final")
-	implementation("org.springframework.boot:spring-boot-starter-security")
-	testImplementation("org.springframework.security:spring-security-test")
-	implementation("org.springframework.boot:spring-boot-starter-oauth2-resource-server")
-//	implementation("org.springframework.cloud:spring-cloud-starter-kubernetes-discoveryclient")
-//	implementation("org.springframework.cloud:spring-cloud-starter-openfeign")
-	implementation("org.springframework.cloud:spring-cloud-starter-netflix-eureka-client")
-	implementation("io.grpc:grpc-services:1.70.0")
-	implementation("org.springframework.grpc:spring-grpc-spring-boot-starter")
-	testImplementation("org.springframework.grpc:spring-grpc-test")
-	implementation(project(":common-library"))
+    implementation("org.springframework.boot:spring-boot-starter-actuator")
+    implementation("org.springframework.boot:spring-boot-starter-mail")
+    implementation("org.springframework.boot:spring-boot-starter-oauth2-resource-server")
+    implementation("org.springframework.boot:spring-boot-starter-thymeleaf")
+    implementation("org.springframework.boot:spring-boot-starter-web")
+
+    implementation("org.springframework.cloud:spring-cloud-starter-netflix-eureka-client")
+    implementation("org.springframework.boot:spring-boot-starter-thymeleaf")
+
+    compileOnly("org.projectlombok:lombok")
+    annotationProcessor("org.projectlombok:lombok")
+
+    testImplementation("org.springframework.boot:spring-boot-starter-test")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+
+    if (project.findProject(":common-library") != null) {
+        implementation(project(":common-library"))
+    } else {
+        implementation("com.github.Hoangle1072003:common-library:1.0.0")
+    }
 }
+
 dependencyManagement {
-	imports {
-		mavenBom("org.springframework.cloud:spring-cloud-dependencies:${property("springCloudVersion")}")
-		mavenBom("org.springframework.grpc:spring-grpc-dependencies:${property("springGrpcVersion")}")
-	}
+    imports {
+        mavenBom("org.springframework.cloud:spring-cloud-dependencies:$springCloudVersion")
+    }
 }
 
-tasks.register("prepareKotlinBuildScriptModel") {
-
-}
-
-jib {
-	from {
-		image = "openjdk:17-jdk-slim"
-	}
-	to {
-		image = "ms-notification-service:latest"
-	}
-}
-tasks.withType<Test> {
-	useJUnitPlatform()
+tasks.named<Test>("test") {
+    useJUnitPlatform()
 }

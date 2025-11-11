@@ -1,0 +1,34 @@
+spring:
+  application:
+    name: notification-service
+  config:
+    activate:
+      on-profile: ${SPRING_PROFILES_ACTIVE:dev}
+  output:
+    ansi:
+      enabled: ALWAYS
+eureka:
+  instance:
+    lease-renewal-interval-in-seconds: 5
+    lease-expiration-duration-in-seconds: 10
+  client:
+    registry-fetch-interval-seconds: 5
+    service-url:
+      defaultZone: ${MS_SERVICE_REGISTRY_URL:http://localhost:8761/eureka}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    gateway:
+      access: unrestricted
+logging:
+  level:
+    root: info
+
+server:
+  port: 8085
+grpc:
+  server:
+    port: 9999

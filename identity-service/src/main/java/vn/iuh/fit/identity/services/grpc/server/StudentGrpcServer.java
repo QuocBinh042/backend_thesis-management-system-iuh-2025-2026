@@ -5,16 +5,21 @@ import io.grpc.stub.StreamObserver;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.devh.boot.grpc.server.service.GrpcService;
+import reactor.core.publisher.Mono;
+
 import org.springframework.data.domain.Sort;
 import org.springframework.util.StringUtils;
 import vn.iuh.fit.identity.constants.MasterTrack;
 import vn.iuh.fit.identity.domain.request.ReqCreateUserDto;
+import vn.iuh.fit.identity.domain.response.ResUserByEmailDTO;
 import vn.iuh.fit.identity.services.UserService;
 import vn.iuh.fit.identity.services.grpc.UserGrpcMapper;
 import vn.iuh.grpc.*;
 
+import java.time.Duration;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 /**
  * @author IUH Software Development Team
@@ -22,7 +27,8 @@ import java.util.List;
  * @file StudentGrpcServer.java
  * @date 6/17/2025 12:11 AM
  * @project Thesis Management System
- * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
+ * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City
+ *            (IUH). All rights reserved.
  * @since 1.0
  */
 
@@ -43,8 +49,7 @@ public class StudentGrpcServer extends StudentServiceGrpc.StudentServiceImplBase
                 .email(request.getEmail())
                 .dateOfBirth(LocalDate.parse(request.getDateOfBirth()))
                 .gender(request.getGender())
-                .masterTrack(!request.getMasterTrack().isEmpty() ?
-                    MasterTrack.valueOf(request.getMasterTrack()) : null)
+                .masterTrack(!request.getMasterTrack().isEmpty() ? MasterTrack.valueOf(request.getMasterTrack()) : null)
                 .build();
 
         userService.saveStudent(reqDto)
@@ -54,9 +59,11 @@ public class StudentGrpcServer extends StudentServiceGrpc.StudentServiceImplBase
                         .setFullName(resCreateUserDto.getFullName())
                         .setEmail(resCreateUserDto.getEmail())
                         .setDateOfBirth(resCreateUserDto.getDateOfBirth().toString())
-                        .setMasterTrack(resCreateUserDto.getMasterTrack() != null ? resCreateUserDto.getMasterTrack().name() : "")
-//                        .setGender("Nam".equalsIgnoreCase(resCreateUserDto.getGender()))
-//                        .setProgram(resCreateUserDto.getProgram().name())
+                        .setMasterTrack(
+                                resCreateUserDto.getMasterTrack() != null ? resCreateUserDto.getMasterTrack().name()
+                                        : "")
+                        // .setGender("Nam".equalsIgnoreCase(resCreateUserDto.getGender()))
+                        // .setProgram(resCreateUserDto.getProgram().name())
                         .build())
                 .doOnNext(response -> {
                     log.info("Sending response: {}", response);
@@ -74,7 +81,8 @@ public class StudentGrpcServer extends StudentServiceGrpc.StudentServiceImplBase
     }
 
     @Override
-    public void checkUsersExist(CheckUsersExistRequest request, StreamObserver<CheckUsersExistResponse> responseObserver) {
+    public void checkUsersExist(CheckUsersExistRequest request,
+            StreamObserver<CheckUsersExistResponse> responseObserver) {
         List<String> userIds = request.getUserIdsList();
         log.info("Received gRPC request to check {} user IDs", userIds.size());
 
@@ -96,8 +104,7 @@ public class StudentGrpcServer extends StudentServiceGrpc.StudentServiceImplBase
                                     .withDescription("Failed to check user existence")
                                     .withCause(error)
                                     .asRuntimeException());
-                        }
-                );
+                        });
     }
 
     @Override
@@ -116,13 +123,11 @@ public class StudentGrpcServer extends StudentServiceGrpc.StudentServiceImplBase
                             .setFacultyCode(u.getFacultyCode() != null ? u.getFacultyCode() : "")
                             .setIsInternal(Boolean.TRUE.equals(u.getIsInternal()));
 
-
                     if (u.getDegrees() != null) {
                         builder.addAllDegrees(
                                 u.getDegrees().stream()
                                         .map(Enum::name)
-                                        .toList()
-                        );
+                                        .toList());
                     }
 
                     return builder.build();
@@ -132,13 +137,13 @@ public class StudentGrpcServer extends StudentServiceGrpc.StudentServiceImplBase
                 .doOnError(e -> responseObserver.onError(
                         Status.NOT_FOUND
                                 .withDescription("User not found: " + e.getMessage())
-                                .asRuntimeException()
-                ))
+                                .asRuntimeException()))
                 .subscribe();
     }
 
     @Override
-    public void getUserByIdAnyRole(GetUserByIdRequest request, StreamObserver<FetcherUserByIdResponse> responseObserver) {
+    public void getUserByIdAnyRole(GetUserByIdRequest request,
+            StreamObserver<FetcherUserByIdResponse> responseObserver) {
         userService.findByIdAnyRole(request.getUserId())
                 .map(u -> {
                     FetcherUserByIdResponse.Builder builder = FetcherUserByIdResponse.newBuilder()
@@ -159,8 +164,7 @@ public class StudentGrpcServer extends StudentServiceGrpc.StudentServiceImplBase
                         builder.addAllDegrees(
                                 u.getDegrees().stream()
                                         .map(Enum::name)
-                                        .toList()
-                        );
+                                        .toList());
                     }
                     return builder.build();
                 })
@@ -169,13 +173,13 @@ public class StudentGrpcServer extends StudentServiceGrpc.StudentServiceImplBase
                 .doOnError(e -> responseObserver.onError(
                         Status.NOT_FOUND
                                 .withDescription("User not found: " + e.getMessage())
-                                .asRuntimeException()
-                ))
+                                .asRuntimeException()))
                 .subscribe();
     }
 
     @Override
-    public void fetcherUserById(FetcherUserByIdRequest request, StreamObserver<FetcherUserByIdResponse> responseObserver) {
+    public void fetcherUserById(FetcherUserByIdRequest request,
+            StreamObserver<FetcherUserByIdResponse> responseObserver) {
         String id = request.getId();
 
         userService.getUserById(id)
@@ -184,28 +188,34 @@ public class StudentGrpcServer extends StudentServiceGrpc.StudentServiceImplBase
                         responseObserver::onNext,
                         error -> {
                             log.error("Lỗi khi gọi getUserById qua gRPC", error);
-                            responseObserver.onError(Status.INTERNAL.withDescription(error.getMessage()).asRuntimeException());
+                            responseObserver
+                                    .onError(Status.INTERNAL.withDescription(error.getMessage()).asRuntimeException());
                         },
-                        responseObserver::onCompleted
-                );
+                        responseObserver::onCompleted);
     }
 
     @Override
-    public void incrementInstructorStudentCount(IncrementInstructorStudentCountRequest request, StreamObserver<IncrementInstructorStudentCountResponse> responseObserver) {
-        userService.incrementInstructorStudentCount(request.getInstructorId(), request.getAddValue(), request.getIsDoctoral())
+    public void incrementInstructorStudentCount(IncrementInstructorStudentCountRequest request,
+            StreamObserver<IncrementInstructorStudentCountResponse> responseObserver) {
+        userService
+                .incrementInstructorStudentCount(request.getInstructorId(), request.getAddValue(),
+                        request.getIsDoctoral())
                 .subscribe(success -> {
-                    responseObserver.onNext(IncrementInstructorStudentCountResponse.newBuilder().setSuccess(success).build());
+                    responseObserver
+                            .onNext(IncrementInstructorStudentCountResponse.newBuilder().setSuccess(success).build());
                     responseObserver.onCompleted();
                 }, error -> {
-                    responseObserver.onNext(IncrementInstructorStudentCountResponse.newBuilder().setSuccess(false).build());
+                    responseObserver
+                            .onNext(IncrementInstructorStudentCountResponse.newBuilder().setSuccess(false).build());
                     responseObserver.onCompleted();
                 });
     }
 
     @Override
-    public void checkUsersExistByCohortId(CheckUsersExistByCohortIdRequest request, StreamObserver<CheckUsersExistByCohortIdResponse> responseObserver) {
+    public void checkUsersExistByCohortId(CheckUsersExistByCohortIdRequest request,
+            StreamObserver<CheckUsersExistByCohortIdResponse> responseObserver) {
         log.info("Checking users exist by cohortId: {}", request.getCohortId());
-        
+
         userService.checkUsersExistByCohortId(request.getCohortId())
                 .subscribe(exists -> {
                     responseObserver.onNext(CheckUsersExistByCohortIdResponse.newBuilder().setExists(exists).build());
@@ -218,9 +228,10 @@ public class StudentGrpcServer extends StudentServiceGrpc.StudentServiceImplBase
     }
 
     @Override
-    public void checkUsersExistByMajorId(CheckUsersExistByMajorIdRequest request, StreamObserver<CheckUsersExistByMajorIdResponse> responseObserver) {
+    public void checkUsersExistByMajorId(CheckUsersExistByMajorIdRequest request,
+            StreamObserver<CheckUsersExistByMajorIdResponse> responseObserver) {
         log.info("Checking users exist by majorId: {}", request.getMajorId());
-        
+
         userService.checkUsersExistByMajorId(request.getMajorId())
                 .subscribe(exists -> {
                     responseObserver.onNext(CheckUsersExistByMajorIdResponse.newBuilder().setExists(exists).build());
@@ -233,9 +244,10 @@ public class StudentGrpcServer extends StudentServiceGrpc.StudentServiceImplBase
     }
 
     @Override
-    public void checkUsersExistByFacultyId(CheckUsersExistByFacultyIdRequest request, StreamObserver<CheckUsersExistByFacultyIdResponse> responseObserver) {
+    public void checkUsersExistByFacultyId(CheckUsersExistByFacultyIdRequest request,
+            StreamObserver<CheckUsersExistByFacultyIdResponse> responseObserver) {
         log.info("Checking users exist by facultyId: {}", request.getFacultyId());
-        
+
         userService.checkUsersExistByFacultyId(request.getFacultyId())
                 .subscribe(exists -> {
                     responseObserver.onNext(CheckUsersExistByFacultyIdResponse.newBuilder().setExists(exists).build());
@@ -248,16 +260,16 @@ public class StudentGrpcServer extends StudentServiceGrpc.StudentServiceImplBase
     }
 
     @Override
-    public void getStudentsByCohortAndMajor(GetStudentsByCohortAndMajorRequest request, StreamObserver<GetStudentsByCohortAndMajorResponse> responseObserver) {
+    public void getStudentsByCohortAndMajor(GetStudentsByCohortAndMajorRequest request,
+            StreamObserver<GetStudentsByCohortAndMajorResponse> responseObserver) {
         log.info("Getting student IDs by cohortId={}, majorId={}", request.getCohortId(), request.getMajorId());
-        
+
         userService.getStudentIdsByCohortAndMajor(request.getCohortId(), request.getMajorId())
                 .subscribe(studentIds -> {
                     responseObserver.onNext(
-                        GetStudentsByCohortAndMajorResponse.newBuilder()
-                            .addAllStudentIds(studentIds)
-                            .build()
-                    );
+                            GetStudentsByCohortAndMajorResponse.newBuilder()
+                                    .addAllStudentIds(studentIds)
+                                    .build());
                     responseObserver.onCompleted();
                 }, error -> {
                     log.error("Error getting students by cohort and major: {}", error.getMessage());
@@ -270,44 +282,58 @@ public class StudentGrpcServer extends StudentServiceGrpc.StudentServiceImplBase
 
     @Override
     public void searchUsers(SearchUsersRequest request, StreamObserver<SearchUsersResponse> responseObserver) {
-        String keyword = request.getKeyword();
-        int page = request.getPage() <= 0 ? 1 : request.getPage();
-        int size = request.getSize() <= 0 ? 8 : Math.min(request.getSize(), 50);
-        long skip = (long) (page - 1) * size;
+        final io.grpc.Context ctx = io.grpc.Context.current();
 
-        userService.getAllUsers("fullName", Sort.Direction.ASC)
-                .filter(user -> {
-                    if (!StringUtils.hasText(keyword)) {
-                        return true;
-                    }
-                    String lower = keyword.trim().toLowerCase();
-                    return defaultStr(user.getFullName()).toLowerCase().contains(lower)
-                            || defaultStr(user.getEmail()).toLowerCase().contains(lower)
-                            || defaultStr(user.getUsername()).toLowerCase().contains(lower);
-                })
-                .skip(skip)
-                .take(size)
-                .map(mapper::toUserSummary)
-                .collectList()
+        final String rawEmail = request.getEmail() == null ? "" : request.getEmail().trim();
+        if (rawEmail.isEmpty()) {
+            responseObserver.onError(
+                    Status.INVALID_ARGUMENT.withDescription("email is required").asRuntimeException());
+            return;
+        }
+
+        Duration timeout = Duration.ofSeconds(3);
+        io.grpc.Deadline deadline = ctx.getDeadline();
+        if (deadline != null) {
+            long remainingMillis = deadline.timeRemaining(TimeUnit.MILLISECONDS);
+            if (remainingMillis > 0) {
+                timeout = Duration.ofMillis(remainingMillis);
+            }
+        }
+
+        log.info("Searching users via gRPC email='{}'", rawEmail);
+
+        userService.findByEmail(rawEmail)
+                .timeout(timeout)
+                .map(dto -> SearchUsersResponse.newBuilder()
+                        .addUsers(UserSummary.newBuilder()
+                                .setId(dto.getId())
+                                .setUsername(nullToEmpty(dto.getUsername()))
+                                .setFullName(nullToEmpty(dto.getFullName()))
+                                .setEmail(nullToEmpty(dto.getEmail()))
+                                .build())
+                        .build())
+                .switchIfEmpty(Mono.just(SearchUsersResponse.getDefaultInstance()))
+                .doOnSuccess(r -> log.debug("Search users success for email='{}'", rawEmail))
+                .doOnError(e -> log.error("Search users failed for email={}", rawEmail, e))
                 .subscribe(
-                        summaries -> {
-                            SearchUsersResponse response = SearchUsersResponse.newBuilder()
-                                    .addAllUsers(summaries)
-                                    .build();
-                            responseObserver.onNext(response);
-                            responseObserver.onCompleted();
+                        response -> {
+                            if (!ctx.isCancelled()) {
+                                responseObserver.onNext(response);
+                                responseObserver.onCompleted();
+                            }
                         },
                         error -> {
-                            log.error("Failed to search users via gRPC", error);
-                            responseObserver.onError(Status.INTERNAL
-                                    .withDescription("Failed to search users")
-                                    .withCause(error)
-                                    .asRuntimeException());
-                        }
-                );
+                            if (!ctx.isCancelled()) {
+                                Status status = (error instanceof java.util.concurrent.TimeoutException)
+                                        ? Status.DEADLINE_EXCEEDED.withDescription("search timeout")
+                                        : Status.INTERNAL.withDescription("search failed").withCause(error);
+                                responseObserver.onError(status.asRuntimeException());
+                            }
+                        });
     }
 
-    private String defaultStr(String value) {
-        return value == null ? "" : value;
+    private static String nullToEmpty(String s) {
+        return s == null ? "" : s;
     }
+
 }

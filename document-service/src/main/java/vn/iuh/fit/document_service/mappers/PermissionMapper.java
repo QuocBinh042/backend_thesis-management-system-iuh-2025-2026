@@ -73,7 +73,7 @@ public class PermissionMapper {
                 .linkCreatedAt(permission.getLinkCreatedAt())
                 .linkRevokedAt(permission.getLinkRevokedAt())
                 .grantorId(permission.getGrantorId())
-                .grantorDisplayName(grantor != null ? grantor.getDisplayName() : null)
+                .grantorDisplayName(grantor != null ? grantor.getFullName() : null)
                 .grantedAt(permission.getGrantedAt())
                 .expiredAt(permission.getExpiredAt())
                 .active(active)
