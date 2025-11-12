@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.ReactiveRedisTemplate;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.ReactiveAuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -22,6 +23,7 @@ import vn.iuh.fit.identity.repositories.RoleRepository;
 import vn.iuh.fit.identity.repositories.UserRepository;
 import vn.iuh.fit.identity.services.AuthService;
 import vn.iuh.fit.identity.utils.SecurityUtil;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -65,6 +67,13 @@ public class AuthServiceImpl implements AuthService {
         return reactiveAuthenticationManager.authenticate(authenticationToken)
                 .flatMap(authentication -> userRepository.findByUsername(authentication.getName()))
                 .switchIfEmpty(Mono.error(new RuntimeException("User not found")))
+                .flatMap(user -> {
+                    if (!user.isEnabled()) {
+                        return Mono.error(new ResponseStatusException(HttpStatus.FORBIDDEN,
+                                "Tài khoản chưa được kích hoạt"));
+                    }
+                    return Mono.just(user);
+                })
                 .flatMap(user -> roleRepository.findAllByNameIn(user.getRoles())
                         .collectList()
                         .flatMap(roles -> {

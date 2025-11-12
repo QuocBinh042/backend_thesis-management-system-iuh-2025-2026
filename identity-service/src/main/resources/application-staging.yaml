@@ -56,3 +56,8 @@ grpc:
     thesis-service:
       address: "static://ms-thesis-service:9999"
       negotiationType: plaintext
+
+application:
+  activation:
+    otp-length: 6
+    ttl-seconds: 300

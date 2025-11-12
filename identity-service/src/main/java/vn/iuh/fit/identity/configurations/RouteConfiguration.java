@@ -46,6 +46,8 @@ public class RouteConfiguration {
                                                 .andRoute(GET("/account"), authHandler::getAccount)
                                                 .andRoute(POST("/signOut"), authHandler::signOut)
                                                 .andRoute(POST("/refresh"), authHandler::refreshToken)
+                                                .andRoute(POST("/activation/otp/send"), authHandler::sendActivationOtp)
+                                                .andRoute(POST("/activation/otp/verify"), authHandler::verifyActivationOtp)
                                                 .andRoute(GET("/roles-to-permissions"),
                                                                 authHandler::getRolesToPermissions));
         }

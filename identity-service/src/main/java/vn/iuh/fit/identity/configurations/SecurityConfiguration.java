@@ -63,6 +63,8 @@ public class SecurityConfiguration {
             "/api/v1/auth/refresh",
             "/api/v1/auth/introspect",
             "/api/v1/auth/roles-to-permissions",
+            "/api/v1/auth/activation/otp/send",
+            "/api/v1/auth/activation/otp/verify",
     };
 
     @Bean

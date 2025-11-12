@@ -18,11 +18,15 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import reactor.core.publisher.Mono;
 import vn.iuh.fit.identity.configurations.RequestValidator;
+import vn.iuh.fit.identity.domain.request.ReqSendActivationOtpDTO;
 import vn.iuh.fit.identity.domain.request.ReqSignInDTO;
+import vn.iuh.fit.identity.domain.request.ReqVerifyActivationOtpDTO;
 import vn.iuh.fit.identity.domain.response.ResRolesToPermissionsDTO;
 import vn.iuh.fit.identity.repositories.PermissionRepository;
+import vn.iuh.fit.identity.services.AccountActivationService;
 import vn.iuh.fit.identity.services.AuthService;
 import vn.iuh.fit.identity.utils.SecurityUtil;
+import org.springframework.web.server.ResponseStatusException;
 
 /**
  * @author IUH Software Development Team
@@ -40,6 +44,7 @@ import vn.iuh.fit.identity.utils.SecurityUtil;
 public class AuthHandler {
         private final RequestValidator validator;
         private final AuthService authService;
+        private final AccountActivationService accountActivationService;
         private final PermissionRepository permissionRepository;
         @Value("${spring.security.authentication.jwt.access-token-validity-in-seconds}")
         private Long accessTokenValidityInSeconds;
@@ -228,4 +233,32 @@ public class AuthHandler {
                                 .body(authService.getRolesToPermissions(), ResRolesToPermissionsDTO.class);
         }
 
+        public Mono<ServerResponse> sendActivationOtp(ServerRequest request) {
+                return request.bodyToMono(ReqSendActivationOtpDTO.class)
+                                .flatMap(validator::validate)
+                                .flatMap(payload -> accountActivationService.sendActivationOtp(payload.getIdentifier()))
+                                .flatMap(res -> ServerResponse.ok()
+                                                .contentType(MediaType.APPLICATION_JSON)
+                                                .bodyValue(res))
+                                .onErrorResume(ResponseStatusException.class, this::handleResponseStatusException);
+        }
+
+        public Mono<ServerResponse> verifyActivationOtp(ServerRequest request) {
+                return request.bodyToMono(ReqVerifyActivationOtpDTO.class)
+                                .flatMap(validator::validate)
+                                .flatMap(payload -> accountActivationService.verifyActivationOtp(
+                                                payload.getIdentifier(), payload.getOtp()))
+                                .flatMap(res -> ServerResponse.ok()
+                                                .contentType(MediaType.APPLICATION_JSON)
+                                                .bodyValue(res))
+                                .onErrorResume(ResponseStatusException.class, this::handleResponseStatusException);
+        }
+
+        private Mono<ServerResponse> handleResponseStatusException(ResponseStatusException exception) {
+                return ServerResponse.status(exception.getStatusCode())
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .bodyValue(Map.of(
+                                                "message", exception.getReason(),
+                                                "status", exception.getStatusCode().value()));
+        }
 }

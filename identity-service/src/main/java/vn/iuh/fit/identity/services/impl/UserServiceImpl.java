@@ -219,7 +219,7 @@ public class UserServiceImpl implements UserService {
                             .password(encodedPassword)
                             .facultyId(reqCreateAccountDepartmentDTOList.getFacultyId())
                             .roles(Set.of(Roles.DEPARTMENT_STAFF.toString()))
-                            .enabled(true)
+                            .enabled(false)
                             .build();
 
                     return userRepository.findByUsername(user.getUsername())

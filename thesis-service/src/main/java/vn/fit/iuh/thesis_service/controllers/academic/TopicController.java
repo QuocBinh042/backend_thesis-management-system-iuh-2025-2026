@@ -15,6 +15,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vn.fit.iuh.thesis_service.constants.AppConstants;
 import vn.fit.iuh.thesis_service.dtos.request.academic.TopicApprovalRequest;
+import vn.fit.iuh.thesis_service.dtos.request.academic.TopicApprovalRequest;
 import vn.fit.iuh.thesis_service.dtos.request.academic.TopicRequest;
 import vn.fit.iuh.thesis_service.dtos.response.academic.TopicDetailResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.TopicDuplicateCheckResponse;

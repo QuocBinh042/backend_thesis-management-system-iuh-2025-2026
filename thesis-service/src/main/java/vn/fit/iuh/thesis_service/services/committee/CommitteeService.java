@@ -2,6 +2,8 @@ package vn.fit.iuh.thesis_service.services.committee;
 
 import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeDetailResponse;
+import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeCreateRequest;
+import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeDetailResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeStatisticsResponse;
 import vn.fit.iuh.thesis_service.dtos.response.common.DeleteResponse;
@@ -28,9 +30,12 @@ import java.util.List;
 public interface CommitteeService {
 
     CommitteeResponse create(CommitteeCreateRequest request);
+    CommitteeResponse create(CommitteeCreateRequest request);
 
     CommitteeResponse update(String id, CommitteeCreateRequest request);
+    CommitteeResponse update(String id, CommitteeCreateRequest request);
 
+    DeleteResponse delete(String id);
     DeleteResponse delete(String id);
 
     CommitteeResponse findById(String id);
