@@ -37,8 +37,6 @@ public class ApiGatewayApplication {
                                                 .uri("lb://identity-service:8081"))
                                 .route(r -> r.path("/api/v1/thesis/**")
                                                 .uri("lb://thesis-service:8083"))
-                                .route(r -> r.path("/api/v1/notification/**")
-                                                .uri("lb://notification-service:8084"))
                                 .route(r -> r.path("/api/v1/documents/**")
                                                 .uri("lb://document-service:8082"))
                                 .route(r -> r.path("/api/v1/documents/permissions/**")
@@ -59,6 +57,8 @@ public class ApiGatewayApplication {
                                                 .uri("lb://document-service:8082"))
                                 .route(r -> r.path("/api/v1/trash/**")
                                                 .uri("lb://document-service:8082"))
+                                .route(r -> r.path("/api/v1/notifications/**")
+                                                .uri("lb://notification-service"))
                                 .build();
         }
 

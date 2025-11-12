@@ -424,7 +424,7 @@ public class InstructorServiceImpl implements InstructorService {
     
                     User user = userMapper.toUserCreateInstructor(reqCreateInstructor);
                     user.setRoles(Set.of(Roles.INSTRUCTOR.toString()));
-                    user.setEnabled(true);
+                    user.setEnabled(false);
     
                     String rawPassword = "Iuh@" + reqCreateInstructor.getUsername() + Year.now().getValue();
                     user.setPassword(passwordEncoder.encode(rawPassword));
@@ -621,4 +621,3 @@ public class InstructorServiceImpl implements InstructorService {
                 });
     }
 }
-

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${subject}">IPE IUH Notification</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+            background-color: #f4f5f7;
+            color: #1f2a37;
+        }
+        .wrapper {
+            max-width: 640px;
+            margin: 0 auto;
+            padding: 24px 12px;
+        }
+        .card {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+        .header {
+            padding: 32px;
+            border-bottom: 1px solid #edf0f7;
+        }
+        .brand {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2563eb;
+            text-decoration: none;
+        }
+        .content {
+            padding: 32px;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+        .content h1 {
+            margin-top: 0;
+            font-size: 22px;
+            color: #111827;
+        }
+        .cta {
+            display: inline-block;
+            margin-top: 24px;
+            padding: 14px 32px;
+            border-radius: 999px;
+            background-color: #2563eb;
+            color: #ffffff !important;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .footer {
+            padding: 24px 32px 32px;
+            font-size: 13px;
+            color: #6b7280;
+            border-top: 1px solid #edf0f7;
+            text-align: center;
+        }
+        .footer a {
+            color: #2563eb;
+            text-decoration: none;
+        }
+        @media (max-width: 480px) {
+            .card {
+                border-radius: 0;
+            }
+            .header, .content, .footer {
+                padding: 24px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="wrapper">
+    <div class="card">
+        <div class="header">
+            <a class="brand" th:href="${brandUrl}" th:text="${brandName}">IPE IUH</a>
+        </div>
+        <div class="content">
+            <h1 th:text="${title != null ? title : subject}">Xin chào từ IPE IUH</h1>
+            <p th:if="${greeting != null}" th:text="${greeting}">Chúng tôi xin gửi lời chào.</p>
+            <p th:if="${message != null}" th:utext="${message}">
+                Đây là nội dung thông báo mặc định. Bạn có thể thay thế bằng nội dung động.
+            </p>
+            <a class="cta"
+               th:if="${ctaUrl != null}"
+               th:href="${ctaUrl}"
+               th:text="${ctaText != null ? ctaText : 'Xem chi tiết'}">
+                Xem chi tiết
+            </a>
+            <p th:if="${additionalNote != null}" th:text="${additionalNote}" style="margin-top: 24px; color: #4b5563;">
+                Ghi chú bổ sung
+            </p>
+        </div>
+        <div class="footer">
+            <p>&copy; <span th:text="${#temporals.format(#temporals.createNow(), 'yyyy')}">2024</span>
+                <span th:text="${brandName}">IPE IUH</span>. Mọi quyền được bảo lưu.</p>
+            <p>
+                Cần hỗ trợ? <a th:href="${supportUrl}" target="_blank">Liên hệ đội ngũ hỗ trợ</a>
+            </p>
+        </div>
+    </div>
+</div>
+</body>
+</html>
