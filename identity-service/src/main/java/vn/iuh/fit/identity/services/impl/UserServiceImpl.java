@@ -44,7 +44,7 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
-    
+
     private final UserRepository userRepository;
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
@@ -53,10 +53,10 @@ public class UserServiceImpl implements UserService {
     private final InstructorService instructorService;
     private final LecturerService lecturerService;
     private final CommitteeMemberService committeeMemberService;
-    
+
     @GrpcClient("thesis-service")
     private FacultyServiceGrpc.FacultyServiceBlockingStub facultyServiceStub;
-    
+
     @Override
     public Mono<User> getUserByUsernameReactive(String username) {
         return userRepository.findByUsername(username)
@@ -256,18 +256,20 @@ public class UserServiceImpl implements UserService {
         log.info("Checking if users exist with facultyId: {}", facultyId);
         return userRepository.existsByFacultyId(facultyId)
                 .doOnNext(exists -> log.info("Users exist with facultyId {}: {}", facultyId, exists))
-                .doOnError(error -> log.error("Error checking users by facultyId {}: {}", facultyId, error.getMessage()));
+                .doOnError(
+                        error -> log.error("Error checking users by facultyId {}: {}", facultyId, error.getMessage()));
     }
 
     @Override
     public Mono<List<String>> getStudentIdsByCohortAndMajor(String cohortId, String majorId) {
         log.info("Getting student IDs by cohortId={}, majorId={}", cohortId, majorId);
-        
+
         return userRepository.findByCohortIdAndMajorId(cohortId, majorId)
                 .map(User::getId)
                 .collectList()
-                .doOnNext(ids -> log.info("Found {} students for cohortId={}, majorId={}", ids.size(), cohortId, majorId))
-                .doOnError(error -> log.error("Error getting students by cohortId={}, majorId={}: {}", 
+                .doOnNext(
+                        ids -> log.info("Found {} students for cohortId={}, majorId={}", ids.size(), cohortId, majorId))
+                .doOnError(error -> log.error("Error getting students by cohortId={}, majorId={}: {}",
                         cohortId, majorId, error.getMessage()));
     }
 
@@ -312,7 +314,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public Flux<ResGetAllInstructorsDTO> getAllInstructors(String sortBy, Sort.Direction direction, 
+    public Flux<ResGetAllInstructorsDTO> getAllInstructors(String sortBy, Sort.Direction direction,
             @Nullable String facultyId) {
         return instructorService.getAllInstructors(sortBy, direction, facultyId);
     }
@@ -395,30 +397,30 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public Flux<ResGetAllInstructorsDTO> getByLecturer(
-            String facultyId, 
-            String sortBy, 
-            Sort.Direction direction, 
-            String keyword, 
+            String facultyId,
+            String sortBy,
+            Sort.Direction direction,
+            String keyword,
             String degrees) {
         return lecturerService.getByLecturer(facultyId, sortBy, direction, keyword, degrees);
     }
 
     @Override
     public Flux<ResGetAllInstructorsDTO> getAvailableLecturersForInstructor(
-            String facultyId, 
-            String sortBy, 
-            Sort.Direction direction, 
-            String keyword, 
+            String facultyId,
+            String sortBy,
+            Sort.Direction direction,
+            String keyword,
             String degrees) {
         return lecturerService.getAvailableLecturersForInstructor(facultyId, sortBy, direction, keyword, degrees);
     }
 
     @Override
     public Flux<ResGetAllInstructorsDTO> getAvailableLecturersForCommitteeMember(
-            String facultyId, 
-            String sortBy, 
-            Sort.Direction direction, 
-            String keyword, 
+            String facultyId,
+            String sortBy,
+            Sort.Direction direction,
+            String keyword,
             String degrees) {
         return lecturerService.getAvailableLecturersForCommitteeMember(facultyId, sortBy, direction, keyword, degrees);
     }
@@ -434,7 +436,8 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public Mono<ResInstructorByIdDTO> updateLecturer(String lecturerId, ReqUpdateDetailsInstructorDTO reqUpdateDetailsInstructorDTO) {
+    public Mono<ResInstructorByIdDTO> updateLecturer(String lecturerId,
+            ReqUpdateDetailsInstructorDTO reqUpdateDetailsInstructorDTO) {
         return lecturerService.updateLecturer(lecturerId, reqUpdateDetailsInstructorDTO);
     }
 
@@ -445,37 +448,50 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public Flux<ResGetAllInstructorsDTO> getCommitteeMembers(
-            String facultyId, 
-            String sortBy, 
-            Sort.Direction direction, 
-            String keyword, 
+            String facultyId,
+            String sortBy,
+            Sort.Direction direction,
+            String keyword,
             String degrees) {
         return committeeMemberService.getCommitteeMembers(facultyId, sortBy, direction, keyword, degrees);
     }
 
     @Override
     public Flux<ResGetAllInstructorsDTO> getAvailableCommitteeMembersByFaculty(
-            String facultyId, 
-            String sortBy, 
-            Sort.Direction direction, 
-            String keyword, 
+            String facultyId,
+            String sortBy,
+            Sort.Direction direction,
+            String keyword,
             String degrees) {
-        return committeeMemberService.getAvailableCommitteeMembersByFaculty(facultyId, sortBy, direction, keyword, degrees);
+        return committeeMemberService.getAvailableCommitteeMembersByFaculty(facultyId, sortBy, direction, keyword,
+                degrees);
     }
 
     @Override
     public Flux<ResCommitteeMemberDTO> getAvailableCommitteeMembers(
-            String facultyId, 
-            String committeeId, 
-            String sortBy, 
-            Sort.Direction direction, 
-            String keyword, 
+            String facultyId,
+            String committeeId,
+            String sortBy,
+            Sort.Direction direction,
+            String keyword,
             String degrees) {
-        return committeeMemberService.getAvailableCommitteeMembers(facultyId, committeeId, sortBy, direction, keyword, degrees);
+        return committeeMemberService.getAvailableCommitteeMembers(facultyId, committeeId, sortBy, direction, keyword,
+                degrees);
     }
 
     @Override
     public Mono<Boolean> updateCommitteeMemberStatus(ReqUpdateCommitteeMemberDTO request) {
         return committeeMemberService.updateCommitteeMemberStatus(request);
+    }
+
+    @Override
+    public Mono<ResUserByEmailDTO> findByEmail(String email) {
+        return userRepository.findByEmail(email)
+                .map(user -> ResUserByEmailDTO.builder()
+                        .id(user.getId())
+                        .username(user.getUsername())
+                        .email(user.getEmail())
+                        .fullName(user.getFullName())
+                        .build());
     }
 }

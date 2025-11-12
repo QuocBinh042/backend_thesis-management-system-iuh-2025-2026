@@ -26,8 +26,8 @@ public class UserServiceGrpcClient {
     }
 
     public SearchUsersResponse searchUsers(SearchUsersRequest request) {
-        log.info("Searching users via gRPC keyword='{}', page={}, size={}",
-                request.getKeyword(), request.getPage(), request.getSize());
+        log.info("Searching users via gRPC keyword='{}'",
+                request.getEmail());
         return studentServiceBlockingStub.searchUsers(request);
     }
 }

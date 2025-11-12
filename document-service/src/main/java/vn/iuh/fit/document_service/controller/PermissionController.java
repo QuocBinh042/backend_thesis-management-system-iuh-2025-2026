@@ -1,7 +1,6 @@
 package vn.iuh.fit.document_service.controller;
 
 import jakarta.validation.Valid;
-import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -39,11 +38,9 @@ public class PermissionController {
     }
 
     @GetMapping("/principals")
-    public ResponseEntity<List<PermissionPrincipalResponse>> searchPrincipals(
-            @RequestParam(value = "keyword", required = false) String keyword,
-            @RequestParam(value = "page", defaultValue = "1") int page,
-            @RequestParam(value = "size", defaultValue = "8") int size) {
-        return ResponseEntity.ok(permissionService.searchPrincipals(keyword, page, size));
+    public ResponseEntity<PermissionPrincipalResponse> searchPrincipals(
+            @RequestParam("email") String email) {
+        return ResponseEntity.ok(permissionService.searchPrincipals(email));
     }
 
     @PostMapping

@@ -154,10 +154,16 @@ public class PermissionServiceImp implements PermissionService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<PermissionPrincipalResponse> searchPrincipals(String keyword, int page, int size) {
-        int safePage = page <= 0 ? 1 : page;
-        int safeSize = size <= 0 ? 8 : Math.min(size, 50);
-        return principalDirectoryService.searchUsers(keyword, safePage, safeSize);
+    public PermissionPrincipalResponse searchPrincipals(String email) {
+        if (!StringUtils.hasText(email)) {
+            throw new IllegalArgumentException("Email is required");
+        }
+
+        PermissionPrincipalResponse principal = principalDirectoryService.findUserByEmail(email.trim());
+        if (principal == null) {
+            throw new ResourceNotFoundException("User not found with email: " + email);
+        }
+        return principal;
     }
 
     @Override
@@ -181,6 +187,19 @@ public class PermissionServiceImp implements PermissionService {
         }
 
         return toPermissionResponse(permission, false, null, null, null);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PermissionRights resolveEffectiveRights(EntityType entityType, UUID entityId, String userId) {
+        if (!StringUtils.hasText(userId)) {
+            return null;
+        }
+        EntityDescriptor descriptor = loadEntityDescriptor(entityType, entityId);
+        if (userId.equals(descriptor.ownerId())) {
+            return PermissionRights.ofRole(AccessRole.OWNER);
+        }
+        return resolveEffectiveRights(descriptor, userId);
     }
 
     private PermissionListResponse buildDocumentPermissions(UUID documentId, boolean includeInherited) {

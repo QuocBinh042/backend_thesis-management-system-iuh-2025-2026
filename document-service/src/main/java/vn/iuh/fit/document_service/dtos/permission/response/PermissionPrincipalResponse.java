@@ -15,11 +15,6 @@ import vn.iuh.fit.document_service.enums.PrincipalType;
 public class PermissionPrincipalResponse {
     private PrincipalType type;
     private String id;
-    private String displayName;
     private String email;
-    private String avatarUrl;
-    private String organization;
-    private String roleName;
-    private boolean active;
+    private String fullName;
 }
-

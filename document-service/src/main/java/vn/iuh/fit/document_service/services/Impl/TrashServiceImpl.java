@@ -14,6 +14,8 @@ import vn.iuh.fit.document_service.enums.EntityStatus;
 import vn.iuh.fit.document_service.repository.DocumentRepository;
 import vn.iuh.fit.document_service.repository.FolderRepository;
 import vn.iuh.fit.document_service.services.TrashService;
+import vn.iuh.fit.document_service.security.RequestUserContext;
+import vn.iuh.fit.document_service.security.AccessControlService;
 
 @Service
 @RequiredArgsConstructor
@@ -21,14 +23,20 @@ public class TrashServiceImpl implements TrashService {
 
     private final FolderRepository folderRepository;
     private final DocumentRepository documentRepository;
+    private final RequestUserContext userContext;
+    private final AccessControlService accessControlService;
 
     @Override
     public TrashResponse getTrashContents() {
+        String userId = userContext.requireUserId();
+
         List<TrashFolderResponse> folders = folderRepository.findAllByStatus(EntityStatus.DELETED).stream()
+                .filter(folder -> accessControlService.canManageFolder(folder, userId))
                 .map(this::mapFolderToResponse)
                 .toList();
 
         List<TrashDocumentResponse> documents = documentRepository.findAllByStatus(EntityStatus.DELETED).stream()
+                .filter(document -> accessControlService.canManageDocument(document, userId))
                 .map(this::mapDocumentToResponse)
                 .toList();
 

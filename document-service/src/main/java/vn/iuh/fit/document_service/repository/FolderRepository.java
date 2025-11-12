@@ -32,6 +32,10 @@ public interface FolderRepository extends JpaRepository<Folder, UUID> {
 
     List<Folder> findAllByParentIsNull();
 
+    Optional<Folder> findFirstByOwnerIdAndParent_Id(String ownerId, UUID parentId);
+
+    Optional<Folder> findFirstByOwnerIdAndParentIsNull(String ownerId);
+
     @Query("""
             SELECT f.parent.id, COUNT(f.id)
             FROM Folder f
