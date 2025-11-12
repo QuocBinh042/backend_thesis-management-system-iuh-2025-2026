@@ -46,3 +46,4 @@ Desktop.ini
 *.bak
 *.swp
 .github**/*.hprof
+*.hprof
