@@ -12,29 +12,8 @@ import vn.fit.iuh.thesis_service.domain.committee.RoleAssignment;
 import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeCreateRequest;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeDetailResponse;
 import vn.fit.iuh.thesis_service.dtos.response.user.InstructorInfoResponse;
-import vn.fit.iuh.thesis_service.domain.committee.CommitteeMember;
-import vn.fit.iuh.thesis_service.domain.committee.CommitteeSession;
-import vn.fit.iuh.thesis_service.domain.committee.RoleAssignment;
-import vn.fit.iuh.thesis_service.dtos.request.committee.CommitteeCreateRequest;
-import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeDetailResponse;
-import vn.fit.iuh.thesis_service.dtos.response.user.InstructorInfoResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeStatisticsResponse;
-import vn.fit.iuh.thesis_service.dtos.response.common.DeleteResponse;
-import vn.fit.iuh.thesis_service.dtos.response.user.StudentRegistrationDetailResponse;
-import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationInstructorDetailResponse;
-import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeBasicInfo;
-import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeWithMembersResponse;
-import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeExportDataResponse;
-import vn.fit.iuh.thesis_service.dtos.response.committee.PeriodStudentResultsResponse;
-import vn.fit.iuh.thesis_service.dtos.response.committee.StudentResultSummary;
-import vn.fit.iuh.thesis_service.domain.registration.StudentRegistration;
-import vn.fit.iuh.thesis_service.domain.registration.CommitteeRegistrationPeriod;
-import vn.fit.iuh.thesis_service.repositories.registration.CommitteeRegistrationPeriodRepository;
-import vn.fit.iuh.thesis_service.constants.enums.SessionResult;
-import vn.fit.iuh.thesis_service.constants.enums.SessionStatus;
-import vn.fit.iuh.thesis_service.repositories.registration.StudentRegistrationRepository;
-import vn.fit.iuh.thesis_service.services.UserTransformationService;
 import vn.fit.iuh.thesis_service.dtos.response.common.DeleteResponse;
 import vn.fit.iuh.thesis_service.dtos.response.user.StudentRegistrationDetailResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationInstructorDetailResponse;
@@ -57,10 +36,6 @@ import vn.fit.iuh.thesis_service.repositories.committee.CommitteeMemberRepositor
 import vn.fit.iuh.thesis_service.repositories.committee.CommitteeSessionRepository;
 import vn.fit.iuh.thesis_service.services.EstablishmentDecisionHelper;
 import vn.fit.iuh.thesis_service.services.registration.CommitteeRegistrationPeriodService;
-import vn.fit.iuh.thesis_service.repositories.committee.CommitteeMemberRepository;
-import vn.fit.iuh.thesis_service.repositories.committee.CommitteeSessionRepository;
-import vn.fit.iuh.thesis_service.services.EstablishmentDecisionHelper;
-import vn.fit.iuh.thesis_service.services.registration.CommitteeRegistrationPeriodService;
 import vn.fit.iuh.thesis_service.utils.UserContextUtil;
 import vn.fit.iuh.thesis_service.repositories.committee.ScheduleInfoRepository;
 import vn.fit.iuh.thesis_service.domain.committee.ScheduleInfo;
@@ -72,14 +47,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -101,15 +69,7 @@ public class CommitteeServiceImpl implements CommitteeService {
     private final CommitteeRepository committeeRepository;
     private final CommitteeMemberRepository committeeMemberRepository;
     private final CommitteeMemberService committeeMemberService;
-    private final CommitteeMemberRepository committeeMemberRepository;
-    private final CommitteeMemberService committeeMemberService;
     private final CommitteeMapper committeeMapper;
-    private final StudentRegistrationRepository studentRegistrationRepository;
-    private final UserTransformationService transformationService;
-    private final CommitteeSessionRepository committeeSessionRepository;
-    private final CommitteeRegistrationPeriodService committeeRegistrationPeriodService;
-    private final EstablishmentDecisionHelper establishmentDecisionHelper;
-    private final CommitteeRegistrationPeriodRepository committeeRegistrationPeriodRepository;
     private final StudentRegistrationRepository studentRegistrationRepository;
     private final UserTransformationService transformationService;
     private final CommitteeSessionRepository committeeSessionRepository;
@@ -118,13 +78,9 @@ public class CommitteeServiceImpl implements CommitteeService {
     private final CommitteeRegistrationPeriodRepository committeeRegistrationPeriodRepository;
     private final UserContextUtil userContextUtil;
     private final ScheduleInfoRepository scheduleInfoRepository;
-    private final ScheduleInfoRepository scheduleInfoRepository;
 
     @Override
     @Transactional
-    public CommitteeResponse create(CommitteeCreateRequest request) {
-        log.info("[CREATE-COMMITTEE] Creating committee, period={}",
-                request.getPeriodId());
     public CommitteeResponse create(CommitteeCreateRequest request) {
         log.info("[CREATE-COMMITTEE] Creating committee, period={}",
                 request.getPeriodId());
@@ -140,7 +96,6 @@ public class CommitteeServiceImpl implements CommitteeService {
 
     @Override
     @Transactional
-    public CommitteeResponse update(String id, CommitteeCreateRequest request) {
     public CommitteeResponse update(String id, CommitteeCreateRequest request) {
         log.info("[UPDATE-COMMITTEE] Updating committee, committeeId={}", id);
 
@@ -160,32 +115,9 @@ public class CommitteeServiceImpl implements CommitteeService {
     @Override
     @Transactional
     public DeleteResponse delete(String id) {
-    public DeleteResponse delete(String id) {
         log.info("[DELETE-COMMITTEE] Deleting committee, committeeId={}", id);
 
         if (!committeeRepository.existsById(id)) {
-            log.error("[DELETE-COMMITTEE] Committee not found, committeeId={}", id);
-            return DeleteResponse.builder()
-                    .success(false)
-                    .canDelete(false)
-                    .message("Không tìm thấy hội đồng")
-                    .reason("Không tìm thấy hội đồng")
-                    .build();
-        }
-
-        Committee committeeWithStudents = committeeRepository.findByIdWithStudentIds(id);
-        boolean hasStudents = committeeWithStudents != null && 
-                             committeeWithStudents.getStudentIds() != null && 
-                             !committeeWithStudents.getStudentIds().isEmpty();
-        
-        if (hasStudents) {
-            log.warn("[DELETE-COMMITTEE] Cannot delete committee, students are still assigned, committeeId={}", id);
-            return DeleteResponse.builder()
-                    .success(false)
-                    .canDelete(false)
-                    .message("Không thể xóa hội đồng")
-                    .reason("Vẫn còn sinh viên được phân công vào hội đồng này")
-                    .build();
             log.error("[DELETE-COMMITTEE] Committee not found, committeeId={}", id);
             return DeleteResponse.builder()
                     .success(false)
@@ -219,13 +151,6 @@ public class CommitteeServiceImpl implements CommitteeService {
                 .message("Xóa hội đồng thành công")
                 .reason("")
                 .build();
-        
-        return DeleteResponse.builder()
-                .success(true)
-                .canDelete(true)
-                .message("Xóa hội đồng thành công")
-                .reason("")
-                .build();
     }
 
     @Override
@@ -238,12 +163,7 @@ public class CommitteeServiceImpl implements CommitteeService {
                     log.error("[FIND-COMMITTEE-BY-ID] Committee not found, committeeId={}", id);
                     return new ResourceNotFoundException("Committee", "id", id);
                 });
-                .orElseThrow(() -> {
-                    log.error("[FIND-COMMITTEE-BY-ID] Committee not found, committeeId={}", id);
-                    return new ResourceNotFoundException("Committee", "id", id);
-                });
 
-        log.info("[FIND-COMMITTEE-BY-ID] Successfully found committee, committeeId={}, name={}", id, committee.getName());
         log.info("[FIND-COMMITTEE-BY-ID] Successfully found committee, committeeId={}, name={}", id, committee.getName());
         return committeeMapper.toResponse(committee);
     }
@@ -252,11 +172,8 @@ public class CommitteeServiceImpl implements CommitteeService {
     @Transactional(readOnly = true)
     public CommitteeStatisticsResponse getStatistics(String period) {
         log.info("[COMMITTEE-STATISTICS] Getting statistics for period={}", period);
-    public CommitteeStatisticsResponse getStatistics(String period) {
-        log.info("[COMMITTEE-STATISTICS] Getting statistics for period={}", period);
 
         try {
-            List<Committee> committees = committeeRepository.findByPeriodId(period);
             List<Committee> committees = committeeRepository.findByPeriodId(period);
 
             int totalCommittees = committees.size();
@@ -269,16 +186,6 @@ public class CommitteeServiceImpl implements CommitteeService {
                     .filter(c -> CommitteeStatus.COMPLETED.equals(c.getStatus()))
                     .count();
 
-            int totalStudents = 0;
-            if (period != null) {
-                try {
-                    totalStudents = committeeRegistrationPeriodService.getStudentIdsById(period).size();
-                } catch (Exception e) {
-                    log.warn("[COMMITTEE-STATISTICS] Could not get students in period: {}", e.getMessage());
-                }
-            }
-
-            List<String> allStudentIds = committees.stream()
             int totalStudents = 0;
             if (period != null) {
                 try {
@@ -329,44 +236,6 @@ public class CommitteeServiceImpl implements CommitteeService {
                     .count();
             int completedSessions = (int) allSessions.stream()
                     .filter(s -> SessionStatus.SCHEDULED.equals(s.getStatus()))
-                    .toList();
-            
-            Map<String, CommitteeSession> studentSessionMap = new HashMap<>();
-            for (String studentId : allStudentIds) {
-                List<CommitteeSession> studentSessions = committeeSessionRepository.findByStudentId(studentId);
-                for (CommitteeSession session : studentSessions) {
-                    if (!studentSessionMap.containsKey(studentId) ||
-                        (session.getFinalResult() != null && studentSessionMap.get(studentId).getFinalResult() == null)) {
-                        studentSessionMap.put(studentId, session);
-                    }
-                }
-            }
-            
-            int passedStudents = 0;
-            int failedStudents = 0;
-            for (CommitteeSession session : studentSessionMap.values()) {
-                SessionResult finalResult = session.getFinalResult();
-                if (finalResult != null) {
-                    if (SessionResult.PASS.equals(finalResult) || SessionResult.CONDITIONAL_PASS.equals(finalResult)) {
-                        passedStudents++;
-                    } else if (SessionResult.FAIL.equals(finalResult)) {
-                        failedStudents++;
-                    }
-                }
-            }
-            
-            // Get all sessions for total count (not just one per student)
-            List<CommitteeSession> allSessions = new ArrayList<>();
-            for (String studentId : allStudentIds) {
-                allSessions.addAll(committeeSessionRepository.findByStudentId(studentId));
-            }
-
-            int totalSessions = allSessions.size();
-            int scheduledSessions = (int) allSessions.stream()
-                    .filter(s -> SessionStatus.DRAFT.equals(s.getStatus()) || SessionStatus.SCHEDULED.equals(s.getStatus()))
-                    .count();
-            int completedSessions = (int) allSessions.stream()
-                    .filter(s -> SessionStatus.SCHEDULED.equals(s.getStatus()))
                     .count();
 
             CommitteeStatisticsResponse response = CommitteeStatisticsResponse.builder()
@@ -377,7 +246,6 @@ public class CommitteeServiceImpl implements CommitteeService {
                     .passedStudents(passedStudents)
                     .failedStudents(failedStudents)
                     .totalSessions(totalSessions)
-                    .scheduledSessions(scheduledSessions)
                     .scheduledSessions(scheduledSessions)
                     .completedSessions(completedSessions)
                     .build();

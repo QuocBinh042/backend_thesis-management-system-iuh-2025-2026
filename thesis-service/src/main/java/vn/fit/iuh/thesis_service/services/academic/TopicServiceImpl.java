@@ -7,12 +7,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import vn.fit.iuh.thesis_service.constants.enums.ActionType;
 import vn.fit.iuh.thesis_service.constants.enums.AssignmentStatus;
-import vn.fit.iuh.thesis_service.constants.enums.ActionType;
-import vn.fit.iuh.thesis_service.constants.enums.AssignmentStatus;
 import vn.fit.iuh.thesis_service.domain.academic.Topic;
 import vn.fit.iuh.thesis_service.domain.registration.StudentRegistration;
 import vn.fit.iuh.thesis_service.domain.registration.TopicHistory;
-import vn.fit.iuh.thesis_service.dtos.request.academic.TopicApprovalRequest;
 import vn.fit.iuh.thesis_service.dtos.request.academic.TopicApprovalRequest;
 import vn.fit.iuh.thesis_service.dtos.request.academic.TopicRequest;
 import vn.fit.iuh.thesis_service.dtos.response.academic.TopicDetailResponse;
@@ -80,28 +77,6 @@ public class TopicServiceImpl implements TopicService {
         log.info("[CREATE] Topic created successfully, id={}", savedTopic.getId());
         
         return topicMapper.toResponse(savedTopic);
-        log.info("[CREATE] Creating topic, title={}, actorId={}", request.getTitle(), request.getActorId());
-        
-        Topic topic = topicMapper.toEntity(request);
-        
-        // Add creation history if actorId is provided
-        if (request.getActorId() != null && !request.getActorId().isBlank()) {
-            TopicHistory history = TopicHistory.builder()
-                    .action(ActionType.CREATED)
-                    .actorId(request.getActorId())
-                    .note("Đề tài được tạo mới")
-                    .createdAt(Instant.now())
-                    .build();
-            
-            List<TopicHistory> histories = new ArrayList<>();
-            histories.add(history);
-            topic.setHistories(histories);
-        }
-        
-        Topic savedTopic = topicRepository.save(topic);
-        log.info("[CREATE] Topic created successfully, id={}", savedTopic.getId());
-        
-        return topicMapper.toResponse(savedTopic);
     }
 
     @Override
@@ -109,39 +84,7 @@ public class TopicServiceImpl implements TopicService {
         log.info("[UPDATE] Updating topic id={}, actorId={}", id, request.getActorId());
         
         Topic existingTopic = topicRepository.findById(id)
-        log.info("[UPDATE] Updating topic id={}, actorId={}", id, request.getActorId());
-        
-        Topic existingTopic = topicRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Topic not found"));
-        
-        String oldTitle = existingTopic.getTitle();
-        String oldTitleEn = existingTopic.getTitleEn();
-        
-        existingTopic.setTitle(request.getTitle());
-        existingTopic.setTitleEn(request.getTitleEn());
-        
-        if (request.getActorId() != null && !request.getActorId().isBlank()) {
-            TopicHistory history = TopicHistory.builder()
-                    .action(ActionType.UPDATED)
-                    .actorId(request.getActorId())
-                    .oldTitle(oldTitle)
-                    .oldTitleEn(oldTitleEn)
-                    .note("Đề tài được cập nhật")
-                    .createdAt(Instant.now())
-                    .build();
-            
-            List<TopicHistory> histories = existingTopic.getHistories();
-            if (histories == null) {
-                histories = new ArrayList<>();
-            }
-            histories.add(history);
-            existingTopic.setHistories(histories);
-        }
-        
-        Topic savedTopic = topicRepository.save(existingTopic);
-        log.info("[UPDATE] Topic updated successfully, id={}", savedTopic.getId());
-        
-        return topicMapper.toResponse(savedTopic);
         
         String oldTitle = existingTopic.getTitle();
         String oldTitleEn = existingTopic.getTitleEn();

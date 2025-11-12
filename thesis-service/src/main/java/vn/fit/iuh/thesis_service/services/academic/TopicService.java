@@ -3,9 +3,6 @@ package vn.fit.iuh.thesis_service.services.academic;
 import java.util.List;
 
 import vn.fit.iuh.thesis_service.dtos.request.academic.TopicApprovalRequest;
-import java.util.List;
-
-import vn.fit.iuh.thesis_service.dtos.request.academic.TopicApprovalRequest;
 import vn.fit.iuh.thesis_service.dtos.request.academic.TopicRequest;
 import vn.fit.iuh.thesis_service.dtos.response.academic.TopicDetailResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.TopicDuplicateCheckResponse;
