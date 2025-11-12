@@ -24,6 +24,7 @@ import vn.iuh.fit.document_service.dtos.folder.response.FolderCreateResponse;
 import vn.iuh.fit.document_service.dtos.folder.response.FolderGetByIdResponse;
 import vn.iuh.fit.document_service.dtos.folder.response.FolderTreeNodeResponse;
 import vn.iuh.fit.document_service.services.FolderService;
+import vn.iuh.fit.document_service.security.RequestUserContext;
 
 @RestController
 @RequestMapping("/api/v1/folders")
@@ -31,11 +32,13 @@ import vn.iuh.fit.document_service.services.FolderService;
 @Slf4j
 public class FolderController {
     private final FolderService folderService;
+    private final RequestUserContext userContext;
 
     @PostMapping
     public ResponseEntity<FolderCreateResponse> createFolder(
             @Valid @RequestBody FolderCreateRequest request) {
         log.info("Received request to create folder: {}", request.getName());
+        request.setOwnerId(userContext.requireUserId());
         FolderCreateResponse response = folderService.createFolder(request);
         log.info("Folder created with ID: {}", response.getId());
         return ResponseEntity.ok(response);
@@ -63,6 +66,13 @@ public class FolderController {
         return ResponseEntity.ok(response);
     }
 
+    @GetMapping("/root")
+    public ResponseEntity<FolderGetByIdResponse> getUserRoot(
+            @RequestParam(value = "includeDescendants", defaultValue = "false") boolean includeDescendants) {
+        FolderGetByIdResponse response = folderService.getUserRoot(includeDescendants);
+        return ResponseEntity.ok(response);
+    }
+
     @PatchMapping("/{id}/rename")
     public ResponseEntity<FolderCreateResponse> renameFolder(
             @PathVariable("id") UUID id,
@@ -82,9 +92,8 @@ public class FolderController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> moveFolderToTrash(
-            @PathVariable("id") UUID id,
-            @RequestParam("actorId") String actorId) {
-        folderService.deleteFolder(id, actorId);
+            @PathVariable("id") UUID id) {
+        folderService.deleteFolder(id, userContext.requireUserId());
         return ResponseEntity.noContent().build();
     }
 

@@ -44,6 +44,8 @@ import vn.iuh.fit.document_service.repository.FolderRepository;
 import vn.iuh.fit.document_service.repository.ObjectRepository;
 import vn.iuh.fit.document_service.services.DocumentService;
 import vn.iuh.fit.document_service.utils.StorageService;
+import vn.iuh.fit.document_service.security.RequestUserContext;
+import vn.iuh.fit.document_service.security.AccessControlService;
 
 @Service
 @RequiredArgsConstructor
@@ -56,11 +58,15 @@ public class DocumentServiceImpl implements DocumentService {
         private final FolderRepository folderRepository;
         private final FolderHierarchyRepository folderHierarchyRepository;
         private final StorageService storageService;
+        private final RequestUserContext userContext;
+        private final AccessControlService accessControlService;
 
         @Override
         @Transactional
         public DocumentCreateResponse createDocument(DocumentCreateRequest request) {
                 MultipartFile file = request.getFile();
+                String currentUserId = userContext.requireUserId();
+                request.setOwnerId(currentUserId);
 
                 try {
                         String objectKey = String.format("%tY/%<tm/%<td/%s_%s",
@@ -87,6 +93,7 @@ public class DocumentServiceImpl implements DocumentService {
                         if (request.getFolderId() != null) {
                                 folder = folderRepository.findById(request.getFolderId())
                                                 .orElseThrow(() -> new RuntimeException("Folder not found"));
+                                accessControlService.assertCanModifyFolder(folder, currentUserId);
                                 folder.setDocCount(folder.getDocCount() + 1);
                                 folder.setSize(folder.getSize() + file.getSize());
                                 folderRepository.save(folder);
@@ -107,7 +114,7 @@ public class DocumentServiceImpl implements DocumentService {
                         DocumentVersion version = DocumentVersion.builder()
                                         .versionNo(1)
                                         .fileName(file.getOriginalFilename())
-                                        .uploadedBy(request.getOwnerId())
+                                        .uploadedBy(currentUserId)
                                         .uploadedAt(Instant.now())
                                         .mimeType(file.getContentType())
                                         .sizeBytes(file.getSize())
@@ -155,6 +162,8 @@ public class DocumentServiceImpl implements DocumentService {
                 Document document = documentRepository.findById(documentId)
                                 .orElseThrow(() -> new RuntimeException(
                                                 "Document not found with id: " + documentId));
+                String userId = userContext.requireUserId();
+                accessControlService.assertCanViewDocument(document, userId);
                 ensureNotDeleted(document, "Document is deleted and cannot be downloaded");
                 if (document.getFolder() != null && document.getFolder().isDeleted()) {
                         throw new IllegalStateException(
@@ -193,6 +202,8 @@ public class DocumentServiceImpl implements DocumentService {
         public DownloadFileResponse downloadFolder(UUID folderId) {
                 Folder rootFolder = folderRepository.findById(folderId)
                                 .orElseThrow(() -> new RuntimeException("Folder not found with id: " + folderId));
+                String userId = userContext.requireUserId();
+                accessControlService.assertCanViewFolder(rootFolder, userId);
                 ensureNotDeleted(rootFolder, "Folder is deleted and cannot be downloaded");
 
                 Set<UUID> folderIds = new LinkedHashSet<>();
@@ -217,7 +228,10 @@ public class DocumentServiceImpl implements DocumentService {
                 for (UUID currentFolderId : folderIds) {
                         documents.addAll(
                                         documentRepository
-                                                        .findAllWithCurrentVersionAndObjectByFolderId(currentFolderId));
+                                                        .findAllWithCurrentVersionAndObjectByFolderId(currentFolderId)
+                                                        .stream()
+                                                        .filter(doc -> accessControlService.canViewDocument(doc, userId))
+                                                        .toList());
                 }
 
                 Set<String> directoryEntries = new LinkedHashSet<>();
@@ -228,7 +242,7 @@ public class DocumentServiceImpl implements DocumentService {
                                 continue;
                         }
                         Folder folder = foldersById.get(currentFolderId);
-                        if (folder == null || folder.isDeleted()) {
+                        if (folder == null || folder.isDeleted() || !accessControlService.canViewFolder(folder, userId)) {
                                 continue;
                         }
                         String folderPath = resolveRelativePath(folder, folderId, foldersById, pathCache);
@@ -270,6 +284,10 @@ public class DocumentServiceImpl implements DocumentService {
                                 }
 
                                 Folder documentFolder = document.getFolder();
+                                if (documentFolder != null
+                                                && !accessControlService.canViewFolder(documentFolder, userId)) {
+                                        continue;
+                                }
                                 String basePath = documentFolder != null
                                                 ? resolveRelativePath(documentFolder, folderId, foldersById, pathCache)
                                                 : resolvedRoot.getName();
@@ -310,12 +328,11 @@ public class DocumentServiceImpl implements DocumentService {
         @Override
         @Transactional
         public void deleteDocument(UUID documentId, String actorId) {
-                if (actorId == null) {
-                        throw new IllegalArgumentException("actorId is required to delete a document");
-                }
+                String currentUserId = userContext.requireUserId();
                 Document document = documentRepository.findById(documentId)
                                 .orElseThrow(() -> new RuntimeException("Document not found with id: " + documentId));
-                deleteDocumentInternal(document, actorId, true);
+                accessControlService.assertCanManageDocument(document, currentUserId);
+                deleteDocumentInternal(document, currentUserId, true);
         }
 
         @Override
@@ -323,6 +340,8 @@ public class DocumentServiceImpl implements DocumentService {
         public DocumentResponse restoreDocument(UUID documentId) {
                 Document document = documentRepository.findById(documentId)
                                 .orElseThrow(() -> new RuntimeException("Document not found with id: " + documentId));
+                String userId = userContext.requireUserId();
+                accessControlService.assertCanManageDocument(document, userId);
                 return restoreDocumentInternal(document, true);
         }
 
@@ -331,6 +350,8 @@ public class DocumentServiceImpl implements DocumentService {
         public void purgeDocument(UUID documentId) {
                 Document document = documentRepository.findById(documentId)
                                 .orElseThrow(() -> new RuntimeException("Document not found with id: " + documentId));
+                String userId = userContext.requireUserId();
+                accessControlService.assertCanManageDocument(document, userId);
                 purgeDocumentInternal(document);
         }
 
@@ -347,6 +368,8 @@ public class DocumentServiceImpl implements DocumentService {
 
                 Document document = documentRepository.findById(documentId)
                                 .orElseThrow(() -> new RuntimeException("Document not found with id: " + documentId));
+                String userId = userContext.requireUserId();
+                accessControlService.assertCanModifyDocument(document, userId);
 
                 ensureNotDeleted(document, "Cannot rename a deleted document");
                 if (document.getFolder() != null && document.getFolder().isDeleted()) {
@@ -393,6 +416,8 @@ public class DocumentServiceImpl implements DocumentService {
         public DocumentResponse moveDocument(UUID documentId, UUID targetFolderId) {
                 Document document = documentRepository.findById(documentId)
                                 .orElseThrow(() -> new RuntimeException("Document not found with id: " + documentId));
+                String userId = userContext.requireUserId();
+                accessControlService.assertCanModifyDocument(document, userId);
 
                 ensureNotDeleted(document, "Cannot move a deleted document");
 
@@ -407,6 +432,7 @@ public class DocumentServiceImpl implements DocumentService {
                 if (targetFolderId != null) {
                         targetFolder = folderRepository.findById(targetFolderId)
                                         .orElseThrow(() -> new IllegalArgumentException("Target folder not found"));
+                        accessControlService.assertCanModifyFolder(targetFolder, userId);
                         ensureNotDeleted(targetFolder, "Cannot move document into a deleted folder");
                 }
 

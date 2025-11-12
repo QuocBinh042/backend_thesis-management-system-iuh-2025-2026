@@ -27,4 +27,6 @@ public interface FolderService {
     List<FolderTreeNodeResponse> getFolderTree(UUID parentId);
 
     List<FolderGetByIdResponse> getFullTree(UUID rootFolderId);
+
+    FolderGetByIdResponse getUserRoot(boolean includeDescendants);
 }

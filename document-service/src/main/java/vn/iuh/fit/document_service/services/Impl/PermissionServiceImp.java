@@ -189,6 +189,19 @@ public class PermissionServiceImp implements PermissionService {
         return toPermissionResponse(permission, false, null, null, null);
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public PermissionRights resolveEffectiveRights(EntityType entityType, UUID entityId, String userId) {
+        if (!StringUtils.hasText(userId)) {
+            return null;
+        }
+        EntityDescriptor descriptor = loadEntityDescriptor(entityType, entityId);
+        if (userId.equals(descriptor.ownerId())) {
+            return PermissionRights.ofRole(AccessRole.OWNER);
+        }
+        return resolveEffectiveRights(descriptor, userId);
+    }
+
     private PermissionListResponse buildDocumentPermissions(UUID documentId, boolean includeInherited) {
         Document document = documentRepository.findById(documentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Document not found"));

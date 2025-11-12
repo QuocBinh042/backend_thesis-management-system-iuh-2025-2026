@@ -31,6 +31,7 @@ import vn.iuh.fit.document_service.dtos.document.resquest.DocumentMetadataReques
 import vn.iuh.fit.document_service.dtos.document.resquest.DocumentRenameRequest;
 import vn.iuh.fit.document_service.dtos.document.resquest.DocumentMoveRequest;
 import vn.iuh.fit.document_service.services.DocumentService;
+import vn.iuh.fit.document_service.security.RequestUserContext;
 
 @RestController
 @RequestMapping("/api/v1/documents")
@@ -38,6 +39,7 @@ import vn.iuh.fit.document_service.services.DocumentService;
 @RequiredArgsConstructor
 public class DocumentController {
         private final DocumentService documentService;
+        private final RequestUserContext userContext;
 
         @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
         public ResponseEntity<DocumentCreateResponse> createDocument(
@@ -48,11 +50,11 @@ public class DocumentController {
                                 .file(file)
                                 .title(metadata.getTitle())
                                 .description(metadata.getDescription())
-                                .ownerId(metadata.getOwnerId())
                                 .documentTypeId(metadata.getDocumentTypeId())
                                 .folderId(metadata.getFolderId())
                                 .isTemplate(metadata.getIsTemplate())
                                 .build();
+                request.setOwnerId(userContext.requireUserId());
 
                 return ResponseEntity.ok(documentService.createDocument(request));
         }
@@ -116,9 +118,8 @@ public class DocumentController {
 
         @DeleteMapping("/{documentId}")
         public ResponseEntity<Void> moveDocumentToTrash(
-                        @PathVariable("documentId") UUID documentId,
-                        @RequestParam("actorId") String actorId) {
-                documentService.deleteDocument(documentId, actorId);
+                        @PathVariable("documentId") UUID documentId) {
+                documentService.deleteDocument(documentId, userContext.requireUserId());
                 return ResponseEntity.noContent().build();
         }
 
