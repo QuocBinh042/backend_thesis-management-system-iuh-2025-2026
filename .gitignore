@@ -45,4 +45,4 @@ Desktop.ini
 *.tmp
 *.bak
 *.swp
-.github**/
+.github**/*.hprof
