@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import vn.fit.iuh.thesis_service.constants.enums.CommitteeRole;
 import vn.fit.iuh.thesis_service.constants.enums.CommitteeStatus;
+import vn.fit.iuh.thesis_service.constants.enums.CommitteeType;
 import vn.fit.iuh.thesis_service.constants.enums.SessionStatus;
 
 import java.time.LocalDate;
@@ -20,6 +21,7 @@ public class InstructorCommitteeResponse {
     private String name;
     private String periodId;
     private String periodName;
+    private CommitteeType committeeType;
     private CommitteeStatus status;
     private String note;
     private List<String> roles;

@@ -8,19 +8,27 @@ import org.springframework.stereotype.Service;
 import vn.fit.iuh.thesis_service.constants.enums.ActionType;
 import vn.fit.iuh.thesis_service.constants.enums.AssignmentStatus;
 import vn.fit.iuh.thesis_service.domain.academic.Topic;
+import vn.fit.iuh.thesis_service.domain.registration.StudentRegistration;
 import vn.fit.iuh.thesis_service.domain.registration.TopicHistory;
 import vn.fit.iuh.thesis_service.dtos.request.academic.TopicApprovalRequest;
 import vn.fit.iuh.thesis_service.dtos.request.academic.TopicRequest;
 import vn.fit.iuh.thesis_service.dtos.response.academic.TopicDetailResponse;
+import vn.fit.iuh.thesis_service.dtos.response.academic.TopicDuplicateCheckResponse;
 import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.TopicResponse;
+import vn.fit.iuh.thesis_service.dtos.response.academic.DuplicateTopicStudentResponse;
+import vn.fit.iuh.thesis_service.dtos.response.user.StudentInfoResponse;
 import vn.fit.iuh.thesis_service.mappers.academic.TopicMapper;
 import vn.fit.iuh.thesis_service.repositories.academic.TopicRepository;
+import vn.fit.iuh.thesis_service.repositories.registration.StudentRegistrationRepository;
 import vn.fit.iuh.thesis_service.services.PaginationService;
+import vn.fit.iuh.thesis_service.services.UserTransformationService;
 
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -39,6 +47,11 @@ public class TopicServiceImpl implements TopicService {
     private final TopicRepository topicRepository;
     private final TopicMapper topicMapper;
     private final PaginationService paginationService;
+    private final StudentRegistrationRepository studentRegistrationRepository;
+    private final UserTransformationService userTransformationService;
+
+    private static final List<AssignmentStatus> DUPLICATE_CHECK_STATUSES =
+            List.of(AssignmentStatus.OFFICIAL, AssignmentStatus.ENDED);
 
     @Override
     public TopicResponse create(TopicRequest request) {
@@ -151,10 +164,10 @@ public class TopicServiceImpl implements TopicService {
                 .orElseThrow(() -> new RuntimeException("Topic not found with id: " + id));
 
         if (request.getStatus() == AssignmentStatus.APPROVED) {
-            boolean isDuplicate = isDuplicateTitle(topic.getTitle(), id);
-            if (isDuplicate) {
-                List<TopicResponse> duplicateTopics = getDuplicateTopics(topic.getTitle(), id);
-                String errorMessage = String.format("Topic title '%s' already exists for an approved topic. Duplicate topics found: %d", 
+            List<Topic> duplicateTopics = findDuplicateTopics(topic.getTitle(), topic.getTitleEn(), id);
+            if (!duplicateTopics.isEmpty()) {
+                String errorMessage = String.format(
+                        "Topic title '%s' trùng với %d đề tài đã chính thức hoặc đã kết thúc.",
                         topic.getTitle(), duplicateTopics.size());
                 throw new RuntimeException(errorMessage);
             }
@@ -199,40 +212,106 @@ public class TopicServiceImpl implements TopicService {
     @Override
     public boolean isDuplicateTitle(String title, String excludeId) {
         log.info("[CHECK-DUPLICATE-TITLE] Checking duplicate title: {}, excludeId: {}", title, excludeId);
-        
-        List<Topic> existingTopics = topicRepository.findByTitleAndStatus(title, AssignmentStatus.APPROVED);
-        
+
+        Topic excludeTopic = null;
         if (excludeId != null) {
-            existingTopics = existingTopics.stream()
-                    .filter(topic -> !topic.getId().equals(excludeId))
-                    .collect(Collectors.toList());
+            excludeTopic = topicRepository.findById(excludeId).orElse(null);
         }
-        
-        boolean isDuplicate = !existingTopics.isEmpty();
-        log.info("[CHECK-DUPLICATE-TITLE] Found {} existing topics with same title. Is duplicate: {}", 
-                existingTopics.size(), isDuplicate);
-        
+
+        List<Topic> duplicateTopics = findDuplicateTopics(title,
+                excludeTopic != null ? excludeTopic.getTitleEn() : null,
+                excludeId);
+
+        boolean isDuplicate = !duplicateTopics.isEmpty();
+        log.info("[CHECK-DUPLICATE-TITLE] Found {} existing topics with same title. Is duplicate: {}",
+                duplicateTopics.size(), isDuplicate);
+
         return isDuplicate;
     }
 
     @Override
     public List<TopicResponse> getDuplicateTopics(String title, String excludeId) {
         log.info("[GET-DUPLICATE-TOPICS] Getting duplicate topics for title: {}, excludeId: {}", title, excludeId);
-        
-        List<Topic> existingTopics = topicRepository.findByTitleAndStatus(title, AssignmentStatus.OFFICIAL);
-        
+
+        Topic excludeTopic = null;
         if (excludeId != null) {
-            existingTopics = existingTopics.stream()
-                    .filter(topic -> !topic.getId().equals(excludeId))
-                    .collect(Collectors.toList());
+            excludeTopic = topicRepository.findById(excludeId).orElse(null);
         }
-        
-        List<TopicResponse> duplicateTopics = existingTopics.stream()
-                .map(topic -> topicMapper.toResponse(topic))
+
+        List<TopicResponse> duplicateTopics = findDuplicateTopics(title,
+                        excludeTopic != null ? excludeTopic.getTitleEn() : null,
+                        excludeId)
+                .stream()
+                .map(topicMapper::toResponse)
                 .collect(Collectors.toList());
-        
+
         log.info("[GET-DUPLICATE-TOPICS] Found {} duplicate topics", duplicateTopics.size());
         return duplicateTopics;
     }
 
-} 
+    @Override
+    public TopicDuplicateCheckResponse checkDuplicateTopics(String topicId) {
+        log.info("[CHECK-TOPIC-DUPLICATES] Checking duplicates for topicId={}", topicId);
+
+        Topic topic = topicRepository.findById(topicId)
+                .orElseThrow(() -> new RuntimeException("Topic not found with id: " + topicId));
+
+        List<Topic> duplicateTopics = findDuplicateTopics(topic.getTitle(), topic.getTitleEn(), topicId);
+        List<DuplicateTopicStudentResponse> duplicateResponses = duplicateTopics.stream()
+                .map(duplicateTopic -> DuplicateTopicStudentResponse.builder()
+                        .topic(topicMapper.toResponse(duplicateTopic))
+                        .students(resolveStudentInfos(duplicateTopic.getId()))
+                        .build())
+                .collect(Collectors.toList());
+
+        boolean duplicated = !duplicateResponses.isEmpty();
+        log.info("[CHECK-TOPIC-DUPLICATES] topicId={}, duplicated={}, duplicateCount={}",
+                topicId, duplicated, duplicateResponses.size());
+
+        return TopicDuplicateCheckResponse.builder()
+                .duplicated(duplicated)
+                .duplicates(duplicateResponses)
+                .build();
+    }
+
+    private List<Topic> findDuplicateTopics(String title, String titleEn, String excludeId) {
+        Map<String, Topic> duplicates = new LinkedHashMap<>();
+
+        if (title != null && !title.isBlank()) {
+            topicRepository.findByTitleIgnoreCaseAndStatusIn(title, DUPLICATE_CHECK_STATUSES)
+                    .forEach(topic -> duplicates.put(topic.getId(), topic));
+        }
+
+        if (titleEn != null && !titleEn.isBlank()) {
+            topicRepository.findByTitleEnIgnoreCaseAndStatusIn(titleEn, DUPLICATE_CHECK_STATUSES)
+                    .forEach(topic -> duplicates.put(topic.getId(), topic));
+        }
+
+        if (excludeId != null) {
+            duplicates.remove(excludeId);
+        }
+
+        log.info("[FIND-DUPLICATE-TOPICS] title='{}', titleEn='{}', excludeId={}, found={}",
+                title, titleEn, excludeId, duplicates.size());
+        return new ArrayList<>(duplicates.values());
+    }
+
+    private List<StudentInfoResponse> resolveStudentInfos(String topicId) {
+        List<StudentRegistration> registrations = studentRegistrationRepository.findByTopicId(topicId);
+        Map<String, StudentInfoResponse> studentMap = new LinkedHashMap<>();
+
+        for (StudentRegistration registration : registrations) {
+            String studentId = registration.getStudentId();
+            if (studentId == null || studentId.isBlank()) {
+                continue;
+            }
+
+            StudentInfoResponse studentInfo = userTransformationService.getStudentInfoById(studentId);
+            if (studentInfo != null && studentInfo.getId() != null) {
+                studentMap.putIfAbsent(studentInfo.getId(), studentInfo);
+            }
+        }
+
+        return new ArrayList<>(studentMap.values());
+    }
+}

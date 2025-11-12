@@ -5,6 +5,7 @@ import java.util.List;
 import vn.fit.iuh.thesis_service.dtos.request.academic.TopicApprovalRequest;
 import vn.fit.iuh.thesis_service.dtos.request.academic.TopicRequest;
 import vn.fit.iuh.thesis_service.dtos.response.academic.TopicDetailResponse;
+import vn.fit.iuh.thesis_service.dtos.response.academic.TopicDuplicateCheckResponse;
 import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.TopicResponse;
 
@@ -38,4 +39,6 @@ public interface TopicService {
 
     List<TopicResponse> getDuplicateTopics(String title, String excludeId);
 
-}
+    TopicDuplicateCheckResponse checkDuplicateTopics(String topicId);
+
+    }

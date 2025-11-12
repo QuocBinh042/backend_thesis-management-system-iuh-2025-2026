@@ -39,9 +39,9 @@ import vn.fit.iuh.thesis_service.services.registration.CommitteeRegistrationPeri
 import vn.fit.iuh.thesis_service.utils.UserContextUtil;
 import vn.fit.iuh.thesis_service.repositories.committee.ScheduleInfoRepository;
 import vn.fit.iuh.thesis_service.domain.committee.ScheduleInfo;
-import vn.fit.iuh.thesis_service.dtos.response.committee.InstructorCommitteeResponse;
+import vn.fit.iuh.thesis_service.dtos.response.committee.InstructorCommitteeSummaryResponse;
+import vn.fit.iuh.thesis_service.dtos.response.committee.InstructorCommitteeDetailResponse;
 import vn.fit.iuh.thesis_service.constants.enums.CommitteeRole;
-import vn.fit.iuh.thesis_service.dtos.response.user.StudentInfoResponse;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -721,7 +721,7 @@ public class CommitteeServiceImpl implements CommitteeService {
     
     @Override
     @Transactional(readOnly = true)
-    public List<InstructorCommitteeResponse> getMyCommittees() {
+    public List<InstructorCommitteeSummaryResponse> getMyCommittees() {
         String userId = userContextUtil.getCurrentUserId();
         if (userId == null) {
             log.warn("[GET-MY-COMMITTEES] No current user found");
@@ -745,7 +745,7 @@ public class CommitteeServiceImpl implements CommitteeService {
         Map<String, CommitteeMember> memberMap = committeeMembers.stream()
                 .collect(Collectors.toMap(CommitteeMember::getCommitteeId, m -> m, (m1, m2) -> m1));
         
-        List<InstructorCommitteeResponse> responses = new ArrayList<>();
+        List<InstructorCommitteeSummaryResponse> responses = new ArrayList<>();
         
         for (Committee committee : committees) {
             CommitteeMember member = memberMap.get(committee.getId());
@@ -753,7 +753,7 @@ public class CommitteeServiceImpl implements CommitteeService {
             
             List<CommitteeSession> sessions = committeeSessionRepository.findByCommitteeId(committee.getId());
             Set<CommitteeRole> instructorRoles = new HashSet<>();
-            List<InstructorCommitteeResponse.StudentSessionInfo> studentSessions = new ArrayList<>();
+            Set<String> uniqueStudentIds = new HashSet<>();
             
             String committeeMemberId = member.getId();
             
@@ -762,38 +762,7 @@ public class CommitteeServiceImpl implements CommitteeService {
                     for (RoleAssignment assignment : session.getRoleAssignments()) {
                         if (assignment.getCommitteeMemberId().equals(committeeMemberId)) {
                             instructorRoles.add(assignment.getRole());
-                            
-                            StudentRegistration studentReg = studentRegistrationRepository.findById(session.getStudentId())
-                                    .orElse(null);
-                            
-                            if (studentReg != null) {
-                                StudentInfoResponse studentInfo = transformationService.getStudentInfoById(session.getStudentId());
-                                StudentRegistrationDetailResponse studentDetail = transformationService.buildStudentRegistrationDetailResponse(studentReg);
-                                
-                                ScheduleInfo scheduleInfo = null;
-                                if (session.getScheduleInfoId() != null) {
-                                    scheduleInfo = scheduleInfoRepository.findById(session.getScheduleInfoId())
-                                            .orElse(null);
-                                }
-                                
-                                String studentName = studentInfo != null ? studentInfo.getFullName() : null;
-                                String personCode = studentInfo != null ? studentInfo.getPersonCode() : null;
-                                String topicTitle = studentDetail != null ? studentDetail.getTopicTitle() : null;
-                                
-                                InstructorCommitteeResponse.StudentSessionInfo sessionInfo = 
-                                        InstructorCommitteeResponse.StudentSessionInfo.builder()
-                                        .studentId(session.getStudentId())
-                                        .studentName(studentName)
-                                        .personCode(personCode)
-                                        .topicTitle(topicTitle)
-                                        .assignedRole(assignment.getRole())
-                                        .sessionStatus(session.getStatus())
-                                        .scheduledDate(scheduleInfo != null ? scheduleInfo.getScheduledDate() : null)
-                                        .scheduleInfoId(session.getScheduleInfoId())
-                                        .build();
-                                
-                                studentSessions.add(sessionInfo);
-                            }
+                            uniqueStudentIds.add(session.getStudentId());
                         }
                     }
                 }
@@ -803,26 +772,22 @@ public class CommitteeServiceImpl implements CommitteeService {
                     .orElse(null);
             
             List<ScheduleInfo> scheduleInfos = scheduleInfoRepository.findByCommitteeId(committee.getId());
-            InstructorCommitteeResponse.ScheduleInfo schedule = null;
+            LocalDate scheduleDate = null;
             if (!scheduleInfos.isEmpty()) {
-                ScheduleInfo firstSchedule = scheduleInfos.get(0);
-                schedule = InstructorCommitteeResponse.ScheduleInfo.builder()
-                        .id(firstSchedule.getId())
-                        .scheduledDate(firstSchedule.getScheduledDate())
-                        .status(firstSchedule.getStatus() != null ? firstSchedule.getStatus().name() : null)
-                        .build();
+                scheduleDate = scheduleInfos.get(0).getScheduledDate();
             }
             
-            InstructorCommitteeResponse response = InstructorCommitteeResponse.builder()
+            InstructorCommitteeSummaryResponse response = InstructorCommitteeSummaryResponse.builder()
                     .id(committee.getId())
                     .name(committee.getName())
                     .periodId(committee.getPeriodId())
                     .periodName(period != null ? period.getName() : null)
+                    .committeeType(period != null ? period.getType() : null)
                     .status(committee.getStatus())
                     .note(committee.getNote())
                     .roles(instructorRoles.stream().map(Enum::name).collect(Collectors.toList()))
-                    .studentSessions(studentSessions)
-                    .schedule(schedule)
+                    .studentCount(uniqueStudentIds.size())
+                    .scheduleDate(scheduleDate)
                     .build();
             
             responses.add(response);
@@ -830,6 +795,189 @@ public class CommitteeServiceImpl implements CommitteeService {
         
         log.info("[GET-MY-COMMITTEES] Found {} committees for user {}", responses.size(), userId);
         return responses;
+    }
+    
+    @Override
+    @Transactional(readOnly = true)
+    public InstructorCommitteeDetailResponse getMyCommitteeDetail(String committeeId) {
+        String userId = userContextUtil.getCurrentUserId();
+        if (userId == null) {
+            log.warn("[GET-MY-COMMITTEE-DETAIL] No current user found");
+            throw new ResourceNotFoundException("User", "id", "current user");
+        }
+        
+        log.info("[GET-MY-COMMITTEE-DETAIL] Getting committee detail for user {}, committeeId={}", userId, committeeId);
+        
+        List<CommitteeMember> members = committeeMemberRepository.findByUserId(userId);
+        CommitteeMember member = members.stream()
+                .filter(m -> m.getCommitteeId().equals(committeeId))
+                .findFirst()
+                .orElseThrow(() -> new ResourceNotFoundException("CommitteeMember", "userId and committeeId", userId + " and " + committeeId));
+        
+        Committee committee = committeeRepository.findById(committeeId)
+                .orElseThrow(() -> new ResourceNotFoundException("Committee", "id", committeeId));
+        
+        LocalDate decisionDate = establishmentDecisionHelper.getEstablishmentDecisionDate(committee.getPeriodId());
+        log.info("[GET-MY-COMMITTEE-DETAIL] Using decisionDate: {} for committee {}", decisionDate, committeeId);
+        
+        List<CommitteeSession> sessions = committeeSessionRepository.findByCommitteeId(committeeId);
+        List<InstructorCommitteeDetailResponse.StudentAssignmentInfo> studentAssignments = new ArrayList<>();
+        
+        String committeeMemberId = member.getId();
+        Map<String, InstructorCommitteeDetailResponse.StudentAssignmentInfo> studentMap = new HashMap<>();
+        final LocalDate finalDecisionDate = decisionDate;
+        
+        List<CommitteeMember> allCommitteeMembers = committeeMemberRepository.findByCommitteeId(committeeId);
+        log.info("[GET-MY-COMMITTEE-DETAIL] Found {} committee members for committeeId={}", allCommitteeMembers.size(), committeeId);
+        
+        Map<String, InstructorInfoResponse> memberInfoMap = new HashMap<>();
+        for (CommitteeMember cm : allCommitteeMembers) {
+            try {
+                InstructorInfoResponse instructorInfo = finalDecisionDate != null
+                        ? transformationService.getInstructorInfoByIdWithSnapshot(cm.getUserId(), finalDecisionDate)
+                        : transformationService.getInstructorInfoById(cm.getUserId());
+                if (instructorInfo != null) {
+                    memberInfoMap.put(cm.getId(), instructorInfo);
+                }
+            } catch (Exception e) {
+                log.error("[GET-MY-COMMITTEE-DETAIL] Error fetching member info for userId={}: {}", cm.getUserId(), e.getMessage());
+            }
+        }
+        
+        Set<String> studentIds = new HashSet<>();
+        for (CommitteeSession session : sessions) {
+            if (session.getRoleAssignments() != null) {
+                for (RoleAssignment assignment : session.getRoleAssignments()) {
+                    if (assignment.getCommitteeMemberId().equals(committeeMemberId)) {
+                        studentIds.add(session.getStudentId());
+                    }
+                }
+            }
+        }
+        
+        log.info("[GET-MY-COMMITTEE-DETAIL] Found {} unique students assigned to instructor", studentIds.size());
+        
+        if (studentIds.isEmpty()) {
+            log.warn("[GET-MY-COMMITTEE-DETAIL] No students found for instructor in committee {}", committeeId);
+            return InstructorCommitteeDetailResponse.builder()
+                    .id(committee.getId())
+                    .name(committee.getName())
+                    .periodId(committee.getPeriodId())
+                    .periodName(null)
+                    .committeeType(null)
+                    .status(committee.getStatus())
+                    .note(committee.getNote())
+                    .studentAssignments(List.of())
+                    .build();
+        }
+        
+        List<StudentRegistration> registrations = studentRegistrationRepository.findByStudentIdIn(new ArrayList<>(studentIds));
+        log.info("[GET-MY-COMMITTEE-DETAIL] Found {} registrations for {} students", registrations.size(), studentIds.size());
+        
+        Map<String, StudentRegistrationDetailResponse> studentDetailMap = new HashMap<>();
+        for (StudentRegistration registration : registrations) {
+            try {
+                StudentRegistrationDetailResponse studentDetail = transformationService.buildStudentRegistrationDetailResponse(registration, finalDecisionDate);
+                if (studentDetail != null) {
+                    studentDetailMap.put(registration.getStudentId(), studentDetail);
+                    log.debug("[GET-MY-COMMITTEE-DETAIL] Successfully built detail for studentId={}, topicTitle={}, instructorsCount={}", 
+                            registration.getStudentId(), studentDetail.getTopicTitle(), 
+                            studentDetail.getInstructors() != null ? studentDetail.getInstructors().size() : 0);
+                } else {
+                    log.warn("[GET-MY-COMMITTEE-DETAIL] Failed to build student detail for studentId={}", registration.getStudentId());
+                }
+            } catch (Exception e) {
+                log.error("[GET-MY-COMMITTEE-DETAIL] Error building student detail for studentId={}: {}", registration.getStudentId(), e.getMessage(), e);
+            }
+        }
+        
+        for (CommitteeSession session : sessions) {
+            if (session.getRoleAssignments() != null) {
+                boolean hasCurrentInstructor = session.getRoleAssignments().stream()
+                        .anyMatch(ra -> ra.getCommitteeMemberId().equals(committeeMemberId));
+                
+                if (hasCurrentInstructor) {
+                    String studentId = session.getStudentId();
+                    
+                    if (!studentMap.containsKey(studentId)) {
+                        StudentRegistrationDetailResponse studentDetail = studentDetailMap.get(studentId);
+                        
+                        if (studentDetail == null) {
+                            log.warn("[GET-MY-COMMITTEE-DETAIL] No student detail found for studentId={}", studentId);
+                            continue;
+                        }
+                        
+                        ScheduleInfo scheduleInfo = null;
+                        if (session.getScheduleInfoId() != null) {
+                            try {
+                                scheduleInfo = scheduleInfoRepository.findById(session.getScheduleInfoId())
+                                        .orElse(null);
+                            } catch (Exception e) {
+                                log.error("[GET-MY-COMMITTEE-DETAIL] Error fetching schedule info for scheduleInfoId={}: {}", session.getScheduleInfoId(), e.getMessage(), e);
+                            }
+                        }
+                        
+                        RoleAssignment currentInstructorAssignment = session.getRoleAssignments().stream()
+                                .filter(ra -> ra.getCommitteeMemberId().equals(committeeMemberId))
+                                .findFirst()
+                                .orElse(null);
+                        
+                        List<InstructorCommitteeDetailResponse.CommitteeMemberRoleInfo> committeeMembers = new ArrayList<>();
+                        for (RoleAssignment roleAssignment : session.getRoleAssignments()) {
+                            InstructorInfoResponse memberInfo = memberInfoMap.get(roleAssignment.getCommitteeMemberId());
+                            if (memberInfo != null) {
+                                InstructorCommitteeDetailResponse.CommitteeMemberRoleInfo memberRoleInfo = 
+                                        InstructorCommitteeDetailResponse.CommitteeMemberRoleInfo.builder()
+                                        .memberName(memberInfo.getFullName())
+                                        .degrees(memberInfo.getDegrees())
+                                        .role(roleAssignment.getRole())
+                                        .build();
+                                committeeMembers.add(memberRoleInfo);
+                            }
+                        }
+                        
+                        InstructorCommitteeDetailResponse.StudentAssignmentInfo assignmentInfo = 
+                                InstructorCommitteeDetailResponse.StudentAssignmentInfo.builder()
+                                .studentId(studentId)
+                                .studentName(studentDetail.getFullName())
+                                .personCode(studentDetail.getPersonCode())
+                                .dateOfBirth(studentDetail.getDateOfBirth())
+                                .gender(studentDetail.getGender())
+                                .classGroup(studentDetail.getClassGroup())
+                                .topicTitle(studentDetail.getTopicTitle())
+                                .topicTitleEn(studentDetail.getTopicTitleEn())
+                                .instructors(studentDetail.getInstructors())
+                                .assignedRole(currentInstructorAssignment != null ? currentInstructorAssignment.getRole() : null)
+                                .sessionStatus(session.getStatus())
+                                .scheduledDate(scheduleInfo != null ? scheduleInfo.getScheduledDate() : null)
+                                .scheduleInfoId(session.getScheduleInfoId())
+                                .committeeMembers(committeeMembers)
+                                .build();
+                        
+                        studentMap.put(studentId, assignmentInfo);
+                    }
+                }
+            }
+        }
+        
+        studentAssignments.addAll(studentMap.values());
+        
+        CommitteeRegistrationPeriod period = committeeRegistrationPeriodRepository.findById(committee.getPeriodId())
+                .orElse(null);
+        
+        InstructorCommitteeDetailResponse response = InstructorCommitteeDetailResponse.builder()
+                .id(committee.getId())
+                .name(committee.getName())
+                .periodId(committee.getPeriodId())
+                .periodName(period != null ? period.getName() : null)
+                .committeeType(period != null ? period.getType() : null)
+                .status(committee.getStatus())
+                .note(committee.getNote())
+                .studentAssignments(studentAssignments)
+                .build();
+        
+        log.info("[GET-MY-COMMITTEE-DETAIL] Found {} student assignments for committee {}", studentAssignments.size(), committeeId);
+        return response;
     }
     
 }

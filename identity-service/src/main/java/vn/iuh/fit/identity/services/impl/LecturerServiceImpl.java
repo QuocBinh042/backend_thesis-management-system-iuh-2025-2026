@@ -368,7 +368,7 @@ public class LecturerServiceImpl implements LecturerService {
 
                     User user = userMapper.toUserCreateInstructor(reqCreateLecturer);
                     user.setRoles(Set.of(Roles.LECTURER.toString()));
-                    user.setEnabled(false);
+                    user.setEnabled(true);
 
                     String rawPassword = "Iuh@" + reqCreateLecturer.getUsername() + Year.now().getValue();
                     user.setPassword(passwordEncoder.encode(rawPassword));
@@ -495,3 +495,4 @@ public class LecturerServiceImpl implements LecturerService {
                 .map(userMapper::toResInstructorByIdDTO);
     }
 }
+

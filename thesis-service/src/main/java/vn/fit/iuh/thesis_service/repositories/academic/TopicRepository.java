@@ -26,4 +26,8 @@ public interface TopicRepository extends MongoRepository<Topic, String> {
     Page<Topic> search(String keyword, Pageable pageable);
 
     List<Topic> findByTitleAndStatus(String title, AssignmentStatus status);
+
+    List<Topic> findByTitleIgnoreCaseAndStatusIn(String title, List<AssignmentStatus> statuses);
+
+    List<Topic> findByTitleEnIgnoreCaseAndStatusIn(String titleEn, List<AssignmentStatus> statuses);
 }

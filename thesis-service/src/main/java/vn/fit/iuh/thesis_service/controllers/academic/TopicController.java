@@ -17,6 +17,7 @@ import vn.fit.iuh.thesis_service.constants.AppConstants;
 import vn.fit.iuh.thesis_service.dtos.request.academic.TopicApprovalRequest;
 import vn.fit.iuh.thesis_service.dtos.request.academic.TopicRequest;
 import vn.fit.iuh.thesis_service.dtos.response.academic.TopicDetailResponse;
+import vn.fit.iuh.thesis_service.dtos.response.academic.TopicDuplicateCheckResponse;
 import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.TopicResponse;
 import vn.fit.iuh.thesis_service.services.academic.TopicService;
@@ -65,6 +66,11 @@ public class TopicController {
             @PathVariable String id,
             @RequestBody TopicApprovalRequest request) {
         return ResponseEntity.ok(topicService.updateTopicStatus(id, request));
+    }
+
+    @GetMapping("/{id}/duplicates")
+    public ResponseEntity<TopicDuplicateCheckResponse> checkTopicDuplicates(@PathVariable String id) {
+        return ResponseEntity.ok(topicService.checkDuplicateTopics(id));
     }
 
 }

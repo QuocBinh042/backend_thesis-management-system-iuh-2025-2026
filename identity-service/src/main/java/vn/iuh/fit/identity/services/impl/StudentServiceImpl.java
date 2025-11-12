@@ -70,7 +70,6 @@ public class StudentServiceImpl implements StudentService {
                                 .format(DateTimeFormatter.ofPattern("ddMMyyyy"));
 
                         user.setPassword(passwordEncoder.encode(rawPassword));
-                        user.setEnabled(false);
                         user.setRoles(Set.of(reqCreateUserDto.getRole()));
 
                         return userRepository.save(user)
@@ -130,7 +129,6 @@ public class StudentServiceImpl implements StudentService {
                             .masterTrack(req.getMasterTrack())
                             .roles(Set.of(req.getRole()))
                             .build();
-                    user.setEnabled(false);
 
                     return userRepository.findByUsername(user.getUsername())
                             .hasElement()
@@ -392,3 +390,4 @@ public class StudentServiceImpl implements StudentService {
                 });
     }
 }
+
