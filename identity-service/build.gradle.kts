@@ -1,17 +1,10 @@
 plugins {
-    java
-    id("org.springframework.boot") version "3.4.5"
-    id("io.spring.dependency-management") version "1.1.7"
-    id("com.google.protobuf") version "0.9.4"
+    alias(libs.plugins.protobuf)
 }
 
-group = "vn.iuh.fit"
-version = "0.0.1-SNAPSHOT"
-
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(21)
-    }
+repositories {
+    mavenCentral()
+    maven("https://jitpack.io")
 }
 
 configurations {
@@ -20,53 +13,6 @@ configurations {
     }
 }
 
-repositories {
-    mavenCentral()
-    maven("https://jitpack.io")
-}
-
-extra["springCloudVersion"] = "2024.0.0"
-
-dependencies {
-    implementation("org.springframework.boot:spring-boot-starter-actuator")
-    testImplementation("org.springframework.boot:spring-boot-starter-test")
-    implementation("org.springframework.boot:spring-boot-starter-webflux")
-    compileOnly("org.projectlombok:lombok")
-    annotationProcessor("org.projectlombok:lombok")
-    testImplementation("io.projectreactor:reactor-test")
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
-    implementation("org.mapstruct:mapstruct:1.5.5.Final")
-    annotationProcessor("org.mapstruct:mapstruct-processor:1.5.5.Final")
-    implementation("org.springframework.boot:spring-boot-starter-security")
-    testImplementation("org.springframework.security:spring-security-test")
-    implementation("org.springframework.boot:spring-boot-starter-oauth2-resource-server")
-    implementation("org.springframework.cloud:spring-cloud-starter-netflix-eureka-client")
-    implementation("org.springframework.boot:spring-boot-starter-validation")
-    implementation("org.springframework.boot:spring-boot-starter-data-mongodb-reactive")
-    implementation("org.springframework.boot:spring-boot-starter-data-redis-reactive")
-    implementation("net.devh:grpc-spring-boot-starter:2.15.0.RELEASE")
-    implementation("javax.annotation:javax.annotation-api:1.3.2")
-    implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310")
-
-
-    if (project.findProject(":common-library") != null) {
-        implementation(project(":common-library"))
-    } else {
-        implementation("com.github.Hoangle1072003:common-library:1.0.0")
-    }
-
-}
-dependencyManagement {
-    imports {
-        mavenBom("org.springframework.cloud:spring-cloud-dependencies:${property("springCloudVersion")}")
-    }
-}
-
 tasks.named<org.springframework.boot.gradle.tasks.bundling.BootJar>("bootJar") {
     archiveFileName.set("identity-service.jar")
-}
-
-
-tasks.withType<Test> {
-    useJUnitPlatform()
 }

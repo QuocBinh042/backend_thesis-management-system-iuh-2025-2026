@@ -99,25 +99,32 @@ public interface UserService {
                         String keyword,
                         String degrees);
 
-        Flux<ResGetAllInstructorsDTO> getByLecturer(String facultyId, String sortBy, Sort.Direction direction, String keyword, String degrees);
+        Flux<ResGetAllInstructorsDTO> getByLecturer(String facultyId, String sortBy, Sort.Direction direction,
+                        String keyword, String degrees);
 
-        Flux<ResGetAllInstructorsDTO> getAvailableLecturersForInstructor(String facultyId, String sortBy, Sort.Direction direction, String keyword, String degrees);
+        Flux<ResGetAllInstructorsDTO> getAvailableLecturersForInstructor(String facultyId, String sortBy,
+                        Sort.Direction direction, String keyword, String degrees);
 
-        Flux<ResGetAllInstructorsDTO> getAvailableLecturersForCommitteeMember(String facultyId, String sortBy, Sort.Direction direction, String keyword, String degrees);
+        Flux<ResGetAllInstructorsDTO> getAvailableLecturersForCommitteeMember(String facultyId, String sortBy,
+                        Sort.Direction direction, String keyword, String degrees);
 
         Mono<ResInstructorByIdDTO> getLecturerById(String lecturerId);
 
         Mono<User> createLecturer(ReqCreateInstructor reqCreateLecturer);
 
-        Mono<ResInstructorByIdDTO> updateLecturer(String lecturerId, ReqUpdateDetailsInstructorDTO reqUpdateDetailsInstructorDTO);
+        Mono<ResInstructorByIdDTO> updateLecturer(String lecturerId,
+                        ReqUpdateDetailsInstructorDTO reqUpdateDetailsInstructorDTO);
 
         Mono<ResInstructorByIdDTO> getCommitteeMemberById(String committeeMemberId);
 
-        Flux<ResGetAllInstructorsDTO> getCommitteeMembers(String facultyId, String sortBy, Sort.Direction direction, String keyword, String degrees);
+        Flux<ResGetAllInstructorsDTO> getCommitteeMembers(String facultyId, String sortBy, Sort.Direction direction,
+                        String keyword, String degrees);
 
-        Flux<ResCommitteeMemberDTO> getAvailableCommitteeMembers(String facultyId, String committeeId, String sortBy, Sort.Direction direction, String keyword, String degrees);
+        Flux<ResCommitteeMemberDTO> getAvailableCommitteeMembers(String facultyId, String committeeId, String sortBy,
+                        Sort.Direction direction, String keyword, String degrees);
 
-        Flux<ResGetAllInstructorsDTO> getAvailableCommitteeMembersByFaculty(String facultyId, String sortBy, Sort.Direction direction, String keyword, String degrees);
+        Flux<ResGetAllInstructorsDTO> getAvailableCommitteeMembersByFaculty(String facultyId, String sortBy,
+                        Sort.Direction direction, String keyword, String degrees);
 
         Mono<ResUserByIdDTO> updateUser(String userId, ReqUpdateUserDTO reqUpdateUserDTO);
 
@@ -138,5 +145,7 @@ public interface UserService {
         Mono<Boolean> updateCommitteeMemberStatus(ReqUpdateCommitteeMemberDTO request);
 
         Mono<List<String>> getStudentIdsByCohortAndMajor(String cohortId, String majorId);
+
+        Mono<ResUserByEmailDTO> findByEmail(String email);
 
 }

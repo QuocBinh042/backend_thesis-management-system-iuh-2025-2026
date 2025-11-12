@@ -14,6 +14,7 @@ service StudentService {
   rpc CheckUsersExistByMajorId (CheckUsersExistByMajorIdRequest) returns (CheckUsersExistByMajorIdResponse);
   rpc CheckUsersExistByFacultyId (CheckUsersExistByFacultyIdRequest) returns (CheckUsersExistByFacultyIdResponse);
   rpc GetStudentsByCohortAndMajor (GetStudentsByCohortAndMajorRequest) returns (GetStudentsByCohortAndMajorResponse);
+  rpc SearchUsers (SearchUsersRequest) returns (SearchUsersResponse);
 }
 
 message StudentRequest {
@@ -150,4 +151,21 @@ message GetStudentsByCohortAndMajorRequest {
 
 message GetStudentsByCohortAndMajorResponse {
   repeated string studentIds = 1;
+}
+
+message SearchUsersRequest {
+  string email = 1;
+}
+
+message UserSummary {
+  string id = 1;
+  string username = 2;
+  string fullName = 3;
+  string email = 4;
+  bool enabled = 5;
+  string organization = 6;
+}
+
+message SearchUsersResponse {
+  repeated UserSummary users = 1;
 }

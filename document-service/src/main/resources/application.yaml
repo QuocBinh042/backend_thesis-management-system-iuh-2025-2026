@@ -73,3 +73,8 @@ springdoc:
     enabled: false
   swagger-ui:
     enabled: false
+document-service:
+  sharing:
+    jwt-secret: ${DOCUMENT_SERVICE_SHARING_JWT_SECRET:YTwQoI5e3OjbPsvbRgXFdbGAz3ML2jTezUQTD0CO82VOl/ZrzSyJvQ5b6t1YyS9bqiT4jA1bny2MhHn4RNcu9A==}
+    default-ttl-seconds: ${DOCUMENT_SERVICE_SHARING_DEFAULT_TTL_SECONDS:604800}
+    share-base-url: ${DOCUMENT_SERVICE_SHARING_SHARE_BASE_URL:https://example.com/share}

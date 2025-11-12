@@ -1,36 +1,30 @@
 plugins {
-    id("java")
-    id("io.spring.dependency-management") version "1.1.7"
-    id("org.springframework.boot") version "3.4.5"
-    id("com.google.protobuf") version "0.9.4"
     `java-library`
+    alias(libs.plugins.spring.dependency.management)
+    alias(libs.plugins.protobuf)
 }
 
-group = "com.github.Hoangle1072003"
-version = "1.0.0"
-
-repositories {
-    mavenCentral()
+java {
+    withJavadocJar()
+    withSourcesJar()
 }
 
 dependencies {
-    testImplementation(platform("org.junit:junit-bom:5.10.0"))
-    testImplementation("org.junit.jupiter:junit-jupiter")
-    compileOnly("org.projectlombok:lombok")
-    annotationProcessor("org.projectlombok:lombok")
-    implementation("net.devh:grpc-spring-boot-starter:2.15.0.RELEASE")
-    implementation("javax.annotation:javax.annotation-api:1.3.2")
+    testImplementation(platform(libs.junit.bom))
+    testImplementation(libs.junit.jupiter)
+    compileOnly(libs.lombok)
+    annotationProcessor(libs.lombok)
+    implementation(libs.grpc.spring.boot.v2)
+    implementation(libs.javax.annotation)
 }
-
-
 
 protobuf {
     protoc {
-        artifact = "com.google.protobuf:protoc:3.25.1"
+        artifact = "com.google.protobuf:protoc:${libs.versions.protobufJava.get()}"
     }
     plugins {
         create("grpc") {
-            artifact = "io.grpc:protoc-gen-grpc-java:1.62.2"
+            artifact = "io.grpc:protoc-gen-grpc-java:${libs.versions.grpcJava.get()}"
         }
     }
     generateProtoTasks {
@@ -40,14 +34,4 @@ protobuf {
             }
         }
     }
-}
-
-
-
-tasks.withType<Test> {
-    useJUnitPlatform()
-}
-
-tasks.test {
-    useJUnitPlatform()
 }
