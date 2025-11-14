@@ -1,31 +1,31 @@
-# stages:
-#   - vpn
-#   - build
-#   - deploy
+stages:
+  - vpn
+  - build
+  - deploy
 
-# ##################################
-# # VPN Connection
-# ##################################
-# connect_vpn:
-#   stage: vpn
-#   image: ubuntu:22.04
-#   rules:
-#     - if: '$CI_COMMIT_BRANCH == "dev"'
-#   before_script:
-#     - apt-get update && apt-get install -y openvpn iproute2 net-tools curl
-#   script:
-#     - echo "Giải mã file cấu hình VPN..."
-#     - echo "$OVPN_CONFIG" | base64 -d > vpn.ovpn
-#     - echo "Tạo file xác thực..."
-#     - echo "BinhTLQ" > vpn_auth.txt
-#     - echo "$VPN_PASS" >> vpn_auth.txt
-#     - echo "auth-user-pass vpn_auth.txt" >> vpn.ovpn
-#     - echo "Kết nối VPN (chỉ route nội bộ)..."
-#     - openvpn --config vpn.ovpn --daemon --auth-nocache --route-nopull --route 192.168.0.0 255.255.0.0
-#     - sleep 10
-#     - echo "Kiểm tra kết nối VPN:"
-#     - ip a | grep tun || (echo "VPN chưa hoạt động!" && exit 1)
-#     - ip route
+##################################
+# VPN Connection
+##################################
+connect_vpn:
+  stage: vpn
+  image: ubuntu:22.04
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "test"'
+  before_script:
+    - apt-get update && apt-get install -y openvpn iproute2 net-tools curl
+  script:
+    - echo "Giải mã file cấu hình VPN..."
+    - echo "$OVPN_CONFIG" | base64 -d > vpn.ovpn
+    - echo "Tạo file xác thực..."
+    - echo "BinhTLQ" > vpn_auth.txt
+    - echo "$VPN_PASS" >> vpn_auth.txt
+    - echo "auth-user-pass vpn_auth.txt" >> vpn.ovpn
+    - echo "Kết nối VPN (chỉ route nội bộ)..."
+    - openvpn --config vpn.ovpn --daemon --auth-nocache --route-nopull --route 192.168.0.0 255.255.0.0
+    - sleep 10
+    - echo "Kiểm tra kết nối VPN:"
+    - ip a | grep tun || (echo "VPN chưa hoạt động!" && exit 1)
+    - ip route
 
 # ##################################
 # # Build Backend
