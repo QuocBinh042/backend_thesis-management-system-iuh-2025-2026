@@ -88,5 +88,6 @@ deploy_backend:
         echo '123' | sudo -S docker network inspect app-network >/dev/null 2>&1 || \
         echo '123' | sudo -S docker network create app-network;
         cd docker-compose/default;
+        echo '123' | sudo -S docker compose -f compose.dev.yaml down || true
         echo '123' | sudo -S docker compose -f compose.dev.yaml up -d --build
       "
