@@ -1,21 +1,21 @@
-# syntax=docker/dockerfile:1.7
-
 FROM gradle:8.10.2-jdk21 AS build
 
 WORKDIR /workspace
 ENV GRADLE_USER_HOME=/home/gradle/.gradle
 
-COPY thesis-service/settings.gradle.kts thesis-service/build.gradle.kts thesis-service/gradle.properties* /workspace/thesis-service/
-
-COPY thesis-service/src /workspace/thesis-service/src
+COPY settings.gradle.kts /workspace/
+# Nếu bạn có root build.gradle.kts thì thêm:
+# COPY build.gradle.kts /workspace/
 
 COPY common-library /workspace/common-library
+COPY thesis-service /workspace/thesis-service
 
-WORKDIR /workspace/thesis-service
-RUN --mount=type=cache,target=/home/gradle/.gradle/caches \
-    gradle --no-daemon clean bootJar -x test
+WORKDIR /workspace
 
-RUN mkdir -p /out && cp build/libs/*.jar /out/app.jar
+RUN --mount=type=cache,target=/home/gradle/.gradle/caches,sharing=locked \
+    gradle :thesis-service:clean :thesis-service:bootJar -x test
+
+RUN mkdir -p /out && cp thesis-service/build/libs/*.jar /out/app.jar
 
 FROM gcr.io/distroless/java21-debian12:nonroot
 ENV TZ=Asia/Ho_Chi_Minh

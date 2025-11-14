@@ -1,7 +1,7 @@
 stages:
   - vpn
   - build
-  # - deploy
+  - deploy
 
 ##################################
 # VPN Connection 
@@ -30,7 +30,6 @@ connect_vpn:
 ##################################
 # Build Backend
 ##################################
-##################################
 build_backend:
   stage: build
   image: docker:24.0
@@ -56,32 +55,24 @@ build_backend:
     - echo "Liệt kê images đã build:"
     - docker images
 
-# ##################################
-# # Deploy Backend
-# ##################################
-# deploy_backend:
-#   stage: deploy
-#   image: ubuntu:22.04
-#   needs: ["connect_vpn", "build_backend"]
-#   rules:
-#     - if: '$CI_COMMIT_BRANCH == "dev"'
-#   before_script:
-#     - apt-get update && apt-get install -y sshpass openssh-client
-#   script:
-#     - echo "Deploy backend qua SSH..."
-#     - sshpass -p '123' ssh -o StrictHostKeyChecking=no -o ConnectTimeout=20 binhlq@192.168.2.27 "
-#         mkdir -p ~/backend/build_output ~/backend/logs
-#       "
-#     - echo "Copy file .jar và .env lên server..."
-#     - sshpass -p '123' scp -o StrictHostKeyChecking=no build_output/* binhlq@192.168.2.27:~/backend/build_output/
-#     - echo "▶Restart các service..."
-#     - sshpass -p '123' ssh -o StrictHostKeyChecking=no binhlq@192.168.2.27 "
-#         cd ~/backend/build_output;
-#         export \$(grep -v '^#' .env | xargs);
-#         for jar in *.jar; do
-#           name=\${jar%.jar};
-#           echo 'Restarting' \$name;
-#           pkill -f \$jar || true;
-#           nohup java -jar \$jar --spring.profiles.active=dev > ../logs/\$name.log 2>&1 &
-#         done
-#       "
+##################################
+# Deploy Backend
+##################################
+deploy_backend:
+  stage: deploy
+  image: ubuntu:22.04
+  needs: ["connect_vpn", "build_backend"]
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "test"'
+  before_script:
+    - apt-get update && apt-get install -y sshpass openssh-client
+  script:
+    - echo "Deploy backend qua SSH (docker compose)..."
+    - sshpass -p '123' ssh -o StrictHostKeyChecking=no binhlq@192.168.2.27 "
+        cd ~/01-backend-eureka;
+        git fetch origin test;
+        git checkout test;
+        git pull origin test;
+        cd docker-compose/default;
+        docker compose -f compose.dev.yaml up -d --build
+      "
