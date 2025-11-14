@@ -86,5 +86,5 @@ deploy_backend:
         git checkout test;
         git pull origin test;
         cd docker-compose/default;
-        sudo docker compose -f compose.dev.yaml up -d --build
+        echo '123' | sudo -S docker compose -f compose.dev.yaml up -d --build
       "
