@@ -40,7 +40,7 @@ public class UserDetailCustom implements ReactiveUserDetailsService {
                                 return User.withUsername(user.getUsername())
                                         .password(user.getPassword())
                                         .authorities(authorities)
-                                        .disabled(!user.isEnabled())
+                                        // .disabled(!user.isEnabled())
                                         .build();
                             });
                 });

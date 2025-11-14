@@ -11,8 +11,6 @@ spring:
     properties:
       mail.smtp.ssl.enable: true
       mail.smtp.starttls.enable: false
-  thymeleaf:
-    cache: false
 eureka:
   instance:
     lease-renewal-interval-in-seconds: 5
@@ -37,7 +35,7 @@ server:
   port: 8085
 grpc:
   server:
-    port: 9999
+    port: 9996
   client:
     identity-service:
       address: "static://${MS_IDENTITY_SERVICE_GRPC_HOST:localhost}:${MS_IDENTITY_SERVICE_GRPC_PORT:9998}"
