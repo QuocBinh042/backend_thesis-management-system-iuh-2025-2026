@@ -5,17 +5,17 @@ FROM gradle:8.10.2-jdk21 AS build
 WORKDIR /workspace
 ENV GRADLE_USER_HOME=/home/gradle/.gradle
 
-COPY identity-service/settings.gradle.kts identity-service/build.gradle.kts identity-service/gradle.properties* /workspace/identity-service/
-
-COPY identity-service/src /workspace/identity-service/src
+COPY settings.gradle.kts build.gradle.kts gradle.properties* /workspace/ || true
 
 COPY common-library /workspace/common-library
+COPY identity-service /workspace/identity-service
 
-WORKDIR /workspace/identity-service
-RUN --mount=type=cache,target=/home/gradle/.gradle/caches \
-    gradle --no-daemon clean bootJar -x test
+WORKDIR /workspace
 
-RUN mkdir -p /out && cp build/libs/*.jar /out/app.jar
+RUN --mount=type=cache,target=/home/gradle/.gradle/caches,sharing=locked \
+    gradle :identity-service:clean :identity-service:bootJar -x test
+
+RUN mkdir -p /out && cp identity-service/build/libs/*.jar /out/app.jar
 
 FROM gcr.io/distroless/java21-debian12:nonroot
 ENV TZ=Asia/Ho_Chi_Minh
