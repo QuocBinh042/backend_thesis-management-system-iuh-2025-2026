@@ -31,6 +31,7 @@ public class ResGetAllInstructorsDTO extends Auditable {
     private String facultyId;
     private String organization;
     private String position;
+    private String thesisWorkDirection;
     private List<AcademicDegree> degrees;
     private Boolean isInternal;
     private String facultyName;

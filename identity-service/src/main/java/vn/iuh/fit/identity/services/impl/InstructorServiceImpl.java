@@ -493,6 +493,10 @@ public class InstructorServiceImpl implements InstructorService {
                         user.setEnabled(reqUpdateDetailsInstructorDTO.getEnabled());
                         user.setIsInternal(reqUpdateDetailsInstructorDTO.getIsInternal());
                         user.setFacultyId(reqUpdateDetailsInstructorDTO.getFacultyId());
+                        if (reqUpdateDetailsInstructorDTO.getThesisWorkDirection() != null) {
+                            String direction = reqUpdateDetailsInstructorDTO.getThesisWorkDirection().trim();
+                            user.setThesisWorkDirection(direction.isEmpty() ? null : direction);
+                        }
 
                         final List<AcademicDegree> currentDegrees = user.getDegrees();
                         final String currentOrganization = user.getOrganization();

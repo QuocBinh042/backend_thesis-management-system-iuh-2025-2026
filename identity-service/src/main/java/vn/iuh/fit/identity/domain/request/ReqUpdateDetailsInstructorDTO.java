@@ -22,6 +22,7 @@ public class ReqUpdateDetailsInstructorDTO {
     private String phoneNumber;
     private String organization;
     private String position;
+    private String thesisWorkDirection;
     private Boolean isInternal;
     private String facultyId;
     private Boolean enabled;

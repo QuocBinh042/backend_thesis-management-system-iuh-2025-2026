@@ -35,6 +35,7 @@ public class ResInstructorByIdDTO {
     private List<String> roles;
     private String organization;
     private String position;
+    private String thesisWorkDirection;
     private List<AcademicDegree> academicDegrees;
     private Boolean isInternal;
     private Double masterStudentCount;
