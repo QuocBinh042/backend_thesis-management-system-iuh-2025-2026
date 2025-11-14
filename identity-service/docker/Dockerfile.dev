@@ -5,28 +5,18 @@ FROM gradle:8.10.2-jdk21 AS build
 WORKDIR /workspace
 ENV GRADLE_USER_HOME=/home/gradle/.gradle
 
-# 1. Copy root Gradle config
-COPY settings.gradle.kts build.gradle.kts gradle.properties* /workspace/
-COPY gradle /workspace/gradle
-COPY gradlew /workspace/gradlew
+COPY identity-service/settings.gradle.kts identity-service/build.gradle.kts identity-service/gradle.properties* /workspace/identity-service/
 
-# 2. Copy các module cần thiết
+COPY identity-service/src /workspace/identity-service/src
+
 COPY common-library /workspace/common-library
-COPY identity-service /workspace/identity-service
 
-WORKDIR /workspace
+WORKDIR /workspace/identity-service
+RUN --mount=type=cache,target=/home/gradle/.gradle/caches \
+    gradle --no-daemon clean bootJar -x test
 
-# Cho phép chạy gradlew
-RUN chmod +x ./gradlew
+RUN mkdir -p /out && cp build/libs/*.jar /out/app.jar
 
-# 3. Build đúng module identity-service trong multi-project
-RUN --mount=type=cache,target=/home/gradle/.gradle/caches,sharing=locked \
-    ./gradlew :identity-service:clean :identity-service:bootJar -x test
-
-# 4. Copy jar ra thư mục out
-RUN mkdir -p /out && cp identity-service/build/libs/*.jar /out/app.jar
-
-# 5. Runtime image
 FROM gcr.io/distroless/java21-debian12:nonroot
 ENV TZ=Asia/Ho_Chi_Minh
 ENV SPRING_PROFILES_ACTIVE=dev
