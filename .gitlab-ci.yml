@@ -51,7 +51,7 @@ build_backend:
     - docker compose -f docker-compose/default/compose.dev.yaml build ms-service-registry
     - docker compose -f docker-compose/default/compose.dev.yaml build ms-api-gateway
     - docker compose -f docker-compose/default/compose.dev.yaml build ms-identity-service
-    - docker compose -f docker-compose/default/compose.dev.yaml build ms-thesis-service
+    # - docker compose -f docker-compose/default/compose.dev.yaml build ms-thesis-service
 
     - echo "Liệt kê images đã build:"
     - docker images
