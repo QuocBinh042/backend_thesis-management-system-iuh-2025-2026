@@ -1,6 +1,6 @@
 stages:
   - vpn
-  # - build
+  - build
   # - deploy
 
 ##################################
@@ -27,68 +27,30 @@ connect_vpn:
     - ip a | grep tun || (echo "VPN chưa hoạt động!" && exit 1)
     - ip route
 
-# ##################################
-# # Build Backend
-# ##################################
-# ##################################
-# # Build Backend (common-library chỉ compile class)
-# ##################################
-# build_backend:
-#   stage: build
-#   image: openjdk:21-jdk-slim
-#   dependencies:
-#     - connect_vpn
-#   rules:
-#     - if: '$CI_COMMIT_BRANCH == "dev"'
-#   before_script:
-#     - apt-get update && apt-get install -y git unzip wget
-#     - java -version
-#     - javac -version
-#     # Cài Gradle tạm thời
-#     - wget https://services.gradle.org/distributions/gradle-8.10.2-bin.zip -O gradle.zip
-#     - unzip gradle.zip -d /opt/
-#     - export GRADLE_HOME=/opt/gradle-8.10.2
-#     - export PATH=$GRADLE_HOME/bin:$PATH
-#     - gradle -v
-
-#   script:
-#     - echo "Clone project backend dev..."
-#     - git clone -b dev https://gitlab.com/thesis-management-system-iuh-2025-2026/01-backend-eureka.git
-#     - cd 01-backend-eureka
-#     - echo "Thư mục sau khi clone:" && ls -la
-
-#     # Hàm build module
-#     - |
-#       build_if_exists() {
-#         local dir=$1
-#         local profile=$2
-#         local task=$3
-#         if [ -d "$dir" ]; then
-#           echo "🔧 Building $dir ..."
-#           cd "$dir"
-#           # Chỉ dùng Gradle global
-#           gradle "$task" -x test -Pprofile="$profile"
-#           cd ..
-#         else
-#           echo "⚠️ Folder $dir không tồn tại, bỏ qua!"
-#         fi
-#       }
-
-#     # Build common-library chỉ compile class
-#     - build_if_exists "common-library" "dev" "classes"
-
-#     # Build các service khác full jar
-#     - build_if_exists "document-service" "default" "build"
-#     - for dir in api-gateway identity-service notification-service service-registry thesis-service; do
-#         build_if_exists "$dir" "dev" "build";
-#       done
-
-#     # Chuẩn bị output
-#     - mkdir -p ../build_output
-#     - find . -name "*.jar" -exec cp {} ../build_output/ \;
-#     - cp docker-compose/default/.env ../build_output/.env
-#     - echo "✅ Build xong, output copy vào ../build_output"
-
+##################################
+# Build Backend
+##################################
+##################################
+build_backend:
+  stage: build
+  image: docker:24.0
+  services:
+    - docker:24.0-dind
+  needs:
+    - connect_vpn            
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "test"'
+  variables:
+    DOCKER_TLS_CERTDIR: ""
+    DOCKER_DRIVER: overlay2
+  before_script:
+    - apk add --no-cache docker-cli-compose
+    - docker version
+  script:
+    - echo "Build images bằng docker compose..."
+    - docker compose -f docker-compose/default/compose.dev.yaml build
+    - echo "Liệt kê images đã build:"
+    - docker images
 
 # ##################################
 # # Deploy Backend
