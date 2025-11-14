@@ -61,11 +61,23 @@ build_backend:
 deploy_backend:
   stage: deploy
   image: ubuntu:22.04
-  needs: ["connect_vpn", "build_backend"]
+  needs: ["build_backend"]     # không cần connect_vpn nữa
   rules:
     - if: '$CI_COMMIT_BRANCH == "test"'
   before_script:
-    - apt-get update && apt-get install -y sshpass openssh-client
+    - apt-get update && apt-get install -y openvpn iproute2 net-tools curl sshpass openssh-client
+    - echo "Giải mã file cấu hình VPN..."
+    - echo "$OVPN_CONFIG" | base64 -d > vpn.ovpn
+    - echo "Tạo file xác thực..."
+    - echo "BinhTLQ" > vpn_auth.txt
+    - echo "$VPN_PASS" >> vpn_auth.txt
+    - echo "auth-user-pass vpn_auth.txt" >> vpn.ovpn
+    - echo "Kết nối VPN (chỉ route nội bộ)..."
+    - openvpn --config vpn.ovpn --daemon --auth-nocache --route-nopull --route 192.168.0.0 255.255.0.0
+    - sleep 10
+    - echo "Kiểm tra kết nối VPN:"
+    - ip a | grep tun || (echo "VPN chưa hoạt động!" && exit 1)
+    - ip route
   script:
     - echo "Deploy backend qua SSH (docker compose)..."
     - sshpass -p '123' ssh -o StrictHostKeyChecking=no binhlq@192.168.2.27 "
