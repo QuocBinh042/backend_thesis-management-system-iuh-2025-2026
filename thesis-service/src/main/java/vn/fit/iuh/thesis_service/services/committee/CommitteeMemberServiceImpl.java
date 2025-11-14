@@ -44,6 +44,8 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class CommitteeMemberServiceImpl implements CommitteeMemberService {
 
+    private static final String COMMITTEE_MEMBER_ROLE = "COMMITTEE_MEMBER";
+
     private final CommitteeMemberRepository committeeMemberRepository;
     private final CommitteeRepository committeeRepository;
     private final EstablishmentDecisionHelper establishmentDecisionHelper;
@@ -57,6 +59,7 @@ public class CommitteeMemberServiceImpl implements CommitteeMemberService {
         Committee committee = committeeRepository.findById(committeeId)
                 .orElseThrow(() -> new ResourceNotFoundException("Committee", "id", committeeId));
 
+        ensureCommitteeRole(request.getUserId());
         validateMemberNotExists(committee, request.getUserId());
 
         CommitteeMember member = CommitteeMember.builder()
@@ -92,6 +95,7 @@ public class CommitteeMemberServiceImpl implements CommitteeMemberService {
             throw new ValidationException("Member does not belong to this committee");
         }
 
+        ensureCommitteeRole(request.getUserId());
         member.setUserId(request.getUserId());
         member.setInvitedAt(request.getInvitedAt());
         member.setNotes(request.getNotes());
@@ -149,6 +153,7 @@ public class CommitteeMemberServiceImpl implements CommitteeMemberService {
         List<String> newCommitteeMemberIds = new ArrayList<>();
         
         for (String userId : userIds) {
+            ensureCommitteeRole(userId);
             boolean memberExists = committeeMemberRepository.findByCommitteeIdAndUserId(committeeId, userId).isPresent();
             if (memberExists) {
                 log.warn("[ADD-MEMBERS-INTERNAL] User {} already exists in committee {}, skipping", userId, committeeId);
@@ -466,6 +471,13 @@ public class CommitteeMemberServiceImpl implements CommitteeMemberService {
         response.setNotes(member.getNotes());
         response.setAvailableSchedules(member.getAvailableSchedules());
         return response;
+    }
+
+    private void ensureCommitteeRole(String userId) {
+        if (!transformationService.userHasRole(userId, COMMITTEE_MEMBER_ROLE)) {
+            throw new ValidationException("Người dùng với ID " + userId
+                    + " chưa được cấp quyền COMMITTEE_MEMBER trong hệ thống nhân sự.");
+        }
     }
 
     private LocalDate getEstablishmentDecisionDate(String committeeId) {

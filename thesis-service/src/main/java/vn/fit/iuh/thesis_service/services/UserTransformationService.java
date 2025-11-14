@@ -84,6 +84,15 @@ public class UserTransformationService {
         }
     }
 
+    public boolean userHasRole(String userId, String roleName) {
+        FetcherUserByIdResponse user = fetchUserById(userId);
+        if (user == null || user.getRolesList() == null || user.getRolesList().isEmpty()) {
+            return false;
+        }
+        return user.getRolesList().stream()
+                .anyMatch(role -> role != null && role.equalsIgnoreCase(roleName));
+    }
+
     public StudentInfoResponse buildStudentInfo(FetcherUserByIdResponse student) {
         return StudentInfoResponse.builder()
                 .id(student.getId())
@@ -251,6 +260,7 @@ public class UserTransformationService {
                             .mode(ctx.assignment.getMode() != null ? ctx.assignment.getMode().toString() : null)
                             .degrees(ctx.instructorInfo.getDegrees() != null ? ctx.instructorInfo.getDegrees()
                                     : new ArrayList<>())
+                            .organization(ctx.instructorInfo.getOrganization())
                             .build());
 
             return StudentRegistrationDetailResponse.builder()

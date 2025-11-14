@@ -24,5 +24,6 @@ public class InstructorAssignmentInfo {
     private List<String> degrees;
     private String instructorName;
     private String mode;
+    private String organization;
 }
 
