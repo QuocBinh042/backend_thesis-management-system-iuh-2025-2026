@@ -5,9 +5,11 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
 import vn.fit.iuh.thesis_service.constants.enums.AssignmentStatus;
+import vn.fit.iuh.thesis_service.constants.enums.StageKey;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 /**
  * @author IUH Software Development Team
@@ -42,6 +44,12 @@ public class StudentRegistration{
 
     @Field(name = "thesis_work_direction")
     private String thesisWorkDirection;
+
+    @Field(name = "extension_ids")
+    private List<String> extensionIds;
+
+    @Field(name = "stage_deadlines")
+    private Map<StageKey, LocalDate> stageDeadlines;
 
     @Field(name = "assigned_date")
     private LocalDate assignedDate;

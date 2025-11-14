@@ -10,6 +10,7 @@ import vn.fit.iuh.thesis_service.domain.academic.Cohort;
 import vn.fit.iuh.thesis_service.domain.academic.ExtensionRule;
 import vn.fit.iuh.thesis_service.domain.academic.ProgramVersion;
 import vn.fit.iuh.thesis_service.domain.academic.ProgramVersionInfo;
+import vn.fit.iuh.thesis_service.domain.academic.StageMeta;
 import vn.fit.iuh.thesis_service.domain.academic.ThesisExtension;
 import vn.fit.iuh.thesis_service.domain.academic.ThesisExtensionHistory;
 import vn.fit.iuh.thesis_service.domain.registration.InstructorRegistrationPeriod;
@@ -33,7 +34,9 @@ import vn.fit.iuh.thesis_service.services.PaginationService;
 import vn.fit.iuh.thesis_service.services.UserTransformationService;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
@@ -72,6 +75,7 @@ public class ThesisExtensionServiceImpl implements ThesisExtensionService {
             String cohortId,
             String majorId,
             String keyword,
+            String studentId,
             int page,
             int pageSize) {
 
@@ -89,6 +93,13 @@ public class ThesisExtensionServiceImpl implements ThesisExtensionService {
                     .collect(Collectors.toList());
 
             extensions = filteredByStudent;
+        }
+
+        if (studentId != null && !studentId.isBlank()) {
+            String trimmedStudentId = studentId.trim();
+            extensions = extensions.stream()
+                    .filter(extension -> trimmedStudentId.equals(extension.getStudentId()))
+                    .collect(Collectors.toList());
         }
 
         if (extensions.isEmpty()) {
@@ -169,6 +180,8 @@ public class ThesisExtensionServiceImpl implements ThesisExtensionService {
             if (maxExtensionCount > 0 && context.approvedCount() >= maxExtensionCount) {
                 throw new ConflictException("Không thể duyệt vì học viên đã đạt số lần gia hạn tối đa.");
             }
+
+            applyExtensionToStudentRegistration(thesisExtension, context);
         }
 
         thesisExtension.setStatus(request.getStatus());
@@ -188,6 +201,75 @@ public class ThesisExtensionServiceImpl implements ThesisExtensionService {
 
         ThesisExtension updatedExtension = thesisExtensionRepository.save(thesisExtension);
         return mapToResponse(updatedExtension);
+    }
+
+    private void applyExtensionToStudentRegistration(ThesisExtension extension, ExtensionContext context) {
+        StudentRegistration registration = context.registration();
+        if (registration == null) {
+            return;
+        }
+
+        List<String> extensionIds = registration.getExtensionIds();
+        if (extensionIds == null) {
+            extensionIds = new ArrayList<>();
+            registration.setExtensionIds(extensionIds);
+        }
+        if (!extensionIds.contains(extension.getId())) {
+            extensionIds.add(extension.getId());
+        }
+
+        EnumMap<StageKey, LocalDate> deadlines;
+        if (registration.getStageDeadlines() == null) {
+            deadlines = new EnumMap<>(StageKey.class);
+        } else if (registration.getStageDeadlines() instanceof EnumMap) {
+            deadlines = new EnumMap<>(registration.getStageDeadlines());
+        } else {
+            deadlines = new EnumMap<>(StageKey.class);
+            deadlines.putAll(registration.getStageDeadlines());
+        }
+
+        StageKey stageKey = extension.getType();
+        LocalDate currentDeadline = deadlines.get(stageKey);
+        if (currentDeadline == null) {
+            currentDeadline = resolveBaselineDeadline(registration, context.programVersion(), stageKey);
+        }
+
+        LocalDate newDeadline = extendDeadline(currentDeadline, context.stageRule());
+        if (newDeadline != null) {
+            deadlines.put(stageKey, newDeadline);
+            registration.setStageDeadlines(deadlines);
+        }
+
+        studentRegistrationRepository.save(registration);
+    }
+
+    private LocalDate extendDeadline(LocalDate currentDeadline, ExtensionRule.ExtensionStageRule stageRule) {
+        if (currentDeadline == null || stageRule == null) {
+            return currentDeadline;
+        }
+        int monthsPerExtension = stageRule.getDefaultMonthsPerExtension();
+        if (monthsPerExtension <= 0) {
+            return currentDeadline;
+        }
+        return currentDeadline.plusMonths(monthsPerExtension);
+    }
+
+    private LocalDate resolveBaselineDeadline(StudentRegistration registration,
+                                              ProgramVersion programVersion,
+                                              StageKey stageKey) {
+        if (registration == null || programVersion == null
+                || registration.getAssignedDate() == null
+                || programVersion.getStageMeta() == null) {
+            return null;
+        }
+
+        return programVersion.getStageMeta().stream()
+                .filter(meta -> meta.getStageKey() == stageKey)
+                .map(StageMeta::getDuration)
+                .filter(Objects::nonNull)
+                .findFirst()
+                .map(duration -> registration.getAssignedDate().plusDays(duration))
+                .orElse(null);
     }
 
     private ThesisExtensionHistory buildHistory(String action,

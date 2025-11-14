@@ -27,6 +27,7 @@ public interface ThesisExtensionService {
             String cohortId,
             String majorId,
             String keyword,
+            String studentId,
             int page,
             int pageSize);
 }

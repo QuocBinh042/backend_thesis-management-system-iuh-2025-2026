@@ -3,7 +3,9 @@ package vn.fit.iuh.thesis_service.services;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
@@ -739,6 +741,16 @@ public class UserTransformationService {
             expectedEndDate = calculateExpectedEndDate(cohortId, registration.getAssignedDate());
         }
 
+        List<String> extensionIds = registration.getExtensionIds() != null
+                ? new ArrayList<>(registration.getExtensionIds())
+                : Collections.emptyList();
+
+        Map<StageKey, LocalDate> stageDeadlines = null;
+        if (registration.getStageDeadlines() != null && !registration.getStageDeadlines().isEmpty()) {
+            stageDeadlines = new EnumMap<>(StageKey.class);
+            stageDeadlines.putAll(registration.getStageDeadlines());
+        }
+
         // Build decision info if available
         StudentAssignTopicInstructorResponse.DecisionInfo decisionInfo = null;
         if (registration.getDecisionId() != null && !registration.getDecisionId().isEmpty()) {
@@ -774,6 +786,8 @@ public class UserTransformationService {
                 .endedDate(registration.getEndedDate())
                 .status(registration.getStatus())
                 .decision(decisionInfo)
+                .extensionIds(extensionIds)
+                .stageDeadlines(stageDeadlines)
                 .build();
     }
 
