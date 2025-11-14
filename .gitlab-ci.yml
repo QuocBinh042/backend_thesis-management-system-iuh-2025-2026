@@ -30,30 +30,30 @@ connect_vpn:
 ##################################
 # Build Backend
 ##################################
-build_backend:
-  stage: build
-  image: docker:24.0
-  services:
-    - docker:24.0-dind
-  needs:
-    - connect_vpn            
-  rules:
-    - if: '$CI_COMMIT_BRANCH == "test"'
-  variables:
-    DOCKER_TLS_CERTDIR: ""
-    DOCKER_DRIVER: overlay2
-  before_script:
-    - apk add --no-cache docker-cli-compose
-    - docker version
-  script:
-    - echo "Build images bằng docker compose..."
-    - docker compose -f docker-compose/default/compose.dev.yaml build ms-service-registry
-    - docker compose -f docker-compose/default/compose.dev.yaml build ms-api-gateway
-    - docker compose -f docker-compose/default/compose.dev.yaml build ms-identity-service
-    # - docker compose -f docker-compose/default/compose.dev.yaml build ms-thesis-service
+# build_backend:
+#   stage: build
+#   image: docker:24.0
+#   services:
+#     - docker:24.0-dind
+#   needs:
+#     - connect_vpn            
+#   rules:
+#     - if: '$CI_COMMIT_BRANCH == "test"'
+#   variables:
+#     DOCKER_TLS_CERTDIR: ""
+#     DOCKER_DRIVER: overlay2
+#   before_script:
+#     - apk add --no-cache docker-cli-compose
+#     - docker version
+#   script:
+#     - echo "Build images bằng docker compose..."
+#     - docker compose -f docker-compose/default/compose.dev.yaml build ms-service-registry
+#     - docker compose -f docker-compose/default/compose.dev.yaml build ms-api-gateway
+#     - docker compose -f docker-compose/default/compose.dev.yaml build ms-identity-service
+#     # - docker compose -f docker-compose/default/compose.dev.yaml build ms-thesis-service
 
-    - echo "Liệt kê images đã build:"
-    - docker images
+#     - echo "Liệt kê images đã build:"
+#     - docker images
 
 ##################################
 # Deploy Backend
@@ -61,7 +61,7 @@ build_backend:
 deploy_backend:
   stage: deploy
   image: ubuntu:22.04
-  needs: ["build_backend"]
+  needs: ["connect_vpn"]
   rules:
     - if: '$CI_COMMIT_BRANCH == "test"'
   before_script:
@@ -85,6 +85,8 @@ deploy_backend:
         git fetch origin test;
         git checkout test;
         git pull origin test;
+        echo '123' | sudo -S docker network inspect app-network >/dev/null 2>&1 || \
+        echo '123' | sudo -S docker network create app-network;
         cd docker-compose/default;
         echo '123' | sudo -S docker compose -f compose.dev.yaml up -d --build
       "

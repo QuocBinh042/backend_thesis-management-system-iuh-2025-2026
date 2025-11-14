@@ -9,8 +9,8 @@ ENV GRADLE_USER_HOME=/home/gradle/.gradle
 COPY settings.gradle.kts build.gradle.kts gradle.properties* ./
 COPY src ./src
 
-RUN --mount=type=cache,target=/home/gradle/.gradle/caches \
-    gradle --no-daemon clean bootJar -x test
+RUN --mount=type=cache,target=/home/gradle/.gradle/caches,sharing=locked \
+    gradle --no-daemon -Dorg.gradle.vfs.watch=false clean bootJar -x test
 
 RUN mkdir -p /out && cp build/libs/*.jar /out/app.jar
 

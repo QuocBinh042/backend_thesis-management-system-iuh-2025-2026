@@ -13,7 +13,8 @@ COPY identity-service /workspace/identity-service
 WORKDIR /workspace
 
 RUN --mount=type=cache,target=/home/gradle/.gradle/caches,sharing=locked \
-    gradle :identity-service:clean :identity-service:bootJar -x test
+    gradle --no-daemon -Dorg.gradle.vfs.watch=false :identity-service:clean :identity-service:bootJar -x test
+
 
 RUN mkdir -p /out && cp identity-service/build/libs/*.jar /out/app.jar
 
