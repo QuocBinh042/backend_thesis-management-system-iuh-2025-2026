@@ -4,7 +4,7 @@ stages:
   # - deploy
 
 ##################################
-# VPN Connection
+# VPN Connection 
 ##################################
 connect_vpn:
   stage: vpn
