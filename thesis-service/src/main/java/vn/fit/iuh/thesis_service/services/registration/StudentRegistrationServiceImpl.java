@@ -12,6 +12,7 @@ import vn.fit.iuh.thesis_service.dtos.request.registration.StudentRegistrationCr
 import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationInstructorDetailResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.registration.StudentTimelineOverviewResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentWithAssignmentsResponse;
 import vn.fit.iuh.thesis_service.exceptions.DuplicateResourceException;
 import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;
@@ -129,6 +130,32 @@ public class StudentRegistrationServiceImpl implements StudentRegistrationServic
                 .buildStudentRegistrationResponseWithFullHistory(registration);
         log.info("[OVERVIEW-FULL-HISTORY] Found overview with full history, studentId={}", studentId);
         return Optional.of(transformed);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<StudentTimelineOverviewResponse> getStudentTimelineOverview(String studentId) {
+        log.info("[OVERVIEW-TIMELINE] studentId={}", studentId);
+
+        StudentRegistration registration = studentRegistrationRepository
+                .findTopByStudentIdOrderByAssignedDateDesc(studentId)
+                .orElse(null);
+
+        if (registration == null) {
+            log.info("[OVERVIEW-TIMELINE] No registration found, studentId={}", studentId);
+            return Optional.empty();
+        }
+
+        StudentTimelineOverviewResponse response =
+                transformationService.buildStudentTimelineOverviewResponse(registration);
+
+        if (response == null) {
+            log.warn("[OVERVIEW-TIMELINE] Unable to build timeline overview, studentId={}", studentId);
+            return Optional.empty();
+        }
+
+        log.info("[OVERVIEW-TIMELINE] Found timeline overview, studentId={}", studentId);
+        return Optional.of(response);
     }
 
     @Override

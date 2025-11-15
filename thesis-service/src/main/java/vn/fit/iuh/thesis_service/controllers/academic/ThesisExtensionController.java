@@ -42,6 +42,7 @@ public class ThesisExtensionController {
             @RequestParam(required = false) String cohortId,
             @RequestParam(required = false) String majorId,
             @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String studentId,
             @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
             @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
         PaginationResponse<ThesisExtensionResponse> response = thesisExtensionService.getExtensions(
@@ -50,6 +51,7 @@ public class ThesisExtensionController {
                 cohortId,
                 majorId,
                 keyword,
+                studentId,
                 page,
                 pageSize);
         return ResponseEntity.ok(response);

@@ -271,7 +271,8 @@ public class LecturerServiceImpl implements LecturerService {
             String normalizedKeyword = NameUtils.normalizeVietnamese(keyword);
             users = userRepository.findAllByRolesAndFacultyId(Roles.LECTURER.toString(), facultyId, sort)
                     .filter(user -> {
-                        boolean notCommitteeMember = user.getIsCommitteeMember() == null || !user.getIsCommitteeMember();
+                        boolean notCommitteeMember = user.getRoles() == null || !user.getRoles()
+                                .contains(Roles.COMMITTEE_MEMBER.toString());
                         if (!notCommitteeMember) return false;
                         
                         String normalizedFullName = NameUtils.normalizeVietnamese(user.getFullName());
@@ -288,7 +289,8 @@ public class LecturerServiceImpl implements LecturerService {
             String normalizedKeyword = NameUtils.normalizeVietnamese(keyword);
             users = userRepository.findAllByRolesAndFacultyId(Roles.LECTURER.toString(), facultyId, sort)
                     .filter(user -> {
-                        boolean notCommitteeMember = user.getIsCommitteeMember() == null || !user.getIsCommitteeMember();
+                        boolean notCommitteeMember = user.getRoles() == null || !user.getRoles()
+                                .contains(Roles.COMMITTEE_MEMBER.toString());
                         if (!notCommitteeMember) return false;
                         
                         String normalizedFullName = NameUtils.normalizeVietnamese(user.getFullName());
@@ -300,11 +302,13 @@ public class LecturerServiceImpl implements LecturerService {
         else if (degrees != null && !degrees.trim().isEmpty()) {
             users = userRepository.findAllByRolesAndFacultyIdAndDegreesContaining(
                     Roles.LECTURER.toString(), facultyId, degrees, sort)
-                    .filter(user -> user.getIsCommitteeMember() == null || !user.getIsCommitteeMember());
+                    .filter(user -> user.getRoles() == null || !user.getRoles()
+                            .contains(Roles.COMMITTEE_MEMBER.toString()));
         }
         else {
             users = userRepository.findAllByRolesAndFacultyId(Roles.LECTURER.toString(), facultyId, sort)
-                    .filter(user -> user.getIsCommitteeMember() == null || !user.getIsCommitteeMember());
+                    .filter(user -> user.getRoles() == null || !user.getRoles()
+                            .contains(Roles.COMMITTEE_MEMBER.toString()));
         }
 
         return users.flatMapSequential(user -> facultyContextUtil.getFacultyName(user.getFacultyId(), "Unknown Faculty")
@@ -408,6 +412,10 @@ public class LecturerServiceImpl implements LecturerService {
                         user.setEnabled(reqUpdateDetailsInstructorDTO.getEnabled());
                         user.setIsInternal(reqUpdateDetailsInstructorDTO.getIsInternal());
                         user.setFacultyId(reqUpdateDetailsInstructorDTO.getFacultyId());
+                        if (reqUpdateDetailsInstructorDTO.getThesisWorkDirection() != null) {
+                            String direction = reqUpdateDetailsInstructorDTO.getThesisWorkDirection().trim();
+                            user.setThesisWorkDirection(direction.isEmpty() ? null : direction);
+                        }
 
                         final List<AcademicDegree> currentDegrees = user.getDegrees();
                         final String currentOrganization = user.getOrganization();

@@ -4,9 +4,11 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import lombok.RequiredArgsConstructor;
@@ -257,10 +259,11 @@ public class CommitteeRegistrationPeriodServiceImpl implements CommitteeRegistra
     public PaginationResponse<StudentInfoResponse> getStudents(String id, int page, int pageSize, String search) {
         log.info("[STUDENTS] id={}, page={}, size={}, q={}", id, page, pageSize, search);
 
-        CommitteeRegistrationPeriod committeePeriod = committeeRegistrationPeriodRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Committee Registration Period", "id", id));
+        if (!committeeRegistrationPeriodRepository.existsById(id)) {
+            throw new ResourceNotFoundException("Committee Registration Period", "id", id);
+        }
 
-        List<String> studentIds = Optional.ofNullable(committeePeriod.getStudentIds()).orElseGet(ArrayList::new);
+        List<String> studentIds = getApprovedStudentIds(id);
         if (studentIds.isEmpty()) {
             log.info("[STUDENTS] empty id={}", id);
             return paginationService.paginate(Collections.emptyList(), page, pageSize);
@@ -321,10 +324,11 @@ public class CommitteeRegistrationPeriodServiceImpl implements CommitteeRegistra
     public List<String> getStudentIdsById(String id) {
         log.info("[GET-STUDENT-IDS] Getting student IDs for id={}", id);
 
-        CommitteeRegistrationPeriod period = committeeRegistrationPeriodRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("CommitteeRegistrationPeriod", "id", id));
+        if (!committeeRegistrationPeriodRepository.existsById(id)) {
+            throw new ResourceNotFoundException("CommitteeRegistrationPeriod", "id", id);
+        }
 
-        List<String> studentIds = period.getStudentIds() != null ? period.getStudentIds() : new ArrayList<>();
+        List<String> studentIds = getApprovedStudentIds(id);
 
         log.info("[GET-STUDENT-IDS] Found {} students for id={}", studentIds.size(), id);
         return studentIds;
@@ -337,15 +341,18 @@ public class CommitteeRegistrationPeriodServiceImpl implements CommitteeRegistra
         CommitteeRegistrationPeriod period = committeeRegistrationPeriodRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("CommitteeRegistrationPeriod", "id", id));
 
-        List<String> studentIds = period.getStudentIds();
+        List<String> studentIds = getApprovedStudentIds(id);
         if (studentIds == null || studentIds.isEmpty()) {
             log.info("[GET-STUDENT-DETAILS] No student IDs found in period id={}", id);
             return new ArrayList<>();
         }
 
-        log.info("[GET-STUDENT-DETAILS] Found {} student IDs in period id={}", studentIds.size(), id);
+        log.info("[GET-STUDENT-DETAILS] Found {} approved student IDs in period id={}", studentIds.size(), id);
 
-        List<StudentRegistration> registrations = studentRegistrationRepository.findByStudentIdIn(studentIds);
+        List<StudentRegistration> registrations = studentRegistrationRepository.findByStudentIdIn(studentIds)
+                .stream()
+                .filter(registration -> id.equals(registration.getRegistrationPeriodId()))
+                .collect(Collectors.toList());
 
         if (registrations.isEmpty()) {
             log.info("[GET-STUDENT-DETAILS] No registrations found for student IDs in period id={}", id);
@@ -373,9 +380,21 @@ public class CommitteeRegistrationPeriodServiceImpl implements CommitteeRegistra
         log.info("[GET-REGISTRATION-DETAILS] Getting registration details for id={}, page={}, pageSize={}, search={}",
                 id, page, pageSize, search);
 
-        List<StudentRegistration> registrations = studentRegistrationRepository.findByRegistrationPeriodId(id);
+        List<String> approvedStudentIds = getApprovedStudentIds(id);
+        if (approvedStudentIds.isEmpty()) {
+            log.info("[GET-REGISTRATION-DETAILS] No approved students for period id={}", id);
+            return paginationService.paginate(Collections.emptyList(), page, pageSize);
+        }
+
+        Set<String> approvedStudentIdSet = new HashSet<>(approvedStudentIds);
+
+        List<StudentRegistration> registrations = studentRegistrationRepository.findByRegistrationPeriodId(id)
+                .stream()
+                .filter(registration -> approvedStudentIdSet.contains(registration.getStudentId()))
+                .collect(Collectors.toList());
 
         if (registrations.isEmpty()) {
+            log.info("[GET-REGISTRATION-DETAILS] No registrations found for approved students in period id={}", id);
             return paginationService.paginate(Collections.emptyList(), page, pageSize);
         }
 
@@ -410,8 +429,8 @@ public class CommitteeRegistrationPeriodServiceImpl implements CommitteeRegistra
         
         CommitteeRegistrationPeriod period = committeeRegistrationPeriodRepository.findById(periodId)
                 .orElseThrow(() -> new ResourceNotFoundException("CommitteeRegistrationPeriod", "id", periodId));
-        List<String> periodStudentIds = Optional.ofNullable(period.getStudentIds()).orElseGet(ArrayList::new);
-        if (periodStudentIds.isEmpty()) {
+        List<String> approvedStudentIds = getApprovedStudentIds(periodId);
+        if (approvedStudentIds.isEmpty()) {
             return paginationService.paginate(Collections.emptyList(), page, pageSize);
         }
         
@@ -422,7 +441,7 @@ public class CommitteeRegistrationPeriodServiceImpl implements CommitteeRegistra
                 .distinct()
                 .toList();
 
-        List<String> studentsAvailableForAssignment = periodStudentIds.stream()
+        List<String> studentsAvailableForAssignment = approvedStudentIds.stream()
                 .filter(studentId -> studentsAlreadyInCommittees.isEmpty() || !studentsAlreadyInCommittees.contains(studentId))
                 .toList();
 
@@ -430,7 +449,10 @@ public class CommitteeRegistrationPeriodServiceImpl implements CommitteeRegistra
             return paginationService.paginate(Collections.emptyList(), page, pageSize);
         }
         
-        List<StudentRegistration> registrations = studentRegistrationRepository.findByStudentIdIn(studentsAvailableForAssignment);
+        List<StudentRegistration> registrations = studentRegistrationRepository.findByStudentIdIn(studentsAvailableForAssignment)
+                .stream()
+                .filter(registration -> periodId.equals(registration.getRegistrationPeriodId()))
+                .collect(Collectors.toList());
 
         if (registrations.isEmpty()) {
             return paginationService.paginate(Collections.emptyList(), page, pageSize);
@@ -815,4 +837,17 @@ public class CommitteeRegistrationPeriodServiceImpl implements CommitteeRegistra
         return paginationService.paginate(studentAssignResponses, page, pageSize);
     }
 
+    private List<String> getApprovedStudentIds(String periodId) {
+        List<CommitteeApproval> approvals = committeeApprovalRepository
+                .findByPeriodIdAndStatus(periodId, AssignmentStatus.APPROVED);
+        if (approvals == null || approvals.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        return approvals.stream()
+                .map(CommitteeApproval::getStudentId)
+                .filter(Objects::nonNull)
+                .distinct()
+                .collect(Collectors.toList());
+    }
 }

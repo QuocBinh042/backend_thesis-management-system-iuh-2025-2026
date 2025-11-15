@@ -20,6 +20,8 @@ import java.util.Map;
 public interface InstructorService {
     
     Mono<Boolean> saveInstructors(List<ReqSaveInstructorsDTO> reqSaveInstructorsDTOS);
+
+    Mono<Boolean> saveCommitteeMembers(List<ReqSaveInstructorsDTO> reqSaveInstructorsDTOS);
     
     Flux<ResGetAllInstructorsDTO> getAllInstructors(String sortBy, Sort.Direction direction, @Nullable String facultyId);
     
@@ -49,6 +51,8 @@ public interface InstructorService {
             String degrees);
     
     Mono<User> createInstructor(ReqCreateInstructor reqCreateInstructor);
+
+    Mono<User> createCommitteeMember(ReqCreateInstructor reqCreateInstructor);
     
     Mono<ResInstructorByIdDTO> getInstructorById(String instructorId);
     

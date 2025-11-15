@@ -30,5 +30,4 @@ public class ReqCreateInstructor {
     private Boolean isInternal;
     private String position;
     private String thesisWorkDirection;
-    private Boolean isCommitteeMember;
 }

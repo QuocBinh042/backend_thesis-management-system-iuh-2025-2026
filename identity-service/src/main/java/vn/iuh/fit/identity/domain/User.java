@@ -87,7 +87,4 @@ public class User extends Auditable {
     private Double masterStudentCount;
     @Field(name = "doctoral_student_count")
     private Double doctoralStudentCount;
-    @Field(name = "is_committee_member")
-    private Boolean isCommitteeMember = false;
-
 }

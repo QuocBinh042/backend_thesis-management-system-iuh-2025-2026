@@ -314,6 +314,11 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public Mono<Boolean> saveCommitteeMembers(List<ReqSaveInstructorsDTO> reqSaveInstructorsDTOS) {
+        return instructorService.saveCommitteeMembers(reqSaveInstructorsDTOS);
+    }
+
+    @Override
     public Flux<ResGetAllInstructorsDTO> getAllInstructors(String sortBy, Sort.Direction direction,
             @Nullable String facultyId) {
         return instructorService.getAllInstructors(sortBy, direction, facultyId);
@@ -366,6 +371,11 @@ public class UserServiceImpl implements UserService {
     @Override
     public Mono<User> createInstructor(ReqCreateInstructor reqCreateInstructor) {
         return instructorService.createInstructor(reqCreateInstructor);
+    }
+
+    @Override
+    public Mono<User> createCommitteeMember(ReqCreateInstructor reqCreateInstructor) {
+        return instructorService.createCommitteeMember(reqCreateInstructor);
     }
 
     @Override

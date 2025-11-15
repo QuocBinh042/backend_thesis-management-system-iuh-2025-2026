@@ -8,6 +8,7 @@ import vn.fit.iuh.thesis_service.dtos.request.registration.StudentRegistrationCr
 import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationInstructorDetailResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.registration.StudentTimelineOverviewResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentWithAssignmentsResponse;
 import vn.fit.iuh.thesis_service.services.registration.StudentRegistrationService;
 
@@ -87,6 +88,14 @@ public class StudentRegistrationController {
     public ResponseEntity<StudentRegistrationInstructorDetailResponse> getStudentDetailWithFullHistory(
             @PathVariable String studentId) {
         return studentRegistrationService.getStudentDetailWithFullHistory(studentId)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.noContent().build());
+    }
+
+    @GetMapping("/student/{studentId}/timeline")
+    public ResponseEntity<StudentTimelineOverviewResponse> getStudentTimelineOverview(
+            @PathVariable String studentId) {
+        return studentRegistrationService.getStudentTimelineOverview(studentId)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.noContent().build());
     }

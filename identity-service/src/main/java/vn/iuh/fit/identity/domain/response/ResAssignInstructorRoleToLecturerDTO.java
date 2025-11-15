@@ -36,5 +36,4 @@ public class ResAssignInstructorRoleToLecturerDTO {
     private Boolean isApproved;
     private Double masterStudentCount;
     private Double doctoralStudentCount;
-    private Boolean isCommitteeMember;
 }

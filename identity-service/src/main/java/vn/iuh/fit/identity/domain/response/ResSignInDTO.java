@@ -1,11 +1,10 @@
 package vn.iuh.fit.identity.domain.response;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import lombok.Builder;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.springframework.data.mongodb.core.mapping.Field;
-
 import vn.iuh.fit.identity.constants.AcademicDegree;
 import vn.iuh.fit.identity.constants.MasterTrack;
 
@@ -25,7 +24,8 @@ import java.util.Set;
 
 @Getter
 @Setter
-@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class ResSignInDTO {
     private String id;
@@ -53,7 +53,7 @@ public class ResSignInDTO {
     private String classGroupId;
     private String className;
     
-    //supervisor
+    private String thesisWorkDirection;
     private String organization;
     private String position;
     private List<AcademicDegree> degrees;

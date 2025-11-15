@@ -13,7 +13,12 @@ import vn.fit.iuh.thesis_service.dtos.response.committee.PeriodStudentResultsRes
 import vn.fit.iuh.thesis_service.dtos.response.committee.InstructorCommitteeResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.InstructorCommitteeSummaryResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.InstructorCommitteeDetailResponse;
+import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeParticipantStatisticsResponse;
+import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeParticipantListResponse;
+import vn.fit.iuh.thesis_service.constants.enums.CommitteeType;
+import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
 
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -69,4 +74,28 @@ public interface CommitteeService {
      * Get committee detail for current instructor
      */
     InstructorCommitteeDetailResponse getMyCommitteeDetail(String committeeId);
+    
+    /**
+     * Get committee participant statistics summary
+     */
+    CommitteeParticipantStatisticsResponse getParticipantStatistics(
+            DegreeLevel degreeLevel,
+            CommitteeType committeeType,
+            String cohortId,
+            LocalDate fromDate,
+            LocalDate toDate
+    );
+    
+    /**
+     * Get committee participant list with pagination
+     */
+    CommitteeParticipantListResponse getParticipantList(
+            DegreeLevel degreeLevel,
+            CommitteeType committeeType,
+            String cohortId,
+            LocalDate fromDate,
+            LocalDate toDate,
+            int page,
+            int size
+    );
 }
