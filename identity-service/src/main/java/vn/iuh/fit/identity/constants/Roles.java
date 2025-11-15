@@ -22,8 +22,8 @@ public enum Roles {
     DEPARTMENT_STAFF,
     LECTURER_ADVISOR,
     LECTURER,
-    POSTGRADUATE_STAFF;
-
+    POSTGRADUATE_STAFF,
+    COMMITTEE_MEMBER;
     @Override
     public String toString() {
         return name().toUpperCase();

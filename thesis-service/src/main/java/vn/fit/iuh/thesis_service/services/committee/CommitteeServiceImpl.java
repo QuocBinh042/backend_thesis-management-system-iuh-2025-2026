@@ -41,7 +41,18 @@ import vn.fit.iuh.thesis_service.repositories.committee.ScheduleInfoRepository;
 import vn.fit.iuh.thesis_service.domain.committee.ScheduleInfo;
 import vn.fit.iuh.thesis_service.dtos.response.committee.InstructorCommitteeSummaryResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.InstructorCommitteeDetailResponse;
+import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeParticipantStatisticsResponse;
+import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeParticipantListResponse;
+import vn.fit.iuh.thesis_service.dtos.response.committee.CommitteeParticipantResponse;
+import vn.fit.iuh.thesis_service.dtos.response.user.StudentInfoResponse;
+import vn.fit.iuh.thesis_service.domain.committee.Decision;
+import vn.fit.iuh.thesis_service.repositories.committee.DecisionRepository;
 import vn.fit.iuh.thesis_service.constants.enums.CommitteeRole;
+import vn.fit.iuh.thesis_service.constants.enums.CommitteeType;
+import vn.fit.iuh.thesis_service.constants.enums.DegreeLevel;
+import vn.fit.iuh.thesis_service.constants.enums.StageKey;
+import vn.fit.iuh.thesis_service.repositories.academic.MajorRepository;
+import vn.fit.iuh.thesis_service.constants.enums.DecisionType;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -78,6 +89,8 @@ public class CommitteeServiceImpl implements CommitteeService {
     private final CommitteeRegistrationPeriodRepository committeeRegistrationPeriodRepository;
     private final UserContextUtil userContextUtil;
     private final ScheduleInfoRepository scheduleInfoRepository;
+    private final MajorRepository majorRepository;
+    private final DecisionRepository decisionRepository;
 
     @Override
     @Transactional
@@ -978,6 +991,324 @@ public class CommitteeServiceImpl implements CommitteeService {
         
         log.info("[GET-MY-COMMITTEE-DETAIL] Found {} student assignments for committee {}", studentAssignments.size(), committeeId);
         return response;
+    }
+    
+    @Override
+    public CommitteeParticipantStatisticsResponse getParticipantStatistics(
+            DegreeLevel degreeLevel,
+            CommitteeType committeeType,
+            String cohortId,
+            LocalDate fromDate,
+            LocalDate toDate
+    ) {
+        log.info("[GET-PARTICIPANT-STATISTICS] degreeLevel={}, committeeType={}, cohortId={}, from={}, to={}",
+                degreeLevel, committeeType, cohortId, fromDate, toDate);
+        
+        // Find all periods matching criteria
+        List<CommitteeRegistrationPeriod> periods = committeeRegistrationPeriodRepository
+                .findByCohortIdAndType(cohortId, committeeType);
+        
+        if (periods.isEmpty()) {
+            log.warn("[GET-PARTICIPANT-STATISTICS] No periods found for cohort {} and type {}", cohortId, committeeType);
+            return CommitteeParticipantStatisticsResponse.builder()
+                    .totalParticipants(0)
+                    .completedDefense(0)
+                    .pendingDefense(0)
+                    .lateParticipants(0)
+                    .build();
+        }
+        
+        Set<String> allStudentIds = new HashSet<>();
+        List<String> allCommitteeIds = new ArrayList<>();
+        
+        for (CommitteeRegistrationPeriod period : periods) {
+            if (period.getStudentIds() != null) {
+                allStudentIds.addAll(period.getStudentIds());
+            }
+            List<Committee> committees = committeeRepository.findByPeriodId(period.getId());
+            allCommitteeIds.addAll(committees.stream().map(Committee::getId).collect(Collectors.toList()));
+        }
+        
+        // Get all sessions for these committees
+        List<CommitteeSession> allSessions = new ArrayList<>();
+        for (String committeeId : allCommitteeIds) {
+            allSessions.addAll(committeeSessionRepository.findByCommitteeId(committeeId));
+        }
+        
+        // Filter by date if provided
+        if (fromDate != null || toDate != null) {
+            allSessions = allSessions.stream()
+                    .filter(session -> {
+                        if (session.getScheduleInfoId() == null) return false;
+                        Optional<ScheduleInfo> scheduleOpt = scheduleInfoRepository.findById(session.getScheduleInfoId());
+                        if (scheduleOpt.isEmpty()) return false;
+                        LocalDate scheduleDate = scheduleOpt.get().getScheduledDate();
+                        if (scheduleDate == null) return false;
+                        
+                        boolean afterFrom = fromDate == null || !scheduleDate.isBefore(fromDate);
+                        boolean beforeTo = toDate == null || !scheduleDate.isAfter(toDate);
+                        return afterFrom && beforeTo;
+                    })
+                    .collect(Collectors.toList());
+        }
+        
+        int totalParticipants = allStudentIds.size();
+        int completedDefense = (int) allSessions.stream()
+                .filter(s -> s.getStatus() == SessionStatus.COMPLETED)
+                .count();
+        int pendingDefense = totalParticipants - completedDefense;
+        
+        // Calculate late participants (simplified logic - students with completed sessions past their deadline)
+        int lateParticipants = 0;
+        for (CommitteeSession session : allSessions) {
+            if (session.getStatus() == SessionStatus.COMPLETED && session.getScheduleInfoId() != null) {
+                Optional<ScheduleInfo> scheduleOpt = scheduleInfoRepository.findById(session.getScheduleInfoId());
+                if (scheduleOpt.isPresent()) {
+                    LocalDate scheduleDate = scheduleOpt.get().getScheduledDate();
+                    // Get student registration to check deadline
+                    List<StudentRegistration> registrations = studentRegistrationRepository
+                            .findByStudentId(session.getStudentId());
+                    if (!registrations.isEmpty()) {
+                        StudentRegistration registration = registrations.get(0);
+                        Map<StageKey, LocalDate> deadlines = registration.getStageDeadlines();
+                        if (deadlines != null) {
+                            LocalDate deadline = getDeadlineForCommitteeType(deadlines, committeeType);
+                            if (deadline != null && scheduleDate != null && scheduleDate.isAfter(deadline)) {
+                                lateParticipants++;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        
+        CommitteeParticipantStatisticsResponse response = CommitteeParticipantStatisticsResponse.builder()
+                .totalParticipants(totalParticipants)
+                .completedDefense(completedDefense)
+                .pendingDefense(pendingDefense)
+                .lateParticipants(lateParticipants)
+                .build();
+        
+        log.info("[GET-PARTICIPANT-STATISTICS] Result: {}", response);
+        return response;
+    }
+    
+    @Override
+    public CommitteeParticipantListResponse getParticipantList(
+            DegreeLevel degreeLevel,
+            CommitteeType committeeType,
+            String cohortId,
+            LocalDate fromDate,
+            LocalDate toDate,
+            int page,
+            int size
+    ) {
+        log.info("[GET-PARTICIPANT-LIST] degreeLevel={}, committeeType={}, cohortId={}, page={}, size={}",
+                degreeLevel, committeeType, cohortId, page, size);
+        
+        // Find all periods matching criteria
+        List<CommitteeRegistrationPeriod> periods = committeeRegistrationPeriodRepository
+                .findByCohortIdAndType(cohortId, committeeType);
+        
+        if (periods.isEmpty()) {
+            return CommitteeParticipantListResponse.builder()
+                    .items(new ArrayList<>())
+                    .totalElements(0)
+                    .totalPages(0)
+                    .currentPage(page)
+                    .pageSize(size)
+                    .build();
+        }
+        
+        Set<String> allStudentIds = new HashSet<>();
+        List<String> allCommitteeIds = new ArrayList<>();
+        Map<String, String> studentMajorMap = new HashMap<>();
+        Map<String, String> committeePeriodMap = new HashMap<>();
+        Map<String, Decision> periodDecisionMap = new HashMap<>();
+        
+        for (CommitteeRegistrationPeriod period : periods) {
+            String majorDisplay = buildMajorDisplay(period.getMajorId());
+            if (period.getStudentIds() != null) {
+                for (String studentId : period.getStudentIds()) {
+                    allStudentIds.add(studentId);
+                    studentMajorMap.put(studentId, majorDisplay);
+                }
+            }
+            Decision periodDecision = resolveResultDecisionForPeriod(period.getId());
+            if (periodDecision != null) {
+                periodDecisionMap.put(period.getId(), periodDecision);
+            }
+            List<Committee> committees = committeeRepository.findByPeriodId(period.getId());
+            for (Committee committee : committees) {
+                allCommitteeIds.add(committee.getId());
+                committeePeriodMap.put(committee.getId(), period.getId());
+            }
+        }
+        
+        // Build participant list
+        List<CommitteeParticipantResponse> participants = new ArrayList<>();
+        
+        for (String studentId : allStudentIds) {
+            try {
+                StudentInfoResponse studentInfo = transformationService.getStudentInfoById(studentId);
+                if (studentInfo == null) {
+                    log.warn("[GET-PARTICIPANT-LIST] Student info not found for {}", studentId);
+                    continue;
+                }
+                
+                // Find session for this student in relevant committees
+                CommitteeSession session = null;
+                ScheduleInfo scheduleInfo = null;
+                String sessionCommitteeId = null;
+                
+                for (String committeeId : allCommitteeIds) {
+                    Optional<CommitteeSession> sessionOpt = committeeSessionRepository
+                            .findByCommitteeIdAndStudentId(committeeId, studentId);
+                    if (sessionOpt.isPresent()) {
+                        session = sessionOpt.get();
+                        sessionCommitteeId = committeeId;
+                        if (session.getScheduleInfoId() != null) {
+                            scheduleInfo = scheduleInfoRepository.findById(session.getScheduleInfoId()).orElse(null);
+                        }
+                        break;
+                    }
+                }
+                
+                // Filter by date if session exists
+                if (fromDate != null || toDate != null) {
+                    if (scheduleInfo == null || scheduleInfo.getScheduledDate() == null) {
+                        continue;
+                    }
+                    LocalDate scheduleDate = scheduleInfo.getScheduledDate();
+                    boolean afterFrom = fromDate == null || !scheduleDate.isBefore(fromDate);
+                    boolean beforeTo = toDate == null || !scheduleDate.isAfter(toDate);
+                    if (!afterFrom || !beforeTo) {
+                        continue;
+                    }
+                }
+                
+                // Get student registration for decision info
+                List<StudentRegistration> registrations = studentRegistrationRepository
+                        .findByStudentId(studentId);
+                StudentRegistration registration = registrations.isEmpty() ? null : registrations.get(0);
+                StudentRegistrationDetailResponse registrationDetail = registration != null
+                        ? transformationService.buildStudentRegistrationDetailResponse(registration)
+                        : null;
+                
+                Decision recognitionDecision = null;
+                if (registration != null && registration.getDecisionId() != null) {
+                    recognitionDecision = decisionRepository.findById(registration.getDecisionId())
+                            .filter(decision -> decision.getDecisionType() == DecisionType.ASSIGNMENT)
+                            .orElse(null);
+                }
+                
+                // Calculate deadline and late status
+                LocalDate deadline = null;
+                Boolean isLate = false;
+                Integer lateDays = null;
+                
+                if (registration != null && registration.getStageDeadlines() != null) {
+                    deadline = getDeadlineForCommitteeType(registration.getStageDeadlines(), committeeType);
+                    if (deadline != null && scheduleInfo != null && scheduleInfo.getScheduledDate() != null) {
+                        LocalDate scheduleDate = scheduleInfo.getScheduledDate();
+                        if (scheduleDate.isAfter(deadline)) {
+                            isLate = true;
+                            lateDays = (int) java.time.temporal.ChronoUnit.DAYS.between(deadline, scheduleDate);
+                        }
+                    }
+                }
+                
+                Decision committeeDecision = null;
+                if (sessionCommitteeId != null) {
+                    String periodId = committeePeriodMap.get(sessionCommitteeId);
+                    if (periodId != null) {
+                        committeeDecision = periodDecisionMap.get(periodId);
+                    }
+                }
+                
+                CommitteeParticipantResponse participant = CommitteeParticipantResponse.builder()
+                        .studentId(studentId)
+                        .studentName(registrationDetail != null ? registrationDetail.getFullName() : studentInfo.getFullName())
+                        .studentCode(registrationDetail != null ? registrationDetail.getPersonCode() : studentInfo.getPersonCode())
+                        .majorName(studentMajorMap.getOrDefault(studentId, "Chưa cập nhật"))
+                        .topicTitle(registrationDetail != null ? registrationDetail.getTopicTitle() : null)
+                        .recognitionDecision(recognitionDecision != null
+                                ? recognitionDecision.getDecisionNumber()
+                                : null)
+                        .recognitionDate(recognitionDecision != null
+                                ? recognitionDecision.getDecisionDate()
+                                : null)
+                        .decisionNumber(committeeDecision != null
+                                ? committeeDecision.getDecisionNumber()
+                                : null)
+                        .decisionDate(committeeDecision != null
+                                ? committeeDecision.getDecisionDate()
+                                : (scheduleInfo != null ? scheduleInfo.getScheduledDate() : null))
+                        .result(session != null && session.getFinalResult() != null 
+                                ? session.getFinalResult().name() : "PENDING")
+                        .isLate(isLate)
+                        .lateDays(lateDays)
+                        .deadline(deadline)
+                        .build();
+                
+                participants.add(participant);
+            } catch (Exception e) {
+                log.warn("[GET-PARTICIPANT-LIST] Error processing student {}: {}", studentId, e.getMessage());
+            }
+        }
+        
+        // Manual pagination
+        int totalElements = participants.size();
+        int totalPages = (int) Math.ceil((double) totalElements / size);
+        int fromIndex = page * size;
+        int toIndex = Math.min(fromIndex + size, totalElements);
+        
+        List<CommitteeParticipantResponse> paginatedItems = fromIndex < totalElements 
+                ? participants.subList(fromIndex, toIndex)
+                : new ArrayList<>();
+        
+        CommitteeParticipantListResponse response = CommitteeParticipantListResponse.builder()
+                .items(paginatedItems)
+                .totalElements(totalElements)
+                .totalPages(totalPages)
+                .currentPage(page)
+                .pageSize(size)
+                .build();
+        
+        log.info("[GET-PARTICIPANT-LIST] Returning {} items out of {} total", paginatedItems.size(), totalElements);
+        return response;
+    }
+    
+    private Decision resolveResultDecisionForPeriod(String periodId) {
+        List<Decision> decisions = decisionRepository.findByPeriodIdAndDecisionType(periodId, DecisionType.RESULT);
+        if (decisions.isEmpty()) {
+            return null;
+        }
+        return decisions.get(0);
+    }
+    
+    private LocalDate getDeadlineForCommitteeType(Map<StageKey, LocalDate> deadlines, CommitteeType committeeType) {
+        return switch (committeeType) {
+            case PROPOSAL_APPROVAL -> deadlines.get(StageKey.PROPOSAL_APPROVAL);
+            case OVERVIEW_ESSAY -> deadlines.get(StageKey.RESEARCH_PLAN_APPROVAL);
+            case DOCTORAL_UNIT -> deadlines.get(StageKey.EVALUATION_AT_DEPARTMENT_LEVEL);
+            case INDEPENDENT_REVIEW -> deadlines.get(StageKey.EXTERNAL_REVIEW);
+            case DEFENSE -> deadlines.get(StageKey.DEFENSE);
+            default -> null;
+        };
+    }
+
+    private String buildMajorDisplay(String majorId) {
+        if (majorId == null) {
+            return "Chưa cập nhật";
+        }
+        return majorRepository.findById(majorId)
+                .map(major -> {
+                    String code = major.getCode() != null ? major.getCode() : "Không có mã";
+                    String name = major.getName() != null ? major.getName() : "Chưa cập nhật";
+                    return name + "\n(" + code + ")";
+                })
+                .orElse("Chưa cập nhật");
     }
     
 }

@@ -88,6 +88,7 @@ public class RouteConfiguration {
                                                 .andRoute(GET("/getAllStudent"), userHandler::getAllStudents)
                                                 .andRoute(GET("/filter"), userHandler::filterUsers)
                                                 .andRoute(POST("/saveInstructors"), userHandler::saveInstructors)
+                                                .andRoute(POST("/save-committee-members"), userHandler::saveCommitteeMembers)
                                                 .andRoute(POST("/save-lecturers"), userHandler::saveLecturers)
                                                 .andRoute(PUT("/{id}/roles/instructors"),
                                                                 userHandler::assignInstructorRoleToLecturer)
@@ -111,6 +112,7 @@ public class RouteConfiguration {
                                                                 userHandler::createAccountDepartments)
                                                 .andRoute(GET("/student/{id}"), userHandler::getStudentById)
                                                 .andRoute(POST("/create-instructor"), userHandler::createInstructor)
+                                                .andRoute(POST("/create-committee-member"), userHandler::createCommitteeMember)
                                                 .andRoute(GET("/instructor/{id}"), userHandler::getInstructorById)
                                                 .andRoute(PUT("/update-instructor/{id}"), userHandler::updateInstructor)
                                                 .andRoute(PUT("/update-instructor/{id}/degrees"),

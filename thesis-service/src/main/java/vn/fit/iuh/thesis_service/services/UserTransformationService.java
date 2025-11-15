@@ -3,7 +3,9 @@ package vn.fit.iuh.thesis_service.services;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
@@ -16,10 +18,12 @@ import org.springframework.stereotype.Service;
 
 import vn.fit.iuh.thesis_service.constants.enums.AssignmentStatus;
 import vn.fit.iuh.thesis_service.constants.enums.AcademicDegree;
+import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
 import vn.fit.iuh.thesis_service.constants.enums.StageKey;
 import vn.fit.iuh.thesis_service.domain.academic.ClassGroup;
 import vn.fit.iuh.thesis_service.domain.academic.Cohort;
 import vn.fit.iuh.thesis_service.domain.academic.ProgramVersion;
+import vn.fit.iuh.thesis_service.domain.academic.ProgramVersionInfo;
 import vn.fit.iuh.thesis_service.domain.academic.StageMeta;
 import vn.fit.iuh.thesis_service.domain.academic.Topic;
 import vn.fit.iuh.thesis_service.domain.registration.InstructorAssignment;
@@ -34,6 +38,7 @@ import vn.fit.iuh.thesis_service.dtos.response.registration.StudentApprovalDetai
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentAssignTopicInstructorResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentInstructorApprovalResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationInstructorDetailResponse;
+import vn.fit.iuh.thesis_service.dtos.response.registration.StudentTimelineOverviewResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentTopicApprovalResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentWithAssignmentsResponse;
 import vn.fit.iuh.thesis_service.dtos.response.user.InstructorAssignmentInfo;
@@ -82,6 +87,15 @@ public class UserTransformationService {
             log.warn("Failed to fetch user for userId={}", userId);
             return null;
         }
+    }
+
+    public boolean userHasRole(String userId, String roleName) {
+        FetcherUserByIdResponse user = fetchUserById(userId);
+        if (user == null || user.getRolesList() == null || user.getRolesList().isEmpty()) {
+            return false;
+        }
+        return user.getRolesList().stream()
+                .anyMatch(role -> role != null && role.equalsIgnoreCase(roleName));
     }
 
     public StudentInfoResponse buildStudentInfo(FetcherUserByIdResponse student) {
@@ -251,6 +265,7 @@ public class UserTransformationService {
                             .mode(ctx.assignment.getMode() != null ? ctx.assignment.getMode().toString() : null)
                             .degrees(ctx.instructorInfo.getDegrees() != null ? ctx.instructorInfo.getDegrees()
                                     : new ArrayList<>())
+                            .organization(ctx.instructorInfo.getOrganization())
                             .build());
 
             return StudentRegistrationDetailResponse.builder()
@@ -403,6 +418,64 @@ public class UserTransformationService {
                 .assignedDate(studentRegistration.getAssignedDate())
                 .endedDate(studentRegistration.getEndedDate())
                 .status(studentRegistration.getStatus())
+                .build();
+    }
+
+    public StudentTimelineOverviewResponse buildStudentTimelineOverviewResponse(
+            StudentRegistration studentRegistration) {
+        if (studentRegistration == null) {
+            log.warn("[BUILD-TIMELINE-OVERVIEW] Registration is null");
+            return null;
+        }
+
+        StudentRegistrationInstructorDetailResponse detail =
+                buildStudentRegistrationResponseWithFullHistory(studentRegistration);
+
+        if (detail == null) {
+            log.warn("[BUILD-TIMELINE-OVERVIEW] Unable to build detail for studentId={}",
+                    studentRegistration.getStudentId());
+            return null;
+        }
+
+        FetcherUserByIdResponse studentUser = fetchUserById(studentRegistration.getStudentId());
+        String masterTrack = studentUser != null ? studentUser.getMasterTrack() : null;
+
+        ProgramVersion programVersion = resolveProgramVersionForStudent(
+                studentUser != null ? studentUser.getCohortId() : null,
+                masterTrack);
+
+        List<StudentTimelineOverviewResponse.StageTimelineInfo> stages = new ArrayList<>();
+        if (programVersion != null && programVersion.getStageMeta() != null) {
+            int order = 1;
+            for (StageMeta meta : programVersion.getStageMeta()) {
+                stages.add(StudentTimelineOverviewResponse.StageTimelineInfo.builder()
+                        .stageKey(meta.getStageKey())
+                        .label(meta.getLabel())
+                        .duration(meta.getDuration())
+                        .order(order++)
+                        .build());
+            }
+        }
+
+        Map<StageKey, LocalDate> stageDeadlines = Collections.emptyMap();
+        if (studentRegistration.getStageDeadlines() != null
+                && !studentRegistration.getStageDeadlines().isEmpty()) {
+            stageDeadlines = new EnumMap<>(StageKey.class);
+            stageDeadlines.putAll(studentRegistration.getStageDeadlines());
+        }
+
+        List<String> extensionIds = studentRegistration.getExtensionIds() != null
+                ? new ArrayList<>(studentRegistration.getExtensionIds())
+                : Collections.emptyList();
+
+        return StudentTimelineOverviewResponse.builder()
+                .studentId(studentRegistration.getStudentId())
+                .registrationId(studentRegistration.getId())
+                .registrationDetail(detail)
+                .stages(stages)
+                .stageDeadlines(stageDeadlines)
+                .extensionIds(extensionIds)
+                .programVersionId(programVersion != null ? programVersion.getId() : null)
                 .build();
     }
 
@@ -729,6 +802,16 @@ public class UserTransformationService {
             expectedEndDate = calculateExpectedEndDate(cohortId, registration.getAssignedDate());
         }
 
+        List<String> extensionIds = registration.getExtensionIds() != null
+                ? new ArrayList<>(registration.getExtensionIds())
+                : Collections.emptyList();
+
+        Map<StageKey, LocalDate> stageDeadlines = null;
+        if (registration.getStageDeadlines() != null && !registration.getStageDeadlines().isEmpty()) {
+            stageDeadlines = new EnumMap<>(StageKey.class);
+            stageDeadlines.putAll(registration.getStageDeadlines());
+        }
+
         // Build decision info if available
         StudentAssignTopicInstructorResponse.DecisionInfo decisionInfo = null;
         if (registration.getDecisionId() != null && !registration.getDecisionId().isEmpty()) {
@@ -764,6 +847,8 @@ public class UserTransformationService {
                 .endedDate(registration.getEndedDate())
                 .status(registration.getStatus())
                 .decision(decisionInfo)
+                .extensionIds(extensionIds)
+                .stageDeadlines(stageDeadlines)
                 .build();
     }
 
@@ -864,6 +949,42 @@ public class UserTransformationService {
                 instructorId);
 
         return studentResponses;
+    }
+
+    private ProgramVersion resolveProgramVersionForStudent(String cohortId, String masterTrackValue) {
+        if (cohortId == null || cohortId.trim().isEmpty()) {
+            return null;
+        }
+
+        Cohort cohort = cohortRepository.findById(cohortId).orElse(null);
+        if (cohort == null || cohort.getProgramVersionInfo() == null || cohort.getProgramVersionInfo().isEmpty()) {
+            log.warn("[RESOLVE-PROGRAM-VERSION] No program version info found for cohortId={}", cohortId);
+            return null;
+        }
+
+        List<ProgramVersionInfo> infos = cohort.getProgramVersionInfo();
+        ProgramVersion candidate = null;
+
+        if (masterTrackValue != null && !masterTrackValue.trim().isEmpty()) {
+            try {
+                MasterTrack masterTrack = MasterTrack.valueOf(masterTrackValue);
+                candidate = infos.stream()
+                        .map(info -> programVersionRepository.findById(info.getProgramVersionId()).orElse(null))
+                        .filter(Objects::nonNull)
+                        .filter(pv -> pv.getTrack() == masterTrack)
+                        .findFirst()
+                        .orElse(null);
+            } catch (IllegalArgumentException ex) {
+                log.warn("[RESOLVE-PROGRAM-VERSION] Invalid masterTrack={}, cohortId={}", masterTrackValue, cohortId);
+            }
+        }
+
+        if (candidate == null) {
+            String programVersionId = infos.get(0).getProgramVersionId();
+            candidate = programVersionRepository.findById(programVersionId).orElse(null);
+        }
+
+        return candidate;
     }
 
     private static class TopicInfo {

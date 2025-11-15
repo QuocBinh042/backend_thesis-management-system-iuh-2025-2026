@@ -48,6 +48,8 @@ public interface UserService {
 
         Mono<Boolean> saveInstructors(List<ReqSaveInstructorsDTO> reqSaveInstructorsDTOS);
 
+        Mono<Boolean> saveCommitteeMembers(List<ReqSaveInstructorsDTO> reqSaveInstructorsDTOS);
+
         Mono<Boolean> saveLecturers(List<ReqSaveLecturesDTO> request);
 
         Flux<ResGetAllInstructorsDTO> getAllInstructors(
@@ -131,6 +133,8 @@ public interface UserService {
         Mono<User> removeRoleFromUser(String userId, String roleName);
 
         Mono<User> createInstructor(ReqCreateInstructor reqCreateInstructor);
+
+        Mono<User> createCommitteeMember(ReqCreateInstructor reqCreateInstructor);
 
         Mono<ResInstructorByIdDTO> getInstructorById(String instructorId);
 

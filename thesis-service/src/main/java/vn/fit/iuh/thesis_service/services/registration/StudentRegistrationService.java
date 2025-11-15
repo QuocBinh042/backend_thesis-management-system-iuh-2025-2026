@@ -4,6 +4,7 @@ import vn.fit.iuh.thesis_service.dtos.request.registration.StudentRegistrationCr
 import vn.fit.iuh.thesis_service.dtos.response.common.PaginationResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationInstructorDetailResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentRegistrationResponse;
+import vn.fit.iuh.thesis_service.dtos.response.registration.StudentTimelineOverviewResponse;
 import vn.fit.iuh.thesis_service.dtos.response.registration.StudentWithAssignmentsResponse;
 
 import java.time.LocalDate;
@@ -36,6 +37,8 @@ public interface StudentRegistrationService {
     Optional<StudentRegistrationInstructorDetailResponse> getStudentDetail(String studentId);
     
     Optional<StudentRegistrationInstructorDetailResponse> getStudentDetailWithFullHistory(String studentId);
+
+    Optional<StudentTimelineOverviewResponse> getStudentTimelineOverview(String studentId);
 
     PaginationResponse<StudentRegistrationInstructorDetailResponse> getStudentRegistrationByPeriod(
             String periodId,

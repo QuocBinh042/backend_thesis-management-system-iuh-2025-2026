@@ -110,4 +110,6 @@ public interface CommitteeRegistrationPeriodRepository extends MongoRepository<C
             Instant currentTime
     );
 
+    List<CommitteeRegistrationPeriod> findByCohortIdAndType(String cohortId, CommitteeType type);
+
 }

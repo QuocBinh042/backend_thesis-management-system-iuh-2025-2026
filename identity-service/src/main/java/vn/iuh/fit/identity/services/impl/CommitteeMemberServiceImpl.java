@@ -42,41 +42,24 @@ public class CommitteeMemberServiceImpl implements CommitteeMemberService {
     
     @Override
     public Flux<ResGetAllInstructorsDTO> getCommitteeMembers(String facultyId, String sortBy, Sort.Direction direction, String keyword, String degrees) {
-        Flux<User> users;
         Sort sort = Sort.by(Sort.Direction.ASC, "fullName");
 
-        if (keyword != null && !keyword.trim().isEmpty() && degrees != null && !degrees.trim().isEmpty()) {
+        Flux<User> users = userRepository.findAllByRolesAndFacultyId(Roles.COMMITTEE_MEMBER.toString(), facultyId, sort);
+
+        if (keyword != null && !keyword.trim().isEmpty()) {
             String normalizedKeyword = NameUtils.normalizeVietnamese(keyword);
-            users = userRepository.findAllByFacultyIdAndIsCommitteeMember(facultyId, true, sort)
-                    .filter(user -> {
-                        String normalizedFullName = NameUtils.normalizeVietnamese(user.getFullName());
-                        String normalizedUsername = NameUtils.normalizeVietnamese(user.getUsername());
-                        boolean matchesKeyword = normalizedFullName.contains(normalizedKeyword) || 
-                                               normalizedUsername.contains(normalizedKeyword);
-                        boolean matchesDegrees = user.getDegrees() != null && 
-                                               user.getDegrees().stream()
-                                                       .anyMatch(degree -> degree.name().toLowerCase().contains(degrees.toLowerCase()));
-                        return matchesKeyword && matchesDegrees;
-                    });
+            users = users.filter(user -> {
+                String normalizedFullName = NameUtils.normalizeVietnamese(user.getFullName());
+                String normalizedUsername = NameUtils.normalizeVietnamese(user.getUsername());
+                return normalizedFullName.contains(normalizedKeyword) ||
+                        normalizedUsername.contains(normalizedKeyword);
+            });
         }
-        else if (keyword != null && !keyword.trim().isEmpty()) {
-            String normalizedKeyword = NameUtils.normalizeVietnamese(keyword);
-            users = userRepository.findAllByFacultyIdAndIsCommitteeMember(facultyId, true, sort)
-                    .filter(user -> {
-                        String normalizedFullName = NameUtils.normalizeVietnamese(user.getFullName());
-                        String normalizedUsername = NameUtils.normalizeVietnamese(user.getUsername());
-                        return normalizedFullName.contains(normalizedKeyword) || 
-                               normalizedUsername.contains(normalizedKeyword);
-                    });
-        }
-        else if (degrees != null && !degrees.trim().isEmpty()) {
-            users = userRepository.findAllByFacultyIdAndIsCommitteeMember(facultyId, true, sort)
-                    .filter(user -> user.getDegrees() != null && 
-                            user.getDegrees().stream()
-                                    .anyMatch(degree -> degree.name().toLowerCase().contains(degrees.toLowerCase())));
-        }
-        else {
-            users = userRepository.findAllByFacultyIdAndIsCommitteeMember(facultyId, true, sort);
+
+        if (degrees != null && !degrees.trim().isEmpty()) {
+            users = users.filter(user -> user.getDegrees() != null &&
+                    user.getDegrees().stream()
+                            .anyMatch(degree -> degree.name().toLowerCase().contains(degrees.toLowerCase())));
         }
 
         return users.flatMapSequential(user -> facultyContextUtil.getFacultyName(user.getFacultyId(), "Unknown Faculty")
@@ -104,8 +87,8 @@ public class CommitteeMemberServiceImpl implements CommitteeMemberService {
         log.info("[GET-AVAILABLE-COMMITTEE-MEMBERS-BY-FACULTY] facultyId={}, keyword={}, degrees={}", 
                 facultyId, keyword, degrees);
 
-        Flux<User> allLecturers = userRepository.findAllByFacultyIdAndIsCommitteeMemberNotTrue(facultyId, Sort.by(Sort.Direction.ASC, "fullName"))
-                .filter(user -> user.getRoles().contains(Roles.LECTURER.toString()));
+        Flux<User> allLecturers = userRepository.findAllByRolesAndFacultyId(Roles.LECTURER.toString(), facultyId, Sort.by(Sort.Direction.ASC, "fullName"))
+                .filter(user -> !hasCommitteeRole(user));
 
         if (keyword != null && !keyword.trim().isEmpty() && degrees != null && !degrees.trim().isEmpty()) {
             String normalizedKeyword = NameUtils.normalizeVietnamese(keyword);
@@ -161,7 +144,7 @@ public class CommitteeMemberServiceImpl implements CommitteeMemberService {
         log.info("[GET-AVAILABLE-COMMITTEE-MEMBERS] facultyId={}, committeeId={}, keyword={}, degrees={}", 
                 facultyId, committeeId, keyword, degrees);
 
-        Flux<User> allCommitteeMembers = userRepository.findAllByFacultyIdAndIsCommitteeMember(facultyId, true, Sort.by(Sort.Direction.ASC, "fullName"))
+        Flux<User> allCommitteeMembers = userRepository.findAllByRolesAndFacultyId(Roles.COMMITTEE_MEMBER.toString(), facultyId, Sort.by(Sort.Direction.ASC, "fullName"))
                 .filter(user -> user.getRoles().contains(Roles.LECTURER.toString()));
 
         return committeeGrpcClientService.getCommitteeMembers(committeeId)
@@ -265,13 +248,22 @@ public class CommitteeMemberServiceImpl implements CommitteeMemberService {
                 .flatMap(userId -> userRepository.findById(userId)
                         .switchIfEmpty(Mono.error(new UserNotFoundException("User not found with ID: " + userId)))
                         .flatMap(user -> {
-                            Boolean currentStatus = user.getIsCommitteeMember();
-                            boolean isCurrentlyCommitteeMember = currentStatus != null && currentStatus;
-                            user.setIsCommitteeMember(!isCurrentlyCommitteeMember);
-                            
-                            log.info("Updating user {} committee member status from {} to {}", 
-                                    userId, currentStatus, !isCurrentlyCommitteeMember);
-                            
+                            Set<String> currentRoles = user.getRoles() != null
+                                    ? new HashSet<>(user.getRoles())
+                                    : new HashSet<>();
+                            boolean isCurrentlyCommitteeMember = currentRoles.contains(Roles.COMMITTEE_MEMBER.toString());
+
+                            if (isCurrentlyCommitteeMember) {
+                                currentRoles.remove(Roles.COMMITTEE_MEMBER.toString());
+                            } else {
+                                currentRoles.add(Roles.COMMITTEE_MEMBER.toString());
+                            }
+
+                            user.setRoles(currentRoles);
+
+                            log.info("Updating user {} committee member status from {} to {}",
+                                    userId, isCurrentlyCommitteeMember, !isCurrentlyCommitteeMember);
+
                             return userRepository.save(user);
                         }))
                 .then(Mono.just(true))
@@ -285,8 +277,8 @@ public class CommitteeMemberServiceImpl implements CommitteeMemberService {
     @Override
     public Mono<ResInstructorByIdDTO> getCommitteeMemberById(String committeeMemberId) {
         return userRepository.findById(committeeMemberId)
-                .filter(user -> user.getRoles().contains(Roles.LECTURER.toString()) && 
-                               user.getIsCommitteeMember() != null && user.getIsCommitteeMember())
+                .filter(user -> user.getRoles().contains(Roles.LECTURER.toString()) &&
+                        hasCommitteeRole(user))
                 .switchIfEmpty(Mono.error(new UserNotFoundException("Không tìm thấy thành viên hội đồng với ID: " + committeeMemberId)))
                 .map(userMapper::toResInstructorByIdDTO)
                 .flatMap(dto -> {
@@ -298,6 +290,10 @@ public class CommitteeMemberServiceImpl implements CommitteeMemberService {
                     dto.setFacultyCode(facultyResponse.getCode());
                     return Mono.just(dto);
                 });
+    }
+
+    private boolean hasCommitteeRole(User user) {
+        return user.getRoles() != null && user.getRoles().contains(Roles.COMMITTEE_MEMBER.toString());
     }
 }
 

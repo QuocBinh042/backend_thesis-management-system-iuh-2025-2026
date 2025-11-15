@@ -7,10 +7,12 @@ import lombok.NoArgsConstructor;
 import vn.fit.iuh.thesis_service.constants.enums.AssignmentStatus;
 import vn.fit.iuh.thesis_service.constants.enums.DecisionType;
 import vn.fit.iuh.thesis_service.constants.enums.GuidanceMode;
+import vn.fit.iuh.thesis_service.constants.enums.StageKey;
 import vn.fit.iuh.thesis_service.dtos.response.user.StudentInfoResponse;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 @Data
 @Builder
@@ -27,6 +29,8 @@ public class StudentAssignTopicInstructorResponse {
     private LocalDate endedDate;
     private AssignmentStatus status;
     private DecisionInfo decision;
+    private List<String> extensionIds;
+    private Map<StageKey, LocalDate> stageDeadlines;
 
     @Data
     @Builder
