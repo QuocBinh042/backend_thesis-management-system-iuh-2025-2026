@@ -7,18 +7,25 @@ import org.springframework.util.CollectionUtils;
 import vn.fit.iuh.thesis_service.constants.enums.AssignmentStatus;
 import vn.fit.iuh.thesis_service.constants.enums.CommitteeStatus;
 import vn.fit.iuh.thesis_service.domain.committee.Committee;
+import vn.fit.iuh.thesis_service.domain.committee.ScheduleInfo;
 import vn.fit.iuh.thesis_service.domain.registration.CommitteeRegistrationPeriod;
 import vn.fit.iuh.thesis_service.domain.registration.StudentRegistration;
+import vn.fit.iuh.thesis_service.dtos.response.statistics.CommitteeCalendarDayResponse;
+import vn.fit.iuh.thesis_service.dtos.response.statistics.CommitteeCalendarItemResponse;
 import vn.fit.iuh.thesis_service.dtos.response.statistics.DashboardStatisticsResponse;
 import vn.fit.iuh.thesis_service.repositories.committee.CommitteeRepository;
+import vn.fit.iuh.thesis_service.repositories.committee.ScheduleInfoRepository;
 import vn.fit.iuh.thesis_service.repositories.registration.CommitteeRegistrationPeriodRepository;
 import vn.fit.iuh.thesis_service.repositories.registration.StudentRegistrationRepository;
 import vn.fit.iuh.thesis_service.services.UserTransformationService;
 import vn.fit.iuh.thesis_service.services.statistics.DashboardStatisticsService;
 
-import java.util.ArrayList;
+import java.time.LocalDate;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -29,6 +36,7 @@ public class DashboardStatisticsServiceImpl implements DashboardStatisticsServic
     private final StudentRegistrationRepository studentRegistrationRepository;
     private final CommitteeRegistrationPeriodRepository committeeRegistrationPeriodRepository;
     private final CommitteeRepository committeeRepository;
+    private final ScheduleInfoRepository scheduleInfoRepository;
 
     private static final EnumSet<AssignmentStatus> ACTIVE_ASSIGNMENT_STATUSES =
             EnumSet.of(AssignmentStatus.ASSIGNED, AssignmentStatus.APPROVED, AssignmentStatus.OFFICIAL);
@@ -49,10 +57,9 @@ public class DashboardStatisticsServiceImpl implements DashboardStatisticsServic
                 : studentRegistrationRepository.findByStudentIdIn(studentIds);
 
         List<CommitteeRegistrationPeriod> periods = committeeRegistrationPeriodRepository.findByMajorIdAndCohortId(majorId, cohortId);
-        List<Committee> committees = new ArrayList<>();
-        for (CommitteeRegistrationPeriod period : periods) {
-            committees.addAll(committeeRepository.findByPeriodId(period.getId()));
-        }
+        List<Committee> committees = periods.isEmpty()
+                ? List.of()
+                : committeeRepository.findByPeriodIdIn(periods.stream().map(CommitteeRegistrationPeriod::getId).toList());
 
         int totalStudents = studentIds.size();
         int totalTopics = registrations.size();
@@ -88,6 +95,67 @@ public class DashboardStatisticsServiceImpl implements DashboardStatisticsServic
 
         log.info("[DASHBOARD-STATISTICS] Computed dashboard statistics: {}", response);
         return response;
+    }
+
+    @Override
+    public List<CommitteeCalendarDayResponse> getCommitteeCalendar(String majorId, String cohortId, LocalDate fromDate, LocalDate toDate) {
+        log.info("[DASHBOARD-CALENDAR] Fetching calendar for majorId={}, cohortId={}, from={}, to={}",
+                majorId, cohortId, fromDate, toDate);
+
+        LocalDate start = fromDate != null ? fromDate : LocalDate.now().withDayOfMonth(1);
+        LocalDate end = toDate != null ? toDate : start.plusMonths(1).minusDays(1);
+
+        List<CommitteeRegistrationPeriod> periods = committeeRegistrationPeriodRepository.findByMajorIdAndCohortId(majorId, cohortId);
+        if (periods.isEmpty()) {
+            return List.of();
+        }
+
+        Map<String, CommitteeRegistrationPeriod> periodMap = periods.stream()
+                .collect(Collectors.toMap(CommitteeRegistrationPeriod::getId, period -> period));
+
+        List<Committee> committees = committeeRepository.findByPeriodIdIn(periodMap.keySet().stream().toList());
+        if (committees.isEmpty()) {
+            return List.of();
+        }
+
+        Map<String, Committee> committeeMap = committees.stream()
+                .collect(Collectors.toMap(Committee::getId, committee -> committee));
+
+        List<ScheduleInfo> schedules = scheduleInfoRepository.findByScheduledDateBetween(start, end);
+
+        Map<LocalDate, List<CommitteeCalendarItemResponse>> grouped = new HashMap<>();
+        for (ScheduleInfo scheduleInfo : schedules) {
+            Committee committee = committeeMap.get(scheduleInfo.getCommitteeId());
+            if (committee == null) {
+                continue;
+            }
+            CommitteeRegistrationPeriod period = periodMap.get(committee.getPeriodId());
+
+            CommitteeCalendarItemResponse item = CommitteeCalendarItemResponse.builder()
+                    .committeeId(committee.getId())
+                    .committeeName(committee.getName())
+                    .committeeType(period != null && period.getType() != null ? period.getType().name() : null)
+                    .status(committee.getStatus() != null ? committee.getStatus().name() : null)
+                    .studentCount(committee.getStudentIds() != null ? committee.getStudentIds().size() : 0)
+                    .build();
+
+            grouped.computeIfAbsent(scheduleInfo.getScheduledDate(), key -> new java.util.ArrayList<>()).add(item);
+        }
+
+        return grouped.entrySet().stream()
+                .sorted(Map.Entry.comparingByKey())
+                .map(entry -> {
+                    int totalStudents = entry.getValue().stream()
+                            .mapToInt(item -> item.getStudentCount() != null ? item.getStudentCount() : 0)
+                            .sum();
+                    return CommitteeCalendarDayResponse.builder()
+                            .date(entry.getKey())
+                            .totalCommittees(entry.getValue().size())
+                            .totalStudents(totalStudents)
+                            .committees(entry.getValue())
+                            .build();
+                })
+                .toList();
     }
 
     private int countByStatus(List<StudentRegistration> registrations, AssignmentStatus status) {
