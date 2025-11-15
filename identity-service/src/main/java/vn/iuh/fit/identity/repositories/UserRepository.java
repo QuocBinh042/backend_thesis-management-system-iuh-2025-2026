@@ -1,7 +1,6 @@
 package vn.iuh.fit.identity.repositories;
 
 import org.springframework.data.domain.Sort;
-import org.springframework.data.mongodb.repository.Query;
 import org.springframework.data.mongodb.repository.ReactiveMongoRepository;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -38,20 +37,9 @@ public interface UserRepository extends ReactiveMongoRepository<User, String> {
 
     Flux<User> findAllByRolesContainingAndFacultyId(String role, String facultyId);
 
-    Flux<User> findAllByRolesAndFacultyIdAndIsCommitteeMember(String role, String facultyId, Boolean isCommitteeMember, Sort sort);
-
-    Flux<User> findAllByFacultyIdAndIsCommitteeMember(String facultyId, Boolean isCommitteeMember, Sort sort);
-
-    @Query("{ 'facultyId': ?0, '$or': [ { 'isCommitteeMember': { '$ne': true } }, { 'isCommitteeMember': null } ] }")
-    Flux<User> findAllByFacultyIdAndIsCommitteeMemberNotTrue(String facultyId, Sort sort);
-
     Flux<User> findAllByRolesAndFacultyIdAndFullNameContainingIgnoreCaseOrUsernameContainingIgnoreCase(String role, String facultyId, String keyword, String keyword2, Sort sort);
 
-    Flux<User> findAllByRolesAndFacultyIdAndIsCommitteeMemberAndFullNameContainingIgnoreCaseOrUsernameContainingIgnoreCase(String role, String facultyId, Boolean isCommitteeMember, String keyword, String keyword2, Sort sort);
-
     Flux<User> findAllByRolesAndFacultyIdAndDegreesContaining(String role, String facultyId, String degree, Sort sort);
-
-    Flux<User> findAllByRolesAndFacultyIdAndIsCommitteeMemberAndDegreesContaining(String role, String facultyId, Boolean isCommitteeMember, String degree, Sort sort);
 
     Mono<User> findByEmail(String email);
 

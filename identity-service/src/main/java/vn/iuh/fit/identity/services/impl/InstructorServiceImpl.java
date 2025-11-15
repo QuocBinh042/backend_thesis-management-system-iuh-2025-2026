@@ -62,76 +62,12 @@ public class InstructorServiceImpl implements InstructorService {
     
     @Override
     public Mono<Boolean> saveInstructors(List<ReqSaveInstructorsDTO> reqSaveInstructorsDTOS) {
-        Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
-        List<ErrorResponse.ErrorDetail> errorDetails = new ArrayList<>();
+        return saveInstructorsInternal(reqSaveInstructorsDTOS, false);
+    }
 
-        for (ReqSaveInstructorsDTO dto : reqSaveInstructorsDTOS) {
-            Set<ConstraintViolation<ReqSaveInstructorsDTO>> violations = validator.validate(dto);
-            for (ConstraintViolation<ReqSaveInstructorsDTO> violation : violations) {
-                String field = violation.getPropertyPath().toString();
-                errorDetails.add(ErrorResponse.ErrorDetail.builder()
-                        .field(field)
-                        .message(violation.getMessage())
-                        .build());
-            }
-        }
-
-        Map<String, Long> usernameCount = reqSaveInstructorsDTOS.stream()
-                .collect(Collectors.groupingBy(ReqSaveInstructorsDTO::getUsername, Collectors.counting()));
-        usernameCount.forEach((username, count) -> {
-            if (count > 1) {
-                errorDetails.add(ErrorResponse.ErrorDetail.builder()
-                        .field("username")
-                        .message("[" + username + "] Username bị trùng trong danh sách import")
-                        .build());
-            }
-        });
-
-        if (!errorDetails.isEmpty()) {
-            return Mono.error(new BulkStudentSaveException("Import thất bại vì dữ liệu không hợp lệ", errorDetails));
-        }
-
-        return Flux.fromIterable(reqSaveInstructorsDTOS)
-                .flatMap(req -> {
-                    User user = userMapper.toUserSaveInstructorsDTO(req);
-                    user.setRoles(Set.of(Roles.INSTRUCTOR.toString()));
-                    return userRepository.findByUsername(user.getUsername())
-                            .hasElement()
-                            .flatMap(exists -> {
-                                if (exists) {
-                                    errorDetails.add(ErrorResponse.ErrorDetail.builder()
-                                            .field("username")
-                                            .message("[" + user.getUsername() + "] Username đã tồn tại trong hệ thống")
-                                            .build());
-                                    return Mono.empty();
-                                }
-
-                                try {
-                                    FacultyFindByIdRequest facultyRequest = FacultyFindByIdRequest.newBuilder()
-                                            .setId(user.getFacultyId())
-                                            .build();
-                                    FacultyFindByIdResponse facultyFindByIdResponse = facultyServiceStub
-                                            .findById(facultyRequest);
-                                    String facultyCode = facultyFindByIdResponse.getCode();
-                                    int currentYear = Year.now().getValue();
-                                    String password = "Iuh@" + facultyCode.toUpperCase() + currentYear;
-                                    user.setPassword(passwordEncoder.encode(password));
-                                    return userRepository.save(user);
-                                } catch (Exception e) {
-                                    errorDetails.add(ErrorResponse.ErrorDetail.builder()
-                                            .field("username")
-                                            .message("[" + user.getUsername() + "] Lỗi khi lưu: " + e.getMessage())
-                                            .build());
-                                    return Mono.empty();
-                                }
-                            });
-                })
-                .then(Mono.defer(() -> {
-                    if (!errorDetails.isEmpty()) {
-                        throw new BulkStudentSaveException("Import một số giảng viên thất bại", errorDetails);
-                    }
-                    return Mono.just(true);
-                }));
+    @Override
+    public Mono<Boolean> saveCommitteeMembers(List<ReqSaveInstructorsDTO> reqSaveInstructorsDTOS) {
+        return saveInstructorsInternal(reqSaveInstructorsDTOS, true);
     }
 
     @Override
@@ -401,34 +337,48 @@ public class InstructorServiceImpl implements InstructorService {
     }
     @Override
     public Mono<User> createInstructor(ReqCreateInstructor reqCreateInstructor) {
+        return createInstructorInternal(reqCreateInstructor, false);
+    }
+
+    @Override
+    public Mono<User> createCommitteeMember(ReqCreateInstructor reqCreateInstructor) {
+        return createInstructorInternal(reqCreateInstructor, true);
+    }
+
+    private Mono<User> createInstructorInternal(ReqCreateInstructor reqCreateInstructor, boolean assignCommitteeRole) {
         log.info("createInstructor called with username: {}, email: {}",
                 reqCreateInstructor.getUsername(), reqCreateInstructor.getEmail());
-        
+
         Mono<Boolean> usernameExists = userRepository.findByUsername(reqCreateInstructor.getUsername()).hasElement();
         Mono<Boolean> emailExists = userRepository.findByEmail(reqCreateInstructor.getEmail()).hasElement();
-    
+
         return Mono.zip(usernameExists, emailExists)
                 .flatMap(tuple -> {
                     boolean usernameTaken = tuple.getT1();
                     boolean emailTaken = tuple.getT2();
-    
+
                     if (usernameTaken) {
                         return Mono.error(new UserNotFoundException(
                                 "Người dùng đã tồn tại với username: " + reqCreateInstructor.getUsername()));
                     }
-    
+
                     if (emailTaken) {
                         return Mono.error(new UserNotFoundException(
                                 "Người dùng đã tồn tại với email: " + reqCreateInstructor.getEmail()));
                     }
-    
+
                     User user = userMapper.toUserCreateInstructor(reqCreateInstructor);
-                    user.setRoles(Set.of(Roles.INSTRUCTOR.toString()));
+                    Set<String> roles = new HashSet<>();
+                    roles.add(Roles.INSTRUCTOR.toString());
+                    if (assignCommitteeRole) {
+                        roles.add(Roles.COMMITTEE_MEMBER.toString());
+                    }
+                    user.setRoles(roles);
                     user.setEnabled(true);
-    
+
                     String rawPassword = "Iuh@" + reqCreateInstructor.getUsername() + Year.now().getValue();
                     user.setPassword(passwordEncoder.encode(rawPassword));
-    
+
                     return userRepository.save(user)
                             .doOnSuccess(savedUser ->
                                     log.info("Created instructor with ID: {}", savedUser.getId())
@@ -623,6 +573,84 @@ public class InstructorServiceImpl implements InstructorService {
                                         .thenReturn(resInstructorByIdDTO);
                             });
                 });
+    }
+
+    private Mono<Boolean> saveInstructorsInternal(List<ReqSaveInstructorsDTO> reqSaveInstructorsDTOS, boolean assignCommitteeRole) {
+        Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
+        List<ErrorResponse.ErrorDetail> errorDetails = new ArrayList<>();
+
+        for (ReqSaveInstructorsDTO dto : reqSaveInstructorsDTOS) {
+            Set<ConstraintViolation<ReqSaveInstructorsDTO>> violations = validator.validate(dto);
+            for (ConstraintViolation<ReqSaveInstructorsDTO> violation : violations) {
+                String field = violation.getPropertyPath().toString();
+                errorDetails.add(ErrorResponse.ErrorDetail.builder()
+                        .field(field)
+                        .message(violation.getMessage())
+                        .build());
+            }
+        }
+
+        Map<String, Long> usernameCount = reqSaveInstructorsDTOS.stream()
+                .collect(Collectors.groupingBy(ReqSaveInstructorsDTO::getUsername, Collectors.counting()));
+        usernameCount.forEach((username, count) -> {
+            if (count > 1) {
+                errorDetails.add(ErrorResponse.ErrorDetail.builder()
+                        .field("username")
+                        .message("[" + username + "] Username bị trùng trong danh sách import")
+                        .build());
+            }
+        });
+
+        if (!errorDetails.isEmpty()) {
+            return Mono.error(new BulkStudentSaveException("Import thất bại vì dữ liệu không hợp lệ", errorDetails));
+        }
+
+        return Flux.fromIterable(reqSaveInstructorsDTOS)
+                .flatMap(req -> {
+                    User user = userMapper.toUserSaveInstructorsDTO(req);
+                    Set<String> roles = new HashSet<>();
+                    roles.add(Roles.INSTRUCTOR.toString());
+                    if (assignCommitteeRole) {
+                        roles.add(Roles.COMMITTEE_MEMBER.toString());
+                    }
+                    user.setRoles(roles);
+                    return userRepository.findByUsername(user.getUsername())
+                            .hasElement()
+                            .flatMap(exists -> {
+                                if (exists) {
+                                    errorDetails.add(ErrorResponse.ErrorDetail.builder()
+                                            .field("username")
+                                            .message("[" + user.getUsername() + "] Username đã tồn tại trong hệ thống")
+                                            .build());
+                                    return Mono.empty();
+                                }
+
+                                try {
+                                    FacultyFindByIdRequest facultyRequest = FacultyFindByIdRequest.newBuilder()
+                                            .setId(user.getFacultyId())
+                                            .build();
+                                    FacultyFindByIdResponse facultyFindByIdResponse = facultyServiceStub
+                                            .findById(facultyRequest);
+                                    String facultyCode = facultyFindByIdResponse.getCode();
+                                    int currentYear = Year.now().getValue();
+                                    String password = "Iuh@" + facultyCode.toUpperCase() + currentYear;
+                                    user.setPassword(passwordEncoder.encode(password));
+                                    return userRepository.save(user);
+                                } catch (Exception e) {
+                                    errorDetails.add(ErrorResponse.ErrorDetail.builder()
+                                            .field("username")
+                                            .message("[" + user.getUsername() + "] Lỗi khi lưu: " + e.getMessage())
+                                            .build());
+                                    return Mono.empty();
+                                }
+                            });
+                })
+                .then(Mono.defer(() -> {
+                    if (!errorDetails.isEmpty()) {
+                        throw new BulkStudentSaveException("Import một số giảng viên thất bại", errorDetails);
+                    }
+                    return Mono.just(true);
+                }));
     }
 }
 

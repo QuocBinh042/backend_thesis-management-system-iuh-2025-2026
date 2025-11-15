@@ -109,6 +109,14 @@ public class UserHandler {
                                 .flatMap(savedUsers -> ServerResponse.ok().bodyValue(savedUsers));
         }
 
+        public Mono<ServerResponse> saveCommitteeMembers(ServerRequest request) {
+                return request.bodyToFlux(ReqSaveInstructorsDTO.class)
+                                .collectList()
+                                .flatMap(validator::validateAll)
+                                .flatMap(userService::saveCommitteeMembers)
+                                .flatMap(savedUsers -> ServerResponse.ok().bodyValue(savedUsers));
+        }
+
         public Mono<ServerResponse> saveLecturers(ServerRequest request) {
                 return request.bodyToFlux(ReqSaveLecturesDTO.class)
                                 .collectList()
@@ -229,6 +237,13 @@ public class UserHandler {
                                 .flatMap(userService::createInstructor)
                                 .flatMap(savedUser -> ServerResponse.ok().bodyValue(savedUser));
 
+        }
+
+        public Mono<ServerResponse> createCommitteeMember(ServerRequest request) {
+                return request.bodyToMono(ReqCreateInstructor.class)
+                                .flatMap(validator::validate)
+                                .flatMap(userService::createCommitteeMember)
+                                .flatMap(savedUser -> ServerResponse.ok().bodyValue(savedUser));
         }
 
         public Mono<ServerResponse> updateStudent(ServerRequest request) {
