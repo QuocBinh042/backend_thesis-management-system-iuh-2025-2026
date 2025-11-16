@@ -148,18 +148,11 @@ public class DocumentCategoryServiceImpl implements DocumentCategoryService {
                 DegreeLevel degreeLevelEnum = DegreeLevelUtils.stringToDegreeLevel(degreeLevel);
                 String studentRole = DegreeLevelUtils.degreeLevelToStudentRole(degreeLevelEnum);
                 
-                List<DocumentCategory> categories = documentCategoryRepository.findAll().stream()
-                                .filter(c -> c.getStatus() == EntityStatus.ACTIVE)
-                                .filter(c -> {
-                                        if (studentRole == null) {
-                                                return true;
-                                        }
-                                        return c.getRoles() != null && c.getRoles().stream()
-                                                        .anyMatch(r -> studentRole.equals(r.getRole()));
-                                })
-                                .collect(Collectors.toList());
+                Pageable pageable = PageRequest.of(0, Integer.MAX_VALUE);
+                Page<DocumentCategory> pageResult = documentCategoryRepository.searchCategories(
+                                null, EntityStatus.ACTIVE, studentRole, pageable);
                 
-                return categories.stream()
+                return pageResult.getContent().stream()
                                 .map(this::mapToResponse)
                                 .collect(Collectors.toList());
         }
