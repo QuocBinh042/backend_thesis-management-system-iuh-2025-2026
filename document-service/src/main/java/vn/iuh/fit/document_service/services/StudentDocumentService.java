@@ -31,5 +31,7 @@ public interface StudentDocumentService {
     StudentDocumentResponse assignCohorts(UUID id, StudentDocumentAssignCohortsRequest request);
 
     List<StudentDocumentResponse> findAllByCategoryId(UUID categoryId);
+
+    PaginationResponse<StudentDocumentResponse> findMyDocuments(String keyword, UUID categoryId, String cohortId, int page, int size);
 }
 

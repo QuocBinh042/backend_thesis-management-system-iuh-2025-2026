@@ -162,3 +162,4 @@ ORDER BY created_at DESC;
 
 Các indexes này được thiết kế dựa trên query patterns thực tế và sẽ cải thiện hiệu suất đáng kể cho các operations phổ biến.
 
+

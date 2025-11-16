@@ -16,3 +16,4 @@ public interface StudentDocumentRoleRepository extends JpaRepository<StudentDocu
     void deleteByStudentDocumentId(UUID studentDocumentId);
 }
 
+

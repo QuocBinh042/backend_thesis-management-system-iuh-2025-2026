@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import vn.iuh.fit.document_service.dtos.PaginationResponse;
 import vn.iuh.fit.document_service.dtos.student_document.request.StudentDocumentAssignCohortsRequest;
 import vn.iuh.fit.document_service.dtos.student_document.request.StudentDocumentCreateRequest;
@@ -25,22 +26,31 @@ import vn.iuh.fit.document_service.enums.DegreeLevel;
 import vn.iuh.fit.document_service.enums.EntityStatus;
 import vn.iuh.fit.document_service.exceptions.NotFoundException;
 import vn.iuh.fit.document_service.repository.DocumentCategoryRepository;
+import vn.iuh.fit.document_service.repository.DocumentFileRepository;
 import vn.iuh.fit.document_service.repository.StudentDocumentCohortRepository;
 import vn.iuh.fit.document_service.repository.StudentDocumentRepository;
 import vn.iuh.fit.document_service.repository.StudentDocumentRoleRepository;
 import vn.iuh.fit.document_service.services.StudentDocumentService;
 import vn.iuh.fit.document_service.services.grpc.client.ThesisServiceGrpcClient;
+import vn.iuh.fit.document_service.services.grpc.client.UserServiceGrpcClient;
 import vn.iuh.fit.document_service.utils.DegreeLevelUtils;
+import vn.iuh.fit.document_service.utils.UserContextUtil;
+import vn.iuh.grpc.FetcherUserByIdRequest;
+import vn.iuh.grpc.FetcherUserByIdResponse;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class StudentDocumentServiceImpl implements StudentDocumentService {
 
-    private final StudentDocumentRepository studentDocumentRepository;
-    private final DocumentCategoryRepository documentCategoryRepository;
-    private final StudentDocumentRoleRepository studentDocumentRoleRepository;
-    private final StudentDocumentCohortRepository studentDocumentCohortRepository;
-    private final ThesisServiceGrpcClient thesisServiceGrpcClient;
+        private final StudentDocumentRepository studentDocumentRepository;
+        private final DocumentCategoryRepository documentCategoryRepository;
+        private final StudentDocumentRoleRepository studentDocumentRoleRepository;
+        private final StudentDocumentCohortRepository studentDocumentCohortRepository;
+        private final DocumentFileRepository documentFileRepository;
+        private final ThesisServiceGrpcClient thesisServiceGrpcClient;
+        private final UserServiceGrpcClient userServiceGrpcClient;
+        private final UserContextUtil userContextUtil;
 
         @Override
         @Transactional
@@ -49,28 +59,48 @@ public class StudentDocumentServiceImpl implements StudentDocumentService {
                                 .orElseThrow(() -> new NotFoundException(
                                                 "Không tìm thấy loại tài liệu với id: " + request.getCategoryId()));
 
+                DegreeLevel degreeLevelEnum = DegreeLevelUtils.stringToDegreeLevel(request.getDegreeLevel());
+                if (degreeLevelEnum == null) {
+                        throw new IllegalArgumentException("Cấp độ không hợp lệ: " + request.getDegreeLevel());
+                }
+
                 StudentDocument document = StudentDocument.builder()
                                 .title(request.getTitle())
                                 .description(request.getDescription())
                                 .category(category)
+                                .degreeLevel(degreeLevelEnum)
                                 .fileName(request.getFileName())
                                 .fileUrl(request.getFileUrl())
                                 .roles(new ArrayList<>())
                                 .cohorts(new ArrayList<>())
                                 .build();
+                document.setStatus(EntityStatus.ACTIVE);
+
+                StudentDocument saved = studentDocumentRepository.save(document);
 
                 if (category.getRoles() != null && !category.getRoles().isEmpty()) {
                         List<StudentDocumentRole> roles = category.getRoles().stream()
                                         .map(catRole -> StudentDocumentRole.builder()
-                                                        .studentDocument(document)
+                                                        .studentDocument(saved)
                                                         .role(catRole.getRole())
                                                         .build())
                                         .collect(Collectors.toList());
                         studentDocumentRoleRepository.saveAll(roles);
-                        document.setRoles(roles);
+                        saved.setRoles(roles);
                 }
 
-                StudentDocument saved = studentDocumentRepository.save(document);
+                if (request.getCohorts() != null && !request.getCohorts().isEmpty()) {
+                        List<String> validatedCohorts = validateCohorts(request.getCohorts());
+                        List<StudentDocumentCohort> cohorts = validatedCohorts.stream()
+                                        .map(cohort -> StudentDocumentCohort.builder()
+                                                        .studentDocument(saved)
+                                                        .cohort(cohort)
+                                                        .build())
+                                        .collect(Collectors.toList());
+                        studentDocumentCohortRepository.saveAll(cohorts);
+                        saved.setCohorts(cohorts);
+                }
+
                 return mapToResponse(saved);
         }
 
@@ -84,24 +114,67 @@ public class StudentDocumentServiceImpl implements StudentDocumentService {
                                 .orElseThrow(() -> new NotFoundException(
                                                 "Không tìm thấy loại tài liệu với id: " + request.getCategoryId()));
 
+                DegreeLevel degreeLevelEnum = DegreeLevelUtils.stringToDegreeLevel(request.getDegreeLevel());
+                if (degreeLevelEnum == null) {
+                        throw new IllegalArgumentException("Cấp độ không hợp lệ: " + request.getDegreeLevel());
+                }
+
                 document.setTitle(request.getTitle());
                 document.setDescription(request.getDescription());
                 document.setCategory(category);
+                document.setDegreeLevel(degreeLevelEnum);
                 document.setFileName(request.getFileName());
                 document.setFileUrl(request.getFileUrl());
 
-                studentDocumentRoleRepository.deleteByStudentDocumentId(id);
-                document.getRoles().clear();
+                List<String> newRoleNames = category.getRoles() != null && !category.getRoles().isEmpty()
+                                ? category.getRoles().stream().map(catRole -> catRole.getRole())
+                                                .collect(Collectors.toList())
+                                : new ArrayList<>();
+                List<StudentDocumentRole> existingRoles = new ArrayList<>(document.getRoles());
 
-                if (category.getRoles() != null && !category.getRoles().isEmpty()) {
-                        List<StudentDocumentRole> roles = category.getRoles().stream()
-                                        .map(catRole -> StudentDocumentRole.builder()
-                                                        .studentDocument(document)
-                                                        .role(catRole.getRole())
-                                                        .build())
-                                        .collect(Collectors.toList());
-                        studentDocumentRoleRepository.saveAll(roles);
-                        document.setRoles(roles);
+                for (StudentDocumentRole existingRole : existingRoles) {
+                        if (!newRoleNames.contains(existingRole.getRole())) {
+                                document.getRoles().remove(existingRole);
+                        }
+                }
+
+                List<String> existingRoleNames = document.getRoles().stream()
+                                .map(StudentDocumentRole::getRole)
+                                .collect(Collectors.toList());
+
+                for (String roleName : newRoleNames) {
+                        if (!existingRoleNames.contains(roleName)) {
+                                StudentDocumentRole newRole = StudentDocumentRole.builder()
+                                                .studentDocument(document)
+                                                .role(roleName)
+                                                .build();
+                                document.getRoles().add(newRole);
+                        }
+                }
+
+                List<String> newCohortNames = request.getCohorts() != null && !request.getCohorts().isEmpty()
+                                ? validateCohorts(request.getCohorts())
+                                : new ArrayList<>();
+                List<StudentDocumentCohort> existingCohorts = new ArrayList<>(document.getCohorts());
+
+                for (StudentDocumentCohort existingCohort : existingCohorts) {
+                        if (!newCohortNames.contains(existingCohort.getCohort())) {
+                                document.getCohorts().remove(existingCohort);
+                        }
+                }
+
+                List<String> existingCohortNames = document.getCohorts().stream()
+                                .map(StudentDocumentCohort::getCohort)
+                                .collect(Collectors.toList());
+
+                for (String cohortName : newCohortNames) {
+                        if (!existingCohortNames.contains(cohortName)) {
+                                StudentDocumentCohort newCohort = StudentDocumentCohort.builder()
+                                                .studentDocument(document)
+                                                .cohort(cohortName)
+                                                .build();
+                                document.getCohorts().add(newCohort);
+                        }
                 }
 
                 StudentDocument updated = studentDocumentRepository.save(document);
@@ -130,20 +203,23 @@ public class StudentDocumentServiceImpl implements StudentDocumentService {
                         String degreeLevel, String cohortId, int page, int size) {
                 Pageable pageable = PageRequest.of(page - 1, size);
                 String searchKeyword = (keyword != null && !keyword.trim().isEmpty()) ? keyword.trim() : null;
-                
-                DegreeLevel degreeLevelEnum = DegreeLevelUtils.stringToDegreeLevel(degreeLevel);
-                String studentRole = DegreeLevelUtils.degreeLevelToStudentRole(degreeLevelEnum);
-                
+
+                DegreeLevel degreeLevelEnum = null;
+                if (degreeLevel != null && !degreeLevel.trim().isEmpty()) {
+                        degreeLevelEnum = DegreeLevelUtils.stringToDegreeLevel(degreeLevel);
+                }
+
                 String searchCohortId = cohortId;
                 if (cohortId != null && !cohortId.trim().isEmpty()) {
                         var cohortResponse = thesisServiceGrpcClient.findCohortById(cohortId);
-                        if (cohortResponse != null && cohortResponse.getName() != null && !cohortResponse.getName().isEmpty()) {
+                        if (cohortResponse != null && cohortResponse.getName() != null
+                                        && !cohortResponse.getName().isEmpty()) {
                                 searchCohortId = cohortResponse.getName();
                         }
                 }
 
                 Page<StudentDocument> pageResult = studentDocumentRepository.searchDocuments(
-                                searchKeyword, categoryId, status, studentRole, searchCohortId, pageable);
+                                searchKeyword, categoryId, status, degreeLevelEnum, searchCohortId, pageable);
 
                 List<StudentDocumentResponse> content = pageResult.getContent().stream()
                                 .map(this::mapToResponse)
@@ -177,24 +253,27 @@ public class StudentDocumentServiceImpl implements StudentDocumentService {
                                 .title(original.getTitle() + " (bản sao)")
                                 .description(original.getDescription())
                                 .category(original.getCategory())
+                                .degreeLevel(original.getDegreeLevel())
                                 .fileName(original.getFileName())
                                 .fileUrl(original.getFileUrl())
                                 .roles(new ArrayList<>())
                                 .cohorts(new ArrayList<>())
                                 .build();
+                copy.setStatus(original.getStatus());
+
+                StudentDocument saved = studentDocumentRepository.save(copy);
 
                 if (original.getRoles() != null && !original.getRoles().isEmpty()) {
                         List<StudentDocumentRole> roles = original.getRoles().stream()
                                         .map(role -> StudentDocumentRole.builder()
-                                                        .studentDocument(copy)
+                                                        .studentDocument(saved)
                                                         .role(role.getRole())
                                                         .build())
                                         .collect(Collectors.toList());
                         studentDocumentRoleRepository.saveAll(roles);
-                        copy.setRoles(roles);
+                        saved.setRoles(roles);
                 }
 
-                StudentDocument saved = studentDocumentRepository.save(copy);
                 return mapToResponse(saved);
         }
 
@@ -208,22 +287,8 @@ public class StudentDocumentServiceImpl implements StudentDocumentService {
                 document.getCohorts().clear();
 
                 if (request.getCohorts() != null && !request.getCohorts().isEmpty()) {
-                        List<String> validatedCohorts = new ArrayList<>();
-                        for (String cohort : request.getCohorts()) {
-                                if (cohort == null || cohort.trim().isEmpty()) {
-                                        continue;
-                                }
-                                
-                                String cohortId = cohort.trim();
-                                var cohortResponse = thesisServiceGrpcClient.findCohortById(cohortId);
-                                if (cohortResponse != null && cohortResponse.getId() != null && !cohortResponse.getId().isEmpty()) {
-                                        validatedCohorts.add(cohortResponse.getName() != null && !cohortResponse.getName().isEmpty() 
-                                                ? cohortResponse.getName() : cohortId);
-                                } else {
-                                        validatedCohorts.add(cohortId);
-                                }
-                        }
-                        
+                        List<String> validatedCohorts = validateCohorts(request.getCohorts());
+
                         List<StudentDocumentCohort> cohorts = validatedCohorts.stream()
                                         .map(cohort -> StudentDocumentCohort.builder()
                                                         .studentDocument(document)
@@ -260,18 +325,116 @@ public class StudentDocumentServiceImpl implements StudentDocumentService {
                                                 .collect(Collectors.toList())
                                 : new ArrayList<>();
 
+                UUID fileId = documentFileRepository.findByStudentDocumentId(document.getId())
+                                .map(file -> file.getId())
+                                .orElse(null);
+
                 return StudentDocumentResponse.builder()
                                 .id(document.getId())
                                 .title(document.getTitle())
                                 .description(document.getDescription())
                                 .categoryId(document.getCategory().getId())
                                 .categoryName(document.getCategory().getName())
+                                .degreeLevel(document.getDegreeLevel() != null ? document.getDegreeLevel().name()
+                                                : null)
                                 .roles(roles)
                                 .cohorts(cohorts)
                                 .status(document.getStatus() != null ? document.getStatus().name().toLowerCase() : null)
                                 .fileName(document.getFileName())
                                 .fileUrl(document.getFileUrl())
+                                .fileId(fileId)
                                 .createdAt(document.getCreatedAt())
+                                .build();
+        }
+
+        private List<String> validateCohorts(List<String> cohortIds) {
+                List<String> validatedCohorts = new ArrayList<>();
+                for (String cohort : cohortIds) {
+                        if (cohort == null || cohort.trim().isEmpty()) {
+                                continue;
+                        }
+
+                        String cohortId = cohort.trim();
+                        var cohortResponse = thesisServiceGrpcClient.findCohortById(cohortId);
+                        if (cohortResponse != null && cohortResponse.getId() != null
+                                        && !cohortResponse.getId().isEmpty()) {
+                                validatedCohorts.add(cohortResponse.getName() != null
+                                                && !cohortResponse.getName().isEmpty()
+                                                                ? cohortResponse.getName()
+                                                                : cohortId);
+                        } else {
+                                validatedCohorts.add(cohortId);
+                        }
+                }
+                return validatedCohorts;
+        }
+
+        @Override
+        @Transactional(readOnly = true)
+        public PaginationResponse<StudentDocumentResponse> findMyDocuments(String keyword, UUID categoryId,
+                        String cohortId, int page, int size) {
+                // Get current user info
+                FetcherUserByIdResponse userInfo = userContextUtil.getCurrentUserInfo();
+                if (userInfo == null || userInfo.getId().isEmpty()) {
+                        throw new vn.iuh.fit.document_service.exceptions.AuthenticationException(
+                                        "Bạn cần đăng nhập để xem biểu mẫu");
+                }
+
+                Pageable pageable = PageRequest.of(page - 1, size);
+                String searchKeyword = (keyword != null && !keyword.trim().isEmpty()) ? keyword.trim() : null;
+
+                // Determine degree level from user roles
+                DegreeLevel degreeLevel = null;
+                String userRole = null;
+                for (String role : userInfo.getRolesList()) {
+                        if ("STUDENT_MASTER".equals(role)) {
+                                degreeLevel = DegreeLevel.MASTER;
+                                userRole = role;
+                                break;
+                        } else if ("STUDENT_DOCTORAL".equals(role)) {
+                                degreeLevel = DegreeLevel.DOCTORAL;
+                                userRole = role;
+                                break;
+                        }
+                }
+
+                // Get cohort ID from user or use provided cohortId parameter
+                String searchCohortId = (cohortId != null && !cohortId.trim().isEmpty()) ? cohortId
+                                : (userInfo.getCohortId() != null && !userInfo.getCohortId().isEmpty()
+                                                ? userInfo.getCohortId()
+                                                : null);
+
+                // Convert cohort ID to cohort name if needed
+                String searchCohortName = null;
+                if (searchCohortId != null && !searchCohortId.trim().isEmpty()) {
+                        try {
+                                var cohortResponse = thesisServiceGrpcClient.findCohortById(searchCohortId);
+                                if (cohortResponse != null && cohortResponse.getName() != null
+                                                && !cohortResponse.getName().isEmpty()) {
+                                        searchCohortName = cohortResponse.getName();
+                                } else {
+                                        searchCohortName = searchCohortId;
+                                }
+                        } catch (Exception e) {
+                                log.warn("Could not fetch cohort name for ID: {}", searchCohortId);
+                                searchCohortName = searchCohortId;
+                        }
+                }
+
+                // Query documents: status = ACTIVE, matching degree level, role, and cohort
+                Page<StudentDocument> pageResult = studentDocumentRepository.searchDocumentsForStudent(
+                                searchKeyword, categoryId, EntityStatus.ACTIVE, degreeLevel, userRole,
+                                searchCohortName, pageable);
+
+                List<StudentDocumentResponse> content = pageResult.getContent().stream()
+                                .map(this::mapToResponse)
+                                .collect(Collectors.toList());
+
+                return PaginationResponse.<StudentDocumentResponse>builder()
+                                .total(pageResult.getTotalElements())
+                                .page(page)
+                                .size(size)
+                                .content(content)
                                 .build();
         }
 }

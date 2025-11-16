@@ -4,6 +4,7 @@ import java.util.List;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -21,6 +22,9 @@ public class DocumentCategoryCreateRequest {
     private String name;
 
     private String description;
+
+    @NotNull(message = "Phải chọn cấp độ (Thạc sĩ hoặc Tiến sĩ)")
+    private String degreeLevel;
 
     @NotEmpty(message = "Phải chọn ít nhất một vai trò")
     private List<String> roles;

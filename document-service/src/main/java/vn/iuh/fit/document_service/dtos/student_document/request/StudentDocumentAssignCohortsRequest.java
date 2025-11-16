@@ -18,3 +18,4 @@ public class StudentDocumentAssignCohortsRequest {
     private List<String> cohorts;
 }
 
+

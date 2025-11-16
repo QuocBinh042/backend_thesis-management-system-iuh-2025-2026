@@ -16,3 +16,4 @@ public interface DocumentCategoryRoleRepository extends JpaRepository<DocumentCa
     void deleteByCategoryId(UUID categoryId);
 }
 
+

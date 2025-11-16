@@ -39,29 +39,29 @@ public class DocumentCategoryController {
 
     @PutMapping("/{id}")
     public ResponseEntity<DocumentCategoryResponse> update(
-            @PathVariable UUID id,
+            @PathVariable("id") UUID id,
             @Valid @RequestBody DocumentCategoryUpdateRequest request) {
         return ResponseEntity.ok(documentCategoryService.update(id, request));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable UUID id) {
+    public ResponseEntity<Void> delete(@PathVariable("id") UUID id) {
         documentCategoryService.delete(id);
         return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<DocumentCategoryResponse> findById(@PathVariable UUID id) {
+    public ResponseEntity<DocumentCategoryResponse> findById(@PathVariable("id") UUID id) {
         return ResponseEntity.ok(documentCategoryService.findById(id));
     }
 
     @GetMapping
     public ResponseEntity<PaginationResponse<DocumentCategoryResponse>> findAll(
-            @RequestParam(required = false) String keyword,
-            @RequestParam(required = false) String status,
-            @RequestParam(required = false) String degreeLevel,
-            @RequestParam(defaultValue = "1") int page,
-            @RequestParam(defaultValue = "10") int size) {
+            @RequestParam(value = "keyword", required = false) String keyword,
+            @RequestParam(value = "status", required = false) String status,
+            @RequestParam(value = "degreeLevel", required = false) String degreeLevel,
+            @RequestParam(value = "page", defaultValue = "1") int page,
+            @RequestParam(value = "size", defaultValue = "10") int size) {
         EntityStatus entityStatus = null;
         if (status != null && !status.trim().isEmpty()) {
             try {
@@ -74,15 +74,15 @@ public class DocumentCategoryController {
 
     @PutMapping("/{id}/status")
     public ResponseEntity<DocumentCategoryResponse> toggleStatus(
-            @PathVariable UUID id,
-            @RequestParam String status) {
+            @PathVariable("id") UUID id,
+            @RequestParam("status") String status) {
         EntityStatus entityStatus = EntityStatus.valueOf(status.toUpperCase());
         return ResponseEntity.ok(documentCategoryService.toggleStatus(id, entityStatus));
     }
 
     @GetMapping("/dropdown")
     public ResponseEntity<List<DocumentCategoryResponse>> findAllForDropdown(
-            @RequestParam(required = false) String degreeLevel) {
+            @RequestParam(value = "degreeLevel", required = false) String degreeLevel) {
         return ResponseEntity.ok(documentCategoryService.findAllForDropdown(degreeLevel));
     }
 }

@@ -7,6 +7,8 @@ import java.util.UUID;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -20,6 +22,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import vn.iuh.fit.document_service.enums.DegreeLevel;
 
 @Entity
 @Table(name = "student_documents")
@@ -43,6 +46,10 @@ public class StudentDocument extends AuditableEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id", nullable = false)
     private DocumentCategory category;
+
+    @Column(name = "degree_level", nullable = false)
+    @Enumerated(EnumType.STRING)
+    private DegreeLevel degreeLevel;
 
     @Column(name = "file_name")
     private String fileName;

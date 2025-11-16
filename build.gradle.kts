@@ -11,4 +11,8 @@ subprojects {
         sourceCompatibility = JavaVersion.VERSION_21.toString()
         targetCompatibility = JavaVersion.VERSION_21.toString()
     }
+    tasks.withType<JavaCompile> {
+    options.compilerArgs.add("-parameters")
+    }
+
 }

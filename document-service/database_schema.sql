@@ -11,6 +11,7 @@ CREATE TABLE document_categories (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     name VARCHAR(255) NOT NULL,
     description TEXT,
+    degree_level VARCHAR(20) NOT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     created_by VARCHAR(255),
     updated_at TIMESTAMP,
@@ -18,12 +19,19 @@ CREATE TABLE document_categories (
     deleted_at TIMESTAMP,
     deleted_by VARCHAR(255),
     status VARCHAR(50) DEFAULT 'ACTIVE',
-    CONSTRAINT chk_document_categories_status CHECK (status IN ('ACTIVE', 'INACTIVE', 'DELETED', 'PENDING', 'APPROVED', 'ARCHIVED', 'REJECTED'))
+    CONSTRAINT chk_document_categories_status CHECK (status IN ('ACTIVE', 'INACTIVE', 'DELETED', 'PENDING', 'APPROVED', 'ARCHIVED', 'REJECTED')),
+    CONSTRAINT chk_document_categories_degree_level CHECK (degree_level IN ('MASTER', 'DOCTORAL'))
 );
 
 -- Indexes cho document_categories
 -- Index cho filter theo status (thường dùng trong findAll, dropdown)
 CREATE INDEX idx_document_categories_status ON document_categories(status);
+
+-- Index cho filter theo degree_level
+CREATE INDEX idx_document_categories_degree_level ON document_categories(degree_level);
+
+-- Composite index cho query: degree_level + status (cho filter theo degreeLevel và status)
+CREATE INDEX idx_document_categories_degree_level_status ON document_categories(degree_level, status);
 
 -- Composite index cho query: status + created_at (cho pagination và sorting)
 -- Query pattern: WHERE status = ? ORDER BY created_at DESC
@@ -43,6 +51,7 @@ COMMENT ON TABLE document_categories IS 'Bảng lưu trữ các loại tài li�
 COMMENT ON COLUMN document_categories.id IS 'ID duy nhất của loại tài liệu';
 COMMENT ON COLUMN document_categories.name IS 'Tên loại tài liệu';
 COMMENT ON COLUMN document_categories.description IS 'Mô tả loại tài liệu';
+COMMENT ON COLUMN document_categories.degree_level IS 'Cấp độ: MASTER (Thạc sĩ) hoặc DOCTORAL (Tiến sĩ)';
 COMMENT ON COLUMN document_categories.status IS 'Trạng thái: ACTIVE, INACTIVE, DELETED, etc.';
 
 -- =====================================================
@@ -85,6 +94,7 @@ CREATE TABLE student_documents (
     title VARCHAR(500) NOT NULL,
     description TEXT,
     category_id UUID NOT NULL,
+    degree_level VARCHAR(20) NOT NULL,
     file_name VARCHAR(500),
     file_url VARCHAR(1000),
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -98,15 +108,25 @@ CREATE TABLE student_documents (
         FOREIGN KEY (category_id) 
         REFERENCES document_categories(id) 
         ON DELETE RESTRICT,
-    CONSTRAINT chk_student_documents_status CHECK (status IN ('ACTIVE', 'INACTIVE', 'DELETED', 'PENDING', 'APPROVED', 'ARCHIVED', 'REJECTED'))
+    CONSTRAINT chk_student_documents_status CHECK (status IN ('ACTIVE', 'INACTIVE', 'DELETED', 'PENDING', 'APPROVED', 'ARCHIVED', 'REJECTED')),
+    CONSTRAINT chk_student_documents_degree_level CHECK (degree_level IN ('MASTER', 'DOCTORAL'))
 );
 
 -- Indexes cho student_documents
 -- Index cho foreign key category_id (thường dùng trong JOIN và filter)
 CREATE INDEX idx_student_documents_category_id ON student_documents(category_id);
 
+-- Index cho filter theo degree_level
+CREATE INDEX idx_student_documents_degree_level ON student_documents(degree_level);
+
+-- Composite index cho query: degree_level + status (filter theo degreeLevel và status)
+CREATE INDEX idx_student_documents_degree_level_status ON student_documents(degree_level, status);
+
 -- Composite index cho query: category_id + status (filter theo category và status)
 CREATE INDEX idx_student_documents_category_status ON student_documents(category_id, status);
+
+-- Composite index cho query: category_id + degree_level + status
+CREATE INDEX idx_student_documents_category_degree_level_status ON student_documents(category_id, degree_level, status);
 
 -- Composite index cho query: status + created_at (cho pagination và sorting)
 -- Query pattern: WHERE status = ? ORDER BY created_at DESC
@@ -130,6 +150,7 @@ COMMENT ON COLUMN student_documents.id IS 'ID duy nhất của tài liệu';
 COMMENT ON COLUMN student_documents.title IS 'Tiêu đề tài liệu';
 COMMENT ON COLUMN student_documents.description IS 'Mô tả tài liệu';
 COMMENT ON COLUMN student_documents.category_id IS 'ID của loại tài liệu';
+COMMENT ON COLUMN student_documents.degree_level IS 'Cấp độ: MASTER (Thạc sĩ) hoặc DOCTORAL (Tiến sĩ)';
 COMMENT ON COLUMN student_documents.file_name IS 'Tên file';
 COMMENT ON COLUMN student_documents.file_url IS 'URL của file';
 COMMENT ON COLUMN student_documents.status IS 'Trạng thái: ACTIVE, INACTIVE, DELETED, etc.';

@@ -22,11 +22,13 @@ public class StudentDocumentResponse {
     private String description;
     private UUID categoryId;
     private String categoryName;
+    private String degreeLevel;
     private List<String> roles;
     private List<String> cohorts;
     private String status;
     private String fileName;
     private String fileUrl;
+    private UUID fileId;
     private Instant createdAt;
 }
 

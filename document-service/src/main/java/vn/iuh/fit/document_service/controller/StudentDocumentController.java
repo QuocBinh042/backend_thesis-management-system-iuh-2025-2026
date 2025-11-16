@@ -40,31 +40,31 @@ public class StudentDocumentController {
 
     @PutMapping("/{id}")
     public ResponseEntity<StudentDocumentResponse> update(
-            @PathVariable UUID id,
+            @PathVariable("id") UUID id,
             @Valid @RequestBody StudentDocumentUpdateRequest request) {
         return ResponseEntity.ok(studentDocumentService.update(id, request));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable UUID id) {
+    public ResponseEntity<Void> delete(@PathVariable("id") UUID id) {
         studentDocumentService.delete(id);
         return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<StudentDocumentResponse> findById(@PathVariable UUID id) {
+    public ResponseEntity<StudentDocumentResponse> findById(@PathVariable("id") UUID id) {
         return ResponseEntity.ok(studentDocumentService.findById(id));
     }
 
     @GetMapping
     public ResponseEntity<PaginationResponse<StudentDocumentResponse>> findAll(
-            @RequestParam(required = false) String keyword,
-            @RequestParam(required = false) UUID categoryId,
-            @RequestParam(required = false) String status,
-            @RequestParam(required = false) String degreeLevel,
-            @RequestParam(required = false) String cohortId,
-            @RequestParam(defaultValue = "1") int page,
-            @RequestParam(defaultValue = "10") int size) {
+            @RequestParam(value = "keyword", required = false) String keyword,
+            @RequestParam(value = "categoryId", required = false) UUID categoryId,
+            @RequestParam(value = "status", required = false) String status,
+            @RequestParam(value = "degreeLevel", required = false) String degreeLevel,
+            @RequestParam(value = "cohortId", required = false) String cohortId,
+            @RequestParam(value = "page", defaultValue = "1") int page,
+            @RequestParam(value = "size", defaultValue = "10") int size) {
         EntityStatus entityStatus = null;
         if (status != null && !status.trim().isEmpty()) {
             try {
@@ -77,28 +77,38 @@ public class StudentDocumentController {
 
     @PutMapping("/{id}/status")
     public ResponseEntity<StudentDocumentResponse> toggleStatus(
-            @PathVariable UUID id,
-            @RequestParam String status) {
+            @PathVariable("id") UUID id,
+            @RequestParam("status") String status) {
         EntityStatus entityStatus = EntityStatus.valueOf(status.toUpperCase());
         return ResponseEntity.ok(studentDocumentService.toggleStatus(id, entityStatus));
     }
 
     @PostMapping("/{id}/copy")
-    public ResponseEntity<StudentDocumentResponse> copy(@PathVariable UUID id) {
+    public ResponseEntity<StudentDocumentResponse> copy(@PathVariable("id") UUID id) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(studentDocumentService.copy(id));
     }
 
     @PutMapping("/{id}/cohorts")
     public ResponseEntity<StudentDocumentResponse> assignCohorts(
-            @PathVariable UUID id,
+            @PathVariable("id") UUID id,
             @Valid @RequestBody StudentDocumentAssignCohortsRequest request) {
         return ResponseEntity.ok(studentDocumentService.assignCohorts(id, request));
     }
 
     @GetMapping("/category/{categoryId}")
-    public ResponseEntity<List<StudentDocumentResponse>> findAllByCategoryId(@PathVariable UUID categoryId) {
+    public ResponseEntity<List<StudentDocumentResponse>> findAllByCategoryId(@PathVariable("categoryId") UUID categoryId) {
         return ResponseEntity.ok(studentDocumentService.findAllByCategoryId(categoryId));
+    }
+
+    @GetMapping("/my")
+    public ResponseEntity<PaginationResponse<StudentDocumentResponse>> findMyDocuments(
+            @RequestParam(value = "keyword", required = false) String keyword,
+            @RequestParam(value = "categoryId", required = false) UUID categoryId,
+            @RequestParam(value = "cohortId", required = false) String cohortId,
+            @RequestParam(value = "page", defaultValue = "1") int page,
+            @RequestParam(value = "size", defaultValue = "20") int size) {
+        return ResponseEntity.ok(studentDocumentService.findMyDocuments(keyword, categoryId, cohortId, page, size));
     }
 }
 

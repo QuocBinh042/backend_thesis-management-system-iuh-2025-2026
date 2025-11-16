@@ -11,6 +11,7 @@ import io.minio.GetObjectArgs;
 import io.minio.MakeBucketArgs;
 import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
+import io.minio.RemoveObjectArgs;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -61,6 +62,18 @@ public class StorageService {
             zipOutputStream.closeEntry();
         } catch (Exception e) {
             throw new RuntimeException("Error adding object to zip: " + e.getMessage(), e);
+        }
+    }
+
+    public void deleteFile(String bucketName, String objectName) {
+        try {
+            minioClient.removeObject(
+                    RemoveObjectArgs.builder()
+                            .bucket(bucketName)
+                            .object(objectName)
+                            .build());
+        } catch (Exception e) {
+            throw new RuntimeException("Error deleting file: " + e.getMessage(), e);
         }
     }
 }

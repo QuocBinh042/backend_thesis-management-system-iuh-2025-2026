@@ -25,7 +25,8 @@ import java.util.List;
  * @file CohortController.java
  * @date 6/8/2025 5:09 PM
  * @project Thesis Management System
- * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
+ * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City
+ *            (IUH). All rights reserved.
  * @since 1.0
  */
 
@@ -45,7 +46,7 @@ public class CohortController {
 
     @PutMapping("/{id}")
     public ResponseEntity<CohortResponse> update(@PathVariable("id") String id,
-                                                 @RequestBody CohortRequest request) {
+            @RequestBody CohortRequest request) {
         CohortResponse response = cohortService.update(id, request);
         return ResponseEntity.ok(response);
     }
@@ -70,7 +71,6 @@ public class CohortController {
         return ResponseEntity.ok(response);
     }
 
-
     @GetMapping("/search")
     public ResponseEntity<PaginationResponse<CohortResponse>> search(
             @RequestParam(required = false) DegreeLevel degreeLevel,
@@ -78,11 +78,9 @@ public class CohortController {
             @RequestParam(required = false) String name,
             @RequestParam(required = false) Integer batch,
             @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
-            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize
-    ) {
+            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
         PaginationResponse<CohortResponse> response = cohortService.search(
-                degreeLevel, status, name, batch, page, pageSize
-        );
+                degreeLevel, status, name, batch, page, pageSize);
         return ResponseEntity.ok(response);
     }
 
@@ -96,16 +94,14 @@ public class CohortController {
     public ResponseEntity<CohortStageTimingsResponse> updateStageTiming(
             @PathVariable("cohortId") String cohortId,
             @PathVariable("stageKey") String stageKey,
-            @RequestBody @Valid UpdateStageTimingRequest request
-    ) {
+            @RequestBody @Valid UpdateStageTimingRequest request) {
         CohortStageTimingsResponse result = cohortService.updateStageTiming(cohortId, stageKey, request);
         return ResponseEntity.ok(result);
     }
 
     @GetMapping("/search/name")
     public ResponseEntity<List<CohortFindByNameResponse>> findByName(
-            @RequestParam("name") String name
-    ) {
+            @RequestParam("name") String name) {
         var request = new CohortFindByNameRequest();
         request.setName(name);
         List<CohortFindByNameResponse> result = cohortService.findByName(request);
@@ -115,9 +111,10 @@ public class CohortController {
     @GetMapping("/degree-level/{degreeLevel}")
     public ResponseEntity<PaginationResponse<CohortFindByDegreeLevelResponse>> findByDegreeLevel(
             @PathVariable("degreeLevel") DegreeLevel degreeLevel,
-            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
-            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
-        PaginationResponse<CohortFindByDegreeLevelResponse> result = cohortService.findByDegreeLevel(degreeLevel, page, pageSize);
+            @RequestParam(name = "page", defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
+        PaginationResponse<CohortFindByDegreeLevelResponse> result = cohortService.findByDegreeLevel(degreeLevel, page,
+                pageSize);
         return ResponseEntity.ok(result);
     }
 

@@ -16,3 +16,4 @@ public interface StudentDocumentCohortRepository extends JpaRepository<StudentDo
     void deleteByStudentDocumentId(UUID studentDocumentId);
 }
 
+

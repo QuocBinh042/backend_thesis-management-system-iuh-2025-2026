@@ -1,5 +1,6 @@
 package vn.iuh.fit.document_service.dtos.student_document.request;
 
+import java.util.List;
 import java.util.UUID;
 
 import jakarta.validation.constraints.NotBlank;
@@ -25,7 +26,12 @@ public class StudentDocumentUpdateRequest {
     @NotNull(message = "Phải chọn loại tài liệu")
     private UUID categoryId;
 
+    @NotBlank(message = "Phải chọn cấp độ (Thạc sĩ hoặc Tiến sĩ)")
+    private String degreeLevel;
+
     private String fileName;
     private String fileUrl;
+
+    private List<String> cohorts;
 }
 
