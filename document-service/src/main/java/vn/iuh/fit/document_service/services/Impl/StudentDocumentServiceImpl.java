@@ -30,6 +30,7 @@ import vn.iuh.fit.document_service.repository.DocumentFileRepository;
 import vn.iuh.fit.document_service.repository.StudentDocumentCohortRepository;
 import vn.iuh.fit.document_service.repository.StudentDocumentRepository;
 import vn.iuh.fit.document_service.repository.StudentDocumentRoleRepository;
+import vn.iuh.fit.document_service.services.FileUploadService;
 import vn.iuh.fit.document_service.services.StudentDocumentService;
 import vn.iuh.fit.document_service.services.grpc.client.ThesisServiceGrpcClient;
 import vn.iuh.fit.document_service.services.grpc.client.UserServiceGrpcClient;
@@ -49,6 +50,7 @@ public class StudentDocumentServiceImpl implements StudentDocumentService {
         private final StudentDocumentCohortRepository studentDocumentCohortRepository;
         private final DocumentFileRepository documentFileRepository;
         private final ThesisServiceGrpcClient thesisServiceGrpcClient;
+        private final FileUploadService fileUploadService;
         private final UserServiceGrpcClient userServiceGrpcClient;
         private final UserContextUtil userContextUtil;
 
@@ -186,6 +188,13 @@ public class StudentDocumentServiceImpl implements StudentDocumentService {
         public void delete(UUID id) {
                 StudentDocument document = studentDocumentRepository.findById(id)
                                 .orElseThrow(() -> new NotFoundException("Không tìm thấy tài liệu với id: " + id));
+                // Xóa file vật lý & bản ghi DocumentFile trước để tránh lỗi ràng buộc FK
+                try {
+                        fileUploadService.deleteFileByDocumentId(id);
+                } catch (Exception e) {
+                        // log warning nhưng vẫn tiếp tục xóa document để tránh kẹt dữ liệu
+                        log.warn("Không thể xóa file cho tài liệu {}: {}", id, e.getMessage());
+                }
                 studentDocumentRepository.delete(document);
         }
 
@@ -373,7 +382,6 @@ public class StudentDocumentServiceImpl implements StudentDocumentService {
         @Transactional(readOnly = true)
         public PaginationResponse<StudentDocumentResponse> findMyDocuments(String keyword, UUID categoryId,
                         String cohortId, int page, int size) {
-                // Get current user info
                 FetcherUserByIdResponse userInfo = userContextUtil.getCurrentUserInfo();
                 if (userInfo == null || userInfo.getId().isEmpty()) {
                         throw new vn.iuh.fit.document_service.exceptions.AuthenticationException(
@@ -383,7 +391,6 @@ public class StudentDocumentServiceImpl implements StudentDocumentService {
                 Pageable pageable = PageRequest.of(page - 1, size);
                 String searchKeyword = (keyword != null && !keyword.trim().isEmpty()) ? keyword.trim() : null;
 
-                // Determine degree level from user roles
                 DegreeLevel degreeLevel = null;
                 String userRole = null;
                 for (String role : userInfo.getRolesList()) {
@@ -398,13 +405,11 @@ public class StudentDocumentServiceImpl implements StudentDocumentService {
                         }
                 }
 
-                // Get cohort ID from user or use provided cohortId parameter
                 String searchCohortId = (cohortId != null && !cohortId.trim().isEmpty()) ? cohortId
                                 : (userInfo.getCohortId() != null && !userInfo.getCohortId().isEmpty()
                                                 ? userInfo.getCohortId()
                                                 : null);
 
-                // Convert cohort ID to cohort name if needed
                 String searchCohortName = null;
                 if (searchCohortId != null && !searchCohortId.trim().isEmpty()) {
                         try {
@@ -421,7 +426,6 @@ public class StudentDocumentServiceImpl implements StudentDocumentService {
                         }
                 }
 
-                // Query documents: status = ACTIVE, matching degree level, role, and cohort
                 Page<StudentDocument> pageResult = studentDocumentRepository.searchDocumentsForStudent(
                                 searchKeyword, categoryId, EntityStatus.ACTIVE, degreeLevel, userRole,
                                 searchCohortName, pageable);
