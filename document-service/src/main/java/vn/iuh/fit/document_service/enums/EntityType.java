@@ -13,7 +13,6 @@ package vn.iuh.fit.document_service.enums;
 public enum EntityType {
     DOCUMENT,
     VERSION,
-    FOLDER,
     TEMPLATE,
     OBJECT,
     SHARED_LINK,

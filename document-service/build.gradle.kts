@@ -34,6 +34,8 @@ dependencies {
 	implementation("org.springframework.boot:spring-boot-starter-validation")
 	implementation("org.springframework.boot:spring-boot-starter-web")
 	implementation("org.springframework.cloud:spring-cloud-starter-netflix-eureka-client")
+	implementation("org.springframework.boot:spring-boot-starter-oauth2-authorization-server")
+	implementation("org.springframework.boot:spring-boot-starter-security")
 	implementation("net.devh:grpc-spring-boot-starter:2.15.0.RELEASE")
 	compileOnly("org.projectlombok:lombok")
 	runtimeOnly("org.postgresql:postgresql")
@@ -60,6 +62,10 @@ dependencyManagement {
     }
 }
 
+
+tasks.withType<JavaCompile> {
+	options.compilerArgs.add("-parameters")
+}
 
 tasks.withType<Test> {
 	useJUnitPlatform()

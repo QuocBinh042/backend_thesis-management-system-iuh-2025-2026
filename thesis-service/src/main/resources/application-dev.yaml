@@ -38,6 +38,3 @@ grpc:
     identity-service:
       address: "static://${MS_IDENTITY_SERVICE_GRPC_HOST:localhost}:${MS_IDENTITY_SERVICE_GRPC_PORT:9998}"
       negotiationType: plaintext
-    file-service:
-      address: "static://localhost:9090"
-      negotiationType: plaintext

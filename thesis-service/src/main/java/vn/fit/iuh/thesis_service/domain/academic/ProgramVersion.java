@@ -21,15 +21,14 @@ import java.util.Map;
  * @file ProgramConfigVersion.java
  * @date 6/4/2025 12:12 AM
  * @project Thesis Management System
- * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
+ * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City
+ *            (IUH). All rights reserved.
  * @since 1.0
  */
 @Document(collection = "program_versions")
-@AllArgsConstructor
 @NoArgsConstructor
 @Getter
 @Setter
-@Builder
 public class ProgramVersion {
     @Id
     private String id;
@@ -48,7 +47,7 @@ public class ProgramVersion {
 
     @Field(name = "regulation_document")
     private String regulationDocument;
-   
+
     @CreatedDate
     @Field("created_at")
     private Instant createdAt;
@@ -62,7 +61,7 @@ public class ProgramVersion {
     @Field(name = "instructor_constraint_id")
     private String instructorConstraintId;
 
-    @Field(name ="instructor_assignment_rule")
+    @Field(name = "instructor_assignment_rule")
     private InstructorAssignmentRule instructorAssignmentRule;
 
     @Field(name = "guidance_values")

@@ -52,7 +52,8 @@ import java.util.stream.Collectors;
  * @file CohortServiceImpl.java
  * @date 6/8/2025 4:53 PM
  * @project Thesis Management System
- * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
+ * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City
+ *            (IUH). All rights reserved.
  * @since 1.0
  */
 
@@ -66,7 +67,7 @@ public class CohortServiceImpl implements CohortService {
     private final PaginationService paginationService;
     private final ProgramVersionRepository programVersionRepository;
     private final MongoTemplate mongo;
-    
+
     @GrpcClient("identity-service")
     private StudentServiceGrpc.StudentServiceBlockingStub userGrpcClient;
 
@@ -74,7 +75,8 @@ public class CohortServiceImpl implements CohortService {
     @Transactional
     public CohortCreateResponse create(CohortCreateRequest request) {
         log.info("[CREATE-COHORT] Creating cohort, name={}, degree={}, intake={}, graduation={}, batch={}",
-                request.getName(), request.getDegreeLevel(), request.getIntakeYear(), request.getGraduationYear(), request.getBatch());
+                request.getName(), request.getDegreeLevel(), request.getIntakeYear(), request.getGraduationYear(),
+                request.getBatch());
 
         try {
             List<ProgramVersionInfo> programVersionInfoList = new ArrayList<>();
@@ -87,8 +89,8 @@ public class CohortServiceImpl implements CohortService {
 
             List<Cohort> existingList = cohortRepository.findCohortByName(request.getName());
             if (!existingList.isEmpty()) {
-            log.warn("[CREATE-COHORT] Duplicate cohort, name={}", request.getName());
-            throw new DuplicateResourceException("Cohort", "name", request.getName());
+                log.warn("[CREATE-COHORT] Duplicate cohort, name={}", request.getName());
+                throw new DuplicateResourceException("Cohort", "name", request.getName());
             }
 
             Cohort cohort = cohortMapper.toEntity(request);
@@ -101,7 +103,7 @@ public class CohortServiceImpl implements CohortService {
             Cohort saved = cohortRepository.save(cohort);
             CohortCreateResponse response = cohortMapper.toCohortCreateResponse(saved);
 
-            log.info("[CREATE-COHORT] Created cohort, id={}, name={}, degree={}, versions={}", 
+            log.info("[CREATE-COHORT] Created cohort, id={}, name={}, degree={}, versions={}",
                     response.getId(), response.getName(), request.getDegreeLevel(), programVersionInfoList.size());
             return response;
 
@@ -115,7 +117,8 @@ public class CohortServiceImpl implements CohortService {
 
     @Override
     @Transactional
-    public CohortStageTimingsResponse updateStageTiming(String cohortId, String stageKey, UpdateStageTimingRequest timingRequest) {
+    public CohortStageTimingsResponse updateStageTiming(String cohortId, String stageKey,
+            UpdateStageTimingRequest timingRequest) {
         log.info("[UPDATE-STAGE-TIMING] Updating timing, cohortId={}, stage={}", cohortId, stageKey);
 
         try {
@@ -132,10 +135,10 @@ public class CohortServiceImpl implements CohortService {
                     break;
                 }
             }
-            
+
             if (timing == null) {
-            log.error("[UPDATE-STAGE-TIMING] Stage not found, stage={}, cohortId={}", stageKey, cohortId);
-            throw new ResourceNotFoundException("StageTiming", "stageKey", stageKey);
+                log.error("[UPDATE-STAGE-TIMING] Stage not found, stage={}, cohortId={}", stageKey, cohortId);
+                throw new ResourceNotFoundException("StageTiming", "stageKey", stageKey);
             }
 
             log.debug("[UPDATE-STAGE-TIMING] Setting dates, start={}, end={}",
@@ -146,11 +149,11 @@ public class CohortServiceImpl implements CohortService {
             cohortRepository.save(cohort);
 
             log.info("[UPDATE-STAGE-TIMING] Updated timing, cohortId={}, stage={}", cohortId, stageKey);
-            
+
             CohortStageTimingsResponse response = new CohortStageTimingsResponse();
             response.setCohortId(cohort.getId());
             response.setCohortName(cohort.getName());
-            
+
             if (cohort.getProgramVersionInfo() != null) {
                 List<ProgramVersionInfoResponse> programVersionInfoResponses = new ArrayList<>();
 
@@ -238,7 +241,7 @@ public class CohortServiceImpl implements CohortService {
                         .setCohortId(id)
                         .build();
                 CheckUsersExistByCohortIdResponse response = userGrpcClient.checkUsersExistByCohortId(request);
-                
+
                 if (response.getExists()) {
                     log.warn("[DELETE-COHORT] Cannot delete cohort, users exist, id={}", id);
                     return DeleteResponse.builder()
@@ -260,7 +263,7 @@ public class CohortServiceImpl implements CohortService {
 
             cohortRepository.deleteById(id);
             log.info("[DELETE-COHORT] Deleted cohort, id={}", id);
-            
+
             return DeleteResponse.builder()
                     .success(true)
                     .canDelete(true)
@@ -355,6 +358,7 @@ public class CohortServiceImpl implements CohortService {
             throw new RuntimeException("Không thể tìm khóa học theo tên", e);
         }
     }
+
     @Override
     @Transactional(readOnly = true)
     public PaginationResponse<CohortResponse> search(
@@ -363,8 +367,7 @@ public class CohortServiceImpl implements CohortService {
             String name,
             Integer batch,
             int page,
-            int pageSize
-    ) {
+            int pageSize) {
         log.info("[SEARCH-COHORTS] Searching cohorts, degree={}, status={}, name={}, batch={}, page={}, size={}",
                 degreeLevel, status, name, batch, page, pageSize);
 
@@ -372,9 +375,10 @@ public class CohortServiceImpl implements CohortService {
             List<Criteria> crits = new ArrayList<>();
 
             if (degreeLevel != null) {
-                List<ProgramVersion> programVersionByDegreeLevel =
-                        programVersionRepository.findProgramVersionByDegreeLevel(degreeLevel);
-                log.debug("[SEARCH-COHORTS] Found {} program versions for degree level", programVersionByDegreeLevel.size());
+                List<ProgramVersion> programVersionByDegreeLevel = programVersionRepository
+                        .findProgramVersionByDegreeLevel(degreeLevel);
+                log.debug("[SEARCH-COHORTS] Found {} program versions for degree level",
+                        programVersionByDegreeLevel.size());
 
                 List<String> versionIds = programVersionByDegreeLevel.stream()
                         .map(ProgramVersion::getId)
@@ -412,8 +416,7 @@ public class CohortServiceImpl implements CohortService {
             Page<Cohort> pageCohorts = new PageImpl<>(list, pageable, total);
 
             PaginationResponse<CohortResponse> resp = paginationService.paginate(
-                    pageCohorts.map(cohortMapper::toResponse)
-            );
+                    pageCohorts.map(cohortMapper::toResponse));
 
             log.info("[SEARCH-COHORTS] Found cohorts, total={}, pages={}, current={}",
                     resp.getTotalElements(), resp.getTotalPages(), resp.getCurrentPage());
@@ -448,15 +451,18 @@ public class CohortServiceImpl implements CohortService {
 
     @Override
     @Transactional(readOnly = true)
-    public PaginationResponse<CohortFindByDegreeLevelResponse> findByDegreeLevel(DegreeLevel degreeLevel, int page, int pageSize) {
+    public PaginationResponse<CohortFindByDegreeLevelResponse> findByDegreeLevel(DegreeLevel degreeLevel, int page,
+            int pageSize) {
         log.info("[FIND-BY-DEGREE-LEVEL] Finding cohorts, degree={}, page={}, size={}",
                 degreeLevel, page, pageSize);
 
         try {
-            List<ProgramVersion> programVersions = programVersionRepository.findProgramVersionByDegreeLevel(degreeLevel);
+            List<ProgramVersion> programVersions = programVersionRepository
+                    .findProgramVersionByDegreeLevel(degreeLevel);
 
             if (programVersions.isEmpty()) {
-                log.info("[FIND-BY-DEGREE-LEVEL] No program versions found for degree level, degreeLevel={}", degreeLevel);
+                log.info("[FIND-BY-DEGREE-LEVEL] No program versions found for degree level, degreeLevel={}",
+                        degreeLevel);
                 return paginationService.paginate(Page.empty());
             }
 
@@ -489,8 +495,9 @@ public class CohortServiceImpl implements CohortService {
 
             List<CohortFindByDegreeLevelResponse> responses = cohorts.stream()
                     .map(cohort -> {
-                        CohortFindByDegreeLevelResponse response = cohortMapper.toCohortFindByDegreeLevelResponse(cohort);
-                        
+                        CohortFindByDegreeLevelResponse response = cohortMapper
+                                .toCohortFindByDegreeLevelResponse(cohort);
+
                         if (cohort.getProgramVersionInfo() != null && !cohort.getProgramVersionInfo().isEmpty()) {
                             String programVersionId = cohort.getProgramVersionInfo().get(0).getProgramVersionId();
                             ProgramVersion version = versionMap.get(programVersionId);
@@ -587,10 +594,10 @@ public class CohortServiceImpl implements CohortService {
         List<ProgramVersionInfo> programVersionInfos = new ArrayList<>();
         programVersionInfos.add(createProgramVersionInfo(applicationVersion.get()));
         programVersionInfos.add(createProgramVersionInfo(researchVersion.get()));
-        
-        log.debug("[CREATE-COHORT] Created Master program version infos, application={}, research={}", 
+
+        log.debug("[CREATE-COHORT] Created Master program version infos, application={}, research={}",
                 applicationVersion.get().getId(), researchVersion.get().getId());
-        
+
         return programVersionInfos;
     }
 
@@ -605,7 +612,7 @@ public class CohortServiceImpl implements CohortService {
 
         ProgramVersion selectedVersion = versionOpt.get();
         log.debug("[CREATE-COHORT] Found active program version, id={}", selectedVersion.getId());
-        
+
         return createProgramVersionInfo(selectedVersion);
     }
 
