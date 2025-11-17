@@ -79,7 +79,8 @@ CREATE TABLE student_documents (
     CONSTRAINT fk_student_documents_category 
         FOREIGN KEY (category_id) 
         REFERENCES document_categories(id) 
-        ON DELETE RESTRICT,
+        ON DELETE RESTRICT
+        ON UPDATE CASCADE,
     CONSTRAINT chk_student_documents_status CHECK (status IN ('ACTIVE', 'INACTIVE', 'DELETED', 'PENDING', 'APPROVED', 'ARCHIVED', 'REJECTED')),
     CONSTRAINT chk_student_documents_master_track CHECK (master_track IN ('RESEARCH', 'APPLICATION'))
 );
@@ -195,6 +196,30 @@ COMMENT ON TABLE document_files IS 'Bảng lưu trữ metadata file của tài l
 -- student_documents (1) -> (N) student_document_cohorts
 -- student_documents (1) -> (1) document_files
 -- =====================================================
+
+-- =====================================================
+-- Table: student_submission_documents
+-- Mô tả: Bảng lưu trữ các hồ sơ mà student submit (ví dụ: đề cương)
+-- =====================================================
+CREATE TABLE student_submission_documents (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    title VARCHAR(500) NOT NULL,
+    file_name VARCHAR(500),
+    file_url VARCHAR(1000),
+    student_id VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Indexes cho student_submission_documents
+CREATE INDEX idx_student_submission_documents_student_id ON student_submission_documents(student_id);
+CREATE INDEX idx_student_submission_documents_created_at ON student_submission_documents(created_at DESC);
+
+-- Comments for student_submission_documents
+COMMENT ON TABLE student_submission_documents IS 'Bảng lưu trữ các hồ sơ mà student submit (ví dụ: đề cương)';
+COMMENT ON COLUMN student_submission_documents.title IS 'Tiêu đề hồ sơ (thường là tên file)';
+COMMENT ON COLUMN student_submission_documents.file_name IS 'Tên file đã upload';
+COMMENT ON COLUMN student_submission_documents.file_url IS 'URL của file trong MinIO';
+COMMENT ON COLUMN student_submission_documents.student_id IS 'ID của student submit hồ sơ';
 
 -- =====================================================
 -- Index Optimization Notes
