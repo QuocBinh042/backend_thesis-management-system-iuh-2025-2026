@@ -50,9 +50,9 @@ public class ProgramVersionController {
     @GetMapping("/degree-level/{degreeLevel}/search")
     public ResponseEntity<PaginationResponse<ProgramVersionBasicResponse>> findByDegreeLevelWithSearch(
             @PathVariable String degreeLevel,
-            @RequestParam(required = false) String keyword,
-            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
-            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
+            @RequestParam(name = "keyword", required = false) String keyword,
+            @RequestParam(name = "page", defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
         return ResponseEntity.ok(programVersionService.findByDegreeLevelWithSearch(
                 degreeLevel, keyword, page, pageSize));
     }
@@ -65,38 +65,38 @@ public class ProgramVersionController {
 
     @GetMapping
     public ResponseEntity<PaginationResponse<ProgramVersionListResponse>> findAll(
-            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
-            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
+            @RequestParam(name = "page", defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
         return ResponseEntity.ok(programVersionService.findAll(page, pageSize));
     }
 
     @GetMapping("/active")
     public ResponseEntity<PaginationResponse<ProgramVersionResponse>> findActiveVersions(
-            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
-            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
+            @RequestParam(name = "page", defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
         return ResponseEntity.ok(programVersionService.findActiveVersions(page, pageSize));
     }
 
     @GetMapping("/degree-level/{degreeLevel}")
     public ResponseEntity<PaginationResponse<ProgramVersionListResponse>> findByDegreeLevel(
             @PathVariable String degreeLevel,
-            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
-            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
+            @RequestParam(name = "page", defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
         return ResponseEntity.ok(programVersionService.findByDegreeLevel(degreeLevel, page, pageSize));
     }
 
     @PatchMapping("/{id}/status")
     public ResponseEntity<ProgramVersionResponse> updateStatus(
             @PathVariable String id,
-            @RequestParam boolean active) {
+            @RequestParam(name = "active") boolean active) {
         return ResponseEntity.ok(programVersionService.updateStatus(id, active));
     }
 
     @GetMapping("/cohort/{cohortId}/committee-rules")
     public ResponseEntity<CommitteeRulesResponse> getCommitteeRulesByCohort(
             @PathVariable String cohortId,
-            @RequestParam StageKey stageKey,
-            @RequestParam(required = false) String track) {
+            @RequestParam(name = "stageKey") StageKey stageKey,
+            @RequestParam(name = "track", required = false) String track) {
         CommitteeRulesResponse response = programVersionService.getCommitteeRulesByCohort(cohortId, stageKey, track);
         return ResponseEntity.ok(response);
     }
@@ -104,7 +104,7 @@ public class ProgramVersionController {
     @GetMapping("/cohort/{cohortId}/instructor-assignment-rules")
     public ResponseEntity<InstructorAssignmentRulesResponse> getInstructorAssignmentRulesByCohort(
             @PathVariable String cohortId,
-            @RequestParam(required = false) String track) {
+            @RequestParam(name = "track", required = false) String track) {
         InstructorAssignmentRulesResponse response = programVersionService.getInstructorAssignmentRulesByCohort(cohortId, track);
         return ResponseEntity.ok(response);
     }

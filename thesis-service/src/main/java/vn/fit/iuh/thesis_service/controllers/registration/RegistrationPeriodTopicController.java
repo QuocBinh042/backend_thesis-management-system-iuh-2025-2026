@@ -61,10 +61,10 @@ public class RegistrationPeriodTopicController {
     @GetMapping("")
     public ResponseEntity<PaginationResponse<RegistrationPeriodTopicsResponse>> getAllRegistrationPeriodTopics(
             @AuthenticationPrincipal Jwt principal,
-            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
-            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize,
-            @RequestParam(defaultValue = "startTime") String sortBy,
-            @RequestParam(defaultValue = "desc") String sortDir) {
+            @RequestParam(name = "page", defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE) int pageSize,
+            @RequestParam(name = "sortBy", defaultValue = "startTime") String sortBy,
+            @RequestParam(name = "sortDir", defaultValue = "desc") String sortDir) {
         String sub = principal.getSubject();
         String facultyId = null;
         if (sub != null && !sub.isBlank()) {

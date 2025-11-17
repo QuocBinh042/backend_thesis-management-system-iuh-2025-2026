@@ -21,55 +21,52 @@ import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping({"/statistics"})
+@RequestMapping({ "/statistics" })
 public class StatisticsController {
 
-    private final CommitteeService committeeService;
-    private final DashboardStatisticsService dashboardStatisticsService;
+        private final CommitteeService committeeService;
+        private final DashboardStatisticsService dashboardStatisticsService;
 
-    @GetMapping("/committee-participants/summary")
-    public ResponseEntity<CommitteeParticipantStatisticsResponse> getParticipantStatistics(
-            @RequestParam DegreeLevel degreeLevel,
-            @RequestParam CommitteeType committeeType,
-            @RequestParam String cohortId,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fromDate,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate toDate
-    ) {
-        CommitteeParticipantStatisticsResponse response = committeeService.getParticipantStatistics(
-                degreeLevel, committeeType, cohortId, fromDate, toDate);
-        return ResponseEntity.ok(response);
-    }
+        @GetMapping("/committee-participants/summary")
+        public ResponseEntity<CommitteeParticipantStatisticsResponse> getParticipantStatistics(
+                        @RequestParam(name = "degreeLevel") DegreeLevel degreeLevel,
+                        @RequestParam(name = "committeeType") CommitteeType committeeType,
+                        @RequestParam(name = "cohortId") String cohortId,
+                        @RequestParam(name = "fromDate", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fromDate,
+                        @RequestParam(name = "toDate", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate toDate) {
+                CommitteeParticipantStatisticsResponse response = committeeService.getParticipantStatistics(
+                                degreeLevel, committeeType, cohortId, fromDate, toDate);
+                return ResponseEntity.ok(response);
+        }
 
-    @GetMapping("/committee-participants/list")
-    public ResponseEntity<CommitteeParticipantListResponse> getParticipantList(
-            @RequestParam DegreeLevel degreeLevel,
-            @RequestParam CommitteeType committeeType,
-            @RequestParam String cohortId,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fromDate,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate toDate,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size
-    ) {
-        CommitteeParticipantListResponse response = committeeService.getParticipantList(
-                degreeLevel, committeeType, cohortId, fromDate, toDate, page, size);
-        return ResponseEntity.ok(response);
-    }
+        @GetMapping("/committee-participants/list")
+        public ResponseEntity<CommitteeParticipantListResponse> getParticipantList(
+                        @RequestParam(name = "degreeLevel") DegreeLevel degreeLevel,
+                        @RequestParam(name = "committeeType") CommitteeType committeeType,
+                        @RequestParam(name = "cohortId") String cohortId,
+                        @RequestParam(name = "fromDate", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fromDate,
+                        @RequestParam(name = "toDate", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate toDate,
+                        @RequestParam(name = "page", defaultValue = "0") int page,
+                        @RequestParam(name = "size", defaultValue = "10") int size) {
+                CommitteeParticipantListResponse response = committeeService.getParticipantList(
+                                degreeLevel, committeeType, cohortId, fromDate, toDate, page, size);
+                return ResponseEntity.ok(response);
+        }
 
-    @GetMapping("/dashboard")
-    public ResponseEntity<DashboardStatisticsResponse> getDashboardStatistics(
-            @RequestParam String majorId,
-            @RequestParam String cohortId
-    ) {
-        return ResponseEntity.ok(dashboardStatisticsService.getDashboardStatistics(majorId, cohortId));
-    }
+        @GetMapping("/dashboard")
+        public ResponseEntity<DashboardStatisticsResponse> getDashboardStatistics(
+                        @RequestParam(name = "majorId") String majorId,
+                        @RequestParam(name = "cohortId") String cohortId) {
+                return ResponseEntity.ok(dashboardStatisticsService.getDashboardStatistics(majorId, cohortId));
+        }
 
-    @GetMapping("/committee-calendar")
-    public ResponseEntity<List<CommitteeCalendarDayResponse>> getCommitteeCalendar(
-            @RequestParam String majorId,
-            @RequestParam String cohortId,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fromDate,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate toDate
-    ) {
-        return ResponseEntity.ok(dashboardStatisticsService.getCommitteeCalendar(majorId, cohortId, fromDate, toDate));
-    }
+        @GetMapping("/committee-calendar")
+        public ResponseEntity<List<CommitteeCalendarDayResponse>> getCommitteeCalendar(
+                        @RequestParam(name = "majorId") String majorId,
+                        @RequestParam(name = "cohortId") String cohortId,
+                        @RequestParam(name = "fromDate", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fromDate,
+                        @RequestParam(name = "toDate", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate toDate) {
+                return ResponseEntity.ok(
+                                dashboardStatisticsService.getCommitteeCalendar(majorId, cohortId, fromDate, toDate));
+        }
 }

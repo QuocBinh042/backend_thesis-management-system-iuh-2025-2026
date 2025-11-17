@@ -66,8 +66,8 @@ public class StudentResultController {
 
     @GetMapping
     public ResponseEntity<PaginationResponse<StudentResultResponse>> findAll(
-            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
-            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
+            @RequestParam(name = "page", defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
         log.info("Finding all student results with page: {}, size: {}", page, pageSize);
         return ResponseEntity.ok(studentResultService.findAll(page, pageSize));
     }
@@ -80,8 +80,8 @@ public class StudentResultController {
 
     @GetMapping("/score-range")
     public ResponseEntity<List<StudentResultResponse>> findByScoreRange(
-            @RequestParam Double minScore,
-            @RequestParam Double maxScore) {
+            @RequestParam(name = "minScore") Double minScore,
+            @RequestParam(name = "maxScore") Double maxScore) {
         log.info("Finding student results by score range: {} - {}", minScore, maxScore);
         return ResponseEntity.ok(studentResultService.findByScoreRange(minScore, maxScore));
     }

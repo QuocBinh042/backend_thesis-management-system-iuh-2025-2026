@@ -41,9 +41,9 @@ public class MajorController {
 
     @GetMapping("/faculty")
     public ResponseEntity<PaginationResponse<MajorResponse>> findByFaculty(
-            @RequestParam(value = "facultyId", required = false) String facultyId,
-            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
-            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
+            @RequestParam(name = "facultyId", required = false) String facultyId,
+            @RequestParam(name = "page", defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
 
         log.info("Finding majors for faculty: {}", facultyId);
         return ResponseEntity.ok(majorService.findByFaculty(facultyId, page, pageSize));
@@ -100,7 +100,7 @@ public class MajorController {
 
     @GetMapping("/search/code-or-name")
     public ResponseEntity<List<MajorResponse>> findByCodeOrName(
-            @RequestParam("keyword") String keyword) {
+            @RequestParam(name = "keyword") String keyword) {
         log.info("Searching majors by code or name, keyword: {}", keyword);
         return ResponseEntity.ok(majorService.findByCodeOrName(keyword));
     }

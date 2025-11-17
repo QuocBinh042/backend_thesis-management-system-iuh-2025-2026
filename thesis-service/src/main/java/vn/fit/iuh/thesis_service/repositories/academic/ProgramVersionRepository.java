@@ -18,36 +18,35 @@ import java.util.Optional;
  * @file ProgramConfigVersionRepository.java
  * @date 6/4/2025 10:49 PM
  * @project Thesis Management System
- * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
+ * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City
+ *            (IUH). All rights reserved.
  * @since 1.0
  */
 @Repository
 public interface ProgramVersionRepository extends MongoRepository<ProgramVersion, String> {
 
-    Page<ProgramVersion> findByActive(boolean isActive, Pageable pageable);
+        Page<ProgramVersion> findByActive(boolean isActive, Pageable pageable);
 
-    boolean existsByName(String name);
+        boolean existsByName(String name);
 
-    List<ProgramVersion> findProgramVersionByDegreeLevel(DegreeLevel degreeLevel);
+        List<ProgramVersion> findProgramVersionByDegreeLevel(DegreeLevel degreeLevel);
 
-    List<ProgramVersion> findProgramVersionByDegreeLevelAndActive(DegreeLevel degreeLevel, boolean active);
+        List<ProgramVersion> findProgramVersionByDegreeLevelAndActive(DegreeLevel degreeLevel, boolean active);
 
-    Page<ProgramVersion> findByDegreeLevelAndActive(DegreeLevel degreeLevel, boolean active, Pageable pageable);
+        Page<ProgramVersion> findByDegreeLevelAndActive(DegreeLevel degreeLevel, boolean active, Pageable pageable);
 
-    Page<ProgramVersion> findByDegreeLevel(DegreeLevel degreeLevel, Pageable pageable);
+        Page<ProgramVersion> findByDegreeLevel(DegreeLevel degreeLevel, Pageable pageable);
 
-    Optional<ProgramVersion> findFirstByActiveTrueAndDegreeLevelAndTrackOrderByCreatedAtDesc(
-            DegreeLevel degreeLevel, MasterTrack track
-    );
+        Optional<ProgramVersion> findFirstByActiveTrueAndDegreeLevelAndTrackOrderByCreatedAtDesc(
+                        DegreeLevel degreeLevel, MasterTrack track);
 
-    Optional<ProgramVersion> findFirstByActiveTrueAndDegreeLevelAndTrackIsNullOrderByCreatedAtDesc(
-            DegreeLevel degreeLevel
-    );
+        Optional<ProgramVersion> findFirstByActiveTrueAndDegreeLevelAndTrackIsNullOrderByCreatedAtDesc(
+                        DegreeLevel degreeLevel);
 
-    @Query("{'degree_level': ?0}")
-    List<ProgramVersion> findByDegreeLevel(DegreeLevel degreeLevel);
+        @Query("{'degree_level': ?0}")
+        List<ProgramVersion> findByDegreeLevel(DegreeLevel degreeLevel);
 
-    @Query("{'degree_level': ?0, $or: [{'name': {$regex: ?1, $options: 'i'}}, {'regulation_document': {$regex: ?1, $options: 'i'}}]}")
-    Page<ProgramVersion> findByDegreeLevelAndKeywordContainingIgnoreCase(
-            DegreeLevel degreeLevel, String keyword, Pageable pageable);
+        @Query("{'degree_level': ?0, $or: [{'name': {$regex: ?1, $options: 'i'}}, {'regulation_document': {$regex: ?1, $options: 'i'}}]}")
+        Page<ProgramVersion> findByDegreeLevelAndKeywordContainingIgnoreCase(
+                        DegreeLevel degreeLevel, String keyword, Pageable pageable);
 }

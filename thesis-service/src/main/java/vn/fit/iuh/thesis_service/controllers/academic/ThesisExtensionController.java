@@ -37,14 +37,14 @@ public class ThesisExtensionController {
 
     @GetMapping("/students")
     public ResponseEntity<PaginationResponse<ThesisExtensionResponse>> getStudentExtensions(
-            @RequestParam(required = false) ExtensionStatus status,
-            @RequestParam(required = false) StageKey type,
-            @RequestParam(required = false) String cohortId,
-            @RequestParam(required = false) String majorId,
-            @RequestParam(required = false) String keyword,
-            @RequestParam(required = false) String studentId,
-            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
-            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
+            @RequestParam(name = "status", required = false) ExtensionStatus status,
+            @RequestParam(name = "type", required = false) StageKey type,
+            @RequestParam(name = "cohortId", required = false) String cohortId,
+            @RequestParam(name = "majorId", required = false) String majorId,
+            @RequestParam(name = "keyword", required = false) String keyword,
+            @RequestParam(name = "studentId", required = false) String studentId,
+            @RequestParam(name = "page", defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
         PaginationResponse<ThesisExtensionResponse> response = thesisExtensionService.getExtensions(
                 status,
                 type,

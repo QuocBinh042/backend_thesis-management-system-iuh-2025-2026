@@ -63,26 +63,26 @@ public class CommitteeRegistrationPeriodController {
     @PostMapping("/{id}/students")
     public void addStudentToPeriod(
             @PathVariable String id,
-            @RequestParam String studentId) {
+            @RequestParam(name = "studentId") String studentId) {
         committeeRegistrationPeriodService.addStudentToPeriod(id, studentId);
     }
 
     @DeleteMapping("/{id}/students")
     public void removeStudentFromPeriod(@PathVariable String id,
-                                        @RequestParam String studentId) {
+                                        @RequestParam(name = "studentId") String studentId) {
         committeeRegistrationPeriodService.removeStudentFromPeriod(id, studentId);
     }
 
     @GetMapping
     public PaginationResponse<CommitteeRegistrationPeriodResponse> searchPeriods(
-            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
-            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize,
-            @RequestParam(defaultValue = "startDate") String sortBy,
-            @RequestParam(defaultValue = "desc") String sortDir,
-            @RequestParam String majorId,
-            @RequestParam String cohortId,
-            @RequestParam CommitteeType type,
-            @RequestParam(required = false) MasterTrack masterTrack) {
+            @RequestParam(name = "page", defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE) int pageSize,
+            @RequestParam(name = "sortBy", defaultValue = "startDate") String sortBy,
+            @RequestParam(name = "sortDir", defaultValue = "desc") String sortDir,
+            @RequestParam(name = "majorId") String majorId,
+            @RequestParam(name = "cohortId") String cohortId,
+            @RequestParam(name = "type") CommitteeType type,
+            @RequestParam(name = "masterTrack", required = false) MasterTrack masterTrack) {
 
         return committeeRegistrationPeriodService.searchPeriods(
                 page, pageSize, sortBy, sortDir, majorId, cohortId, type, masterTrack);
@@ -91,18 +91,18 @@ public class CommitteeRegistrationPeriodController {
     @GetMapping("/{id}/students")
     public ResponseEntity<PaginationResponse<StudentInfoResponse>> getStudents(
             @PathVariable("id") String id,
-            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
-            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize,
-            @RequestParam(required = false) String search
+            @RequestParam(name = "page", defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE) int pageSize,
+            @RequestParam(name = "search", required = false) String search
     ) {
         return ResponseEntity.ok(committeeRegistrationPeriodService.getStudents(id, page, pageSize, search));
     }
 
     @GetMapping("/select-options")
     public List<CommitteeRegistrationPeriodSelectOptionsResponse> findSelectOptionsByMajorAndCohort(
-            @RequestParam String majorId,
-            @RequestParam String cohortId,
-            @RequestParam CommitteeType type
+            @RequestParam(name = "majorId") String majorId,
+            @RequestParam(name = "cohortId") String cohortId,
+            @RequestParam(name = "type") CommitteeType type
     ) {
         return committeeRegistrationPeriodService.findSelectOptionsByMajorAndCohort(majorId, cohortId, type);
     }
@@ -120,9 +120,9 @@ public class CommitteeRegistrationPeriodController {
     @GetMapping("/{id}/student-registrations")
     public ResponseEntity<PaginationResponse<StudentRegistrationDetailResponse>> getStudentRegistrationDetails(
             @PathVariable("id") String id,
-            @RequestParam(defaultValue = "1") int page,
-            @RequestParam(defaultValue = "12") int pageSize,
-            @RequestParam(required = false) String search) {
+            @RequestParam(name = "page", defaultValue = "1") int page,
+            @RequestParam(name = "pageSize", defaultValue = "12") int pageSize,
+            @RequestParam(name = "search", required = false) String search) {
         return ResponseEntity.ok(committeeRegistrationPeriodService
                 .getStudentRegistrationDetailsById(id, page, pageSize, search));
     }
@@ -130,10 +130,10 @@ public class CommitteeRegistrationPeriodController {
     @GetMapping("/{id}/available-student-registrations")
     public ResponseEntity<PaginationResponse<StudentRegistrationDetailResponse>> getAvailableStudentRegistrationDetails(
             @PathVariable("id") String id,
-            @RequestParam String excludeCommitteeId,
-            @RequestParam(defaultValue = "1") int page,
-            @RequestParam(defaultValue = "12") int pageSize,
-            @RequestParam(required = false) String search) {
+            @RequestParam(name = "excludeCommitteeId") String excludeCommitteeId,
+            @RequestParam(name = "page", defaultValue = "1") int page,
+            @RequestParam(name = "pageSize", defaultValue = "12") int pageSize,
+            @RequestParam(name = "search", required = false) String search) {
         return ResponseEntity.ok(committeeRegistrationPeriodService
                 .getAvailableStudentRegistrationDetailsById(id, excludeCommitteeId, page, pageSize, search));
     }
@@ -141,33 +141,33 @@ public class CommitteeRegistrationPeriodController {
     @GetMapping("/{id}/student-approvals")
     public ResponseEntity<PaginationResponse<StudentApprovalDetailResponse>> getStudentApprovals(
             @PathVariable("id") String id,
-            @RequestParam(defaultValue = "1") int page,
-            @RequestParam(defaultValue = "12") int pageSize,
-            @RequestParam(required = false) String search) {
+            @RequestParam(name = "page", defaultValue = "1") int page,
+            @RequestParam(name = "pageSize", defaultValue = "12") int pageSize,
+            @RequestParam(name = "search", required = false) String search) {
         return ResponseEntity.ok(committeeRegistrationPeriodService.getStudentApprovalsById(id, page, pageSize, search));
     }
 
     @GetMapping("/active")
     public ResponseEntity<ActiveCommitteePeriodResponse> getActiveCommitteePeriod(
-            @RequestParam CommitteeType type) {
+            @RequestParam(name = "type") CommitteeType type) {
         return ResponseEntity.ok(committeeRegistrationPeriodService.getActiveCommitteePeriodForCurrentStudent(type));
     }
 
     @GetMapping("/{id}/approvals")
     public ResponseEntity<PaginationResponse<CommitteeApprovalDetailResponse>> getCommitteeApprovals(
             @PathVariable("id") String id,
-            @RequestParam(defaultValue = "1") int page,
-            @RequestParam(defaultValue = "12") int pageSize,
-            @RequestParam(required = false) String search) {
+            @RequestParam(name = "page", defaultValue = "1") int page,
+            @RequestParam(name = "pageSize", defaultValue = "12") int pageSize,
+            @RequestParam(name = "search", required = false) String search) {
         return ResponseEntity.ok(committeeRegistrationPeriodService.getCommitteeApprovalsById(id, page, pageSize, search));
     }
 
     @GetMapping("/{id}/student-assign-topic-instructor")
     public ResponseEntity<PaginationResponse<StudentAssignTopicInstructorResponse>> getStudentAssignTopicInstructor(
             @PathVariable("id") String id,
-            @RequestParam(defaultValue = "1") int page,
-            @RequestParam(defaultValue = "12") int pageSize,
-            @RequestParam(required = false) String search) {
+            @RequestParam(name = "page", defaultValue = "1") int page,
+            @RequestParam(name = "pageSize", defaultValue = "12") int pageSize,
+            @RequestParam(name = "search", required = false) String search) {
         return ResponseEntity.ok(committeeRegistrationPeriodService
                 .getStudentAssignTopicInstructorById(id, page, pageSize, search));
     }

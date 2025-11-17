@@ -58,12 +58,12 @@ public class InstructorRegistrationPeriodController {
 
     @GetMapping
     public ResponseEntity<PaginationResponse<InstructorRegistrationPeriodResponse>> findByMajorAndCohort(
-            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
-            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize,
-            @RequestParam(defaultValue = "startDate") String sortBy,
-            @RequestParam(defaultValue = "desc") String sortDir,
-            @RequestParam String majorId,
-            @RequestParam String cohortId
+            @RequestParam(name = "page", defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE) int pageSize,
+            @RequestParam(name = "sortBy", defaultValue = "startDate") String sortBy,
+            @RequestParam(name = "sortDir", defaultValue = "desc") String sortDir,
+            @RequestParam(name = "majorId") String majorId,
+            @RequestParam(name = "cohortId") String cohortId
     ) {
         return ResponseEntity.ok(
                 instructorRegistrationPeriodService.findByMajorAndCohort(page, pageSize, sortBy, sortDir, majorId, cohortId)
@@ -72,8 +72,8 @@ public class InstructorRegistrationPeriodController {
 
     @GetMapping("/select-options")
     public ResponseEntity<List<InstructorRegistrationPeriodSelectOptionsResponse>> findSelectOptionsByMajorAndCohort(
-            @RequestParam String majorId,
-            @RequestParam String cohortId
+            @RequestParam(name = "majorId") String majorId,
+            @RequestParam(name = "cohortId") String cohortId
     ) {
         return ResponseEntity.ok(
                 instructorRegistrationPeriodService.findSelectOptionsByMajorAndCohort(majorId, cohortId)
@@ -82,16 +82,16 @@ public class InstructorRegistrationPeriodController {
 
     @GetMapping("/{id}")
     public ResponseEntity<InstructorAssignmentPeriodResponse> findById(@PathVariable String id,
-                                                                       @RequestParam(defaultValue = "1") int page,
-                                                                       @RequestParam(defaultValue = "10") int size) {
+                                                                       @RequestParam(name = "page", defaultValue = "1") int page,
+                                                                       @RequestParam(name = "size", defaultValue = "10") int size) {
         InstructorAssignmentPeriodResponse response = instructorRegistrationPeriodService.findById(id, page, size);
         return ResponseEntity.ok(response);
     }
 
     @GetMapping("/latest-active")
     public ResponseEntity<InstructorAssignmentPeriodResponse> getLatestActivePeriod(
-            @RequestParam String majorId,
-            @RequestParam String cohortId
+            @RequestParam(name = "majorId") String majorId,
+            @RequestParam(name = "cohortId") String cohortId
     ) {
         return ResponseEntity.ok(instructorRegistrationPeriodService.getLatestActivePeriodByMajorAndCohort(majorId, cohortId));
     }
@@ -104,8 +104,8 @@ public class InstructorRegistrationPeriodController {
     @GetMapping("/{id}/student-details")
     public ResponseEntity<PaginationResponse<StudentRegistrationInstructorDetailResponse>> getStudentDetailsByPeriodId(
             @PathVariable("id") String periodId,
-            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
-            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize
+            @RequestParam(name = "page", defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE) int pageSize
     ) {
         return ResponseEntity.ok(instructorRegistrationPeriodService.getStudentDetailsByPeriodId(periodId, page, pageSize));
     }
@@ -113,8 +113,8 @@ public class InstructorRegistrationPeriodController {
     @GetMapping("/{id}/student-assignments")
     public ResponseEntity<PaginationResponse<StudentRegistrationInstructorDetailResponse>> getStudentAssignmentsByPeriodId(
             @PathVariable("id") String periodId,
-            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
-            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize
+            @RequestParam(name = "page", defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE) int pageSize
     ) {
         log.info("[API] Getting student assignments for period id={}, page={}, pageSize={}", periodId, page, pageSize);
         return ResponseEntity.ok(instructorRegistrationPeriodService.getStudentAssignmentsByPeriodId(periodId, page, pageSize));
@@ -151,9 +151,9 @@ public class InstructorRegistrationPeriodController {
     @GetMapping("/{id}/student-instructor-approvals")
     public ResponseEntity<PaginationResponse<StudentInstructorApprovalResponse>> getStudentInstructorApprovals(
             @PathVariable("id") String id,
-            @RequestParam(defaultValue = "1") int page,
-            @RequestParam(defaultValue = "12") int pageSize,
-            @RequestParam(required = false) String search) {
+            @RequestParam(name = "page", defaultValue = "1") int page,
+            @RequestParam(name = "pageSize", defaultValue = "12") int pageSize,
+            @RequestParam(name = "search", required = false) String search) {
         return ResponseEntity.ok(instructorRegistrationPeriodService
                 .getStudentInstructorApprovalsById(id, page, pageSize, search));
     }
@@ -161,9 +161,9 @@ public class InstructorRegistrationPeriodController {
     @GetMapping("/{id}/student-topic-approvals")
     public ResponseEntity<PaginationResponse<StudentTopicApprovalResponse>> getStudentTopicApprovals(
             @PathVariable("id") String id,
-            @RequestParam(defaultValue = "1") int page,
-            @RequestParam(defaultValue = "12") int pageSize,
-            @RequestParam(required = false) String search) {
+            @RequestParam(name = "page", defaultValue = "1") int page,
+            @RequestParam(name = "pageSize", defaultValue = "12") int pageSize,
+            @RequestParam(name = "search", required = false) String search) {
         return ResponseEntity.ok(instructorRegistrationPeriodService
                 .getStudentTopicApprovalsById(id, page, pageSize, search));
     }
@@ -171,9 +171,9 @@ public class InstructorRegistrationPeriodController {
     @GetMapping("/{id}/student-assign-topic-instructor")
     public ResponseEntity<PaginationResponse<StudentAssignTopicInstructorResponse>> getStudentAssignTopicInstructor(
             @PathVariable("id") String id,
-            @RequestParam(defaultValue = "1") int page,
-            @RequestParam(defaultValue = "12") int pageSize,
-            @RequestParam(required = false) String search) {
+            @RequestParam(name = "page", defaultValue = "1") int page,
+            @RequestParam(name = "pageSize", defaultValue = "12") int pageSize,
+            @RequestParam(name = "search", required = false) String search) {
         return ResponseEntity.ok(instructorRegistrationPeriodService
                 .getStudentAssignTopicInstructorById(id, page, pageSize, search));
     }

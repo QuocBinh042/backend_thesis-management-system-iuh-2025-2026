@@ -58,8 +58,8 @@ public class CommitteeSessionController {
 
     @GetMapping
     public ResponseEntity<PaginationResponse<CommitteeSessionResponse>> findAll(
-            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
-            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
+            @RequestParam(name = "page", defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
         return ResponseEntity.ok(committeeSessionService.findAll(page, pageSize));
     }
 
@@ -72,8 +72,8 @@ public class CommitteeSessionController {
     @GetMapping("/student/{studentId}/paginated")
     public ResponseEntity<PaginationResponse<CommitteeSessionResponse>> findByStudentIdPaginated(
             @PathVariable String studentId,
-            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
-            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
+            @RequestParam(name = "page", defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
         return ResponseEntity.ok(committeeSessionService.findByStudentId(studentId, page, pageSize));
     }
 

@@ -67,8 +67,8 @@ public class ClassGroupController {
 
     @GetMapping
     public ResponseEntity<PaginationResponse<ClassGroupResponse>> findAll(
-            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
-            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
+            @RequestParam(name = "page", defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
         log.info("Finding all class groups with page: {}, size: {}", page, pageSize);
         return ResponseEntity.ok(classGroupService.findAll(page, pageSize));
     }
@@ -76,8 +76,8 @@ public class ClassGroupController {
     @GetMapping("/cohort/{cohortId}")
     public ResponseEntity<PaginationResponse<ClassGroupResponse>> findByCohortId(
             @PathVariable String cohortId,
-            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
-            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
+            @RequestParam(name = "page", defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
         log.info("Finding class groups for cohort: {}", cohortId);
         return ResponseEntity.ok(classGroupService.findByCohortId(cohortId, page, pageSize));
     }
@@ -85,8 +85,8 @@ public class ClassGroupController {
     @GetMapping("/major/{majorId}")
     public ResponseEntity<PaginationResponse<ClassGroupResponse>> findByMajorId(
             @PathVariable String majorId,
-            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
-            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
+            @RequestParam(name = "page", defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
         log.info("Finding class groups for major: {}", majorId);
         return ResponseEntity.ok(classGroupService.findByMajorId(majorId, page, pageSize));
     }
@@ -94,17 +94,17 @@ public class ClassGroupController {
     @GetMapping("/active/{active}")
     public ResponseEntity<PaginationResponse<ClassGroupResponse>> findByActive(
             @PathVariable Boolean active,
-            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
-            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
+            @RequestParam(name = "page", defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
         log.info("Finding class groups with active: {}", active);
         return ResponseEntity.ok(classGroupService.findByActive(active, page, pageSize));
     }
 
     @GetMapping("/search")
     public ResponseEntity<PaginationResponse<ClassGroupResponse>> search(
-            @RequestParam String keyword,
-            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
-            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
+            @RequestParam(name = "keyword") String keyword,
+            @RequestParam(name = "page", defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
         return ResponseEntity.ok(classGroupService.search(keyword, page, pageSize));
     }
 
@@ -129,11 +129,11 @@ public class ClassGroupController {
 
     @GetMapping("/filter")
     public ResponseEntity<PaginationResponse<ClassGroupDetailResponse>> findByFilter(
-            @RequestParam(required = false) String keyword,
-            @RequestParam(required = false) String majorId,
-            @RequestParam(required = false) String cohortId,
-            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
-            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
+            @RequestParam(name = "keyword", required = false) String keyword,
+            @RequestParam(name = "majorId", required = false) String majorId,
+            @RequestParam(name = "cohortId", required = false) String cohortId,
+            @RequestParam(name = "page", defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
        
         ClassGroupFilterRequest request = new ClassGroupFilterRequest(keyword, majorId, cohortId);
         return ResponseEntity.ok(classGroupService.findByFilter(request, page, pageSize));

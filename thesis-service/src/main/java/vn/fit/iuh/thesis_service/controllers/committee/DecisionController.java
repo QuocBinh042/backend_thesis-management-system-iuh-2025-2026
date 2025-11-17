@@ -52,8 +52,8 @@ public class DecisionController {
 
     @GetMapping
     public ResponseEntity<PaginationResponse<DecisionResponse>> findAll(
-            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
-            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
+            @RequestParam(name = "page", defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
         return ResponseEntity.ok(decisionService.findAll(page, pageSize));
     }
 
