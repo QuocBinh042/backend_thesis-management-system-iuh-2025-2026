@@ -218,12 +218,58 @@ COMMENT ON COLUMN student_document_cohorts.student_document_id IS 'ID của tài
 COMMENT ON COLUMN student_document_cohorts.cohort IS 'Khóa học (ví dụ: K1, K2, 2022-2024, etc.)';
 
 -- =====================================================
+-- Table: document_files
+-- Mô tả: Bảng lưu trữ thông tin file vật lý của tài liệu học viên (MinIO)
+-- =====================================================
+CREATE TABLE document_files (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    student_document_id UUID NOT NULL UNIQUE,
+    file_name VARCHAR(500) NOT NULL,
+    original_file_name VARCHAR(500) NOT NULL,
+    content_type VARCHAR(255) NOT NULL,
+    file_size BIGINT NOT NULL,
+    bucket_name VARCHAR(255) NOT NULL,
+    object_name VARCHAR(500) NOT NULL UNIQUE,
+    file_url VARCHAR(1000),
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    created_by VARCHAR(255),
+    updated_at TIMESTAMP,
+    updated_by VARCHAR(255),
+    deleted_at TIMESTAMP,
+    deleted_by VARCHAR(255),
+    status VARCHAR(50) DEFAULT 'ACTIVE',
+    CONSTRAINT fk_document_files_student_document
+        FOREIGN KEY (student_document_id)
+        REFERENCES student_documents(id)
+        ON DELETE CASCADE,
+    CONSTRAINT chk_document_files_status CHECK (status IN ('ACTIVE', 'INACTIVE', 'DELETED', 'PENDING', 'APPROVED', 'ARCHIVED', 'REJECTED'))
+);
+
+-- Indexes cho document_files
+CREATE INDEX idx_document_files_student_document_id ON document_files(student_document_id);
+CREATE INDEX idx_document_files_bucket_object ON document_files(bucket_name, object_name);
+CREATE INDEX idx_document_files_status ON document_files(status);
+
+-- Comments for document_files
+COMMENT ON TABLE document_files IS 'Bảng lưu trữ metadata file của tài liệu học viên, được lưu trên MinIO';
+COMMENT ON COLUMN document_files.id IS 'ID duy nhất của file';
+COMMENT ON COLUMN document_files.student_document_id IS 'ID tài liệu học viên liên kết (1-1)';
+COMMENT ON COLUMN document_files.file_name IS 'Tên object (đường dẫn lưu trên MinIO)';
+COMMENT ON COLUMN document_files.original_file_name IS 'Tên file gốc user upload';
+COMMENT ON COLUMN document_files.content_type IS 'MIME type của file';
+COMMENT ON COLUMN document_files.file_size IS 'Kích thước file (bytes)';
+COMMENT ON COLUMN document_files.bucket_name IS 'Tên bucket MinIO';
+COMMENT ON COLUMN document_files.object_name IS 'Tên object trong bucket (duy nhất)';
+COMMENT ON COLUMN document_files.file_url IS 'URL truy cập trực tiếp file nếu cần';
+
+-- =====================================================
 -- Relationship Summary
 -- =====================================================
 -- document_categories (1) -> (N) document_category_roles
 -- document_categories (1) -> (N) student_documents
 -- student_documents (1) -> (N) student_document_roles
 -- student_documents (1) -> (N) student_document_cohorts
+-- student_documents (1) -> (1) document_files
 -- =====================================================
 
 -- =====================================================
