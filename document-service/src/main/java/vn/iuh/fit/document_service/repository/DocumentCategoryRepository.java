@@ -13,7 +13,6 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import vn.iuh.fit.document_service.entity.DocumentCategory;
-import vn.iuh.fit.document_service.enums.DegreeLevel;
 import vn.iuh.fit.document_service.enums.EntityStatus;
 
 @Repository
@@ -30,12 +29,11 @@ public interface DocumentCategoryRepository
             "LOWER(c.name) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
             "LOWER(c.description) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
             "LOWER(r.role) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
-            "AND (:status IS NULL OR c.status = :status) " +
-            "AND (:degreeLevel IS NULL OR c.degreeLevel = :degreeLevel)")
+            "AND (:status IS NULL OR c.status = :status)")
     Page<DocumentCategory> searchCategories(
             @Param("keyword") String keyword,
             @Param("status") EntityStatus status,
-            @Param("degreeLevel") DegreeLevel degreeLevel,
+            @Param("degreeLevel") Object degreeLevel, // Keep parameter for backward compatibility but ignore it
             Pageable pageable);
 }
 

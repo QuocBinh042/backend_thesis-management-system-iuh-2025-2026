@@ -1,4 +1,4 @@
-package vn.iuh.fit.document_service.dtos.document_type.response;
+package vn.iuh.fit.document_service.dtos.document_category.response;
 
 import java.util.UUID;
 
@@ -8,13 +8,14 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-@AllArgsConstructor
-@NoArgsConstructor
 @Getter
 @Setter
+@NoArgsConstructor
+@AllArgsConstructor
 @Builder
-public class DocumentTypeDropDownResponse {
+public class DocumentCategorySelectOption {
+
     private UUID id;
     private String name;
-    private String code;
 }
+
