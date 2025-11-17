@@ -19,6 +19,7 @@ import vn.iuh.fit.document_service.dtos.document_category.response.DocumentCateg
 import vn.iuh.fit.document_service.entity.DocumentCategory;
 import vn.iuh.fit.document_service.entity.DocumentCategoryRole;
 import vn.iuh.fit.document_service.enums.DegreeLevel;
+import vn.iuh.fit.document_service.enums.DocumentRole;
 import vn.iuh.fit.document_service.enums.EntityStatus;
 import vn.iuh.fit.document_service.exceptions.NotFoundException;
 import vn.iuh.fit.document_service.repository.DocumentCategoryRepository;
@@ -210,13 +211,7 @@ public class DocumentCategoryServiceImpl implements DocumentCategoryService {
                                 continue;
                         }
                         
-                        String normalizedRole = role.trim().toUpperCase();
-                        List<String> validRoles = List.of(
-                                "STUDENT_MASTER", "STUDENT_DOCTORAL", "LECTURER_ADVISOR",
-                                "POSTGRADUATE_STAFF", "DEPARTMENT_STAFF", "SUPER_ADMIN"
-                        );
-                        
-                        if (!validRoles.contains(normalizedRole)) {
+                        if (!DocumentRole.isValidRole(role)) {
                                 throw new IllegalArgumentException("Vai trò không hợp lệ: " + role);
                         }
                 }
