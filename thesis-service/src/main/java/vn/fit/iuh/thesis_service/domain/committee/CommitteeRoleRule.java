@@ -1,7 +1,9 @@
 package vn.fit.iuh.thesis_service.domain.committee;
 
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 import org.springframework.data.mongodb.core.mapping.Field;
 import vn.fit.iuh.thesis_service.constants.enums.AcademicDegree;
 import vn.fit.iuh.thesis_service.constants.enums.CommitteeRole;
@@ -18,6 +20,8 @@ import java.util.List;
  * @since 1.0
  */
 @Data
+@NoArgsConstructor
+@AllArgsConstructor
 @Builder
 public class CommitteeRoleRule {
     @Field(name = "role")
