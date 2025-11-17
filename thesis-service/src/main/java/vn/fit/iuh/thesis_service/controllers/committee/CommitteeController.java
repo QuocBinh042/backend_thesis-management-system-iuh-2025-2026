@@ -67,7 +67,7 @@ public class CommitteeController {
 
     @GetMapping("/statistics")
     public ResponseEntity<CommitteeStatisticsResponse> getStatistics(
-            @RequestParam String period) {
+            @RequestParam(name = "period") String period) {
         return ResponseEntity.ok(committeeService.getStatistics(period));
     }
 

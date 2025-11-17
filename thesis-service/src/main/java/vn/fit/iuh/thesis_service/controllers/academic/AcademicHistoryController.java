@@ -36,8 +36,8 @@ public class AcademicHistoryController {
 
     @GetMapping("/effective-snapshot")
     public ResponseEntity<AcademicHistoryResponse> getAcademicHistoriesSnapshot(
-            @RequestParam("id") String userId,
-            @RequestParam("effectiveDate") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate effectiveDate) {
+            @RequestParam(name = "userId") String userId,
+            @RequestParam(name = "effectiveDate") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate effectiveDate) {
         AcademicHistoryResponse response = academicHistoryService.getAcademicHistoriesSnapshot(userId,
                 effectiveDate);
         return ResponseEntity.ok(response);

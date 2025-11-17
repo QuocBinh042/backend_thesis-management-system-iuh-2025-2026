@@ -55,16 +55,16 @@ public class StudentRegistrationController {
 
     @GetMapping
     public ResponseEntity<PaginationResponse<StudentRegistrationResponse>> findAll(
-            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
-            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
+            @RequestParam(name = "page", defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
         return ResponseEntity.ok(studentRegistrationService.findAll(page, pageSize));
     }
 
     @GetMapping("/period/{periodId}")
     public ResponseEntity<PaginationResponse<StudentRegistrationInstructorDetailResponse>> getStudentRegistrationByPeriod(
             @PathVariable String periodId,
-            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
-            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
+            @RequestParam(name = "page", defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
         return ResponseEntity.ok(studentRegistrationService.getStudentRegistrationByPeriod(
                 periodId, page, pageSize));
     }
@@ -102,11 +102,11 @@ public class StudentRegistrationController {
 
     @GetMapping("/students-with-assignments")
     public ResponseEntity<PaginationResponse<StudentWithAssignmentsResponse>> getStudentsWithAssignments(
-            @RequestParam String cohortId,
-            @RequestParam String majorId,
-            @RequestParam(required = false) String keyword,
-            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
-            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
+            @RequestParam(name = "cohortId") String cohortId,
+            @RequestParam(name = "majorId") String majorId,
+            @RequestParam(name = "keyword", required = false) String keyword,
+            @RequestParam(name = "page", defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
         
         if (keyword != null && !keyword.trim().isEmpty()) {
             return ResponseEntity.ok(
@@ -123,7 +123,7 @@ public class StudentRegistrationController {
     @PutMapping("/student/{studentId}/assign-topic")
     public ResponseEntity<Void> assignTopicToStudent(
             @PathVariable String studentId,
-            @RequestParam String topicId) {
+            @RequestParam(name = "topicId") String topicId) {
         studentRegistrationService.assignTopicToStudent(studentId, topicId);
         return ResponseEntity.ok().build();
     }
@@ -131,7 +131,7 @@ public class StudentRegistrationController {
     @PutMapping("/student/{studentId}/thesis-work-direction")
     public ResponseEntity<Void> updateThesisWorkDirection(
             @PathVariable String studentId,
-            @RequestParam String thesisWorkDirection) {
+            @RequestParam(name = "thesisWorkDirection") String thesisWorkDirection) {
         studentRegistrationService.updateThesisWorkDirection(studentId, thesisWorkDirection);
         return ResponseEntity.ok().build();
     }

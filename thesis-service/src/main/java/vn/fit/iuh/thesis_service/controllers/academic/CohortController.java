@@ -65,20 +65,20 @@ public class CohortController {
 
     @GetMapping
     public ResponseEntity<PaginationResponse<CohortResponse>> findAll(
-            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
-            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
+            @RequestParam(name = "page", defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
         PaginationResponse<CohortResponse> response = cohortService.findAll(page, pageSize);
         return ResponseEntity.ok(response);
     }
 
     @GetMapping("/search")
     public ResponseEntity<PaginationResponse<CohortResponse>> search(
-            @RequestParam(required = false) DegreeLevel degreeLevel,
-            @RequestParam(required = false) CohortStatus status,
-            @RequestParam(required = false) String name,
-            @RequestParam(required = false) Integer batch,
-            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
-            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
+            @RequestParam(name = "degreeLevel", required = false) DegreeLevel degreeLevel,
+            @RequestParam(name = "status", required = false) CohortStatus status,
+            @RequestParam(name = "name", required = false) String name,
+            @RequestParam(name = "batch", required = false) Integer batch,
+            @RequestParam(name = "page", defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
         PaginationResponse<CohortResponse> response = cohortService.search(
                 degreeLevel, status, name, batch, page, pageSize);
         return ResponseEntity.ok(response);
@@ -101,7 +101,7 @@ public class CohortController {
 
     @GetMapping("/search/name")
     public ResponseEntity<List<CohortFindByNameResponse>> findByName(
-            @RequestParam("name") String name) {
+            @RequestParam(name = "name") String name) {
         var request = new CohortFindByNameRequest();
         request.setName(name);
         List<CohortFindByNameResponse> result = cohortService.findByName(request);

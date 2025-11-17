@@ -60,8 +60,8 @@ public class EvaluationCriteriaController {
 
     @GetMapping
     public ResponseEntity<PaginationResponse<EvaluationCriteriaResponse>> findAll(
-            @RequestParam(defaultValue = AppConstants.PAGE_NUMBER) int page,
-            @RequestParam(defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
+            @RequestParam(name = "page", defaultValue = AppConstants.PAGE_NUMBER) int page,
+            @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
         log.info("Finding all evaluation criteria with page: {}, size: {}", page, pageSize);
         return ResponseEntity.ok(evaluationCriteriaService.findAll(page, pageSize));
     }
