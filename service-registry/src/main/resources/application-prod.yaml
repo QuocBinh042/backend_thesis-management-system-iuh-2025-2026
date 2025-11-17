@@ -2,20 +2,15 @@ spring:
   config:
     activate:
       on-profile: prod
-  main:
-    banner-mode: "off"
 logging:
   level:
-    root: WARN
-management:
-  endpoint:
-    health:
-      show-details: never
+    org:
+      springframework: INFO
 server:
   port: 8761
 eureka:
   server:
-    eviction-interval-timer-in-ms: 5000
+    wait-time-in-ms-when-sync-empty: 0
   client:
     register-with-eureka: false
     fetch-registry: false
