@@ -22,7 +22,7 @@ public class StudentDocumentResponse {
     private String description;
     private UUID categoryId;
     private String categoryName;
-    private String degreeLevel;
+    private String masterTrack;
     private List<String> roles;
     private List<String> cohorts;
     private String status;

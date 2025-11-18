@@ -22,5 +22,11 @@ public interface FileUploadService {
     void deleteFile(UUID fileId);
 
     void deleteFileByDocumentId(UUID studentDocumentId);
+
+    FileUploadResponse uploadSubmissionFile(UUID submissionDocumentId, MultipartFile file);
+
+    InputStreamResource downloadSubmissionFile(UUID submissionDocumentId);
+
+    String getSubmissionFileUrl(UUID submissionDocumentId);
 }
 

@@ -21,6 +21,7 @@ import vn.iuh.fit.document_service.dtos.PaginationResponse;
 import vn.iuh.fit.document_service.dtos.document_category.request.DocumentCategoryCreateRequest;
 import vn.iuh.fit.document_service.dtos.document_category.request.DocumentCategoryUpdateRequest;
 import vn.iuh.fit.document_service.dtos.document_category.response.DocumentCategoryResponse;
+import vn.iuh.fit.document_service.dtos.document_category.response.DocumentCategorySelectOption;
 import vn.iuh.fit.document_service.enums.EntityStatus;
 import vn.iuh.fit.document_service.services.DocumentCategoryService;
 
@@ -59,7 +60,6 @@ public class DocumentCategoryController {
     public ResponseEntity<PaginationResponse<DocumentCategoryResponse>> findAll(
             @RequestParam(value = "keyword", required = false) String keyword,
             @RequestParam(value = "status", required = false) String status,
-            @RequestParam(value = "degreeLevel", required = false) String degreeLevel,
             @RequestParam(value = "page", defaultValue = "1") int page,
             @RequestParam(value = "size", defaultValue = "10") int size) {
         EntityStatus entityStatus = null;
@@ -69,7 +69,7 @@ public class DocumentCategoryController {
             } catch (IllegalArgumentException e) {
             }
         }
-        return ResponseEntity.ok(documentCategoryService.findAll(keyword, entityStatus, degreeLevel, page, size));
+        return ResponseEntity.ok(documentCategoryService.findAll(keyword, entityStatus, page, size));
     }
 
     @PutMapping("/{id}/status")
@@ -80,10 +80,9 @@ public class DocumentCategoryController {
         return ResponseEntity.ok(documentCategoryService.toggleStatus(id, entityStatus));
     }
 
-    @GetMapping("/dropdown")
-    public ResponseEntity<List<DocumentCategoryResponse>> findAllForDropdown(
-            @RequestParam(value = "degreeLevel", required = false) String degreeLevel) {
-        return ResponseEntity.ok(documentCategoryService.findAllForDropdown(degreeLevel));
+    @GetMapping("/select-options")
+    public ResponseEntity<List<DocumentCategorySelectOption>> getAllSelectOptions() {
+        return ResponseEntity.ok(documentCategoryService.getAllSelectOptions());
     }
 }
 

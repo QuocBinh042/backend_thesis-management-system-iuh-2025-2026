@@ -16,15 +16,15 @@ import vn.iuh.fit.document_service.dtos.PaginationResponse;
 import vn.iuh.fit.document_service.dtos.document_category.request.DocumentCategoryCreateRequest;
 import vn.iuh.fit.document_service.dtos.document_category.request.DocumentCategoryUpdateRequest;
 import vn.iuh.fit.document_service.dtos.document_category.response.DocumentCategoryResponse;
+import vn.iuh.fit.document_service.dtos.document_category.response.DocumentCategorySelectOption;
 import vn.iuh.fit.document_service.entity.DocumentCategory;
 import vn.iuh.fit.document_service.entity.DocumentCategoryRole;
-import vn.iuh.fit.document_service.enums.DegreeLevel;
+import vn.iuh.fit.document_service.enums.DocumentRole;
 import vn.iuh.fit.document_service.enums.EntityStatus;
 import vn.iuh.fit.document_service.exceptions.NotFoundException;
 import vn.iuh.fit.document_service.repository.DocumentCategoryRepository;
 import vn.iuh.fit.document_service.repository.DocumentCategoryRoleRepository;
 import vn.iuh.fit.document_service.services.DocumentCategoryService;
-import vn.iuh.fit.document_service.utils.DegreeLevelUtils;
 
 @Service
 @RequiredArgsConstructor
@@ -38,15 +38,9 @@ public class DocumentCategoryServiceImpl implements DocumentCategoryService {
         public DocumentCategoryResponse create(DocumentCategoryCreateRequest request) {
                 validateRoles(request.getRoles());
                 
-                DegreeLevel degreeLevelEnum = DegreeLevelUtils.stringToDegreeLevel(request.getDegreeLevel());
-                if (degreeLevelEnum == null) {
-                        throw new IllegalArgumentException("Cấp độ không hợp lệ: " + request.getDegreeLevel());
-                }
-                
                 DocumentCategory category = DocumentCategory.builder()
                                 .name(request.getName())
                                 .description(request.getDescription())
-                                .degreeLevel(degreeLevelEnum)
                                 .roles(new ArrayList<>())
                                 .build();
                 category.setStatus(EntityStatus.ACTIVE);
@@ -72,17 +66,11 @@ public class DocumentCategoryServiceImpl implements DocumentCategoryService {
         public DocumentCategoryResponse update(UUID id, DocumentCategoryUpdateRequest request) {
                 validateRoles(request.getRoles());
                 
-                DegreeLevel degreeLevelEnum = DegreeLevelUtils.stringToDegreeLevel(request.getDegreeLevel());
-                if (degreeLevelEnum == null) {
-                        throw new IllegalArgumentException("Cấp độ không hợp lệ: " + request.getDegreeLevel());
-                }
-                
                 DocumentCategory category = documentCategoryRepository.findById(id)
                                 .orElseThrow(() -> new NotFoundException("Không tìm thấy loại tài liệu với id: " + id));
 
                 category.setName(request.getName());
                 category.setDescription(request.getDescription());
-                category.setDegreeLevel(degreeLevelEnum);
 
                 List<String> newRoleNames = request.getRoles() != null ? request.getRoles() : new ArrayList<>();
                 List<DocumentCategoryRole> existingRoles = new ArrayList<>(category.getRoles());
@@ -129,19 +117,13 @@ public class DocumentCategoryServiceImpl implements DocumentCategoryService {
 
         @Override
         @Transactional(readOnly = true)
-        public PaginationResponse<DocumentCategoryResponse> findAll(String keyword, EntityStatus status, String degreeLevel,
-                        int page, int size) {
+        public PaginationResponse<DocumentCategoryResponse> findAll(String keyword, EntityStatus status, int page, int size) {
                 Pageable pageable = PageRequest.of(page - 1, size);
                 String searchKeyword = (keyword != null && !keyword.trim().isEmpty()) ? keyword.trim() : null;
                 EntityStatus searchStatus = status;
-                
-                DegreeLevel degreeLevelEnum = null;
-                if (degreeLevel != null && !degreeLevel.trim().isEmpty()) {
-                        degreeLevelEnum = DegreeLevelUtils.stringToDegreeLevel(degreeLevel);
-                }
 
                 Page<DocumentCategory> pageResult = documentCategoryRepository.searchCategories(
-                                searchKeyword, searchStatus, degreeLevelEnum, pageable);
+                                searchKeyword, searchStatus, null, pageable);
 
                 List<DocumentCategoryResponse> content = pageResult.getContent().stream()
                                 .map(this::mapToResponse)
@@ -167,18 +149,16 @@ public class DocumentCategoryServiceImpl implements DocumentCategoryService {
 
         @Override
         @Transactional(readOnly = true)
-        public List<DocumentCategoryResponse> findAllForDropdown(String degreeLevel) {
-                DegreeLevel degreeLevelEnum = null;
-                if (degreeLevel != null && !degreeLevel.trim().isEmpty()) {
-                        degreeLevelEnum = DegreeLevelUtils.stringToDegreeLevel(degreeLevel);
-                }
-                
+        public List<DocumentCategorySelectOption> getAllSelectOptions() {
                 Pageable pageable = PageRequest.of(0, Integer.MAX_VALUE);
                 Page<DocumentCategory> pageResult = documentCategoryRepository.searchCategories(
-                                null, EntityStatus.ACTIVE, degreeLevelEnum, pageable);
+                                null, EntityStatus.ACTIVE, null, pageable);
                 
                 return pageResult.getContent().stream()
-                                .map(this::mapToResponse)
+                                .map(category -> DocumentCategorySelectOption.builder()
+                                                .id(category.getId())
+                                                .name(category.getName())
+                                                .build())
                                 .collect(Collectors.toList());
         }
 
@@ -193,7 +173,6 @@ public class DocumentCategoryServiceImpl implements DocumentCategoryService {
                                 .id(category.getId())
                                 .name(category.getName())
                                 .description(category.getDescription())
-                                .degreeLevel(category.getDegreeLevel() != null ? category.getDegreeLevel().name() : null)
                                 .roles(roles)
                                 .status(category.getStatus() != null ? category.getStatus().name().toLowerCase() : null)
                                 .createdAt(category.getCreatedAt())
@@ -210,13 +189,7 @@ public class DocumentCategoryServiceImpl implements DocumentCategoryService {
                                 continue;
                         }
                         
-                        String normalizedRole = role.trim().toUpperCase();
-                        List<String> validRoles = List.of(
-                                "STUDENT_MASTER", "STUDENT_DOCTORAL", "LECTURER_ADVISOR",
-                                "POSTGRADUATE_STAFF", "DEPARTMENT_STAFF", "SUPER_ADMIN"
-                        );
-                        
-                        if (!validRoles.contains(normalizedRole)) {
+                        if (!DocumentRole.isValidRole(role)) {
                                 throw new IllegalArgumentException("Vai trò không hợp lệ: " + role);
                         }
                 }
