@@ -185,6 +185,14 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public Mono<Void> deleteUserById(String userId) {
+        return userRepository.findById(userId)
+                .switchIfEmpty(Mono.error(new UserNotFoundException("Không tìm thấy người dùng với ID: " + userId)))
+                .flatMap(user -> userRepository.deleteById(userId))
+                .then();
+    }
+
+    @Override
     public Flux<ResCreateAccountDepartmentDTO> createAccountDepartment(
             ReqCreateAccountDepartmentDTO reqCreateAccountDepartmentDTOList) {
         String yy = String.valueOf(Year.now().getValue()).substring(2);

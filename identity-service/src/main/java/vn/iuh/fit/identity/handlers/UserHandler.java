@@ -25,6 +25,7 @@ import vn.iuh.fit.identity.domain.request.ReqUpdateDetailsInstructorDTO;
 import vn.iuh.fit.identity.domain.request.ReqUpdateUserDTO;
 import vn.iuh.fit.identity.domain.request.ReqUpdateCommitteeMemberDTO;
 import vn.iuh.fit.identity.domain.response.*;
+import vn.iuh.fit.identity.exceptions.UserNotFoundException;
 import vn.iuh.fit.identity.services.PaginationService;
 import vn.iuh.fit.identity.services.UserService;
 
@@ -229,6 +230,20 @@ public class UserHandler {
                                 .flatMap(req -> userService.removeRoleFromUser(userId, req.getRoleName()))
                                 .flatMap(updatedUser -> ServerResponse.ok().bodyValue(updatedUser))
                                 .switchIfEmpty(ServerResponse.status(HttpStatus.NOT_FOUND).build());
+        }
+
+        public Mono<ServerResponse> deleteUserById(ServerRequest request) {
+                String userId = request.pathVariable("id");
+                return userService.deleteUserById(userId)
+                                .then(ServerResponse.ok().bodyValue(Map.of("message", "Xóa người dùng thành công")))
+                                .onErrorResume(error -> {
+                                        if (error instanceof UserNotFoundException) {
+                                                return ServerResponse.status(HttpStatus.NOT_FOUND)
+                                                                .bodyValue(Map.of("error", error.getMessage()));
+                                        }
+                                        return ServerResponse.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                                                        .bodyValue(Map.of("error", "Có lỗi xảy ra khi xóa người dùng"));
+                                });
         }
 
         public Mono<ServerResponse> createInstructor(ServerRequest request) {

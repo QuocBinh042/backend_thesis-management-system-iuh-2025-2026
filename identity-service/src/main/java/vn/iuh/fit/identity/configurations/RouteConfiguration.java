@@ -121,6 +121,7 @@ public class RouteConfiguration {
                                                                 userHandler::updateDegreesInstructor)
                                                 .andRoute(PUT("/committee-members/status"), 
                                                                 userHandler::updateCommitteeMemberStatus)
+                                                .andRoute(DELETE("/{id}"), userHandler::deleteUserById)
                                                 .andRoute(GET("/{id}"), userHandler::getUserById));
         }
 }
