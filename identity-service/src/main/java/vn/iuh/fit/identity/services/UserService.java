@@ -132,6 +132,8 @@ public interface UserService {
 
         Mono<User> removeRoleFromUser(String userId, String roleName);
 
+        Mono<Void> deleteUserById(String userId);
+
         Mono<User> createInstructor(ReqCreateInstructor reqCreateInstructor);
 
         Mono<User> createCommitteeMember(ReqCreateInstructor reqCreateInstructor);
