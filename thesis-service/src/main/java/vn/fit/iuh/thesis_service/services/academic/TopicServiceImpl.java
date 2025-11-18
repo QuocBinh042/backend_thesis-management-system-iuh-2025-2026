@@ -23,6 +23,7 @@ import vn.fit.iuh.thesis_service.repositories.academic.TopicRepository;
 import vn.fit.iuh.thesis_service.repositories.registration.StudentRegistrationRepository;
 import vn.fit.iuh.thesis_service.services.PaginationService;
 import vn.fit.iuh.thesis_service.services.UserTransformationService;
+import vn.fit.iuh.thesis_service.exceptions.NotFoundException;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -254,7 +255,7 @@ public class TopicServiceImpl implements TopicService {
         log.info("[CHECK-TOPIC-DUPLICATES] Checking duplicates for topicId={}", topicId);
 
         Topic topic = topicRepository.findById(topicId)
-                .orElseThrow(() -> new RuntimeException("Topic not found with id: " + topicId));
+                .orElseThrow(() -> new NotFoundException("Topic not found with id: " + topicId));
 
         List<Topic> duplicateTopics = findDuplicateTopics(topic.getTitle(), topic.getTitleEn(), topicId);
         List<DuplicateTopicStudentResponse> duplicateResponses = duplicateTopics.stream()
