@@ -9,7 +9,9 @@ import vn.iuh.fit.identity.domain.Permission;
 import vn.iuh.fit.identity.domain.request.ReqAssignRolePermisisonDTO;
 import vn.iuh.fit.identity.domain.response.ResAssignRolePermisisonDTO;
 import vn.iuh.fit.identity.domain.response.ResRoleByIdDTO;
+import vn.iuh.fit.identity.domain.response.ResRoleDTO;
 import vn.iuh.fit.identity.mappers.RoleMapper;
+import reactor.core.publisher.Flux;
 import vn.iuh.fit.identity.repositories.PermissionRepository;
 import vn.iuh.fit.identity.repositories.RoleRepository;
 import vn.iuh.fit.identity.repositories.UserRepository;
@@ -91,5 +93,14 @@ public class RoleServiceImpl implements RoleService {
     public Mono<ResRoleByIdDTO> findById(String roleId) {
         return roleRepository.findById(roleId)
                 .map(roleMapper::toResRoleByIdDTO);
+    }
+
+    @Override
+    public Flux<ResRoleDTO> findAll() {
+        return roleRepository.findAll()
+                .map(role -> ResRoleDTO.builder()
+                        .name(role.getName())
+                        .description(role.getDescription())
+                        .build());
     }
 }

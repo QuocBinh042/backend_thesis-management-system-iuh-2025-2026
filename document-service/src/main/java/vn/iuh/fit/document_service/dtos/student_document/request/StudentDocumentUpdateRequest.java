@@ -10,6 +10,8 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import vn.iuh.fit.document_service.enums.EntityStatus;
+import vn.iuh.fit.document_service.enums.MasterTrack;
 
 @Getter
 @Setter
@@ -26,12 +28,13 @@ public class StudentDocumentUpdateRequest {
     @NotNull(message = "Phải chọn loại tài liệu")
     private UUID categoryId;
 
-    @NotBlank(message = "Phải chọn cấp độ (Thạc sĩ hoặc Tiến sĩ)")
-    private String degreeLevel;
+    private MasterTrack masterTrack;
 
     private String fileName;
     private String fileUrl;
 
     private List<String> cohorts;
+
+    private EntityStatus status;
 }
 

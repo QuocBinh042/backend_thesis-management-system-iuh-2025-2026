@@ -4,8 +4,6 @@ import java.util.UUID;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -15,29 +13,30 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import vn.iuh.fit.document_service.enums.DegreeLevel;
 
-@AllArgsConstructor
-@NoArgsConstructor
+@Entity
+@Table(name = "student_submission_documents")
 @Getter
 @Setter
+@NoArgsConstructor
+@AllArgsConstructor
 @Builder
-@Entity
-@Table(name = "document_types")
-public class DocumentType extends AuditableEntity {
+public class StudentSubmissionDocument {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @Column(unique = true)
-    private String code;
+    @Column(nullable = false)
+    private String title;
 
-    private String name;
+    @Column(name = "file_name")
+    private String fileName;
 
-    private String description;
+    @Column(name = "file_url")
+    private String fileUrl;
 
-    @Column(name = "degree_level")
-    @Enumerated(EnumType.STRING)
-    private DegreeLevel degreeLevel;
+    @Column(name = "student_id", nullable = false)
+    private String studentId;
 }
+
