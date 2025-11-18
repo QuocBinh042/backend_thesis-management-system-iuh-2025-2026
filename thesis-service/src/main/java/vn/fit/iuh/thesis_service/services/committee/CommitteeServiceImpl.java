@@ -1157,17 +1157,12 @@ public class CommitteeServiceImpl implements CommitteeService {
         
         Set<String> allStudentIds = new HashSet<>();
         List<String> allCommitteeIds = new ArrayList<>();
-        Map<String, String> studentMajorMap = new HashMap<>();
         Map<String, String> committeePeriodMap = new HashMap<>();
         Map<String, Decision> periodDecisionMap = new HashMap<>();
         
         for (CommitteeRegistrationPeriod period : periods) {
-            String majorDisplay = buildMajorDisplay(period.getMajorId());
             if (period.getStudentIds() != null) {
-                for (String studentId : period.getStudentIds()) {
-                    allStudentIds.add(studentId);
-                    studentMajorMap.put(studentId, majorDisplay);
-                }
+                allStudentIds.addAll(period.getStudentIds());
             }
             Decision periodDecision = resolveResultDecisionForPeriod(period.getId());
             if (periodDecision != null) {
@@ -1180,7 +1175,6 @@ public class CommitteeServiceImpl implements CommitteeService {
             }
         }
         
-        // Build participant list
         List<CommitteeParticipantResponse> participants = new ArrayList<>();
         
         for (String studentId : allStudentIds) {
@@ -1191,7 +1185,9 @@ public class CommitteeServiceImpl implements CommitteeService {
                     continue;
                 }
                 
-                // Find session for this student in relevant committees
+                String studentMajorId = transformationService.getStudentMajorId(studentId);
+                String majorDisplay = buildMajorDisplay(studentMajorId);
+                
                 CommitteeSession session = null;
                 ScheduleInfo scheduleInfo = null;
                 String sessionCommitteeId = null;
@@ -1265,7 +1261,7 @@ public class CommitteeServiceImpl implements CommitteeService {
                         .studentId(studentId)
                         .studentName(registrationDetail != null ? registrationDetail.getFullName() : studentInfo.getFullName())
                         .studentCode(registrationDetail != null ? registrationDetail.getPersonCode() : studentInfo.getPersonCode())
-                        .majorName(studentMajorMap.getOrDefault(studentId, "Chưa cập nhật"))
+                        .majorName(majorDisplay)
                         .topicTitle(registrationDetail != null ? registrationDetail.getTopicTitle() : null)
                         .recognitionDecision(recognitionDecision != null
                                 ? recognitionDecision.getDecisionNumber()

@@ -115,6 +115,11 @@ public class UserTransformationService {
         return student != null ? buildStudentInfo(student) : null;
     }
 
+    public String getStudentMajorId(String studentId) {
+        FetcherUserByIdResponse student = fetchUserById(studentId);
+        return student != null ? student.getMajorId() : null;
+    }
+
     public InstructorInfoResponse buildInstructorInfo(FetcherUserByIdResponse instructor) {
         return InstructorInfoResponse.builder()
                 .id(instructor.getId())
