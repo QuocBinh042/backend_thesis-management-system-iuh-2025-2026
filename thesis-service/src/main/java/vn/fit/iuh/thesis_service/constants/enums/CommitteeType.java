@@ -10,9 +10,15 @@ package vn.fit.iuh.thesis_service.constants.enums;
  * @since 1.0
  */
 public enum CommitteeType {
+    // Chung cho MASTER và DOCTORAL
     PROPOSAL_APPROVAL,
-    OVERVIEW_ESSAY,
-    INDEPENDENT_REVIEW,
-    DOCTORAL_UNIT,
+    // Chỉ cho MASTER
     DEFENSE,
+    
+    // Chỉ cho DOCTORAL
+    DISSERTATION_COMPONENT_REVIEW,
+    EVALUATION_AT_DEPARTMENT_LEVEL,
+    EXTERNAL_REVIEW,
+    SCHOOL_LEVEL_DEFENSE,
+
 }

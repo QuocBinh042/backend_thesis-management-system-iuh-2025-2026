@@ -1320,11 +1320,18 @@ public class CommitteeServiceImpl implements CommitteeService {
     
     private LocalDate getDeadlineForCommitteeType(Map<StageKey, LocalDate> deadlines, CommitteeType committeeType) {
         return switch (committeeType) {
+            // Chung cho MASTER và DOCTORAL
             case PROPOSAL_APPROVAL -> deadlines.get(StageKey.PROPOSAL_APPROVAL);
-            case OVERVIEW_ESSAY -> deadlines.get(StageKey.RESEARCH_PLAN_APPROVAL);
-            case DOCTORAL_UNIT -> deadlines.get(StageKey.EVALUATION_AT_DEPARTMENT_LEVEL);
-            case INDEPENDENT_REVIEW -> deadlines.get(StageKey.EXTERNAL_REVIEW);
+            
+            // Chỉ cho MASTER
             case DEFENSE -> deadlines.get(StageKey.DEFENSE);
+            
+            // Chỉ cho DOCTORAL
+            case DISSERTATION_COMPONENT_REVIEW -> deadlines.get(StageKey.DISSERTATION_COMPONENT_REVIEW);
+            case EVALUATION_AT_DEPARTMENT_LEVEL -> deadlines.get(StageKey.EVALUATION_AT_DEPARTMENT_LEVEL);
+            case EXTERNAL_REVIEW -> deadlines.get(StageKey.EXTERNAL_REVIEW);
+            case SCHOOL_LEVEL_DEFENSE -> deadlines.get(StageKey.SCHOOL_LEVEL_DEFENSE);
+            
             default -> null;
         };
     }
