@@ -2,36 +2,32 @@ spring:
   config:
     activate:
       on-profile: ${SPRING_PROFILES_ACTIVE:prod}
-  #  data:
-  #    mongodb:
-  #      uri: ${SPRING_DATA_MONGODB_URI}
-  #      database: thesis_db
   data:
     mongodb:
       database: "thesis_db"
-      uri: mongodb://127.0.0.1:27017/thesis_db?directConnection=true&serverSelectionTimeoutMS=2000&appName=mongosh+2.5.0
-
-#  cloud:
-#    kubernetes:
-#      discovery:
-#        discovery-server-url: ${SPRING_CLOUD_KUBERNETES_DISCOVERY_DISCOVERY_SERVER_URL}
+      uri: ${SPRING_DATA_MONGODB_URI}
+  output:
+    ansi:
+      enabled: ALWAYS
 management:
   endpoints:
     web:
       exposure:
         include: "*"
-    health:
-      show-details: never
 eureka:
   client:
     service-url:
-      defaultZone: http://localhost:8761/eureka
+      defaultZone: ${MS_SERVICE_REGISTRY_URL:http://localhost:8761/eureka}
 logging:
   level:
-    root: WARN
-
+    org:
+      springframework: info
 server:
   port: 8083
+  compression:
+    enabled: true
+    mime-types: application/json,application/xml,text/html,text/xml,text/plain
+    min-response-size: 1024
   servlet:
     context-path: /api/v1/thesis
 
@@ -40,5 +36,5 @@ grpc:
     port: 9999
   client:
     identity-service:
-      address: "static://localhost:9998"
+      address: "static://${MS_IDENTITY_SERVICE_GRPC_HOST:localhost}:${MS_IDENTITY_SERVICE_GRPC_PORT:9998}"
       negotiationType: plaintext

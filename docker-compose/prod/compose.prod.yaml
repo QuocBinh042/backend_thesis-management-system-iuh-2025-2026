@@ -1,169 +1,100 @@
 services:
-  # MinIO
-  minio:
-    image: quay.io/minio/minio:latest
-    container_name: minio
+  ms-service-registry:
+    build:
+      context: ../../service-registry
+      dockerfile: docker/Dockerfile.prod
+    container_name: ${MS_SERVICE_REGISTRY_HOST:-ms-service-registry}
     ports:
-      - "9000:9000"
-      - "9001:9001"
+      - "${MS_SERVICE_REGISTRY_PORT}:8761"
     environment:
-      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
-      MINIO_DEFAULT_BUCKETS: ${MINIO_DEFAULT_BUCKETS}
-    volumes:
-      - minio-data:/data
-    command: server /data --console-address ":9001"
-    restart: unless-stopped
-
-  minio-setup:
-    image: quay.io/minio/mc:latest
-    container_name: minio-setup
-    depends_on:
-      - minio
-    entrypoint: >
-      /bin/sh -c "
-      /usr/bin/mc alias set myminio http://minio:9000 ${MINIO_ROOT_USER} ${MINIO_ROOT_PASSWORD};
-      /usr/bin/mc mb myminio/${MINIO_DEFAULT_BUCKETS};
-      exit 0;
-      "
-    restart: "no"
-
-  # MongoDB replicaset
-  mongod1:
-    container_name: mongod1
-    image: mongo:6.0
-    environment:
-      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
-      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
+      - MS_SERVICE_REGISTRY_PORT=${MS_SERVICE_REGISTRY_PORT:-8761}
+      - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE:-prod}
+    networks:
+      - app-network
+  ms-api-gateway:
+    build:
+      context: ../../api-gateway
+      dockerfile: docker/Dockerfile.prod
+    container_name: ${MS_API_GATEWAY_HOST:-ms-api-gateway}
     ports:
-      - ${MONGODB_PORT}:27017
-    volumes:
-      - mongo-data1:/data/db
-      - ${DOCKER_VOLUME_DIRECTORY:-.}/.docker/mongo/replica.key:/data/replica.key:ro
-    depends_on:
-      - mongod2
-      - mongod3
-    restart: always
-    command: "mongod --bind_ip_all --replSet dbrs --keyFile /data/replica.key"
-
-  mongod2:
-    container_name: mongod2
-    image: mongo:6.0
-    expose:
-      - 27017
-    volumes:
-      - mongo-data2:/data/db
-      - ${DOCKER_VOLUME_DIRECTORY:-.}/.docker/mongo/replica.key:/data/replica.key:ro
-    restart: always
-    command: "mongod --bind_ip_all --replSet dbrs --keyFile /data/replica.key"
-
-  mongod3:
-    container_name: mongod3
-    image: mongo:6.0
-    expose:
-      - 27017
-    volumes:
-      - mongo-data3:/data/db
-      - ${DOCKER_VOLUME_DIRECTORY:-.}/.docker/mongo/replica.key:/data/replica.key:ro
-    restart: always
-    command: "mongod --bind_ip_all --replSet dbrs --keyFile /data/replica.key"
-
-  mongo-setup:
-    image: mongo:6.0
-    container_name: mongo-setup
+      - "${MS_API_GATEWAY_PORT}:8080"
     environment:
-      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
-      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
+      - MS_API_GATEWAY_PORT=${MS_API_GATEWAY_PORT:-8080}
+      - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE:-prod}
+      - MS_SERVICE_REGISTRY_URL=${MS_SERVICE_REGISTRY_URL:-http://ms-service-registry:8761/eureka/}
+      - AUTH_INTROSPECT_URL=http://${MS_IDENTITY_SERVICE_HOST:-ms-identity-service}:${MS_IDENTITY_SERVICE_PORT:-8081}/api/v1/auth/introspect
     depends_on:
-      - mongod1
-      - mongod2
-      - mongod3
-    volumes:
-      - ${DOCKER_VOLUME_DIRECTORY:-.}/scripts/mongodb_rs_init.sh:/scripts/mongodb_rs_init.sh
-    restart: on-failure
-    entrypoint: ["/bin/bash", "/scripts/mongodb_rs_init.sh"]
-
-  mongo-express:
-    container_name: mongo-express
-    image: mongo-express
-    restart: always
+      - ms-service-registry
+    networks:
+      - app-network
+  ms-identity-service:
+    build:
+      context: ../../
+      dockerfile: identity-service/docker/Dockerfile.prod
+    container_name: ${MS_IDENTITY_SERVICE_HOST:-ms-identity-service}
     ports:
-      - ${MONGOEXP_PORT}:8081
+      - "${MS_IDENTITY_SERVICE_PORT}:8081"
     environment:
-      ME_CONFIG_BASICAUTH_USERNAME: ${MONGOEXP_USERNAME}
-      ME_CONFIG_BASICAUTH_PASSWORD: ${MONGOEXP_PASSWORD}
-      ME_CONFIG_MONGODB_URL: "mongodb://${MONGO_INITDB_ROOT_USERNAME}:${MONGO_INITDB_ROOT_PASSWORD}@mongod1:27017/?replicaSet=dbrs"
+      - MS_IDENTITY_SERVICE_PORT=${MS_IDENTITY_SERVICE_PORT:-8081}
+      - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE:-prod}
+      - MS_SERVICE_REGISTRY_URL=${MS_SERVICE_REGISTRY_URL:-http://ms-service-registry:8761/eureka/}
+      - SPRING_DATA_MONGODB_URI=${SPRING_DATA_MONGODB_URI:-mongodb://root:7tb3Ix3HFZ1veqF7kRYvu7h83eAuoid8@mongod1:27017,mongod2:27017,mongod3:27017/?authSource=admin&replicaSet=dbrs}
+      - JWT_SECRET=${JWT_SECRET}
+      - JWT_EXPIRATION=${JWT_EXPIRATION}
+      - JWT_REFRESH_EXPIRATION=${JWT_REFRESH_EXPIRATION}
+      - REDIS_HOST=${REDIS_HOST}
+      - REDIS_PORT=${REDIS_PORT}
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - MS_IDENTITY_SERVICE_GRPC_PORT=${MS_IDENTITY_SERVICE_GRPC_PORT}
+      - MS_THESIS_SERVICE_GRPC_HOST=${MS_THESIS_SERVICE_GRPC_HOST}
+      - MS_THESIS_SERVICE_GRPC_PORT=${MS_THESIS_SERVICE_GRPC_PORT}
     depends_on:
-      - mongod1
+      - ms-service-registry
+    networks:
+      - app-network
 
-  # PostgreSQL
-  postgres:
-    image: postgres:14.1-alpine
-    container_name: postgres_prod
-    restart: unless-stopped
-    env_file:
-      - .env
+  ms-thesis-service:
+    build:
+      context: ../../
+      dockerfile: thesis-service/docker/Dockerfile.prod
+    container_name: ${MS_THESIS_SERVICE_HOST:-ms-thesis-service}
     ports:
-      - "5432:5432"
+      - "${MS_THESIS_SERVICE_PORT}:8083"
     environment:
+      - MS_THESIS_SERVICE_PORT=${MS_THESIS_SERVICE_PORT:-8083}
+      - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE:-prod}
+      - MS_SERVICE_REGISTRY_URL=${MS_SERVICE_REGISTRY_URL:-http://ms-service-registry:8761/eureka/}
+      - SPRING_DATA_MONGODB_URI=${SPRING_DATA_MONGODB_URI:-mongodb://root:7tb3Ix3HFZ1veqF7kRYvu7h83eAuoid8@mongod1:27017,mongod2:27017,mongod3:27017/?authSource=admin&replicaSet=dbrs}
+      - MS_THESIS_SERVICE_GRPC_PORT=${MS_THESIS_SERVICE_GRPC_PORT}
+      - MS_IDENTITY_SERVICE_GRPC_HOST=${MS_IDENTITY_SERVICE_GRPC_HOST}
+      - MS_IDENTITY_SERVICE_GRPC_PORT=${MS_IDENTITY_SERVICE_GRPC_PORT}
+    depends_on:
+      - ms-service-registry
+    networks:
+      - app-network
+  ms-document-service:
+    build:
+      context: ../../
+      dockerfile: document-service/docker/Dockerfile.dev
+    container_name: ${MS_DOCUMENT_SERVICE_HOST:-ms-document-service}
+    ports:
+      - "${MS_DOCUMENT_SERVICE_PORT}:8082"
+    environment:
+      - MS_DOCUMENT_SERVICE_PORT=${MS_DOCUMENT_SERVICE_PORT:-8082}
+      - MS_SERVICE_REGISTRY_URL=${MS_SERVICE_REGISTRY_URL:-http://ms-service-registry:8761/eureka/}
       - POSTGRES_USER=${POSTGRES_USER}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
-      - POSTGRES_DB=${POSTGRES_DB}
-    volumes:
-      - postgres-data:/var/lib/postgresql/data
-      - ./config/postgresql.conf:/etc/postgresql/postgresql.conf:ro
-    command: -c 'config_file=/etc/postgresql/postgresql.conf'
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
-  pgadmin:
-    image: dpage/pgadmin4:7.7
-    container_name: pgadmin
-    restart: unless-stopped
-    ports:
-      - "4444:80"
-    environment:
-      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL}
-      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD}
-    volumes:
-      - pgadmin-data:/var/lib/pgadmin
+      - MINIO_ROOT_USER=${MINIO_ROOT_USER}
+      - MINIO_ROOT_PASSWORD=${MINIO_ROOT_PASSWORD}
+      - MS_DOCUMENT_SERVICE_GRPC_PORT=${MS_DOCUMENT_SERVICE_GRPC_PORT}
+      - MS_THESIS_SERVICE_GRPC_HOST=${MS_THESIS_SERVICE_GRPC_HOST}
+      - MS_THESIS_SERVICE_GRPC_PORT=${MS_THESIS_SERVICE_GRPC_PORT}
+      - MS_IDENTITY_SERVICE_GRPC_HOST=${MS_IDENTITY_SERVICE_GRPC_HOST}
+      - MS_IDENTITY_SERVICE_GRPC_PORT=${MS_IDENTITY_SERVICE_GRPC_PORT}
     depends_on:
-      - postgres
-
-  # Redis
-  redis:
-    image: redis:7.2-alpine
-    container_name: redis-server
-    command:
-      [
-        "redis-server",
-        "/usr/local/etc/redis/redis.conf",
-        "--requirepass",
-        "${REDIS_PASSWORD}",
-      ]
-    ports:
-      - "6379:6379"
-    volumes:
-      - ./config/redis.conf:/usr/local/etc/redis/redis.conf:ro
-      - redis-data:/data
-    restart: unless-stopped
-
-volumes:
-  minio-data:
-  mongo-data1:
-  mongo-data2:
-  mongo-data3:
-  postgres-data:
-  pgadmin-data:
-  redis-data:
-# redis-cli -h 127.0.0.1 -p 6379 -a y0fnd3Fzbgeiv8hwc3mwyGBpZlwCOhd5
-
-# openssl rand -base64 24
-# openssl rand -base64 756 > .docker/mongo/replica.key
-# chmod 400  .docker/mongo/replica.key
-# sudo chown 999:999 .docker/mongo/replica.key
-# sudo docker compose -f compose.mongo.yaml up -d
-# sudo docker compose -f compose.mongo.yaml down
+      - ms-service-registry
+    networks:
+      - app-network
+networks:
+  app-network:
+    external: true

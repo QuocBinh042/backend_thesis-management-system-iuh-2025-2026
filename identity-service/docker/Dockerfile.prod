@@ -1,15 +1,25 @@
-FROM gradle:8.10.2-jdk17-alpine AS build
-LABEL authors="IUH Development Team"
-WORKDIR /app
-COPY build.gradle.kts settings.gradle.kts ./
-RUN gradle dependencies --no-daemon
-COPY src ./src
-RUN gradle bootJar --no-daemon
+FROM gradle:8.10.2-jdk21 AS build
 
-FROM eclipse-temurin:17.0.8_7-jre-alpine
-RUN addgroup -S appgroup && adduser -S appuser -G appgroup
+WORKDIR /workspace
+ENV GRADLE_USER_HOME=/home/gradle/.gradle
+
+COPY settings.gradle.kts /workspace/
+
+COPY common-library /workspace/common-library
+COPY identity-service /workspace/identity-service
+
+WORKDIR /workspace
+
+RUN --mount=type=cache,target=/home/gradle/.gradle/caches,sharing=locked \
+    gradle --no-daemon -Dorg.gradle.vfs.watch=false :identity-service:clean :identity-service:bootJar -x test
+
+
+RUN mkdir -p /out && cp identity-service/build/libs/*.jar /out/app.jar
+
+FROM gcr.io/distroless/java21-debian12:nonroot
+ENV TZ=Asia/Ho_Chi_Minh
+ENV SPRING_PROFILES_ACTIVE=prod
 WORKDIR /app
-COPY --from=build --chown=appuser:appgroup /app/build/libs/identity-service.jar /app/identity-service.jar
-USER appuser
+COPY --from=build /out/app.jar /app/identity-service.jar
 EXPOSE 8081
-ENTRYPOINT ["java", "-jar", "/app/identity-service.jar"]
+ENTRYPOINT ["java","-jar","/app/identity-service.jar"]
