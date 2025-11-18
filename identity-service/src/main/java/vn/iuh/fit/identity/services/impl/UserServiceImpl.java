@@ -379,6 +379,11 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public Mono<User> createExternalInstructor(ReqCreateInstructor reqCreateInstructor) {
+        return instructorService.createExternalInstructor(reqCreateInstructor);
+    }
+
+    @Override
     public Mono<ResInstructorByIdDTO> getInstructorById(String instructorId) {
         return instructorService.getInstructorById(instructorId);
     }

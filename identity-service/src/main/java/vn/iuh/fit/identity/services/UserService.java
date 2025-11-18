@@ -136,6 +136,8 @@ public interface UserService {
 
         Mono<User> createCommitteeMember(ReqCreateInstructor reqCreateInstructor);
 
+        Mono<User> createExternalInstructor(ReqCreateInstructor reqCreateInstructor);
+
         Mono<ResInstructorByIdDTO> getInstructorById(String instructorId);
 
         Mono<ResInstructorByIdDTO> updateInstructor(String instructorId,
