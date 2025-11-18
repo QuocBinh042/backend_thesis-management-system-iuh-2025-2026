@@ -26,11 +26,15 @@ import vn.fit.iuh.thesis_service.repositories.committee.CommitteeRepository;
 import vn.fit.iuh.thesis_service.repositories.committee.CommitteeMemberRepository;
 import vn.fit.iuh.thesis_service.repositories.committee.CommitteeSessionRepository;
 import vn.fit.iuh.thesis_service.repositories.registration.CommitteeRegistrationPeriodRepository;
+import vn.fit.iuh.thesis_service.repositories.registration.CommitteeApprovalRepository;
 import vn.fit.iuh.thesis_service.services.PaginationService;
 import vn.fit.iuh.thesis_service.services.registration.InstructorAssignmentService;
 import vn.fit.iuh.thesis_service.services.registration.StudentRegistrationService;
+import vn.fit.iuh.thesis_service.services.academic.TopicService;
 import vn.fit.iuh.thesis_service.domain.registration.StudentRegistration;
 import vn.fit.iuh.thesis_service.repositories.registration.StudentRegistrationRepository;
+import vn.fit.iuh.thesis_service.dtos.request.academic.TopicApprovalRequest;
+import vn.fit.iuh.thesis_service.constants.enums.AssignmentStatus;
 
 import java.util.HashSet;
 import java.util.List;
@@ -57,9 +61,11 @@ public class DecisionServiceImpl implements DecisionService {
     private final CommitteeMemberRepository committeeMemberRepository;
     private final CommitteeSessionRepository committeeSessionRepository;
     private final CommitteeRegistrationPeriodRepository committeeRegistrationPeriodRepository;
+    private final CommitteeApprovalRepository committeeApprovalRepository;
     private final StudentRegistrationService studentRegistrationService;
     private final InstructorAssignmentService instructorAssignmentService;
     private final StudentRegistrationRepository studentRegistrationRepository;
+    private final TopicService topicService;
 
     @Override
     @Transactional
@@ -285,10 +291,21 @@ public class DecisionServiceImpl implements DecisionService {
                 return;
             }
             
-            log.info("[ASSIGNMENT] Processing {} passed students with decisionId: {}", 
-                    passedStudentIds.size(), decisionId);
+            // Filter to only include students with APPROVED CommitteeApproval
+            List<String> approvedStudentIds = getApprovedStudentIds(request.getPeriodId(), periodType);
+            List<String> filteredStudentIds = passedStudentIds.stream()
+                    .filter(approvedStudentIds::contains)
+                    .collect(java.util.stream.Collectors.toList());
             
-            for (String studentId : passedStudentIds) {
+            if (filteredStudentIds.isEmpty()) {
+                log.warn("[ASSIGNMENT] No approved students found after filtering for period: {}", request.getPeriodId());
+                return;
+            }
+            
+            log.info("[ASSIGNMENT] Processing {} approved students (filtered from {} passed students) with decisionId: {}", 
+                    filteredStudentIds.size(), passedStudentIds.size(), decisionId);
+            
+            for (String studentId : filteredStudentIds) {
                 try {
                     List<StudentRegistration> registrations = studentRegistrationRepository.findByStudentId(studentId);
                     
@@ -309,13 +326,80 @@ public class DecisionServiceImpl implements DecisionService {
                 }
             }
             
-            studentRegistrationService.markStudentsAsOfficial(passedStudentIds, request.getDecisionDate());
+            studentRegistrationService.markStudentsAsOfficial(filteredStudentIds, request.getDecisionDate());
             
-            log.info("[ASSIGNMENT] Successfully assigned decisionId and marked {} passed students as OFFICIAL", passedStudentIds.size());
+            // Mark instructor assignments as OFFICIAL
+            instructorAssignmentService.markAssignmentsAsOfficial(filteredStudentIds, request.getIssuedBy());
+            
+            // Mark topics as APPROVED
+            markTopicsAsApproved(filteredStudentIds, request.getIssuedBy());
+            
+            log.info("[ASSIGNMENT] Successfully assigned decisionId and marked {} approved students as OFFICIAL", filteredStudentIds.size());
             
         } catch (Exception e) {
             log.error("[ASSIGNMENT] Error processing ASSIGNMENT logic: {}", e.getMessage(), e);
         }
+    }
+    
+    private void markTopicsAsApproved(List<String> studentIds, String actorId) {
+        log.info("[ASSIGNMENT-TOPICS] Marking topics as APPROVED for {} students, actorId={}", 
+                studentIds.size(), actorId);
+        
+        if (studentIds == null || studentIds.isEmpty()) {
+            log.warn("[ASSIGNMENT-TOPICS] No students provided");
+            return;
+        }
+        
+        int updatedCount = 0;
+        Set<String> processedTopicIds = new HashSet<>();
+        
+        for (String studentId : studentIds) {
+            try {
+                List<StudentRegistration> registrations = studentRegistrationRepository.findByStudentId(studentId);
+                
+                if (registrations.isEmpty()) {
+                    log.debug("[ASSIGNMENT-TOPICS] No registration found for studentId={}", studentId);
+                    continue;
+                }
+                
+                StudentRegistration registration = registrations.get(0);
+                String topicId = registration.getTopicId();
+                
+                if (topicId == null || topicId.isBlank()) {
+                    log.debug("[ASSIGNMENT-TOPICS] No topicId found for studentId={}", studentId);
+                    continue;
+                }
+                
+                // Skip if topic already processed (multiple students can have same topic)
+                if (processedTopicIds.contains(topicId)) {
+                    log.debug("[ASSIGNMENT-TOPICS] Topic {} already processed, skipping", topicId);
+                    continue;
+                }
+                
+                try {
+                    TopicApprovalRequest topicRequest = new TopicApprovalRequest();
+                    topicRequest.setStatus(AssignmentStatus.APPROVED);
+                    topicRequest.setNote("Đề tài được phê duyệt sau quyết định phân công");
+                    topicRequest.setActorId(actorId);
+                    
+                    topicService.updateTopicStatus(topicId, topicRequest);
+                    processedTopicIds.add(topicId);
+                    updatedCount++;
+                    
+                    log.debug("[ASSIGNMENT-TOPICS] Updated topic to APPROVED, topicId={}, studentId={}", 
+                            topicId, studentId);
+                    
+                } catch (Exception e) {
+                    log.error("[ASSIGNMENT-TOPICS] Error updating topicId={} for studentId={}: {}", 
+                            topicId, studentId, e.getMessage());
+                }
+                
+            } catch (Exception e) {
+                log.error("[ASSIGNMENT-TOPICS] Error processing studentId={}: {}", studentId, e.getMessage());
+            }
+        }
+        
+        log.info("[ASSIGNMENT-TOPICS] Successfully updated {} topics", updatedCount);
     }
 
     private void markCommitteesAndSessionsAsCompleted(String periodId) {
@@ -376,18 +460,114 @@ public class DecisionServiceImpl implements DecisionService {
                 return;
             }
             
-            log.info("[DEFENSE] Marking {} students as ENDED with endedDate: {}", 
-                    studentIds.size(), request.getDecisionDate());
+            // Filter to only include students with APPROVED CommitteeApproval
+            List<String> approvedStudentIds = getApprovedStudentIds(request.getPeriodId(), period.getType());
+            List<String> filteredStudentIds = studentIds.stream()
+                    .filter(approvedStudentIds::contains)
+                    .collect(java.util.stream.Collectors.toList());
             
-            studentRegistrationService.markStudentsAsEnded(studentIds, request.getDecisionDate());
+            if (filteredStudentIds.isEmpty()) {
+                log.warn("[DEFENSE] No approved students found after filtering for period: {}", request.getPeriodId());
+                return;
+            }
             
-            instructorAssignmentService.endAssignmentsAndDecrementCounts(studentIds, request.getIssuedBy());
+            log.info("[DEFENSE] Marking {} approved students (filtered from {} total students) as ENDED with endedDate: {}", 
+                    filteredStudentIds.size(), studentIds.size(), request.getDecisionDate());
             
-            log.info("[DEFENSE] Successfully processed {} students", studentIds.size());
+            studentRegistrationService.markStudentsAsEnded(filteredStudentIds, request.getDecisionDate());
+            
+            instructorAssignmentService.endAssignmentsAndDecrementCounts(filteredStudentIds, request.getIssuedBy());
+            
+            // Mark topics as ENDED
+            markTopicsAsEnded(filteredStudentIds, request.getIssuedBy());
+            
+            log.info("[DEFENSE] Successfully processed {} approved students", filteredStudentIds.size());
             
         } catch (Exception e) {
             log.error("[DEFENSE] Error processing DEFENSE logic: {}", e.getMessage(), e);
         }
+    }
+    
+    private List<String> getApprovedStudentIds(String periodId, CommitteeType periodType) {
+        if (periodId == null || periodType == null) {
+            log.warn("[GET-APPROVED-STUDENTS] PeriodId or periodType is null");
+            return List.of();
+        }
+        
+        List<vn.fit.iuh.thesis_service.domain.registration.CommitteeApproval> approvals = committeeApprovalRepository
+                .findByPeriodIdAndStatusAndApprovalType(periodId, AssignmentStatus.APPROVED, periodType);
+        
+        List<String> approvedStudentIds = approvals.stream()
+                .map(vn.fit.iuh.thesis_service.domain.registration.CommitteeApproval::getStudentId)
+                .filter(java.util.Objects::nonNull)
+                .distinct()
+                .collect(java.util.stream.Collectors.toList());
+        
+        log.info("[GET-APPROVED-STUDENTS] Found {} approved students for periodId={}, periodType={}", 
+                approvedStudentIds.size(), periodId, periodType);
+        
+        return approvedStudentIds;
+    }
+    
+    private void markTopicsAsEnded(List<String> studentIds, String actorId) {
+        log.info("[DEFENSE-TOPICS] Marking topics as ENDED for {} students, actorId={}", 
+                studentIds.size(), actorId);
+        
+        if (studentIds == null || studentIds.isEmpty()) {
+            log.warn("[DEFENSE-TOPICS] No students provided");
+            return;
+        }
+        
+        int updatedCount = 0;
+        Set<String> processedTopicIds = new HashSet<>();
+        
+        for (String studentId : studentIds) {
+            try {
+                List<StudentRegistration> registrations = studentRegistrationRepository.findByStudentId(studentId);
+                
+                if (registrations.isEmpty()) {
+                    log.debug("[DEFENSE-TOPICS] No registration found for studentId={}", studentId);
+                    continue;
+                }
+                
+                StudentRegistration registration = registrations.get(0);
+                String topicId = registration.getTopicId();
+                
+                if (topicId == null || topicId.isBlank()) {
+                    log.debug("[DEFENSE-TOPICS] No topicId found for studentId={}", studentId);
+                    continue;
+                }
+                
+                // Skip if topic already processed (multiple students can have same topic)
+                if (processedTopicIds.contains(topicId)) {
+                    log.debug("[DEFENSE-TOPICS] Topic {} already processed, skipping", topicId);
+                    continue;
+                }
+                
+                try {
+                    TopicApprovalRequest topicRequest = new TopicApprovalRequest();
+                    topicRequest.setStatus(AssignmentStatus.ENDED);
+                    topicRequest.setNote("Đề tài kết thúc sau quyết định thành lập hội đồng bảo vệ");
+                    topicRequest.setActorId(actorId);
+                    
+                    topicService.updateTopicStatus(topicId, topicRequest);
+                    processedTopicIds.add(topicId);
+                    updatedCount++;
+                    
+                    log.debug("[DEFENSE-TOPICS] Updated topic to ENDED, topicId={}, studentId={}", 
+                            topicId, studentId);
+                    
+                } catch (Exception e) {
+                    log.error("[DEFENSE-TOPICS] Error updating topicId={} for studentId={}: {}", 
+                            topicId, studentId, e.getMessage());
+                }
+                
+            } catch (Exception e) {
+                log.error("[DEFENSE-TOPICS] Error processing studentId={}: {}", studentId, e.getMessage());
+            }
+        }
+        
+        log.info("[DEFENSE-TOPICS] Successfully updated {} topics", updatedCount);
     }
 
     @Override
