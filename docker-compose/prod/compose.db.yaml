@@ -9,11 +9,13 @@ services:
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
-      MINIO_DEFAULT_BUCKETS: ${MINIO_DEFAULT_BUCKETS}
+      MINIO_DEFAULT_BUCKETS: documents-dev,documents-prod
     volumes:
       - minio-data:/data
     command: server /data --console-address ":9001"
     restart: unless-stopped
+    networks:
+      - app-network
 
   minio-setup:
     image: quay.io/minio/mc:latest
@@ -23,10 +25,13 @@ services:
     entrypoint: >
       /bin/sh -c "
       /usr/bin/mc alias set myminio http://minio:9000 ${MINIO_ROOT_USER} ${MINIO_ROOT_PASSWORD};
-      /usr/bin/mc mb myminio/${MINIO_DEFAULT_BUCKETS};
+      /usr/bin/mc mb myminio/documents-dev || true;
+      /usr/bin/mc mb myminio/documents-prod || true;
       exit 0;
       "
     restart: "no"
+    networks:
+      - app-network
 
   # MongoDB replicaset
   mongod1:
@@ -45,6 +50,8 @@ services:
       - mongod3
     restart: always
     command: "mongod --bind_ip_all --replSet dbrs --keyFile /data/replica.key"
+    networks:
+      - app-network
 
   mongod2:
     container_name: mongod2
@@ -56,6 +63,8 @@ services:
       - ${DOCKER_VOLUME_DIRECTORY:-.}/.docker/mongo/replica.key:/data/replica.key:ro
     restart: always
     command: "mongod --bind_ip_all --replSet dbrs --keyFile /data/replica.key"
+    networks:
+      - app-network
 
   mongod3:
     container_name: mongod3
@@ -67,6 +76,8 @@ services:
       - ${DOCKER_VOLUME_DIRECTORY:-.}/.docker/mongo/replica.key:/data/replica.key:ro
     restart: always
     command: "mongod --bind_ip_all --replSet dbrs --keyFile /data/replica.key"
+    networks:
+      - app-network
 
   mongo-setup:
     image: mongo:6.0
@@ -82,6 +93,8 @@ services:
       - ${DOCKER_VOLUME_DIRECTORY:-.}/scripts/mongodb_rs_init.sh:/scripts/mongodb_rs_init.sh
     restart: on-failure
     entrypoint: ["/bin/bash", "/scripts/mongodb_rs_init.sh"]
+    networks:
+      - app-network
 
   mongo-express:
     container_name: mongo-express
@@ -95,6 +108,8 @@ services:
       ME_CONFIG_MONGODB_URL: "mongodb://${MONGO_INITDB_ROOT_USERNAME}:${MONGO_INITDB_ROOT_PASSWORD}@mongod1:27017/?replicaSet=dbrs"
     depends_on:
       - mongod1
+    networks:
+      - app-network
 
   # PostgreSQL
   postgres:
@@ -118,6 +133,8 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    networks:
+      - app-network
 
   pgadmin:
     image: dpage/pgadmin4:7.7
@@ -130,6 +147,8 @@ services:
       PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD}
     volumes:
       - pgadmin-data:/var/lib/pgadmin
+    networks:
+      - app-network
 
   # Redis
   redis:
@@ -148,6 +167,8 @@ services:
       - ./config/redis.conf:/usr/local/etc/redis/redis.conf:ro
       - redis-data:/data
     restart: unless-stopped
+    networks:
+      - app-network
 
 volumes:
   minio-data:
@@ -157,11 +178,7 @@ volumes:
   postgres-data:
   pgadmin-data:
   redis-data:
-# redis-cli -h 127.0.0.1 -p 6379 -a y0fnd3Fzbgeiv8hwc3mwyGBpZlwCOhd5
 
-# openssl rand -base64 24
-# openssl rand -base64 756 > .docker/mongo/replica.key
-# chmod 400  .docker/mongo/replica.key
-# sudo chown 999:999 .docker/mongo/replica.key
-# sudo docker compose -f compose.mongo.yaml up -d
-# sudo docker compose -f compose.mongo.yaml down
+networks:
+  app-network:
+    driver: bridge
