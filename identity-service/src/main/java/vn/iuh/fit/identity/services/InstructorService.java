@@ -53,6 +53,8 @@ public interface InstructorService {
     Mono<User> createInstructor(ReqCreateInstructor reqCreateInstructor);
 
     Mono<User> createCommitteeMember(ReqCreateInstructor reqCreateInstructor);
+
+    Mono<User> createExternalInstructor(ReqCreateInstructor reqCreateInstructor);
     
     Mono<ResInstructorByIdDTO> getInstructorById(String instructorId);
     

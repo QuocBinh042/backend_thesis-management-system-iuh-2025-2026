@@ -246,6 +246,14 @@ public class UserHandler {
                                 .flatMap(savedUser -> ServerResponse.ok().bodyValue(savedUser));
         }
 
+        public Mono<ServerResponse> createExternalInstructor(ServerRequest request) {
+                return request.bodyToMono(ReqCreateInstructor.class)
+                                .flatMap(validator::validate)
+                                .flatMap(userService::createExternalInstructor)
+                                .flatMap(savedUser -> userService.getInstructorById(savedUser.getId()))
+                                .flatMap(instructor -> ServerResponse.ok().bodyValue(instructor));
+        }
+
         public Mono<ServerResponse> updateStudent(ServerRequest request) {
                 String studentId = request.pathVariable("id");
                 log.info("Updating student with ID: {}", studentId);

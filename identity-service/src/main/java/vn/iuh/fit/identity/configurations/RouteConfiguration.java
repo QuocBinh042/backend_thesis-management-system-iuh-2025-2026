@@ -114,6 +114,7 @@ public class RouteConfiguration {
                                                 .andRoute(GET("/student/{id}"), userHandler::getStudentById)
                                                 .andRoute(POST("/create-instructor"), userHandler::createInstructor)
                                                 .andRoute(POST("/create-committee-member"), userHandler::createCommitteeMember)
+                                                .andRoute(POST("/external-instructors"), userHandler::createExternalInstructor)
                                                 .andRoute(GET("/instructor/{id}"), userHandler::getInstructorById)
                                                 .andRoute(PUT("/update-instructor/{id}"), userHandler::updateInstructor)
                                                 .andRoute(PUT("/update-instructor/{id}/degrees"),
