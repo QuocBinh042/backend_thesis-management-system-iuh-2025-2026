@@ -61,7 +61,6 @@ public class StudentDocumentController {
             @RequestParam(value = "keyword", required = false) String keyword,
             @RequestParam(value = "categoryId", required = false) UUID categoryId,
             @RequestParam(value = "status", required = false) String status,
-            @RequestParam(value = "degreeLevel", required = false) String degreeLevel,
             @RequestParam(value = "cohortId", required = false) String cohortId,
             @RequestParam(value = "page", defaultValue = "1") int page,
             @RequestParam(value = "size", defaultValue = "10") int size) {
@@ -72,7 +71,7 @@ public class StudentDocumentController {
             } catch (IllegalArgumentException e) {
             }
         }
-        return ResponseEntity.ok(studentDocumentService.findAll(keyword, categoryId, entityStatus, degreeLevel, cohortId, page, size));
+        return ResponseEntity.ok(studentDocumentService.findAll(keyword, categoryId, entityStatus, cohortId, page, size));
     }
 
     @PutMapping("/{id}/status")

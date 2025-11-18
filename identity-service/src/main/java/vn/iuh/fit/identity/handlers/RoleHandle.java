@@ -3,11 +3,13 @@ package vn.iuh.fit.identity.handlers;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+import org.springframework.http.MediaType;
 import org.springframework.web.reactive.function.server.ServerRequest;
 import org.springframework.web.reactive.function.server.ServerResponse;
 import reactor.core.publisher.Mono;
 import vn.iuh.fit.identity.domain.request.ReqAssignRolePermisisonDTO;
 import vn.iuh.fit.identity.domain.request.ReqSignInDTO;
+import vn.iuh.fit.identity.domain.response.ResRoleDTO;
 import vn.iuh.fit.identity.services.RoleService;
 
 /**
@@ -37,6 +39,12 @@ public class RoleHandle {
         return roleService.findById(roleId)
                 .flatMap(role -> ServerResponse.ok().bodyValue(role))
                 .switchIfEmpty(ServerResponse.notFound().build());
+    }
+
+    public Mono<ServerResponse> getAllRoles(ServerRequest request) {
+        return ServerResponse.ok()
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(roleService.findAll(), ResRoleDTO.class);
     }
 
 }

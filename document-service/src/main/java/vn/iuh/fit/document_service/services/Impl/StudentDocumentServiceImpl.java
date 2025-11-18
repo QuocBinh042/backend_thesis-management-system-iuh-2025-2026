@@ -22,8 +22,9 @@ import vn.iuh.fit.document_service.entity.DocumentCategory;
 import vn.iuh.fit.document_service.entity.StudentDocument;
 import vn.iuh.fit.document_service.entity.StudentDocumentCohort;
 import vn.iuh.fit.document_service.entity.StudentDocumentRole;
-import vn.iuh.fit.document_service.enums.DegreeLevel;
 import vn.iuh.fit.document_service.enums.EntityStatus;
+import vn.iuh.fit.document_service.enums.MasterTrack;
+import vn.iuh.fit.document_service.exceptions.AuthenticationException;
 import vn.iuh.fit.document_service.exceptions.NotFoundException;
 import vn.iuh.fit.document_service.repository.DocumentCategoryRepository;
 import vn.iuh.fit.document_service.repository.DocumentFileRepository;
@@ -33,10 +34,7 @@ import vn.iuh.fit.document_service.repository.StudentDocumentRoleRepository;
 import vn.iuh.fit.document_service.services.FileUploadService;
 import vn.iuh.fit.document_service.services.StudentDocumentService;
 import vn.iuh.fit.document_service.services.grpc.client.ThesisServiceGrpcClient;
-import vn.iuh.fit.document_service.services.grpc.client.UserServiceGrpcClient;
-import vn.iuh.fit.document_service.utils.DegreeLevelUtils;
 import vn.iuh.fit.document_service.utils.UserContextUtil;
-import vn.iuh.grpc.FetcherUserByIdRequest;
 import vn.iuh.grpc.FetcherUserByIdResponse;
 
 @Service
@@ -51,7 +49,6 @@ public class StudentDocumentServiceImpl implements StudentDocumentService {
         private final DocumentFileRepository documentFileRepository;
         private final ThesisServiceGrpcClient thesisServiceGrpcClient;
         private final FileUploadService fileUploadService;
-        private final UserServiceGrpcClient userServiceGrpcClient;
         private final UserContextUtil userContextUtil;
 
         @Override
@@ -61,16 +58,11 @@ public class StudentDocumentServiceImpl implements StudentDocumentService {
                                 .orElseThrow(() -> new NotFoundException(
                                                 "Không tìm thấy loại tài liệu với id: " + request.getCategoryId()));
 
-                DegreeLevel degreeLevelEnum = DegreeLevelUtils.stringToDegreeLevel(request.getDegreeLevel());
-                if (degreeLevelEnum == null) {
-                        throw new IllegalArgumentException("Cấp độ không hợp lệ: " + request.getDegreeLevel());
-                }
-
                 StudentDocument document = StudentDocument.builder()
                                 .title(request.getTitle())
                                 .description(request.getDescription())
                                 .category(category)
-                                .degreeLevel(degreeLevelEnum)
+                                .masterTrack(request.getMasterTrack())
                                 .fileName(request.getFileName())
                                 .fileUrl(request.getFileUrl())
                                 .roles(new ArrayList<>())
@@ -116,17 +108,16 @@ public class StudentDocumentServiceImpl implements StudentDocumentService {
                                 .orElseThrow(() -> new NotFoundException(
                                                 "Không tìm thấy loại tài liệu với id: " + request.getCategoryId()));
 
-                DegreeLevel degreeLevelEnum = DegreeLevelUtils.stringToDegreeLevel(request.getDegreeLevel());
-                if (degreeLevelEnum == null) {
-                        throw new IllegalArgumentException("Cấp độ không hợp lệ: " + request.getDegreeLevel());
-                }
-
                 document.setTitle(request.getTitle());
                 document.setDescription(request.getDescription());
                 document.setCategory(category);
-                document.setDegreeLevel(degreeLevelEnum);
+                document.setMasterTrack(request.getMasterTrack());
                 document.setFileName(request.getFileName());
                 document.setFileUrl(request.getFileUrl());
+                
+                if (request.getStatus() != null) {
+                        document.setStatus(request.getStatus());
+                }
 
                 List<String> newRoleNames = category.getRoles() != null && !category.getRoles().isEmpty()
                                 ? category.getRoles().stream().map(catRole -> catRole.getRole())
@@ -188,11 +179,9 @@ public class StudentDocumentServiceImpl implements StudentDocumentService {
         public void delete(UUID id) {
                 StudentDocument document = studentDocumentRepository.findById(id)
                                 .orElseThrow(() -> new NotFoundException("Không tìm thấy tài liệu với id: " + id));
-                // Xóa file vật lý & bản ghi DocumentFile trước để tránh lỗi ràng buộc FK
                 try {
                         fileUploadService.deleteFileByDocumentId(id);
                 } catch (Exception e) {
-                        // log warning nhưng vẫn tiếp tục xóa document để tránh kẹt dữ liệu
                         log.warn("Không thể xóa file cho tài liệu {}: {}", id, e.getMessage());
                 }
                 studentDocumentRepository.delete(document);
@@ -209,14 +198,9 @@ public class StudentDocumentServiceImpl implements StudentDocumentService {
         @Override
         @Transactional(readOnly = true)
         public PaginationResponse<StudentDocumentResponse> findAll(String keyword, UUID categoryId, EntityStatus status,
-                        String degreeLevel, String cohortId, int page, int size) {
+                        String cohortId, int page, int size) {
                 Pageable pageable = PageRequest.of(page - 1, size);
                 String searchKeyword = (keyword != null && !keyword.trim().isEmpty()) ? keyword.trim() : null;
-
-                DegreeLevel degreeLevelEnum = null;
-                if (degreeLevel != null && !degreeLevel.trim().isEmpty()) {
-                        degreeLevelEnum = DegreeLevelUtils.stringToDegreeLevel(degreeLevel);
-                }
 
                 String searchCohortId = cohortId;
                 if (cohortId != null && !cohortId.trim().isEmpty()) {
@@ -228,7 +212,7 @@ public class StudentDocumentServiceImpl implements StudentDocumentService {
                 }
 
                 Page<StudentDocument> pageResult = studentDocumentRepository.searchDocuments(
-                                searchKeyword, categoryId, status, degreeLevelEnum, searchCohortId, pageable);
+                                searchKeyword, categoryId, status, null, searchCohortId, pageable);
 
                 List<StudentDocumentResponse> content = pageResult.getContent().stream()
                                 .map(this::mapToResponse)
@@ -262,7 +246,7 @@ public class StudentDocumentServiceImpl implements StudentDocumentService {
                                 .title(original.getTitle() + " (bản sao)")
                                 .description(original.getDescription())
                                 .category(original.getCategory())
-                                .degreeLevel(original.getDegreeLevel())
+                                .masterTrack(original.getMasterTrack())
                                 .fileName(original.getFileName())
                                 .fileUrl(original.getFileUrl())
                                 .roles(new ArrayList<>())
@@ -344,8 +328,7 @@ public class StudentDocumentServiceImpl implements StudentDocumentService {
                                 .description(document.getDescription())
                                 .categoryId(document.getCategory().getId())
                                 .categoryName(document.getCategory().getName())
-                                .degreeLevel(document.getDegreeLevel() != null ? document.getDegreeLevel().name()
-                                                : null)
+                                .masterTrack(document.getMasterTrack() != null ? document.getMasterTrack().name() : null)
                                 .roles(roles)
                                 .cohorts(cohorts)
                                 .status(document.getStatus() != null ? document.getStatus().name().toLowerCase() : null)
@@ -384,26 +367,12 @@ public class StudentDocumentServiceImpl implements StudentDocumentService {
                         String cohortId, int page, int size) {
                 FetcherUserByIdResponse userInfo = userContextUtil.getCurrentUserInfo();
                 if (userInfo == null || userInfo.getId().isEmpty()) {
-                        throw new vn.iuh.fit.document_service.exceptions.AuthenticationException(
+                        throw new AuthenticationException(
                                         "Bạn cần đăng nhập để xem biểu mẫu");
                 }
 
                 Pageable pageable = PageRequest.of(page - 1, size);
                 String searchKeyword = (keyword != null && !keyword.trim().isEmpty()) ? keyword.trim() : null;
-
-                DegreeLevel degreeLevel = null;
-                String userRole = null;
-                for (String role : userInfo.getRolesList()) {
-                        if ("STUDENT_MASTER".equals(role)) {
-                                degreeLevel = DegreeLevel.MASTER;
-                                userRole = role;
-                                break;
-                        } else if ("STUDENT_DOCTORAL".equals(role)) {
-                                degreeLevel = DegreeLevel.DOCTORAL;
-                                userRole = role;
-                                break;
-                        }
-                }
 
                 String searchCohortId = (cohortId != null && !cohortId.trim().isEmpty()) ? cohortId
                                 : (userInfo.getCohortId() != null && !userInfo.getCohortId().isEmpty()
@@ -426,9 +395,19 @@ public class StudentDocumentServiceImpl implements StudentDocumentService {
                         }
                 }
 
+                MasterTrack userMasterTrack = null;
+                boolean isMaster = userInfo.getRolesList().contains("STUDENT_MASTER");
+                if (isMaster && userInfo.getMasterTrack() != null && !userInfo.getMasterTrack().isEmpty()) {
+                        try {
+                                userMasterTrack = MasterTrack.valueOf(userInfo.getMasterTrack());
+                        } catch (IllegalArgumentException e) {
+                                log.warn("Invalid masterTrack value from userInfo: {}", userInfo.getMasterTrack());
+                        }
+                }
+
                 Page<StudentDocument> pageResult = studentDocumentRepository.searchDocumentsForStudent(
-                                searchKeyword, categoryId, EntityStatus.ACTIVE, degreeLevel, userRole,
-                                searchCohortName, pageable);
+                                searchKeyword, categoryId, EntityStatus.ACTIVE, null, null,
+                                searchCohortName, userMasterTrack, pageable);
 
                 List<StudentDocumentResponse> content = pageResult.getContent().stream()
                                 .map(this::mapToResponse)

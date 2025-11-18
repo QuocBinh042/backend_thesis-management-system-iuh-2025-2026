@@ -69,7 +69,8 @@ public class RouteConfiguration {
                 return RouterFunctions.nest(
                                 path("/api/v1/roles"),
                                 RouterFunctions
-                                                .route(POST("/assignable"), roleHandle::assignPermissions)
+                                                .route(GET(""), roleHandle::getAllRoles)
+                                                .andRoute(POST("/assignable"), roleHandle::assignPermissions)
                                                 .andRoute(GET("/{id}"), roleHandle::finById));
         }
 

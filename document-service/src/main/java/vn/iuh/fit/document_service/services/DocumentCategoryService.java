@@ -10,6 +10,7 @@ import vn.iuh.fit.document_service.dtos.PaginationResponse;
 import vn.iuh.fit.document_service.dtos.document_category.request.DocumentCategoryCreateRequest;
 import vn.iuh.fit.document_service.dtos.document_category.request.DocumentCategoryUpdateRequest;
 import vn.iuh.fit.document_service.dtos.document_category.response.DocumentCategoryResponse;
+import vn.iuh.fit.document_service.dtos.document_category.response.DocumentCategorySelectOption;
 import vn.iuh.fit.document_service.enums.EntityStatus;
 
 public interface DocumentCategoryService {
@@ -22,10 +23,9 @@ public interface DocumentCategoryService {
 
     DocumentCategoryResponse findById(UUID id);
 
-    PaginationResponse<DocumentCategoryResponse> findAll(String keyword, EntityStatus status, String degreeLevel,
-            int page, int size);
+    PaginationResponse<DocumentCategoryResponse> findAll(String keyword, EntityStatus status, int page, int size);
 
     DocumentCategoryResponse toggleStatus(UUID id, EntityStatus status);
 
-    List<DocumentCategoryResponse> findAllForDropdown(String degreeLevel);
+    List<DocumentCategorySelectOption> getAllSelectOptions();
 }

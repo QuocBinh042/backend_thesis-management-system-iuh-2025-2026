@@ -22,7 +22,7 @@ public interface StudentDocumentService {
 
     StudentDocumentResponse findById(UUID id);
 
-    PaginationResponse<StudentDocumentResponse> findAll(String keyword, UUID categoryId, EntityStatus status, String degreeLevel, String cohortId, int page, int size);
+    PaginationResponse<StudentDocumentResponse> findAll(String keyword, UUID categoryId, EntityStatus status, String cohortId, int page, int size);
 
     StudentDocumentResponse toggleStatus(UUID id, EntityStatus status);
 

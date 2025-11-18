@@ -7,8 +7,6 @@ import java.util.UUID;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -20,7 +18,6 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import vn.iuh.fit.document_service.enums.DegreeLevel;
 
 @Entity
 @Table(name = "document_categories")
@@ -40,10 +37,6 @@ public class DocumentCategory extends AuditableEntity {
 
     @Column(columnDefinition = "TEXT")
     private String description;
-
-    @Column(name = "degree_level", nullable = false)
-    @Enumerated(EnumType.STRING)
-    private DegreeLevel degreeLevel;
 
     @OneToMany(mappedBy = "category", cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
     @Builder.Default

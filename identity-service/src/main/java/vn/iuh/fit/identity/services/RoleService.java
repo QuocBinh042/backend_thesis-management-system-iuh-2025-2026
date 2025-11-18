@@ -1,9 +1,11 @@
 package vn.iuh.fit.identity.services;
 
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import vn.iuh.fit.identity.domain.request.ReqAssignRolePermisisonDTO;
 import vn.iuh.fit.identity.domain.response.ResAssignRolePermisisonDTO;
 import vn.iuh.fit.identity.domain.response.ResRoleByIdDTO;
+import vn.iuh.fit.identity.domain.response.ResRoleDTO;
 
 import java.util.List;
 
@@ -21,4 +23,6 @@ public interface RoleService {
     Mono<Boolean> handleAssignableRoles(List<ReqAssignRolePermisisonDTO> reqAssignRolePermisisonDTO);
 
     Mono<ResRoleByIdDTO> findById(String roleId);
+
+    Flux<ResRoleDTO> findAll();
 }

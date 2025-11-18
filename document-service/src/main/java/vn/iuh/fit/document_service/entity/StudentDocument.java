@@ -22,7 +22,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import vn.iuh.fit.document_service.enums.DegreeLevel;
+import vn.iuh.fit.document_service.enums.MasterTrack;
 
 @Entity
 @Table(name = "student_documents")
@@ -47,9 +47,9 @@ public class StudentDocument extends AuditableEntity {
     @JoinColumn(name = "category_id", nullable = false)
     private DocumentCategory category;
 
-    @Column(name = "degree_level", nullable = false)
+    @Column(name = "master_track")
     @Enumerated(EnumType.STRING)
-    private DegreeLevel degreeLevel;
+    private MasterTrack masterTrack;
 
     @Column(name = "file_name")
     private String fileName;
