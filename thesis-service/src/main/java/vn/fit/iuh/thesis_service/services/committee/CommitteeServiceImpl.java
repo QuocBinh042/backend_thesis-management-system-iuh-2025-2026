@@ -25,6 +25,8 @@ import vn.fit.iuh.thesis_service.dtos.response.committee.StudentResultSummary;
 import vn.fit.iuh.thesis_service.domain.registration.StudentRegistration;
 import vn.fit.iuh.thesis_service.domain.registration.CommitteeRegistrationPeriod;
 import vn.fit.iuh.thesis_service.repositories.registration.CommitteeRegistrationPeriodRepository;
+import vn.fit.iuh.thesis_service.repositories.registration.CommitteeApprovalRepository;
+import vn.fit.iuh.thesis_service.constants.enums.AssignmentStatus;
 import vn.fit.iuh.thesis_service.constants.enums.SessionResult;
 import vn.fit.iuh.thesis_service.constants.enums.SessionStatus;
 import vn.fit.iuh.thesis_service.repositories.registration.StudentRegistrationRepository;
@@ -87,6 +89,7 @@ public class CommitteeServiceImpl implements CommitteeService {
     private final CommitteeRegistrationPeriodService committeeRegistrationPeriodService;
     private final EstablishmentDecisionHelper establishmentDecisionHelper;
     private final CommitteeRegistrationPeriodRepository committeeRegistrationPeriodRepository;
+    private final CommitteeApprovalRepository committeeApprovalRepository;
     private final UserContextUtil userContextUtil;
     private final ScheduleInfoRepository scheduleInfoRepository;
     private final MajorRepository majorRepository;
@@ -359,10 +362,42 @@ public class CommitteeServiceImpl implements CommitteeService {
             return List.of();
         }
 
-        LocalDate decisionDate = establishmentDecisionHelper.getEstablishmentDecisionDate(committee.getPeriodId());
+        String periodId = committee.getPeriodId();
+        Set<String> approvedStudentIds = new HashSet<>(studentIds);
+        
+        if (periodId != null) {
+            Optional<CommitteeRegistrationPeriod> periodOpt = committeeRegistrationPeriodRepository.findById(periodId);
+            if (periodOpt.isPresent()) {
+                CommitteeRegistrationPeriod period = periodOpt.get();
+                if (period.getType() != null) {
+                    List<String> approvedIds = committeeApprovalRepository
+                            .findByPeriodIdAndStatusAndApprovalType(periodId, AssignmentStatus.APPROVED, period.getType())
+                            .stream()
+                            .map(approval -> approval.getStudentId())
+                            .filter(java.util.Objects::nonNull)
+                            .distinct()
+                            .collect(Collectors.toList());
+                    
+                    // Filter studentIds để chỉ giữ lại những students có approval đúng
+                    approvedStudentIds = approvedStudentIds.stream()
+                            .filter(approvedIds::contains)
+                            .collect(Collectors.toSet());
+                    
+                    log.info("[GET-COMMITTEE-STUDENTS] Filtered to {} students with correct approvalType for period type {}", 
+                            approvedStudentIds.size(), period.getType());
+                }
+            }
+        }
+
+        if (approvedStudentIds.isEmpty()) {
+            log.info("[GET-COMMITTEE-STUDENTS] No approved students found after filtering");
+            return List.of();
+        }
+
+        LocalDate decisionDate = establishmentDecisionHelper.getEstablishmentDecisionDate(periodId);
         log.info("[GET-COMMITTEE-STUDENTS] Using decisionDate: {} for committee {}", decisionDate, committeeId);
 
-        List<StudentRegistration> registrations = studentRegistrationRepository.findByStudentIdIn(studentIds);
+        List<StudentRegistration> registrations = studentRegistrationRepository.findByStudentIdIn(new ArrayList<>(approvedStudentIds));
         final LocalDate finalDecisionDate = decisionDate;
         
         return registrations.stream()

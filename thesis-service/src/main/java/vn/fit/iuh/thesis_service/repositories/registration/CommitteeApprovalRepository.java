@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Optional;
 
 import vn.fit.iuh.thesis_service.constants.enums.AssignmentStatus;
+import vn.fit.iuh.thesis_service.constants.enums.CommitteeType;
 
 /**
  * @author IUH Software Development Team
@@ -32,6 +33,8 @@ public interface CommitteeApprovalRepository extends MongoRepository<CommitteeAp
     List<CommitteeApproval> findByPeriodId(String periodId);
 
     List<CommitteeApproval> findByPeriodIdAndStatus(String periodId, AssignmentStatus status);
+    
+    List<CommitteeApproval> findByPeriodIdAndStatusAndApprovalType(String periodId, AssignmentStatus status, CommitteeType approvalType);
     
     Optional<CommitteeApproval> findByStudentIdAndPeriodId(String studentId, String periodId);
     
