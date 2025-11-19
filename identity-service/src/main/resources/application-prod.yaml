@@ -1,7 +1,7 @@
 spring:
   config:
     activate:
-      on-profile: ${SPRING_PROFILES_ACTIVE:dev}
+      on-profile: ${SPRING_PROFILES_ACTIVE:prod}
   main:
     allow-circular-references: true
   jackson:
