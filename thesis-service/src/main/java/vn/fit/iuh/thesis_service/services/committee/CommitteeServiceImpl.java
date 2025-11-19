@@ -25,6 +25,8 @@ import vn.fit.iuh.thesis_service.dtos.response.committee.StudentResultSummary;
 import vn.fit.iuh.thesis_service.domain.registration.StudentRegistration;
 import vn.fit.iuh.thesis_service.domain.registration.CommitteeRegistrationPeriod;
 import vn.fit.iuh.thesis_service.repositories.registration.CommitteeRegistrationPeriodRepository;
+import vn.fit.iuh.thesis_service.repositories.registration.CommitteeApprovalRepository;
+import vn.fit.iuh.thesis_service.constants.enums.AssignmentStatus;
 import vn.fit.iuh.thesis_service.constants.enums.SessionResult;
 import vn.fit.iuh.thesis_service.constants.enums.SessionStatus;
 import vn.fit.iuh.thesis_service.repositories.registration.StudentRegistrationRepository;
@@ -87,6 +89,7 @@ public class CommitteeServiceImpl implements CommitteeService {
     private final CommitteeRegistrationPeriodService committeeRegistrationPeriodService;
     private final EstablishmentDecisionHelper establishmentDecisionHelper;
     private final CommitteeRegistrationPeriodRepository committeeRegistrationPeriodRepository;
+    private final CommitteeApprovalRepository committeeApprovalRepository;
     private final UserContextUtil userContextUtil;
     private final ScheduleInfoRepository scheduleInfoRepository;
     private final MajorRepository majorRepository;
@@ -359,10 +362,42 @@ public class CommitteeServiceImpl implements CommitteeService {
             return List.of();
         }
 
-        LocalDate decisionDate = establishmentDecisionHelper.getEstablishmentDecisionDate(committee.getPeriodId());
+        String periodId = committee.getPeriodId();
+        Set<String> approvedStudentIds = new HashSet<>(studentIds);
+        
+        if (periodId != null) {
+            Optional<CommitteeRegistrationPeriod> periodOpt = committeeRegistrationPeriodRepository.findById(periodId);
+            if (periodOpt.isPresent()) {
+                CommitteeRegistrationPeriod period = periodOpt.get();
+                if (period.getType() != null) {
+                    List<String> approvedIds = committeeApprovalRepository
+                            .findByPeriodIdAndStatusAndApprovalType(periodId, AssignmentStatus.APPROVED, period.getType())
+                            .stream()
+                            .map(approval -> approval.getStudentId())
+                            .filter(java.util.Objects::nonNull)
+                            .distinct()
+                            .collect(Collectors.toList());
+                    
+                    // Filter studentIds để chỉ giữ lại những students có approval đúng
+                    approvedStudentIds = approvedStudentIds.stream()
+                            .filter(approvedIds::contains)
+                            .collect(Collectors.toSet());
+                    
+                    log.info("[GET-COMMITTEE-STUDENTS] Filtered to {} students with correct approvalType for period type {}", 
+                            approvedStudentIds.size(), period.getType());
+                }
+            }
+        }
+
+        if (approvedStudentIds.isEmpty()) {
+            log.info("[GET-COMMITTEE-STUDENTS] No approved students found after filtering");
+            return List.of();
+        }
+
+        LocalDate decisionDate = establishmentDecisionHelper.getEstablishmentDecisionDate(periodId);
         log.info("[GET-COMMITTEE-STUDENTS] Using decisionDate: {} for committee {}", decisionDate, committeeId);
 
-        List<StudentRegistration> registrations = studentRegistrationRepository.findByStudentIdIn(studentIds);
+        List<StudentRegistration> registrations = studentRegistrationRepository.findByStudentIdIn(new ArrayList<>(approvedStudentIds));
         final LocalDate finalDecisionDate = decisionDate;
         
         return registrations.stream()
@@ -1122,17 +1157,12 @@ public class CommitteeServiceImpl implements CommitteeService {
         
         Set<String> allStudentIds = new HashSet<>();
         List<String> allCommitteeIds = new ArrayList<>();
-        Map<String, String> studentMajorMap = new HashMap<>();
         Map<String, String> committeePeriodMap = new HashMap<>();
         Map<String, Decision> periodDecisionMap = new HashMap<>();
         
         for (CommitteeRegistrationPeriod period : periods) {
-            String majorDisplay = buildMajorDisplay(period.getMajorId());
             if (period.getStudentIds() != null) {
-                for (String studentId : period.getStudentIds()) {
-                    allStudentIds.add(studentId);
-                    studentMajorMap.put(studentId, majorDisplay);
-                }
+                allStudentIds.addAll(period.getStudentIds());
             }
             Decision periodDecision = resolveResultDecisionForPeriod(period.getId());
             if (periodDecision != null) {
@@ -1145,7 +1175,6 @@ public class CommitteeServiceImpl implements CommitteeService {
             }
         }
         
-        // Build participant list
         List<CommitteeParticipantResponse> participants = new ArrayList<>();
         
         for (String studentId : allStudentIds) {
@@ -1156,7 +1185,9 @@ public class CommitteeServiceImpl implements CommitteeService {
                     continue;
                 }
                 
-                // Find session for this student in relevant committees
+                String studentMajorId = transformationService.getStudentMajorId(studentId);
+                String majorDisplay = buildMajorDisplay(studentMajorId);
+                
                 CommitteeSession session = null;
                 ScheduleInfo scheduleInfo = null;
                 String sessionCommitteeId = null;
@@ -1230,7 +1261,7 @@ public class CommitteeServiceImpl implements CommitteeService {
                         .studentId(studentId)
                         .studentName(registrationDetail != null ? registrationDetail.getFullName() : studentInfo.getFullName())
                         .studentCode(registrationDetail != null ? registrationDetail.getPersonCode() : studentInfo.getPersonCode())
-                        .majorName(studentMajorMap.getOrDefault(studentId, "Chưa cập nhật"))
+                        .majorName(majorDisplay)
                         .topicTitle(registrationDetail != null ? registrationDetail.getTopicTitle() : null)
                         .recognitionDecision(recognitionDecision != null
                                 ? recognitionDecision.getDecisionNumber()
@@ -1289,11 +1320,18 @@ public class CommitteeServiceImpl implements CommitteeService {
     
     private LocalDate getDeadlineForCommitteeType(Map<StageKey, LocalDate> deadlines, CommitteeType committeeType) {
         return switch (committeeType) {
+            // Chung cho MASTER và DOCTORAL
             case PROPOSAL_APPROVAL -> deadlines.get(StageKey.PROPOSAL_APPROVAL);
-            case OVERVIEW_ESSAY -> deadlines.get(StageKey.RESEARCH_PLAN_APPROVAL);
-            case DOCTORAL_UNIT -> deadlines.get(StageKey.EVALUATION_AT_DEPARTMENT_LEVEL);
-            case INDEPENDENT_REVIEW -> deadlines.get(StageKey.EXTERNAL_REVIEW);
+            
+            // Chỉ cho MASTER
             case DEFENSE -> deadlines.get(StageKey.DEFENSE);
+            
+            // Chỉ cho DOCTORAL
+            case DISSERTATION_COMPONENT_REVIEW -> deadlines.get(StageKey.DISSERTATION_COMPONENT_REVIEW);
+            case EVALUATION_AT_DEPARTMENT_LEVEL -> deadlines.get(StageKey.EVALUATION_AT_DEPARTMENT_LEVEL);
+            case EXTERNAL_REVIEW -> deadlines.get(StageKey.EXTERNAL_REVIEW);
+            case SCHOOL_LEVEL_DEFENSE -> deadlines.get(StageKey.SCHOOL_LEVEL_DEFENSE);
+            
             default -> null;
         };
     }

@@ -345,6 +345,48 @@ public class InstructorServiceImpl implements InstructorService {
         return createInstructorInternal(reqCreateInstructor, true);
     }
 
+    @Override
+    public Mono<User> createExternalInstructor(ReqCreateInstructor reqCreateInstructor) {
+        log.info("createExternalInstructor called with email: {}", reqCreateInstructor.getEmail());
+        
+        // Set giá trị mặc định cho external instructor
+        reqCreateInstructor.setIsInternal(false);
+
+        Mono<Boolean> usernameExists = userRepository.findByUsername(reqCreateInstructor.getUsername()).hasElement();
+        Mono<Boolean> emailExists = userRepository.findByEmail(reqCreateInstructor.getEmail()).hasElement();
+
+        return Mono.zip(usernameExists, emailExists)
+                .flatMap(tuple -> {
+                    boolean usernameTaken = tuple.getT1();
+                    boolean emailTaken = tuple.getT2();
+
+                    if (usernameTaken) {
+                        return Mono.error(new UserNotFoundException(
+                                "Người dùng đã tồn tại với username: " + reqCreateInstructor.getUsername()));
+                    }
+
+                    if (emailTaken) {
+                        return Mono.error(new UserNotFoundException(
+                                "Người dùng đã tồn tại với email: " + reqCreateInstructor.getEmail()));
+                    }
+
+                    User user = userMapper.toUserCreateInstructor(reqCreateInstructor);
+                    Set<String> roles = new HashSet<>();
+                    roles.add(Roles.INSTRUCTOR.toString());
+                    user.setRoles(roles);
+                    user.setEnabled(true);
+                    user.setIsApproved(false); // Mặc định false cho external instructor
+
+                    String rawPassword = "Iuh@" + reqCreateInstructor.getUsername() + Year.now().getValue();
+                    user.setPassword(passwordEncoder.encode(rawPassword));
+
+                    return userRepository.save(user)
+                            .doOnSuccess(savedUser ->
+                                    log.info("Created external instructor with ID: {}", savedUser.getId())
+                            );
+                });
+    }
+
     private Mono<User> createInstructorInternal(ReqCreateInstructor reqCreateInstructor, boolean assignCommitteeRole) {
         log.info("createInstructor called with username: {}, email: {}",
                 reqCreateInstructor.getUsername(), reqCreateInstructor.getEmail());
