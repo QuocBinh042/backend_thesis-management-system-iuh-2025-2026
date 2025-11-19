@@ -1,9 +1,9 @@
 spring:
   application:
     name: document-service
-  profiles:
-    active:
-      - prod
+  config:
+    activate:
+      on-profile: ${SPRING_PROFILES_ACTIVE:prod}
   output:
     ansi:
       enabled: ALWAYS
@@ -57,7 +57,7 @@ minio:
     name: ${MINIO_ROOT_USER}
     secret: ${MINIO_ROOT_PASSWORD}
     endpoint: http://192.168.2.27:9000
-  bucket: documents
+  bucket: documents-prod
 
 server:
   port: 8082

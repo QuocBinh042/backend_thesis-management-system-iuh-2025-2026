@@ -9,18 +9,16 @@ spring:
   data:
     mongodb:
       database: "iam_db"
-      uri: mongodb://127.0.0.1:27017/iam_db?directConnection=true&serverSelectionTimeoutMS=2000&appName=mongosh+2.5.0
+      uri: ${SPRING_DATA_MONGODB_URI}
   security:
     authentication:
       jwt:
-        # openssl rand -base64 64
-        base64-secret: YTwQoI5e3OjbPsvbRgXFdbGAz3ML2jTezUQTD0CO82VOl/ZrzSyJvQ5b6t1YyS9bqiT4jA1bny2MhHn4RNcu9A==
-        access-token-validity-in-seconds: 86400
-        refresh-token-validity-in-seconds: 2592000
-#  cloud:
-#    kubernetes:
-#      discovery:
-#        discovery-server-url: ${SPRING_CLOUD_KUBERNETES_DISCOVERY_DISCOVERY_SERVER_URL}
+        base64-secret: ${JWT_SECRET}
+        access-token-validity-in-seconds: ${JWT_EXPIRATION}
+        refresh-token-validity-in-seconds: ${JWT_REFRESH_EXPIRATION}
+  output:
+    ansi:
+      enabled: ALWAYS
 info:
   app:
     name: identity-service
@@ -33,22 +31,36 @@ management:
         include: "*"
 eureka:
   instance:
-    lease-renewal-interval-in-seconds: 5 # Gửi heartbeat mỗi 5 giây
-    lease-expiration-duration-in-seconds: 10 # Xóa instance nếu không nhận heartbeat trong 10 giây
+    lease-renewal-interval-in-seconds: 5
+    lease-expiration-duration-in-seconds: 10
   client:
     registry-fetch-interval-seconds: 5
     service-url:
-      defaultZone: http://localhost:8761/eureka
+      defaultZone: ${MS_SERVICE_REGISTRY_URL:http://localhost:8761/eureka}
 logging:
   level:
-    root: info
+    org:
+      springframework: info
+redis:
+  host: ${REDIS_HOST}
+  port: ${REDIS_PORT}
+  password: ${REDIS_PASSWORD}
 server:
   port: 8081
+  compression:
+    enabled: true
+    mime-types: application/json,application/xml,text/html,text/xml,text/plain
+    min-response-size: 1024
 
 grpc:
   server:
     port: 9998
   client:
     thesis-service:
-      address: "static://localhost:9999"
+      address: "static://${MS_THESIS_SERVICE_GRPC_HOST:localhost}:${MS_THESIS_SERVICE_GRPC_PORT:9999}"
       negotiationType: plaintext
+
+application:
+  activation:
+    otp-length: 6
+    ttl-seconds: 300

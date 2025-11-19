@@ -63,22 +63,24 @@ public class AuthHandler {
                                 .flatMap(authService::signIn)
                                 .flatMap(resSignInDTO -> {
                                         ResponseCookie refreshToken = ResponseCookie
-                                                        .from("refresh_token", resSignInDTO.getRefreshToken())
-                                                        .httpOnly(true)
-                                                        .path("/")
-                                                        // .sameSite("None")
-                                                        .secure(false)
-                                                        .maxAge(refreshTokenValidityInSeconds)
-                                                        .build();
-                                        ResponseCookie accessCookie = ResponseCookie
-                                                        .from("access_token", resSignInDTO.getAccessToken())
-                                                        .httpOnly(true)
-                                                        .path("/")
-                                                        // .sameSite("None")
-                                                        .secure(false)
-                                                        .maxAge(accessTokenValidityInSeconds)
-                                                        .build();
+                                        .from("refresh_token", resSignInDTO.getRefreshToken())
+                                        .httpOnly(true)
+                                        .secure(true)                      
+                                        .sameSite("None")    
+                                        .domain("ipe-iuh.com")             
+                                        .path("/")
+                                        .maxAge(refreshTokenValidityInSeconds)
+                                        .build();
 
+                                        ResponseCookie accessCookie = ResponseCookie
+                                        .from("access_token", resSignInDTO.getAccessToken())
+                                        .httpOnly(true)
+                                        .secure(true)
+                                        .sameSite("None")
+                                        .domain("ipe-iuh.com")
+                                        .path("/")
+                                        .maxAge(accessTokenValidityInSeconds)
+                                        .build();
                                         return ServerResponse.ok()
                                                         .cookie(refreshToken)
                                                         .cookie(accessCookie)
