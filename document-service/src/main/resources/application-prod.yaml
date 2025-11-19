@@ -1,0 +1,83 @@
+spring:
+  application:
+    name: document-service
+  config:
+    activate:
+      on-profile: ${SPRING_PROFILES_ACTIVE:prod}
+  output:
+    ansi:
+      enabled: ALWAYS
+
+  datasource:
+    url: jdbc:postgresql://192.168.2.27:5432/document_db
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      connection-timeout: 20000
+      minimum-idle: 1
+      maximum-pool-size: 3
+      idle-timeout: 300000
+      max-lifetime: 1800000
+      auto-commit: true
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        "[format_sql]": true
+        "[use_sql_comments]": true
+        jdbc:
+          "[batch_size]": 20
+        "[order_inserts]": true
+        "[order_updates]": true
+eureka:
+  instance:
+    lease-renewal-interval-in-seconds: 5
+    lease-expiration-duration-in-seconds: 10
+  client:
+    registry-fetch-interval-seconds: 5
+    service-url:
+      defaultZone: ${MS_SERVICE_REGISTRY_URL:http://localhost:8761/eureka}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    gateway:
+      access: unrestricted
+logging:
+  level:
+    root: info
+minio:
+  access:
+    name: ${MINIO_ROOT_USER}
+    secret: ${MINIO_ROOT_PASSWORD}
+    endpoint: http://192.168.2.27:9000
+  bucket: documents-prod
+
+server:
+  port: 8082
+grpc:
+  server:
+    port: 9090
+  client:
+    thesis-service:
+      address: "static://${MS_THESIS_SERVICE_GRPC_HOST:localhost}:${MS_THESIS_SERVICE_GRPC_PORT:9999}"
+      negotiationType: plaintext
+    identity-service:
+      address: "static://${MS_IDENTITY_SERVICE_GRPC_HOST:localhost}:${MS_IDENTITY_SERVICE_GRPC_PORT:9998}"
+      negotiationType: plaintext
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+document-service:
+  sharing:
+    jwt-secret: ${DOCUMENT_SERVICE_SHARING_JWT_SECRET:YTwQoI5e3OjbPsvbRgXFdbGAz3ML2jTezUQTD0CO82VOl/ZrzSyJvQ5b6t1YyS9bqiT4jA1bny2MhHn4RNcu9A==}
+    default-ttl-seconds: ${DOCUMENT_SERVICE_SHARING_DEFAULT_TTL_SECONDS:604800}
+    share-base-url: ${DOCUMENT_SERVICE_SHARING_SHARE_BASE_URL:https://example.com/share}

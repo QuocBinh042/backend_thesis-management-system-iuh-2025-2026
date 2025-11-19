@@ -11,6 +11,7 @@ import org.springframework.http.ResponseCookie;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 import org.springframework.web.reactive.function.server.ServerRequest;
 import org.springframework.web.reactive.function.server.ServerResponse;
 
@@ -51,6 +52,12 @@ public class AuthHandler {
         @Value("${spring.security.authentication.jwt.refresh-token-validity-in-seconds}")
         private Long refreshTokenValidityInSeconds;
         private final SecurityUtil securityUtil;
+        @Value("${application.cookie.domain:}")
+        private String cookieDomain;
+        @Value("${application.cookie.secure:true}")
+        private boolean cookieSecure;
+        @Value("${application.cookie.same-site:Strict}")
+        private String cookieSameSite;
 
         public Mono<ServerResponse> homeController(ServerRequest request) {
                 return ServerResponse.ok()
@@ -62,23 +69,11 @@ public class AuthHandler {
                                 .flatMap(validator::validate)
                                 .flatMap(authService::signIn)
                                 .flatMap(resSignInDTO -> {
-                                        ResponseCookie refreshToken = ResponseCookie
-                                                        .from("refresh_token", resSignInDTO.getRefreshToken())
-                                                        .httpOnly(true)
-                                                        .path("/")
-                                                        // .sameSite("None")
-                                                        .secure(false)
-                                                        .maxAge(refreshTokenValidityInSeconds)
-                                                        .build();
-                                        ResponseCookie accessCookie = ResponseCookie
-                                                        .from("access_token", resSignInDTO.getAccessToken())
-                                                        .httpOnly(true)
-                                                        .path("/")
-                                                        // .sameSite("None")
-                                                        .secure(false)
-                                                        .maxAge(accessTokenValidityInSeconds)
-                                                        .build();
+                                        ResponseCookie refreshToken = buildTokenCookie("refresh_token",
+                                                        resSignInDTO.getRefreshToken(), refreshTokenValidityInSeconds);
 
+                                        ResponseCookie accessCookie = buildTokenCookie("access_token",
+                                                        resSignInDTO.getAccessToken(), accessTokenValidityInSeconds);
                                         return ServerResponse.ok()
                                                         .cookie(refreshToken)
                                                         .cookie(accessCookie)
@@ -260,5 +255,19 @@ public class AuthHandler {
                                 .bodyValue(Map.of(
                                                 "message", exception.getReason(),
                                                 "status", exception.getStatusCode().value()));
+        }
+
+        private ResponseCookie buildTokenCookie(String name, String value, long maxAgeInSeconds) {
+                ResponseCookie.ResponseCookieBuilder builder = ResponseCookie.from(name, value)
+                                .httpOnly(true)
+                                .secure(cookieSecure)
+                                .sameSite(cookieSameSite)
+                                .path("/")
+                                .maxAge(maxAgeInSeconds);
+
+                if (StringUtils.hasText(cookieDomain)) {
+                        builder.domain(cookieDomain);
+                }
+                return builder.build();
         }
 }

@@ -65,3 +65,7 @@ application:
   activation:
     otp-length: 6
     ttl-seconds: 300
+  cookie:
+    domain: ""
+    secure: false
+    same-site: Lax
