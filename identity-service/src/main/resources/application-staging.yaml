@@ -61,3 +61,7 @@ application:
   activation:
     otp-length: 6
     ttl-seconds: 300
+  cookie:
+    domain: "ipe-iuh.com"
+    secure: true
+    same-site: None
