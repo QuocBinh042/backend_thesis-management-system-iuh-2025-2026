@@ -42,11 +42,8 @@ dependencies {
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     implementation("org.springframework.boot:spring-boot-starter-validation")
-    if (project.findProject(":common-library") != null) {
-        implementation(project(":common-library"))
-    } else {
-        implementation("com.github.Hoangle1072003:common-library:1.0.0")
-    }
+    implementation(project(":common-library"))
+   
     implementation("net.devh:grpc-spring-boot-starter:2.15.0.RELEASE")
 }
 

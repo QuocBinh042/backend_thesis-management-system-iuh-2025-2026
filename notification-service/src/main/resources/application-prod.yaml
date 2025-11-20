@@ -1,0 +1,68 @@
+spring:
+  application:
+    name: notification-service
+  config:
+    activate:
+      on-profile: ${SPRING_PROFILES_ACTIVE:prod}
+  output:
+    ansi:
+      enabled: ALWAYS
+  mail:
+    host: smtp.hostinger.com
+    username: admin@ipe-iuh.com
+    password: Ipe@2025!
+    properties:
+      mail.smtp.ssl.enable: true
+      mail.smtp.starttls.enable: false
+eureka:
+  instance:
+    lease-renewal-interval-in-seconds: 5
+    lease-expiration-duration-in-seconds: 10
+  client:
+    registry-fetch-interval-seconds: 5
+    service-url:
+      defaultZone: ${MS_SERVICE_REGISTRY_URL:http://localhost:8761/eureka}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    gateway:
+      access: unrestricted
+logging:
+  level:
+    root: info
+
+server:
+  port: 8085
+grpc:
+  server:
+    port: 9996
+  client:
+    identity-service:
+      address: "static://${MS_IDENTITY_SERVICE_GRPC_HOST:localhost}:${MS_IDENTITY_SERVICE_GRPC_PORT:9998}"
+      negotiationType: plaintext
+
+notification:
+  mail:
+    brand-name: IPE IUH
+    brand-url: https://ipe-iuh.com
+    support-url: https://ipe-iuh.com/support
+    default-alias: ADMIN
+    aliases:
+      ADMIN:
+        address: admin@ipe-iuh.com
+        personal: IPE IUH Admin
+      SUPPORT:
+        address: support@ipe-iuh.com
+        personal: IPE IUH Support
+      CONTACT:
+        address: contact@ipe-iuh.com
+        personal: IPE IUH Contact
+      INFO:
+        address: info@ipe-iuh.com
+        personal: IPE IUH Information Desk
+      NOREPLY:
+        address: noreply@ipe-iuh.com
+        personal: IPE IUH Notifications

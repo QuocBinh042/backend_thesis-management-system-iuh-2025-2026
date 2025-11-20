@@ -56,11 +56,18 @@ grpc:
     thesis-service:
       address: "static://ms-thesis-service:9999"
       negotiationType: plaintext
+    notification-service:
+      address: "static://${MS_NOTIFICATION_SERVICE_GRPC_HOST:ms-notification-service}:${MS_NOTIFICATION_SERVICE_GRPC_PORT:9996}"
+      negotiationType: plaintext
 
 application:
   activation:
     otp-length: 6
     ttl-seconds: 300
+  forgot-password:
+    otp-length: 6
+    otp-ttl-seconds: 600
+    resend-cooldown-seconds: 60
   cookie:
     domain: "ipe-iuh.com"
     secure: true

@@ -1,6 +1,9 @@
 spring:
   application:
     name: notification-service
+  config:
+    activate:
+      on-profile: ${SPRING_PROFILES_ACTIVE:dev}
   output:
     ansi:
       enabled: ALWAYS

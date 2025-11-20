@@ -19,6 +19,9 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import reactor.core.publisher.Mono;
 import vn.iuh.fit.identity.configurations.RequestValidator;
+import vn.iuh.fit.identity.domain.request.ReqForgotPasswordSendOtpDTO;
+import vn.iuh.fit.identity.domain.request.ReqForgotPasswordVerifyOtpDTO;
+import vn.iuh.fit.identity.domain.request.ReqResetPasswordDTO;
 import vn.iuh.fit.identity.domain.request.ReqSendActivationOtpDTO;
 import vn.iuh.fit.identity.domain.request.ReqSignInDTO;
 import vn.iuh.fit.identity.domain.request.ReqVerifyActivationOtpDTO;
@@ -26,6 +29,7 @@ import vn.iuh.fit.identity.domain.response.ResRolesToPermissionsDTO;
 import vn.iuh.fit.identity.repositories.PermissionRepository;
 import vn.iuh.fit.identity.services.AccountActivationService;
 import vn.iuh.fit.identity.services.AuthService;
+import vn.iuh.fit.identity.services.ForgotPasswordService;
 import vn.iuh.fit.identity.utils.SecurityUtil;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -47,6 +51,7 @@ public class AuthHandler {
         private final AuthService authService;
         private final AccountActivationService accountActivationService;
         private final PermissionRepository permissionRepository;
+        private final ForgotPasswordService forgotPasswordService;
         @Value("${spring.security.authentication.jwt.access-token-validity-in-seconds}")
         private Long accessTokenValidityInSeconds;
         @Value("${spring.security.authentication.jwt.refresh-token-validity-in-seconds}")
@@ -243,6 +248,36 @@ public class AuthHandler {
                                 .flatMap(validator::validate)
                                 .flatMap(payload -> accountActivationService.verifyActivationOtp(
                                                 payload.getIdentifier(), payload.getOtp()))
+                                .flatMap(res -> ServerResponse.ok()
+                                                .contentType(MediaType.APPLICATION_JSON)
+                                                .bodyValue(res))
+                                .onErrorResume(ResponseStatusException.class, this::handleResponseStatusException);
+        }
+
+        public Mono<ServerResponse> sendForgotPasswordOtp(ServerRequest request) {
+                return request.bodyToMono(ReqForgotPasswordSendOtpDTO.class)
+                                .flatMap(validator::validate)
+                                .flatMap(dto -> forgotPasswordService.sendOtp(dto.getEmail()))
+                                .flatMap(res -> ServerResponse.ok()
+                                                .contentType(MediaType.APPLICATION_JSON)
+                                                .bodyValue(res))
+                                .onErrorResume(ResponseStatusException.class, this::handleResponseStatusException);
+        }
+
+        public Mono<ServerResponse> verifyForgotPasswordOtp(ServerRequest request) {
+                return request.bodyToMono(ReqForgotPasswordVerifyOtpDTO.class)
+                                .flatMap(validator::validate)
+                                .flatMap(dto -> forgotPasswordService.verifyOtp(dto.getEmail(), dto.getOtp()))
+                                .flatMap(res -> ServerResponse.ok()
+                                                .contentType(MediaType.APPLICATION_JSON)
+                                                .bodyValue(res))
+                                .onErrorResume(ResponseStatusException.class, this::handleResponseStatusException);
+        }
+
+        public Mono<ServerResponse> resetPassword(ServerRequest request) {
+                return request.bodyToMono(ReqResetPasswordDTO.class)
+                                .flatMap(validator::validate)
+                                .flatMap(dto -> forgotPasswordService.resetPassword(dto.getEmail(), dto.getNewPassword()))
                                 .flatMap(res -> ServerResponse.ok()
                                                 .contentType(MediaType.APPLICATION_JSON)
                                                 .bodyValue(res))

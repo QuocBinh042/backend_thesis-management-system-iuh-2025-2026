@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+option java_package = "vn.iuh.grpc";
+option java_multiple_files = true;
+
+service NotificationService {
+  rpc SendForgotPasswordOtp (SendForgotPasswordOtpRequest) returns (SendForgotPasswordOtpResponse);
+}
+
+message SendForgotPasswordOtpRequest {
+  string email = 1;
+  string otp = 2;
+  string recipientName = 3;
+  string username = 4;
+}
+
+message SendForgotPasswordOtpResponse {
+  bool success = 1;
+  string message = 2;
+}
+
