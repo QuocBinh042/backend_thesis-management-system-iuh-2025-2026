@@ -96,6 +96,25 @@ services:
       - ms-service-registry
     networks:
       - app-network
+  ms-notification-service:
+    build:
+      context: ../../
+      dockerfile: notification-service/docker/Dockerfile.prod
+    container_name: ${MS_NOTIFICATION_SERVICE_HOST:-ms-notification-service}
+    ports:
+      - "${MS_NOTIFICATION_SERVICE_PORT}:8085"
+    environment:
+      - MS_NOTIFICATION_SERVICE_PORT=${MS_NOTIFICATION_SERVICE_PORT:-8085}
+      - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE:-prod}
+      - MS_SERVICE_REGISTRY_URL=${MS_SERVICE_REGISTRY_URL:-http://ms-service-registry:8761/eureka/}
+      - SPRING_DATA_MONGODB_URI=${SPRING_DATA_MONGODB_URI:-mongodb://root:7tb3Ix3HFZ1veqF7kRYvu7h83eAuoid8@mongod1:27017,mongod2:27017,mongod3:27017/?authSource=admin&replicaSet=dbrs}
+      - MS_IDENTITY_SERVICE_GRPC_HOST=${MS_IDENTITY_SERVICE_GRPC_HOST}
+      - MS_IDENTITY_SERVICE_GRPC_PORT=${MS_IDENTITY_SERVICE_GRPC_PORT}
+    depends_on:
+      - ms-service-registry
+    networks:
+      - app-network
+
 networks:
   app-network:
     external: true

@@ -48,6 +48,10 @@ dependencies {
     implementation("javax.annotation:javax.annotation-api:1.3.2")
     implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310")
     implementation(project(":common-library"))
+    
+    implementation("io.projectreactor.kafka:reactor-kafka:1.3.25")
+    implementation("org.springframework.kafka:spring-kafka")
+    testImplementation("org.springframework.kafka:spring-kafka-test")
 
 }
 dependencyManagement {
