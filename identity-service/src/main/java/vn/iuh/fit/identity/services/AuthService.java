@@ -33,4 +33,6 @@ public interface AuthService {
     Mono<ResSignInDTO> refreshToken(String jti, String sub, Instant exp);
 
     Mono<ResRolesToPermissionsDTO> getRolesToPermissions();
+
+    Mono<vn.iuh.fit.identity.domain.response.ResChangePasswordDTO> changePassword(String userId, String currentPassword, String newPassword);
 }

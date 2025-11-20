@@ -53,6 +53,7 @@ public class RouteConfiguration {
                                                 .andRoute(GET("/forgot-password/otp/verified-status"), authHandler::checkVerifiedStatus)
                                                 .andRoute(POST("/forgot-password/otp/verify"), authHandler::verifyForgotPasswordOtp)
                                                 .andRoute(POST("/forgot-password/reset"), authHandler::resetPassword)
+                                                .andRoute(POST("/change-password"), authHandler::changePassword)
                                                 .andRoute(GET("/roles-to-permissions"),
                                                                 authHandler::getRolesToPermissions));
         }

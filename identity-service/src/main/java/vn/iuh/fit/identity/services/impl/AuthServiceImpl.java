@@ -7,6 +7,7 @@ import org.springframework.data.redis.core.ReactiveRedisTemplate;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.ReactiveAuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
@@ -14,6 +15,7 @@ import vn.iuh.fit.identity.domain.Permission;
 import vn.iuh.fit.identity.domain.Role;
 import vn.iuh.fit.identity.domain.request.ReqSignInDTO;
 import vn.iuh.fit.identity.domain.response.ResAccountDTO;
+import vn.iuh.fit.identity.domain.response.ResChangePasswordDTO;
 import vn.iuh.fit.identity.domain.response.ResRolesToPermissionsDTO;
 import vn.iuh.fit.identity.domain.response.ResSignInDTO;
 import vn.iuh.fit.identity.domain.response.ResRoleDTO;
@@ -54,6 +56,7 @@ public class AuthServiceImpl implements AuthService {
     private final UserMapper userMapper;
     private final ReactiveAuthenticationManager reactiveAuthenticationManager;
     private final ReactiveRedisTemplate<String, String> reactiveRedisTemplate;
+    private final PasswordEncoder passwordEncoder;
     @Value("${spring.security.authentication.jwt.refresh-token-validity-in-seconds}")
     private Long refreshTokenValidityInSeconds;
 
@@ -259,6 +262,41 @@ public class AuthServiceImpl implements AuthService {
                 .map(tuple -> new ResRolesToPermissionsDTO(
                         tuple.getT1(),
                         tuple.getT2()));
+    }
+
+    @Override
+    public Mono<ResChangePasswordDTO> changePassword(String userId, String currentPassword, String newPassword) {
+        return userRepository.findById(userId)
+                .switchIfEmpty(Mono.error(new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "User not found"
+                )))
+                .flatMap(user -> {
+                    if (!passwordEncoder.matches(currentPassword, user.getPassword())) {
+                        return Mono.error(new ResponseStatusException(
+                                HttpStatus.UNAUTHORIZED,
+                                "Current password is incorrect"
+                        ));
+                    }
+
+                    if (passwordEncoder.matches(newPassword, user.getPassword())) {
+                        return Mono.error(new ResponseStatusException(
+                                HttpStatus.BAD_REQUEST,
+                                "New password must be different from current password"
+                        ));
+                    }
+
+                    String encodedPassword = passwordEncoder.encode(newPassword);
+                    user.setPassword(encodedPassword);
+                    return userRepository.save(user)
+                            .then(Mono.just(new ResChangePasswordDTO(true, "Password changed successfully")));
+                })
+                .onErrorResume(ResponseStatusException.class, e -> 
+                        Mono.just(new ResChangePasswordDTO(false, e.getReason()))
+                )
+                .onErrorResume(e -> 
+                        Mono.just(new ResChangePasswordDTO(false, "Failed to change password: " + e.getMessage()))
+                );
     }
 
 }

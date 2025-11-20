@@ -19,12 +19,14 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import reactor.core.publisher.Mono;
 import vn.iuh.fit.identity.configurations.RequestValidator;
+import vn.iuh.fit.identity.domain.request.ReqChangePasswordDTO;
 import vn.iuh.fit.identity.domain.request.ReqForgotPasswordSendOtpDTO;
 import vn.iuh.fit.identity.domain.request.ReqForgotPasswordVerifyOtpDTO;
 import vn.iuh.fit.identity.domain.request.ReqResetPasswordDTO;
 import vn.iuh.fit.identity.domain.request.ReqSendActivationOtpDTO;
 import vn.iuh.fit.identity.domain.request.ReqSignInDTO;
 import vn.iuh.fit.identity.domain.request.ReqVerifyActivationOtpDTO;
+import vn.iuh.fit.identity.domain.response.ResChangePasswordDTO;
 import vn.iuh.fit.identity.domain.response.ResRolesToPermissionsDTO;
 import vn.iuh.fit.identity.repositories.PermissionRepository;
 import vn.iuh.fit.identity.services.AccountActivationService;
@@ -144,29 +146,25 @@ public class AuthHandler {
                                                                 .bodyValue("Missing jti or exp in JWT");
                                         }
 
-                                        String refreshToken = request.cookies()
-                                                        .getFirst("refresh_token") != null
-                                                                        ? request.cookies().getFirst("refresh_token")
-                                                                                        .getValue()
-                                                                        : null;
+                                        ResponseCookie accessTokenCookie = buildTokenCookie("access_token", "", 0);
+                                        ResponseCookie refreshTokenCookie = buildTokenCookie("refresh_token", "", 0);
 
                                         return authService.signOut(jti, sub, exp)
                                                         .then(ServerResponse.ok()
-                                                                        .cookie(ResponseCookie.from("access_token", "")
-                                                                                        .httpOnly(true)
-                                                                                        .secure(false)
-                                                                                        .path("/")
-                                                                                        .maxAge(0)
-                                                                                        .build())
-                                                                        .cookie(ResponseCookie.from("refresh_token", "")
-                                                                                        .httpOnly(true)
-                                                                                        .secure(false)
-                                                                                        .path("/")
-                                                                                        .maxAge(0)
-                                                                                        .build())
+                                                                        .cookie(accessTokenCookie)
+                                                                        .cookie(refreshTokenCookie)
                                                                         .contentType(MediaType.APPLICATION_JSON)
                                                                         .bodyValue(Map.of("message",
                                                                                         "Signed out successfully")));
+                                })
+                                .onErrorResume(e -> {
+                                        ResponseCookie accessTokenCookie = buildTokenCookie("access_token", "", 0);
+                                        ResponseCookie refreshTokenCookie = buildTokenCookie("refresh_token", "", 0);
+                                        return ServerResponse.ok()
+                                                        .cookie(accessTokenCookie)
+                                                        .cookie(refreshTokenCookie)
+                                                        .contentType(MediaType.APPLICATION_JSON)
+                                                        .bodyValue(Map.of("message", "Signed out successfully"));
                                 });
         }
 
@@ -310,6 +308,26 @@ public class AuthHandler {
                                                 .contentType(MediaType.APPLICATION_JSON)
                                                 .bodyValue(res))
                                 .onErrorResume(ResponseStatusException.class, this::handleResponseStatusException);
+        }
+
+        public Mono<ServerResponse> changePassword(ServerRequest request) {
+                return request.principal()
+                                .cast(JwtAuthenticationToken.class)
+                                .flatMap(token -> {
+                                        Jwt jwt = token.getToken();
+                                        String userId = jwt.getSubject();
+                                        
+                                        return request.bodyToMono(ReqChangePasswordDTO.class)
+                                                        .flatMap(validator::validate)
+                                                        .flatMap(dto -> authService.changePassword(
+                                                                        userId,
+                                                                        dto.getCurrentPassword(),
+                                                                        dto.getNewPassword()))
+                                                        .flatMap(res -> ServerResponse.ok()
+                                                                        .contentType(MediaType.APPLICATION_JSON)
+                                                                        .bodyValue(res))
+                                                        .onErrorResume(ResponseStatusException.class, this::handleResponseStatusException);
+                                });
         }
 
         private Mono<ServerResponse> handleResponseStatusException(ResponseStatusException exception) {
