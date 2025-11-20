@@ -284,6 +284,34 @@ public class AuthHandler {
                                 .onErrorResume(ResponseStatusException.class, this::handleResponseStatusException);
         }
 
+        public Mono<ServerResponse> getResendCooldown(ServerRequest request) {
+                String email = request.queryParam("email").orElse("");
+                if (email.isEmpty()) {
+                        return ServerResponse.badRequest()
+                                        .contentType(MediaType.APPLICATION_JSON)
+                                        .bodyValue(Map.of("message", "Email parameter is required"));
+                }
+                return forgotPasswordService.getResendCooldown(email)
+                                .flatMap(res -> ServerResponse.ok()
+                                                .contentType(MediaType.APPLICATION_JSON)
+                                                .bodyValue(res))
+                                .onErrorResume(ResponseStatusException.class, this::handleResponseStatusException);
+        }
+
+        public Mono<ServerResponse> checkVerifiedStatus(ServerRequest request) {
+                String email = request.queryParam("email").orElse("");
+                if (email.isEmpty()) {
+                        return ServerResponse.badRequest()
+                                        .contentType(MediaType.APPLICATION_JSON)
+                                        .bodyValue(Map.of("message", "Email parameter is required"));
+                }
+                return forgotPasswordService.checkVerifiedStatus(email)
+                                .flatMap(res -> ServerResponse.ok()
+                                                .contentType(MediaType.APPLICATION_JSON)
+                                                .bodyValue(res))
+                                .onErrorResume(ResponseStatusException.class, this::handleResponseStatusException);
+        }
+
         private Mono<ServerResponse> handleResponseStatusException(ResponseStatusException exception) {
                 return ServerResponse.status(exception.getStatusCode())
                                 .contentType(MediaType.APPLICATION_JSON)

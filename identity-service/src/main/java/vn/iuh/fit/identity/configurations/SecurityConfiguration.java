@@ -50,6 +50,8 @@ public class SecurityConfiguration {
             "/api/v1/auth/refresh",
             "/api/v1/auth/introspect",
             "/api/v1/auth/forgot-password/otp/send",
+            "/api/v1/auth/forgot-password/otp/verify",
+            "/api/v1/auth/forgot-password/reset",
             "/api/v1/auth/roles-to-permissions",
             "/api/v1/auth/activation/otp/send",
             "/api/v1/auth/activation/otp/verify",

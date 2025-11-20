@@ -9,5 +9,7 @@ public interface ForgotPasswordService {
     Mono<ResForgotPasswordOtpSendDTO> sendOtp(String email);
     Mono<ResForgotPasswordOtpVerifyDTO> verifyOtp(String email, String otp);
     Mono<ResResetPasswordDTO> resetPassword(String email, String newPassword);
+    Mono<ResForgotPasswordOtpSendDTO> getResendCooldown(String email);
+    Mono<ResForgotPasswordOtpVerifyDTO> checkVerifiedStatus(String email);
 }
 

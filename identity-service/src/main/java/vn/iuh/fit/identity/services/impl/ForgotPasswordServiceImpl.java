@@ -28,9 +28,11 @@ public class ForgotPasswordServiceImpl implements ForgotPasswordService {
 
     private static final String OTP_PREFIX = "forgot_password_otp:";
     private static final String RESEND_COOLDOWN_PREFIX = "forgot_password_resend:";
+    private static final String VERIFIED_PREFIX = "forgot_password_verified:";
     private static final int OTP_LENGTH = 6;
     private static final long OTP_TTL_SECONDS = 600;
     private static final long RESEND_COOLDOWN_SECONDS = 60;
+    private static final long VERIFIED_TTL_SECONDS = 600;
 
     private final UserRepository userRepository;
     private final ReactiveRedisTemplate<String, String> reactiveRedisTemplate;
@@ -51,65 +53,54 @@ public class ForgotPasswordServiceImpl implements ForgotPasswordService {
         String normalizedEmail = email.toLowerCase(Locale.ROOT);
         String resendKey = RESEND_COOLDOWN_PREFIX + normalizedEmail;
 
-        return reactiveRedisTemplate.hasKey(resendKey)
-                .flatMap(hasCooldown -> {
-                    if (Boolean.TRUE.equals(hasCooldown)) {
-                        return reactiveRedisTemplate.opsForValue().get(resendKey)
-                                .flatMap(remainingSeconds -> {
-                                    long remaining = Long.parseLong(remainingSeconds);
-                                    throw new ResponseStatusException(
-                                            HttpStatus.TOO_MANY_REQUESTS,
-                                            "Please wait " + remaining + " seconds before requesting a new OTP"
-                                    );
-                                });
+        return getRemainingCooldownSeconds(normalizedEmail)
+                .flatMap(remaining -> {
+                    if (remaining > 0) {
+                        return Mono.just(new ResForgotPasswordOtpSendDTO(
+                                false,
+                                "Please wait " + remaining + " seconds before requesting a new OTP",
+                                remaining
+                        ));
                     }
-                    return Mono.just(false);
-                })
-                .then(userRepository.findByEmail(normalizedEmail))
-                .switchIfEmpty(Mono.error(new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Email not found in the system"
-                )))
-                .flatMap(user -> {
-                    String otp = generateOtp();
-                    String otpKey = OTP_PREFIX + normalizedEmail;
+                    return userRepository.findByEmail(normalizedEmail)
+                            .switchIfEmpty(Mono.error(new ResponseStatusException(
+                                    HttpStatus.NOT_FOUND,
+                                    "Email not found in the system"
+                            )))
+                            .flatMap(user -> {
+                                String otp = generateOtp();
+                                String otpKey = OTP_PREFIX + normalizedEmail;
+                                long currentTimestamp = System.currentTimeMillis() / 1000;
 
-                    return reactiveRedisTemplate.opsForValue()
-                            .set(otpKey, otp, Duration.ofSeconds(OTP_TTL_SECONDS))
-                            .flatMap(success -> {
-                                if (Boolean.TRUE.equals(success)) {
-                                    return reactiveRedisTemplate.opsForValue()
-                                            .set(resendKey, String.valueOf(RESEND_COOLDOWN_SECONDS), 
-                                                    Duration.ofSeconds(RESEND_COOLDOWN_SECONDS))
-                                            .then(sendOtpEmail(normalizedEmail, otp, user.getFullName(), user.getUsername()));
-                                }
-                                return Mono.error(new ResponseStatusException(
-                                        HttpStatus.INTERNAL_SERVER_ERROR,
-                                        "Failed to store OTP"
-                                ));
+                                return reactiveRedisTemplate.opsForValue()
+                                        .set(otpKey, otp, Duration.ofSeconds(OTP_TTL_SECONDS))
+                                        .flatMap(success -> {
+                                            if (Boolean.TRUE.equals(success)) {
+                                                return reactiveRedisTemplate.opsForValue()
+                                                        .set(resendKey, String.valueOf(currentTimestamp), 
+                                                                Duration.ofSeconds(RESEND_COOLDOWN_SECONDS))
+                                                        .then(sendOtpEmail(normalizedEmail, otp, user.getFullName(), user.getUsername()))
+                                                        .map(emailResponse -> new ResForgotPasswordOtpSendDTO(
+                                                                emailResponse.getSuccess(),
+                                                                emailResponse.getMessage(),
+                                                                RESEND_COOLDOWN_SECONDS
+                                                        ));
+                                            }
+                                            return Mono.error(new ResponseStatusException(
+                                                    HttpStatus.INTERNAL_SERVER_ERROR,
+                                                    "Failed to store OTP"
+                                            ));
+                                        });
                             });
                 })
-                .map(response -> new ResForgotPasswordOtpSendDTO(
-                        response.getSuccess(),
-                        response.getMessage(),
-                        RESEND_COOLDOWN_SECONDS
-                ))
                 .onErrorResume(ResponseStatusException.class, e -> {
                     if (e.getStatusCode() == HttpStatus.TOO_MANY_REQUESTS) {
-                        return reactiveRedisTemplate.opsForValue().get(resendKey)
-                                .map(remainingSeconds -> {
-                                    long remaining = Long.parseLong(remainingSeconds);
-                                    return new ResForgotPasswordOtpSendDTO(
-                                            false,
-                                            "Please wait " + remaining + " seconds before requesting a new OTP",
-                                            remaining
-                                    );
-                                })
-                                .switchIfEmpty(Mono.just(new ResForgotPasswordOtpSendDTO(
+                        return getRemainingCooldownSeconds(normalizedEmail)
+                                .map(remaining -> new ResForgotPasswordOtpSendDTO(
                                         false,
                                         e.getReason(),
-                                        RESEND_COOLDOWN_SECONDS
-                                )));
+                                        remaining
+                                ));
                     }
                     return Mono.error(e);
                 });
@@ -119,6 +110,7 @@ public class ForgotPasswordServiceImpl implements ForgotPasswordService {
     public Mono<ResForgotPasswordOtpVerifyDTO> verifyOtp(String email, String otp) {
         String normalizedEmail = email.toLowerCase(Locale.ROOT);
         String otpKey = OTP_PREFIX + normalizedEmail;
+        String verifiedKey = VERIFIED_PREFIX + normalizedEmail;
 
         return reactiveRedisTemplate.opsForValue().get(otpKey)
                 .switchIfEmpty(Mono.error(new ResponseStatusException(
@@ -127,8 +119,18 @@ public class ForgotPasswordServiceImpl implements ForgotPasswordService {
                 )))
                 .flatMap(storedOtp -> {
                     if (storedOtp.equals(otp)) {
-                        return reactiveRedisTemplate.delete(otpKey)
-                                .then(Mono.just(new ResForgotPasswordOtpVerifyDTO(true, "OTP verified successfully")));
+                        return reactiveRedisTemplate.opsForValue()
+                                .set(verifiedKey, "1", Duration.ofSeconds(VERIFIED_TTL_SECONDS))
+                                .flatMap(success -> {
+                                    if (Boolean.TRUE.equals(success)) {
+                                        return reactiveRedisTemplate.delete(otpKey)
+                                                .then(Mono.just(new ResForgotPasswordOtpVerifyDTO(true, "OTP verified successfully")));
+                                    }
+                                    return Mono.error(new ResponseStatusException(
+                                            HttpStatus.INTERNAL_SERVER_ERROR,
+                                            "Failed to mark OTP as verified"
+                                    ));
+                                });
                     } else {
                         return Mono.error(new ResponseStatusException(
                                 HttpStatus.BAD_REQUEST,
@@ -144,11 +146,13 @@ public class ForgotPasswordServiceImpl implements ForgotPasswordService {
     @Override
     public Mono<ResResetPasswordDTO> resetPassword(String email, String newPassword) {
         String normalizedEmail = email.toLowerCase(Locale.ROOT);
+        String verifiedKey = VERIFIED_PREFIX + normalizedEmail;
         String otpKey = OTP_PREFIX + normalizedEmail;
+        String resendKey = RESEND_COOLDOWN_PREFIX + normalizedEmail;
 
-        return reactiveRedisTemplate.hasKey(otpKey)
-                .flatMap(hasOtp -> {
-                    if (Boolean.FALSE.equals(hasOtp)) {
+        return reactiveRedisTemplate.hasKey(verifiedKey)
+                .flatMap(hasVerified -> {
+                    if (Boolean.FALSE.equals(hasVerified)) {
                         return Mono.error(new ResponseStatusException(
                                 HttpStatus.BAD_REQUEST,
                                 "OTP verification required before resetting password"
@@ -164,8 +168,12 @@ public class ForgotPasswordServiceImpl implements ForgotPasswordService {
                     String encodedPassword = passwordEncoder.encode(newPassword);
                     user.setPassword(encodedPassword);
                     return userRepository.save(user)
-                            .flatMap(savedUser -> reactiveRedisTemplate.delete(otpKey)
-                                    .then(Mono.just(new ResResetPasswordDTO(true, "Password reset successfully"))));
+                            .flatMap(savedUser -> 
+                                    reactiveRedisTemplate.delete(verifiedKey)
+                                            .then(reactiveRedisTemplate.delete(otpKey))
+                                            .then(reactiveRedisTemplate.delete(resendKey))
+                                            .then(Mono.just(new ResResetPasswordDTO(true, "Password reset successfully")))
+                            );
                 })
                 .onErrorResume(ResponseStatusException.class, e -> 
                         Mono.just(new ResResetPasswordDTO(false, e.getReason()))
@@ -194,6 +202,57 @@ public class ForgotPasswordServiceImpl implements ForgotPasswordService {
                 .doOnError(error -> 
                         log.error("Error sending forgot password OTP email to: {}", email, error)
                 );
+    }
+
+    private Mono<Long> getRemainingCooldownSeconds(String email) {
+        String normalizedEmail = email.toLowerCase(Locale.ROOT);
+        String resendKey = RESEND_COOLDOWN_PREFIX + normalizedEmail;
+
+        return reactiveRedisTemplate.hasKey(resendKey)
+                .flatMap(hasKey -> {
+                    if (Boolean.TRUE.equals(hasKey)) {
+                        return reactiveRedisTemplate.opsForValue().get(resendKey)
+                                .map(timestampStr -> {
+                                    try {
+                                        long timestamp = Long.parseLong(timestampStr);
+                                        long currentTime = System.currentTimeMillis() / 1000;
+                                        long elapsed = currentTime - timestamp;
+                                        long remaining = RESEND_COOLDOWN_SECONDS - elapsed;
+                                        return Math.max(0, remaining);
+                                    } catch (NumberFormatException e) {
+                                        return 0L;
+                                    }
+                                })
+                                .switchIfEmpty(Mono.just(0L));
+                    }
+                    return Mono.just(0L);
+                });
+    }
+
+    @Override
+    public Mono<ResForgotPasswordOtpSendDTO> getResendCooldown(String email) {
+        String normalizedEmail = email.toLowerCase(Locale.ROOT);
+        return getRemainingCooldownSeconds(normalizedEmail)
+                .map(remaining -> new ResForgotPasswordOtpSendDTO(
+                        remaining > 0,
+                        remaining > 0 ? "Please wait " + remaining + " seconds before requesting a new OTP" : "You can request a new OTP now",
+                        remaining
+                ));
+    }
+
+    @Override
+    public Mono<ResForgotPasswordOtpVerifyDTO> checkVerifiedStatus(String email) {
+        String normalizedEmail = email.toLowerCase(Locale.ROOT);
+        String verifiedKey = VERIFIED_PREFIX + normalizedEmail;
+
+        return reactiveRedisTemplate.hasKey(verifiedKey)
+                .map(hasVerified -> {
+                    if (Boolean.TRUE.equals(hasVerified)) {
+                        return new ResForgotPasswordOtpVerifyDTO(true, "OTP verified and still valid");
+                    } else {
+                        return new ResForgotPasswordOtpVerifyDTO(false, "OTP verification expired. Please verify OTP again.");
+                    }
+                });
     }
 }
 
