@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
 import vn.iuh.fit.identity.domain.Permission;
 import vn.iuh.fit.identity.domain.Role;
+import vn.iuh.fit.identity.domain.User;
 import vn.iuh.fit.identity.domain.request.ReqSignInDTO;
 import vn.iuh.fit.identity.domain.response.ResAccountDTO;
 import vn.iuh.fit.identity.domain.response.ResChangePasswordDTO;
@@ -24,8 +25,20 @@ import vn.iuh.fit.identity.repositories.PermissionRepository;
 import vn.iuh.fit.identity.repositories.RoleRepository;
 import vn.iuh.fit.identity.repositories.UserRepository;
 import vn.iuh.fit.identity.services.AuthService;
+import vn.iuh.fit.identity.services.grpc.client.CohortGrpcClientService;
+import vn.iuh.fit.identity.services.grpc.client.MajorGrpcClientService;
+import vn.iuh.fit.identity.services.grpc.client.NotificationGrpcClientService;
+import vn.iuh.fit.identity.utils.FacultyContextUtil;
 import vn.iuh.fit.identity.utils.SecurityUtil;
+import net.devh.boot.grpc.client.inject.GrpcClient;
 import org.springframework.web.server.ResponseStatusException;
+import vn.iuh.grpc.ClassGroupFIndByIdRequest;
+import vn.iuh.grpc.ClassGroupFindByIdResponse;
+import vn.iuh.grpc.ClassGroupServiceGrpc;
+import vn.iuh.grpc.CohortFindByIdResponse;
+import vn.iuh.grpc.FacultyFindByIdResponse;
+import vn.iuh.grpc.MajorByIdResponse;
+import reactor.core.scheduler.Schedulers;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -57,10 +70,17 @@ public class AuthServiceImpl implements AuthService {
     private final ReactiveAuthenticationManager reactiveAuthenticationManager;
     private final ReactiveRedisTemplate<String, String> reactiveRedisTemplate;
     private final PasswordEncoder passwordEncoder;
+    private final NotificationGrpcClientService notificationGrpcClientService;
+    private final FacultyContextUtil facultyContextUtil;
+    private final CohortGrpcClientService cohortGrpcClientService;
+    private final MajorGrpcClientService majorGrpcClientService;
     @Value("${spring.security.authentication.jwt.refresh-token-validity-in-seconds}")
     private Long refreshTokenValidityInSeconds;
 
     private final PermissionRepository permissionRepository;
+    
+    @GrpcClient("thesis-service")
+    private ClassGroupServiceGrpc.ClassGroupServiceBlockingStub classGroupServiceStub;
 
     @Override
     public Mono<ResSignInDTO> signIn(ReqSignInDTO reqSignInDTO) {
@@ -71,9 +91,16 @@ public class AuthServiceImpl implements AuthService {
                 .flatMap(authentication -> userRepository.findByUsername(authentication.getName()))
                 .switchIfEmpty(Mono.error(new RuntimeException("User not found")))
                 .flatMap(user -> {
-                    if (!user.isEnabled()) {
+                    boolean isFirstLogin = !user.isEnabled();
+                    if (isFirstLogin) {
                         user.setEnabled(true);
-                        return userRepository.save(user);
+                        return userRepository.save(user)
+                                .flatMap(savedUser -> sendWelcomeEmail(savedUser)
+                                        .onErrorResume(e -> {
+                                            log.error("Failed to send welcome email to: {}", savedUser.getEmail(), e);
+                                            return Mono.empty();
+                                        })
+                                        .thenReturn(savedUser));
                     }
                     return Mono.just(user);
                 })
@@ -98,6 +125,93 @@ public class AuthServiceImpl implements AuthService {
 
                             return Mono.just(userMapper.toResSignInDTO(user, roleNames, accessToken, refreshToken));
                         }));
+    }
+
+    private Mono<Void> sendWelcomeEmail(User user) {
+        Mono<String> facultyNameMono = facultyContextUtil.getFacultyName(user.getFacultyId(), "");
+        Mono<String> facultyCodeMono = facultyContextUtil.findFacultyById(user.getFacultyId())
+                .map(FacultyFindByIdResponse::getCode)
+                .defaultIfEmpty("");
+
+        Mono<String> cohortNameMono = user.getCohortId() != null && !user.getCohortId().isEmpty()
+                ? cohortGrpcClientService.findCohortById(user.getCohortId())
+                        .map(CohortFindByIdResponse::getName)
+                        .onErrorResume(e -> {
+                            log.warn("Failed to fetch cohort for user {}: {}", user.getId(), e.getMessage());
+                            return Mono.just(user.getCohortName() != null ? user.getCohortName() : "");
+                        })
+                : Mono.just(user.getCohortName() != null ? user.getCohortName() : "");
+
+        Mono<String> majorNameMono = user.getMajorId() != null && !user.getMajorId().isEmpty()
+                ? majorGrpcClientService.findMajorById(user.getMajorId())
+                        .map(MajorByIdResponse::getName)
+                        .onErrorResume(e -> {
+                            log.warn("Failed to fetch major for user {}: {}", user.getId(), e.getMessage());
+                            return Mono.just(user.getMajorName() != null ? user.getMajorName() : "");
+                        })
+                : Mono.just(user.getMajorName() != null ? user.getMajorName() : "");
+
+        Mono<String> majorCodeMono = user.getMajorId() != null && !user.getMajorId().isEmpty()
+                ? majorGrpcClientService.findMajorById(user.getMajorId())
+                        .map(MajorByIdResponse::getCode)
+                        .onErrorResume(e -> Mono.just(""))
+                : Mono.just("");
+
+        Mono<String> classNameMono = user.getClassGroupId() != null && !user.getClassGroupId().isEmpty()
+                ? Mono.fromCallable(() -> {
+                    ClassGroupFIndByIdRequest request = ClassGroupFIndByIdRequest.newBuilder()
+                            .setId(user.getClassGroupId())
+                            .build();
+                    ClassGroupFindByIdResponse response = classGroupServiceStub.findById(request);
+                    return response.getName();
+                })
+                .subscribeOn(Schedulers.boundedElastic())
+                .onErrorResume(e -> {
+                    log.warn("Failed to fetch class group for user {}: {}", user.getId(), e.getMessage());
+                    return Mono.just(user.getClassName() != null ? user.getClassName() : "");
+                })
+                : Mono.just(user.getClassName() != null ? user.getClassName() : "");
+
+        Mono<String> classCodeMono = user.getClassGroupId() != null && !user.getClassGroupId().isEmpty()
+                ? Mono.fromCallable(() -> {
+                    ClassGroupFIndByIdRequest request = ClassGroupFIndByIdRequest.newBuilder()
+                            .setId(user.getClassGroupId())
+                            .build();
+                    ClassGroupFindByIdResponse response = classGroupServiceStub.findById(request);
+                    return response.getCode();
+                })
+                .subscribeOn(Schedulers.boundedElastic())
+                .onErrorResume(e -> Mono.just(""))
+                : Mono.just("");
+
+        return Mono.zip(facultyNameMono, facultyCodeMono, cohortNameMono, majorNameMono, majorCodeMono, classNameMono)
+                .flatMap(tuple -> {
+                    String facultyName = tuple.getT1();
+                    String facultyCode = tuple.getT2();
+                    String cohortName = tuple.getT3();
+                    String majorName = tuple.getT4();
+                    String majorCode = tuple.getT5();
+                    String className = tuple.getT6();
+
+                    return classCodeMono.flatMap(classCode ->
+                            notificationGrpcClientService.sendWelcomeEmail(
+                                    user.getEmail(),
+                                    user.getFullName(),
+                                    user.getUsername(),
+                                    facultyName,
+                                    facultyCode,
+                                    cohortName,
+                                    majorName,
+                                    majorCode,
+                                    className,
+                                    classCode
+                            ).then()
+                    );
+                })
+                .onErrorResume(e -> {
+                    log.error("Error sending welcome email to user {}: {}", user.getEmail(), e.getMessage());
+                    return Mono.empty();
+                });
     }
 
     public Mono<Jwt> introspect(String token) {

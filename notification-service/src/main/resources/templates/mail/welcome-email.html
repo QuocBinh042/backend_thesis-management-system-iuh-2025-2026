@@ -1,0 +1,159 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns:th="http://www.thymeleaf.org" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <title>Chào mừng đến với hệ thống IPE IUH</title>
+    <style type="text/css">
+        body, table, td, a { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+        table, td { mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
+        img { -ms-interpolation-mode: bicubic; border: 0; height: auto; line-height: 100%; outline: none; text-decoration: none; }
+        table { border-collapse: collapse !important; }
+        body { height: 100% !important; margin: 0 !important; padding: 0 !important; width: 100% !important; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; background-color: #f4f6f8; color: #333333; }
+        a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !important; font-size: inherit !important; font-family: inherit !important; font-weight: inherit !important; line-height: inherit !important; }
+        
+        .wrapper { width: 100%; table-layout: fixed; background-color: #f4f6f8; padding-bottom: 40px; }
+        .webkit { max-width: 600px; margin: 0 auto; }
+        .outer-table { margin: 0 auto; width: 100%; max-width: 600px; }
+        .header-bar { padding: 25px 0; text-align: center; background: linear-gradient(135deg, #0055a4 0%, #003d7a 100%); }
+        .brand-text { font-size: 24px; font-weight: 700; color: #ffffff; letter-spacing: -0.5px; text-decoration: none; }
+        
+        .main-card { background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.05); border: 1px solid #e1e4e8; }
+        .card-body { padding: 40px 40px; }
+        
+        .h1-title { font-size: 22px; font-weight: 600; margin: 0 0 20px 0; color: #1a1a1a; }
+        .text-regular { font-size: 15px; line-height: 24px; margin: 0 0 16px 0; color: #4a4a4a; }
+        
+        .welcome-badge { display: inline-block; background: linear-gradient(135deg, #0055a4 0%, #003d7a 100%); color: #ffffff; padding: 8px 16px; border-radius: 4px; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 24px; }
+        
+        .info-section { background-color: #f8f9fa; border-radius: 6px; padding: 20px; margin: 24px 0; border-left: 3px solid #0055a4; }
+        .info-row { display: table; width: 100%; margin-bottom: 12px; }
+        .info-row:last-child { margin-bottom: 0; }
+        .info-label { display: table-cell; width: 140px; font-size: 13px; font-weight: 600; color: #495057; vertical-align: top; }
+        .info-value { display: table-cell; font-size: 14px; color: #212529; font-weight: 500; }
+        
+        .highlight-box { background-color: #e7f3ff; border-left: 3px solid #0055a4; padding: 20px; margin: 24px 0; border-radius: 4px; }
+        .highlight-title { font-size: 15px; font-weight: 600; color: #0055a4; margin: 0 0 12px 0; }
+        .highlight-text { font-size: 14px; line-height: 22px; color: #495057; margin: 0; }
+        
+        .footer-text { font-size: 12px; line-height: 18px; color: #999999; text-align: center; padding-top: 20px; }
+        .footer-link { color: #0055a4; text-decoration: none; }
+        
+        @media screen and (max-width: 600px) {
+            .card-body { padding: 30px 20px !important; }
+            .info-label { width: 100px !important; font-size: 12px !important; }
+            .info-value { font-size: 13px !important; }
+            .h1-title { font-size: 20px !important; }
+        }
+    </style>
+</head>
+<body>
+    <center class="wrapper">
+        <div class="webkit">
+            <table class="outer-table" align="center" border="0" cellpadding="0" cellspacing="0">
+                <tr>
+                    <td class="header-bar">
+                        <span class="brand-text" th:text="${brandName}">IPE IUH</span>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <table width="100%" border="0" cellpadding="0" cellspacing="0" class="main-card">
+                            <tr>
+                                <td class="card-body">
+                                    <div class="welcome-badge">Chào mừng</div>
+                                    
+                                    <h1 class="h1-title">
+                                        <span th:if="${recipientName != null and !recipientName.isEmpty()}">
+                                            Chào mừng <span th:text="${recipientName}">Người dùng</span>,
+                                        </span>
+                                        <span th:if="${recipientName == null or recipientName.isEmpty()}">
+                                            Chào mừng bạn,
+                                        </span>
+                                    </h1>
+                                    
+                                    <p class="text-regular">
+                                        Chúng tôi rất vui mừng được chào đón bạn đến với Hệ thống Quản lý Đồ án/Đề án/Luận văn Thạc sĩ và Luận án Tiến sĩ của Viện Đào tạo Quốc tế (IPE) - Trường Đại học Công nghiệp Thành phố Hồ Chí Minh (IUH).
+                                    </p>
+                                    
+                                    <p class="text-regular">
+                                        Tài khoản của bạn đã được kích hoạt thành công. Dưới đây là thông tin tài khoản và thông tin học tập của bạn:
+                                    </p>
+                                    
+                                    <div class="info-section">
+                                        <div class="info-row">
+                                            <span class="info-label">Tên đăng nhập:</span>
+                                            <span class="info-value" th:text="${username}">username</span>
+                                        </div>
+                                        <div class="info-row" th:if="${facultyName != null and !facultyName.isEmpty()}">
+                                            <span class="info-label">Khoa/Viện:</span>
+                                            <span class="info-value">
+                                                <span th:text="${facultyName}">Tên khoa</span>
+                                                <span th:if="${facultyCode != null and !facultyCode.isEmpty()}">
+                                                    <span> (</span><span th:text="${facultyCode}">Mã khoa</span><span>)</span>
+                                                </span>
+                                            </span>
+                                        </div>
+                                        <div class="info-row" th:if="${cohortName != null and !cohortName.isEmpty()}">
+                                            <span class="info-label">Khóa học:</span>
+                                            <span class="info-value" th:text="${cohortName}">Tên khóa</span>
+                                        </div>
+                                        <div class="info-row" th:if="${majorName != null and !majorName.isEmpty()}">
+                                            <span class="info-label">Chuyên ngành:</span>
+                                            <span class="info-value">
+                                                <span th:text="${majorName}">Tên chuyên ngành</span>
+                                                <span th:if="${majorCode != null and !majorCode.isEmpty()}">
+                                                    <span> (</span><span th:text="${majorCode}">Mã ngành</span><span>)</span>
+                                                </span>
+                                            </span>
+                                        </div>
+                                        <div class="info-row" th:if="${className != null and !className.isEmpty()}">
+                                            <span class="info-label">Lớp:</span>
+                                            <span class="info-value">
+                                                <span th:text="${className}">Tên lớp</span>
+                                                <span th:if="${classCode != null and !classCode.isEmpty()}">
+                                                    <span> (</span><span th:text="${classCode}">Mã lớp</span><span>)</span>
+                                                </span>
+                                            </span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="highlight-box">
+                                        <p class="highlight-title">Bước tiếp theo</p>
+                                        <p class="highlight-text">
+                                            Bạn có thể bắt đầu sử dụng hệ thống ngay bây giờ. Hãy đăng nhập bằng tên đăng nhập và mật khẩu đã được cung cấp để truy cập vào các tính năng và tài nguyên dành cho bạn.
+                                        </p>
+                                    </div>
+                                    
+                                    <p class="text-regular">
+                                        Nếu bạn có bất kỳ câu hỏi nào hoặc cần hỗ trợ, vui lòng liên hệ với bộ phận hỗ trợ của chúng tôi. Chúng tôi luôn sẵn sàng hỗ trợ bạn trong suốt quá trình học tập và nghiên cứu.
+                                    </p>
+                                    
+                                    <p class="text-regular" style="margin-bottom: 0;">
+                                        Chúc bạn có những trải nghiệm tuyệt vời với hệ thống của chúng tôi!
+                                    </p>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="footer-text">
+                        <p style="margin: 0 0 10px 0;">
+                            &copy; <span th:text="${#temporals.format(#temporals.createNow(), 'yyyy')}">2025</span>
+                            <span th:text="${brandName}">IPE IUH</span>. Đã đăng ký bản quyền.
+                        </p>
+                        <p style="margin: 0;">
+                            Email này được gửi tự động.<br/>
+                            Cần hỗ trợ? <a th:href="${supportUrl}" class="footer-link">Liên hệ trung tâm trợ giúp</a> hoặc truy cập
+                            <a th:href="${brandUrl}" class="footer-link" th:text="${brandUrl}">website</a>.
+                        </p>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </center>
+</body>
+</html>
+
+

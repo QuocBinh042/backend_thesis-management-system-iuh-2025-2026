@@ -12,3 +12,4 @@ public class ResResetPasswordDTO {
     private String message;
 }
 
+

@@ -9,6 +9,8 @@ import reactor.core.publisher.Mono;
 import vn.iuh.grpc.NotificationServiceGrpc;
 import vn.iuh.grpc.SendForgotPasswordOtpRequest;
 import vn.iuh.grpc.SendForgotPasswordOtpResponse;
+import vn.iuh.grpc.SendWelcomeEmailRequest;
+import vn.iuh.grpc.SendWelcomeEmailResponse;
 
 @Slf4j
 @Service
@@ -36,6 +38,42 @@ public class NotificationGrpcClientService {
                 @Override
                 public void onError(Throwable t) {
                     log.error("Error sending forgot password OTP email: {}", t.getMessage());
+                    sink.error(t);
+                }
+
+                @Override
+                public void onCompleted() {
+                }
+            });
+        });
+    }
+
+    public Mono<SendWelcomeEmailResponse> sendWelcomeEmail(String email, String recipientName, String username,
+            String facultyName, String facultyCode, String cohortName, String majorName, String majorCode,
+            String className, String classCode) {
+        return Mono.create(sink -> {
+            SendWelcomeEmailRequest request = SendWelcomeEmailRequest.newBuilder()
+                    .setEmail(email)
+                    .setRecipientName(recipientName != null ? recipientName : "")
+                    .setUsername(username != null ? username : "")
+                    .setFacultyName(facultyName != null ? facultyName : "")
+                    .setFacultyCode(facultyCode != null ? facultyCode : "")
+                    .setCohortName(cohortName != null ? cohortName : "")
+                    .setMajorName(majorName != null ? majorName : "")
+                    .setMajorCode(majorCode != null ? majorCode : "")
+                    .setClassName(className != null ? className : "")
+                    .setClassCode(classCode != null ? classCode : "")
+                    .build();
+
+            notificationServiceStub.sendWelcomeEmail(request, new StreamObserver<SendWelcomeEmailResponse>() {
+                @Override
+                public void onNext(SendWelcomeEmailResponse response) {
+                    sink.success(response);
+                }
+
+                @Override
+                public void onError(Throwable t) {
+                    log.error("Error sending welcome email: {}", t.getMessage());
                     sink.error(t);
                 }
 

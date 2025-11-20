@@ -13,3 +13,4 @@ public class ResForgotPasswordOtpSendDTO {
     private Long resendAfterSeconds;
 }
 
+

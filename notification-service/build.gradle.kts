@@ -45,6 +45,9 @@ dependencies {
     implementation(project(":common-library"))
    
     implementation("net.devh:grpc-spring-boot-starter:2.15.0.RELEASE")
+    implementation("org.springframework.kafka:spring-kafka")
+    testImplementation("org.springframework.kafka:spring-kafka-test")
+
 }
 
 dependencyManagement {
