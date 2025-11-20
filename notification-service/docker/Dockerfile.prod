@@ -1,0 +1,25 @@
+FROM gradle:8.10.2-jdk21 AS build
+
+WORKDIR /workspace
+ENV GRADLE_USER_HOME=/home/gradle/.gradle
+
+COPY settings.gradle.kts /workspace/
+
+COPY common-library /workspace/common-library
+COPY notification-service /workspace/notification-service
+
+WORKDIR /workspace
+
+RUN --mount=type=cache,target=/home/gradle/.gradle/caches,sharing=locked \
+    gradle --no-daemon -Dorg.gradle.vfs.watch=false :notification-service:clean :notification-service:bootJar -x test
+
+
+RUN mkdir -p /out && cp notification-service/build/libs/*.jar /out/app.jar
+
+FROM gcr.io/distroless/java21-debian12:nonroot
+ENV TZ=Asia/Ho_Chi_Minh
+ENV SPRING_PROFILES_ACTIVE=prod
+WORKDIR /app
+COPY --from=build /out/app.jar /app/notification-service.jar
+EXPOSE 8085
+ENTRYPOINT ["java","-jar","/app/notification-service.jar"]

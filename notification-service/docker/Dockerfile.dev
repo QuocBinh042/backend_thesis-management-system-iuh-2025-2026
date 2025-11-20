@@ -1,0 +1,26 @@
+# syntax=docker/dockerfile:1.7
+
+FROM gradle:8.10.2-jdk21 AS build
+
+WORKDIR /workspace
+ENV GRADLE_USER_HOME=/home/gradle/.gradle
+
+COPY notification-service/settings.gradle.kts notification-service/build.gradle.kts notification-service/gradle.properties* /workspace/notification-service/
+
+COPY notification-service/src /workspace/notification-service/src
+
+COPY common-library /workspace/common-library
+
+WORKDIR /workspace/notification-service
+RUN --mount=type=cache,target=/home/gradle/.gradle/caches \
+    gradle --no-daemon clean bootJar -x test
+
+RUN mkdir -p /out && cp build/libs/*.jar /out/app.jar
+
+FROM gcr.io/distroless/java21-debian12:nonroot
+ENV TZ=Asia/Ho_Chi_Minh
+ENV SPRING_PROFILES_ACTIVE=dev
+WORKDIR /app
+COPY --from=build /out/app.jar /app/notification-service.jar
+EXPOSE 8085
+ENTRYPOINT ["java","-jar","/app/notification-service.jar"]
