@@ -1,0 +1,40 @@
+syntax = "proto3";
+
+option java_package = "vn.iuh.grpc";
+option java_multiple_files = true;
+
+service NotificationService {
+  rpc SendForgotPasswordOtp (SendForgotPasswordOtpRequest) returns (SendForgotPasswordOtpResponse);
+  rpc SendWelcomeEmail (SendWelcomeEmailRequest) returns (SendWelcomeEmailResponse);
+}
+
+message SendForgotPasswordOtpRequest {
+  string email = 1;
+  string otp = 2;
+  string recipientName = 3;
+  string username = 4;
+}
+
+message SendForgotPasswordOtpResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message SendWelcomeEmailRequest {
+  string email = 1;
+  string recipientName = 2;
+  string username = 3;
+  string facultyName = 4;
+  string facultyCode = 5;
+  string cohortName = 6;
+  string majorName = 7;
+  string majorCode = 8;
+  string className = 9;
+  string classCode = 10;
+}
+
+message SendWelcomeEmailResponse {
+  bool success = 1;
+  string message = 2;
+}
+

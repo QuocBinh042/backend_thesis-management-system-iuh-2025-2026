@@ -48,6 +48,12 @@ public class RouteConfiguration {
                                                 .andRoute(POST("/refresh"), authHandler::refreshToken)
                                                 .andRoute(POST("/activation/otp/send"), authHandler::sendActivationOtp)
                                                 .andRoute(POST("/activation/otp/verify"), authHandler::verifyActivationOtp)
+                                                .andRoute(POST("/forgot-password/otp/send"), authHandler::sendForgotPasswordOtp)
+                                                .andRoute(GET("/forgot-password/otp/resend-cooldown"), authHandler::getResendCooldown)
+                                                .andRoute(GET("/forgot-password/otp/verified-status"), authHandler::checkVerifiedStatus)
+                                                .andRoute(POST("/forgot-password/otp/verify"), authHandler::verifyForgotPasswordOtp)
+                                                .andRoute(POST("/forgot-password/reset"), authHandler::resetPassword)
+                                                .andRoute(POST("/change-password"), authHandler::changePassword)
                                                 .andRoute(GET("/roles-to-permissions"),
                                                                 authHandler::getRolesToPermissions));
         }

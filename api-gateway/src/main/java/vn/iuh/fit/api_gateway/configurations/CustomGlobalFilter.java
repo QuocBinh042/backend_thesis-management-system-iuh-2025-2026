@@ -44,6 +44,7 @@ public class CustomGlobalFilter implements GlobalFilter, Ordered {
     private final String[] publicEndpoints = {
             "/api/v1/auth/signIn",
             "/api/v1/auth/refresh",
+            "/api/v1/auth/forgot-password.*",
             "/api/v1/auth/introspect",
             "/api/v1/auth/roles-to-permissions",
             "/api/v1/document-types.*",

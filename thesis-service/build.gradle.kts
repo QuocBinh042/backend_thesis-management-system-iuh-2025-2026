@@ -47,6 +47,8 @@ dependencies {
     annotationProcessor("org.mapstruct:mapstruct-processor:1.5.5.Final")
     implementation("net.devh:grpc-spring-boot-starter:3.1.0.RELEASE")
     implementation("io.grpc:grpc-netty:1.63.0")
+    implementation("org.springframework.kafka:spring-kafka")
+    testImplementation("org.springframework.kafka:spring-kafka-test")
 
 }
 

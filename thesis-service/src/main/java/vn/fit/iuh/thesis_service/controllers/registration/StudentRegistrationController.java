@@ -22,7 +22,8 @@ import java.util.List;
  * @file StudentRegistrationController.java
  * @date 8/4/2025 10:55 PM
  * @project Thesis Management System
- * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City (IUH). All rights reserved.
+ * @copyright Copyright (c) 2025 Industrial University of Ho Chi Minh City
+ *            (IUH). All rights reserved.
  * @since 1.0
  */
 @RestController
@@ -38,7 +39,7 @@ public class StudentRegistrationController {
 
     @PutMapping("/{id}")
     public ResponseEntity<StudentRegistrationResponse> update(@PathVariable String id,
-                                                              @RequestBody StudentRegistrationCreateRequest request) {
+            @RequestBody StudentRegistrationCreateRequest request) {
         return ResponseEntity.ok(studentRegistrationService.update(id, request));
     }
 
@@ -75,7 +76,6 @@ public class StudentRegistrationController {
         return ResponseEntity.ok(studentRegistrationService.findByStudentId(studentId));
     }
 
-
     @GetMapping("/student/{studentId}/details")
     public ResponseEntity<StudentRegistrationInstructorDetailResponse> getStudentDetail(
             @PathVariable String studentId) {
@@ -94,7 +94,7 @@ public class StudentRegistrationController {
 
     @GetMapping("/student/{studentId}/timeline")
     public ResponseEntity<StudentTimelineOverviewResponse> getStudentTimelineOverview(
-            @PathVariable String studentId) {
+            @PathVariable("studentId") String studentId) {
         return studentRegistrationService.getStudentTimelineOverview(studentId)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.noContent().build());
@@ -107,17 +107,16 @@ public class StudentRegistrationController {
             @RequestParam(name = "keyword", required = false) String keyword,
             @RequestParam(name = "page", defaultValue = AppConstants.PAGE_NUMBER) int page,
             @RequestParam(name = "pageSize", defaultValue = AppConstants.PAGE_SIZE) int pageSize) {
-        
+
         if (keyword != null && !keyword.trim().isEmpty()) {
             return ResponseEntity.ok(
                     studentRegistrationService.getStudentsWithAssignmentsByCohortAndMajorWithKeyword(
-                            cohortId, majorId, keyword, page, pageSize)
-            );
+                            cohortId, majorId, keyword, page, pageSize));
         }
-        
+
         return ResponseEntity.ok(
-                studentRegistrationService.getStudentsWithAssignmentsByCohortAndMajor(cohortId, majorId, page, pageSize)
-        );
+                studentRegistrationService.getStudentsWithAssignmentsByCohortAndMajor(cohortId, majorId, page,
+                        pageSize));
     }
 
     @PutMapping("/student/{studentId}/assign-topic")
@@ -135,5 +134,5 @@ public class StudentRegistrationController {
         studentRegistrationService.updateThesisWorkDirection(studentId, thesisWorkDirection);
         return ResponseEntity.ok().build();
     }
-    
+
 }
