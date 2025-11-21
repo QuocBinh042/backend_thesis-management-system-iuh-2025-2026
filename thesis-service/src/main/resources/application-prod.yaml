@@ -10,7 +10,7 @@ spring:
     ansi:
       enabled: ALWAYS
   kafka:
-    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:kafka-1:19092}
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
@@ -29,8 +29,13 @@ management:
         include: "*"
 eureka:
   client:
+    registry-fetch-interval-seconds: 10
     service-url:
-      defaultZone: ${MS_SERVICE_REGISTRY_URL:http://localhost:8761/eureka}
+      defaultZone: ${MS_SERVICE_REGISTRY_URL:http://${MS_SERVICE_REGISTRY_HOST:ms-service-registry}:${MS_SERVICE_REGISTRY_PORT:8761}/eureka}
+  instance:
+    prefer-ip-address: true
+    lease-renewal-interval-in-seconds: 10
+    lease-expiration-duration-in-seconds: 30
 logging:
   level:
     org:
