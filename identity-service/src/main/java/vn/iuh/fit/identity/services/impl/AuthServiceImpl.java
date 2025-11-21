@@ -27,7 +27,9 @@ import vn.iuh.fit.identity.repositories.UserRepository;
 import vn.iuh.fit.identity.services.AuthService;
 import vn.iuh.fit.identity.services.grpc.client.CohortGrpcClientService;
 import vn.iuh.fit.identity.services.grpc.client.MajorGrpcClientService;
-import vn.iuh.fit.identity.services.grpc.client.NotificationGrpcClientService;
+import vn.iuh.fit.identity.services.kafka.ReactiveKafkaProducerService;
+import vn.iuh.kafka.dto.WelcomeEmailMessage;
+import vn.iuh.kafka.topics.KafkaTopics;
 import vn.iuh.fit.identity.utils.FacultyContextUtil;
 import vn.iuh.fit.identity.utils.SecurityUtil;
 import net.devh.boot.grpc.client.inject.GrpcClient;
@@ -70,7 +72,7 @@ public class AuthServiceImpl implements AuthService {
     private final ReactiveAuthenticationManager reactiveAuthenticationManager;
     private final ReactiveRedisTemplate<String, String> reactiveRedisTemplate;
     private final PasswordEncoder passwordEncoder;
-    private final NotificationGrpcClientService notificationGrpcClientService;
+    private final ReactiveKafkaProducerService kafkaProducer;
     private final FacultyContextUtil facultyContextUtil;
     private final CohortGrpcClientService cohortGrpcClientService;
     private final MajorGrpcClientService majorGrpcClientService;
@@ -193,20 +195,29 @@ public class AuthServiceImpl implements AuthService {
                     String majorCode = tuple.getT5();
                     String className = tuple.getT6();
 
-                    return classCodeMono.flatMap(classCode ->
-                            notificationGrpcClientService.sendWelcomeEmail(
-                                    user.getEmail(),
-                                    user.getFullName(),
-                                    user.getUsername(),
-                                    facultyName,
-                                    facultyCode,
-                                    cohortName,
-                                    majorName,
-                                    majorCode,
-                                    className,
-                                    classCode
-                            ).then()
-                    );
+                    return classCodeMono.flatMap(classCode -> {
+                            WelcomeEmailMessage message = WelcomeEmailMessage.builder()
+                                    .email(user.getEmail())
+                                    .recipientName(user.getFullName())
+                                    .username(user.getUsername())
+                                    .facultyName(facultyName)
+                                    .facultyCode(facultyCode)
+                                    .cohortName(cohortName)
+                                    .majorName(majorName)
+                                    .majorCode(majorCode)
+                                    .className(className)
+                                    .classCode(classCode)
+                                    .timestamp(java.time.Instant.now())
+                                    .build();
+                            
+                            return kafkaProducer.send(KafkaTopics.EMAIL_WELCOME, user.getEmail(), message)
+                                    .doOnSuccess(result -> 
+                                            log.info("Welcome email notification sent to Kafka successfully - to: {}", user.getEmail())
+                                    )
+                                    .doOnError(error -> 
+                                            log.error("Error sending welcome email notification to Kafka - to: {}", user.getEmail(), error)
+                                    );
+                    });
                 })
                 .onErrorResume(e -> {
                     log.error("Error sending welcome email to user {}: {}", user.getEmail(), e.getMessage());

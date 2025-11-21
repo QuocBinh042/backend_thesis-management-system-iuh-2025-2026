@@ -33,8 +33,10 @@ public class KafkaConfig {
         props.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest");
         props.put(ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, false);
         props.put(JsonDeserializer.TRUSTED_PACKAGES, "*");
-        props.put(JsonDeserializer.USE_TYPE_INFO_HEADERS, false);
-        props.put(JsonDeserializer.VALUE_DEFAULT_TYPE, "vn.iuh.kafka.dto.EmailNotificationMessage");
+        // Use type headers produced by JsonSerializer so each topic can carry its own DTO type
+        props.put(JsonDeserializer.USE_TYPE_INFO_HEADERS, true);
+        // Fallback to Object if type info is not available
+        props.put(JsonDeserializer.VALUE_DEFAULT_TYPE, Object.class);
         return new DefaultKafkaConsumerFactory<>(props);
     }
 
@@ -46,4 +48,3 @@ public class KafkaConfig {
         return factory;
     }
 }
-

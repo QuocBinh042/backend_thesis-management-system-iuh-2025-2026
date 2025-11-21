@@ -171,8 +171,8 @@ services:
       - app-network
   kafka-1:
     image: apache/kafka:latest
-    hostname: kafka-1
     container_name: kafka-kraft-1
+    hostname: kafka-1
     ports:
       - "19092:19092"
     environment:
@@ -180,19 +180,17 @@ services:
       KAFKA_PROCESS_ROLES: broker,controller
       KAFKA_LISTENERS: PLAINTEXT://kafka-1:19092,CONTROLLER://kafka-1:9093
       KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka-1:19092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT
       KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
-      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
       KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka-1:9093
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
       KAFKA_NUM_PARTITIONS: 1
       KAFKA_LOG_RETENTION_HOURS: 24
-      KAFKA_BOOTSTRAP_SERVERS: kafka-1:19092
-    volumes:
-      - kafka-data-1:/var/lib/kafka/data
     networks:
       - app-network
+
   kafka-ui:
     image: provectuslabs/kafka-ui
     ports:
@@ -200,7 +198,7 @@ services:
     restart: always
     environment:
       KAFKA_CLUSTERS_0_NAME: "kraft-cluster"
-      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka-1:9092
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: "kafka-1:19092"
     depends_on:
       - kafka-1
     networks:

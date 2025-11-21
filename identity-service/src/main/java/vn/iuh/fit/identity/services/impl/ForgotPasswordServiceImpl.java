@@ -14,8 +14,9 @@ import vn.iuh.fit.identity.domain.response.ResForgotPasswordOtpVerifyDTO;
 import vn.iuh.fit.identity.domain.response.ResResetPasswordDTO;
 import vn.iuh.fit.identity.repositories.UserRepository;
 import vn.iuh.fit.identity.services.ForgotPasswordService;
-import vn.iuh.fit.identity.services.grpc.client.NotificationGrpcClientService;
-import vn.iuh.grpc.SendForgotPasswordOtpResponse;
+import vn.iuh.fit.identity.services.kafka.ReactiveKafkaProducerService;
+import vn.iuh.kafka.dto.ForgotPasswordOtpEmailMessage;
+import vn.iuh.kafka.topics.KafkaTopics;
 
 import java.security.SecureRandom;
 import java.time.Duration;
@@ -36,7 +37,7 @@ public class ForgotPasswordServiceImpl implements ForgotPasswordService {
 
     private final UserRepository userRepository;
     private final ReactiveRedisTemplate<String, String> reactiveRedisTemplate;
-    private final NotificationGrpcClientService notificationGrpcClientService;
+    private final ReactiveKafkaProducerService kafkaProducer;
     private final PasswordEncoder passwordEncoder;
 
     @Value("${application.forgot-password.otp-length:6}")
@@ -80,11 +81,11 @@ public class ForgotPasswordServiceImpl implements ForgotPasswordService {
                                                         .set(resendKey, String.valueOf(currentTimestamp), 
                                                                 Duration.ofSeconds(RESEND_COOLDOWN_SECONDS))
                                                         .then(sendOtpEmail(normalizedEmail, otp, user.getFullName(), user.getUsername()))
-                                                        .map(emailResponse -> new ResForgotPasswordOtpSendDTO(
-                                                                emailResponse.getSuccess(),
-                                                                emailResponse.getMessage(),
+                                                        .then(Mono.just(new ResForgotPasswordOtpSendDTO(
+                                                                true,
+                                                                "OTP email sent successfully",
                                                                 RESEND_COOLDOWN_SECONDS
-                                                        ));
+                                                        )));
                                             }
                                             return Mono.error(new ResponseStatusException(
                                                     HttpStatus.INTERNAL_SERVER_ERROR,
@@ -189,18 +190,21 @@ public class ForgotPasswordServiceImpl implements ForgotPasswordService {
         return otp.toString();
     }
 
-    private Mono<SendForgotPasswordOtpResponse> sendOtpEmail(String email, String otp, String recipientName, String username) {
-        return notificationGrpcClientService.sendForgotPasswordOtp(email, otp, recipientName, username)
-                .doOnSuccess(response -> {
-                    if (response.getSuccess()) {
-                        log.info("Forgot password OTP email sent successfully to: {}", email);
-                    } else {
-                        log.error("Failed to send forgot password OTP email to: {}, reason: {}", 
-                                email, response.getMessage());
-                    }
-                })
+    private Mono<Void> sendOtpEmail(String email, String otp, String recipientName, String username) {
+        ForgotPasswordOtpEmailMessage message = ForgotPasswordOtpEmailMessage.builder()
+                .email(email)
+                .otp(otp)
+                .recipientName(recipientName)
+                .username(username)
+                .timestamp(java.time.Instant.now())
+                .build();
+        
+        return kafkaProducer.send(KafkaTopics.EMAIL_FORGOT_PASSWORD_OTP, email, message)
+                .doOnSuccess(result -> 
+                        log.info("Forgot password OTP email notification sent to Kafka successfully - to: {}", email)
+                )
                 .doOnError(error -> 
-                        log.error("Error sending forgot password OTP email to: {}", email, error)
+                        log.error("Error sending forgot password OTP email notification to Kafka - to: {}", email, error)
                 );
     }
 

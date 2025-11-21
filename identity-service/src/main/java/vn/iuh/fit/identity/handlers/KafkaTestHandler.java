@@ -11,7 +11,7 @@ import org.springframework.web.reactive.function.server.ServerResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import reactor.core.publisher.Mono;
-import vn.iuh.fit.identity.configurations.KafkaTopics;
+import vn.iuh.kafka.topics.KafkaTopics;
 import vn.iuh.fit.identity.services.kafka.ReactiveKafkaProducerService;
 import vn.iuh.kafka.dto.EmailNotificationMessage;
 
