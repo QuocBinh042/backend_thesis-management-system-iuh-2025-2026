@@ -83,4 +83,14 @@ public interface CommitteeRegistrationPeriodService {
             int pageSize,
             String search);
 
+    /**
+     * Get all eligible students for a period (including those already assigned to committees)
+     * This is a new endpoint to avoid affecting existing logic
+     */
+    PaginationResponse<StudentRegistrationDetailResponse> getEligibleStudentsByPeriodId(
+            String periodId,
+            int page,
+            int pageSize,
+            String search);
+
 }
