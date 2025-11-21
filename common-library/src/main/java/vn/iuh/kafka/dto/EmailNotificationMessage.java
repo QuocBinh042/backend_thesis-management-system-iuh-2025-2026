@@ -28,3 +28,4 @@ public class EmailNotificationMessage implements Serializable {
     private Boolean isHtml = false;
 }
 
+

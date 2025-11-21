@@ -247,3 +247,4 @@ class KafkaReactiveTest {
 - Manual commit cho phép kiểm soát tốt hơn nhưng cần handle errors cẩn thận
 - Reactive streams tự động handle backpressure và concurrency
 
+

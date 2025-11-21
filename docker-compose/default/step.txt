@@ -1,1 +1,1 @@
-sudo docker compose -f compose.dev.yaml up -d
+docker compose -f compose.db.yaml -f compose.dev.yaml up -d
