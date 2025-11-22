@@ -3,6 +3,7 @@ package vn.fit.iuh.thesis_service.dtos.response.academic;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
 
 import java.time.Instant;
 
@@ -26,5 +27,6 @@ public class ClassGroupResponse {
     private String cohortId;
     private String majorId;
     private Boolean active;
+    private MasterTrack masterTrack;
     private Instant createdAt;
 } 

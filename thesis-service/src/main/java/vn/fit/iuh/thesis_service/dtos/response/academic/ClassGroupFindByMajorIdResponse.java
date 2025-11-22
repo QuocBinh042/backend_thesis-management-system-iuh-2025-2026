@@ -1,6 +1,7 @@
 package vn.fit.iuh.thesis_service.dtos.response.academic;
 
 import lombok.*;
+import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
 
 /**
  * @author IUH Software Development Team
@@ -29,4 +30,6 @@ public class ClassGroupFindByMajorIdResponse {
     private String majorId;
 
     private Boolean active;
+
+    private MasterTrack masterTrack;
 }

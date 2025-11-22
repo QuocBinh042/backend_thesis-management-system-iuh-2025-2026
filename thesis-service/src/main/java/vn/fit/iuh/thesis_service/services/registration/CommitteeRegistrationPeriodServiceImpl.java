@@ -4,8 +4,10 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -839,6 +841,75 @@ public class CommitteeRegistrationPeriodServiceImpl implements CommitteeRegistra
                 studentAssignResponses.size(), id);
         
         return paginationService.paginate(studentAssignResponses, page, pageSize);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PaginationResponse<StudentRegistrationDetailResponse> getEligibleStudentsByPeriodId(
+            String periodId,
+            int page,
+            int pageSize,
+            String search) {
+        log.info("[GET-ELIGIBLE-STUDENTS] Getting eligible students for periodId={}, page={}, pageSize={}, search={}", 
+                periodId, page, pageSize, search);
+
+        if (periodId == null || periodId.trim().isEmpty()) {
+            return paginationService.paginate(Collections.emptyList(), page, pageSize);
+        }
+
+        if (!committeeRegistrationPeriodRepository.existsById(periodId)) {
+            throw new ResourceNotFoundException("CommitteeRegistrationPeriod", "id", periodId);
+        }
+
+        // Use the same logic as getStudentIdsById() to ensure consistency with statistics
+        List<String> approvedStudentIds = getApprovedStudentIds(periodId);
+
+        if (approvedStudentIds.isEmpty()) {
+            log.info("[GET-ELIGIBLE-STUDENTS] No approved students found for periodId={}", periodId);
+            return paginationService.paginate(Collections.emptyList(), page, pageSize);
+        }
+
+        log.info("[GET-ELIGIBLE-STUDENTS] Found {} approved student IDs for periodId={}", approvedStudentIds.size(), periodId);
+
+        // Get all registrations for these students (similar to getStudentIdsById logic)
+        // This ensures we get the same count as statistics which uses getStudentIdsById()
+        List<StudentRegistration> registrations = studentRegistrationRepository.findByStudentIdIn(approvedStudentIds);
+
+        if (registrations.isEmpty()) {
+            log.info("[GET-ELIGIBLE-STUDENTS] No registrations found for approved student IDs in periodId={}", periodId);
+            return paginationService.paginate(Collections.emptyList(), page, pageSize);
+        }
+
+        // Map to response, ensuring one registration per student (take first if multiple exist)
+        // This matches the statistics logic which counts unique student IDs
+        Map<String, StudentRegistration> studentRegistrationMap = new HashMap<>();
+        for (StudentRegistration registration : registrations) {
+            String studentId = registration.getStudentId();
+            // Keep first registration found for each student to ensure one-to-one mapping
+            if (!studentRegistrationMap.containsKey(studentId)) {
+                studentRegistrationMap.put(studentId, registration);
+            }
+        }
+
+        List<StudentRegistrationDetailResponse> mapped = studentRegistrationMap.values().stream()
+                .map(transformationService::buildStudentRegistrationDetailResponse)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+
+        if (search != null && !search.trim().isEmpty()) {
+            String q = search.trim().toLowerCase();
+            mapped = mapped.stream()
+                    .filter(s ->
+                            (s.getFullName() != null && s.getFullName().toLowerCase().contains(q)) ||
+                            (s.getPersonCode() != null && s.getPersonCode().toLowerCase().contains(q)) ||
+                            (s.getTopicTitle() != null && s.getTopicTitle().toLowerCase().contains(q)) ||
+                            (s.getTopicTitleEn() != null && s.getTopicTitleEn().toLowerCase().contains(q))
+                    )
+                    .collect(Collectors.toList());
+        }
+
+        log.info("[GET-ELIGIBLE-STUDENTS] Found {} eligible students for periodId={}", mapped.size(), periodId);
+        return paginationService.paginate(mapped, page, pageSize);
     }
 
     private List<String> getApprovedStudentIds(String periodId) {
