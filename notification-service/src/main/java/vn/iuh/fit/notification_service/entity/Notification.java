@@ -60,8 +60,8 @@ public class Notification {
     @Builder.Default
     private AudienceType audienceType = AudienceType.USER;
 
-    @Column(name = "audience_id")
-    private UUID audienceId;
+    @Column(name = "audience_id", length = 36)
+    private String audienceId;
 
     @Column(name = "type", nullable = false, length = 100)
     private String type;
@@ -87,8 +87,8 @@ public class Notification {
     @Column(name = "action_url", columnDefinition = "TEXT")
     private String actionUrl;
 
-    @Column(name = "created_by")
-    private UUID createdBy;
+    @Column(name = "created_by", length = 36)
+    private String createdBy;
 
     @Column(name = "is_system", nullable = false)
     @Builder.Default
