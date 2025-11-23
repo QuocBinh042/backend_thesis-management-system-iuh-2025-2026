@@ -81,3 +81,4 @@ public class WelcomeEmailMessage implements Serializable {
     }
 }
 
+
