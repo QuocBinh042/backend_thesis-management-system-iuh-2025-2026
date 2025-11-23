@@ -1,6 +1,8 @@
 package vn.fit.iuh.thesis_service.domain.academic;
 
 import lombok.*;
+import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
+
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.Indexed;
@@ -41,6 +43,9 @@ public class ClassGroup {
 
     @Field(name = "active")
     private Boolean active;
+
+    @Field(name = "master_track")
+    private MasterTrack masterTrack;
 
     @CreatedDate
     @Field("created_at")

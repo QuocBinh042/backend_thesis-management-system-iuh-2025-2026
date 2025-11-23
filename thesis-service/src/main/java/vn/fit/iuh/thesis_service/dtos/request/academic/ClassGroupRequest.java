@@ -5,6 +5,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
 
 /**
  * @author IUH Software Development Team
@@ -33,4 +34,6 @@ public class ClassGroupRequest {
 
     @NotNull(message = "Active status is required")
     private Boolean active;
+
+    private MasterTrack masterTrack;
 } 

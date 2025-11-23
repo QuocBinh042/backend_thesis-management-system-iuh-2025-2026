@@ -171,4 +171,14 @@ public class CommitteeRegistrationPeriodController {
         return ResponseEntity.ok(committeeRegistrationPeriodService
                 .getStudentAssignTopicInstructorById(id, page, pageSize, search));
     }
+
+    @GetMapping("/{id}/eligible-students")
+    public ResponseEntity<PaginationResponse<StudentRegistrationDetailResponse>> getEligibleStudents(
+            @PathVariable("id") String id,
+            @RequestParam(name = "page", defaultValue = "1") int page,
+            @RequestParam(name = "pageSize", defaultValue = "12") int pageSize,
+            @RequestParam(name = "search", required = false) String search) {
+        return ResponseEntity.ok(committeeRegistrationPeriodService
+                .getEligibleStudentsByPeriodId(id, page, pageSize, search));
+    }
 }
