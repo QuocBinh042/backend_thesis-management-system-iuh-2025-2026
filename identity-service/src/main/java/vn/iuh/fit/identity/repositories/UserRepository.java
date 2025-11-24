@@ -51,4 +51,12 @@ public interface UserRepository extends ReactiveMongoRepository<User, String> {
 
     Flux<User> findByCohortIdAndMajorId(String cohortId, String majorId);
 
+    Flux<User> findByFacultyId(String facultyId);
+
+    Flux<User> findByMajorId(String majorId);
+
+    Flux<User> findByCohortId(String cohortId);
+
+    Flux<User> findByClassGroupId(String classGroupId);
+
 }

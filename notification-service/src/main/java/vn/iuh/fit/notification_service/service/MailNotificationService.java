@@ -21,10 +21,13 @@ import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
+import org.springframework.core.io.ByteArrayResource;
+import java.util.Base64;
 
 import vn.iuh.fit.notification_service.config.NotificationMailProperties;
 import vn.iuh.fit.notification_service.dto.EmailRecipient;
 import vn.iuh.fit.notification_service.dto.EmailSendRequest;
+import vn.iuh.fit.notification_service.dto.AttachmentResource;
 import vn.iuh.fit.notification_service.exception.EmailDeliveryException;
 import vn.iuh.fit.notification_service.model.MailAlias;
 import vn.iuh.fit.notification_service.model.MailTemplateCode;
@@ -71,6 +74,8 @@ public class MailNotificationService {
                 }
             }
 
+            attachInlineFiles(helper, request.attachmentsOrEmpty());
+
             mailSender.send(mimeMessage);
             log.info("Email [{}] dispatched to {} recipients via alias {}", trackingId, request.to().size(), aliasProperties.address());
             return trackingId;
@@ -112,5 +117,20 @@ public class MailNotificationService {
         model.put("subject", request.subject());
         model.putAll(request.variablesOrEmpty());
         return model;
+    }
+
+    private void attachInlineFiles(MimeMessageHelper helper, List<AttachmentResource> attachments) {
+        if (CollectionUtils.isEmpty(attachments)) {
+            return;
+        }
+        for (AttachmentResource attachment : attachments) {
+            try {
+                byte[] data = Base64.getDecoder().decode(attachment.getBase64Data());
+                ByteArrayResource resource = new ByteArrayResource(data);
+                helper.addAttachment(attachment.getFilename(), resource, attachment.getMimeType());
+            } catch (Exception ex) {
+                log.warn("Skip attachment {} due to decode error: {}", attachment.getFilename(), ex.getMessage());
+            }
+        }
     }
 }

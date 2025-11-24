@@ -1,7 +1,7 @@
 plugins {
     id("java")
     id("io.spring.dependency-management") version "1.1.7"
-    id("org.springframework.boot") version "3.4.5"
+    id("org.springframework.boot") version "3.4.11"
     id("com.google.protobuf") version "0.9.4"
     `java-library`
 }
@@ -18,7 +18,8 @@ dependencies {
     testImplementation("org.junit.jupiter:junit-jupiter")
     compileOnly("org.projectlombok:lombok")
     annotationProcessor("org.projectlombok:lombok")
-    implementation("net.devh:grpc-spring-boot-starter:2.15.0.RELEASE")
+    implementation("com.google.protobuf:protobuf-java:3.25.3")
+    implementation("net.devh:grpc-spring-boot-starter:3.1.0.RELEASE")
     implementation("javax.annotation:javax.annotation-api:1.3.2")
 }
 
@@ -26,7 +27,7 @@ dependencies {
 
 protobuf {
     protoc {
-        artifact = "com.google.protobuf:protoc:3.25.1"
+        artifact = "com.google.protobuf:protoc:3.25.3"
     }
     plugins {
         create("grpc") {

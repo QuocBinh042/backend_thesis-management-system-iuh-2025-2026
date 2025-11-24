@@ -1,107 +1,130 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title th:text="${subject}">IPE IUH Notification</title>
     <style>
         body {
             margin: 0;
             padding: 0;
-            font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-            background-color: #f4f5f7;
-            color: #1f2a37;
+            background: #f5f7fb;
+            color: #0f172a;
+            font-family: "Georgia", "Times New Roman", serif;
+            -webkit-font-smoothing: antialiased;
         }
-        .wrapper {
-            max-width: 640px;
+        .shell {
+            max-width: 720px;
             margin: 0 auto;
-            padding: 24px 12px;
+            padding: 28px 16px 36px;
         }
         .card {
-            background-color: #ffffff;
-            border-radius: 12px;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            background: #ffffff;
+            border: 1px solid #d9e2ef;
+            border-radius: 14px;
             overflow: hidden;
+            box-shadow: 0 14px 36px rgba(15, 23, 42, 0.12);
         }
-        .header {
-            padding: 32px;
-            border-bottom: 1px solid #edf0f7;
+        .brand-bar {
+            background: linear-gradient(135deg, #0e2a50 0%, #123b77 65%, #1a4b95 100%);
+            padding: 22px 28px 18px;
+            text-align: center;
         }
-        .brand {
-            font-size: 18px;
-            font-weight: 600;
-            color: #2563eb;
-            text-decoration: none;
+        .brand-logo {
+            height: 54px;
+            display: block;
+            margin: 0 auto 10px;
+        }
+        .brand-name {
+            color: #f8fafc;
+            font-size: 16px;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            font-weight: 700;
         }
         .content {
-            padding: 32px;
+            padding: 32px 32px 28px;
+            line-height: 1.7;
             font-size: 15px;
-            line-height: 1.6;
         }
-        .content h1 {
-            margin-top: 0;
-            font-size: 22px;
-            color: #111827;
+        h1 {
+            margin: 0 0 14px 0;
+            font-size: 24px;
+            letter-spacing: -0.2px;
+            color: #0b1f44;
+        }
+        .lead {
+            color: #162234;
+            margin: 0 0 16px 0;
+        }
+        .note {
+            margin-top: 22px;
+            padding: 14px 16px;
+            background: #f8fafc;
+            border: 1px solid #d9e2ef;
+            border-radius: 10px;
+            color: #1f2937;
+            box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
         }
         .cta {
             display: inline-block;
-            margin-top: 24px;
-            padding: 14px 32px;
-            border-radius: 999px;
-            background-color: #2563eb;
+            margin-top: 22px;
+            padding: 14px 26px;
+            background: #153b73;
             color: #ffffff !important;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: 700;
+            letter-spacing: 0.2px;
+        }
+        .footer {
+            padding: 18px 26px 28px;
+            border-top: 1px solid #e2e8f0;
+            text-align: center;
+            font-size: 13px;
+            color: #475569;
+        }
+        .footer a {
+            color: #153b73;
             text-decoration: none;
             font-weight: 600;
         }
-        .footer {
-            padding: 24px 32px 32px;
-            font-size: 13px;
-            color: #6b7280;
-            border-top: 1px solid #edf0f7;
-            text-align: center;
-        }
-        .footer a {
-            color: #2563eb;
-            text-decoration: none;
-        }
-        @media (max-width: 480px) {
-            .card {
-                border-radius: 0;
-            }
-            .header, .content, .footer {
-                padding: 24px 20px;
-            }
+        @media (max-width: 540px) {
+            .content { padding: 26px 20px; }
+            h1 { font-size: 22px; }
+            .cta { width: 100%; text-align: center; }
         }
     </style>
 </head>
 <body>
-<div class="wrapper">
+<div class="shell">
     <div class="card">
-        <div class="header">
-            <a class="brand" th:href="${brandUrl}" th:text="${brandName}">IPE IUH</a>
+        <div class="brand-bar">
+            <img class="brand-logo" src="https://raw.githubusercontent.com/Hoangle1072003/img-iuh/refs/heads/main/Logo%20%C4%91%C6%A1n%20v%E1%BB%8B_Vi%E1%BB%87n%20%C4%90%C3%A0o%20t%E1%BA%A1o%20Qu%E1%BB%91c%20t%E1%BA%BF%20%26%20S%C4%90H.png" alt="IPE IUH Logo">
+            <div class="brand-name" th:text="${brandName}">Viện Đào tạo Quốc tế & Sau đại học - IUH</div>
         </div>
         <div class="content">
-            <h1 th:text="${title != null ? title : subject}">Xin chào từ IPE IUH</h1>
-            <p th:if="${greeting != null}" th:text="${greeting}">Chúng tôi xin gửi lời chào.</p>
-            <p th:if="${message != null}" th:utext="${message}">
+            <h1 th:text="${title != null ? title : subject}">Thông báo từ hệ thống</h1>
+            <p class="lead" th:if="${greeting != null}" th:text="${greeting}">Kính gửi Quý học viên/giảng viên,</p>
+            <p class="lead" th:if="${message != null}" th:utext="${message}">
                 Đây là nội dung thông báo mặc định. Bạn có thể thay thế bằng nội dung động.
             </p>
-            <a class="cta"
-               th:if="${ctaUrl != null}"
-               th:href="${ctaUrl}"
-               th:text="${ctaText != null ? ctaText : 'Xem chi tiết'}">
-                Xem chi tiết
-            </a>
-            <p th:if="${additionalNote != null}" th:text="${additionalNote}" style="margin-top: 24px; color: #4b5563;">
-                Ghi chú bổ sung
+            <p class="lead" th:if="${message == null}" th:text="${content}">
+                Đây là nội dung thông báo mặc định.
             </p>
+            <a class="cta" th:if="${ctaUrl != null}" th:href="${ctaUrl}" th:text="${ctaText != null ? ctaText : 'Xem chi tiết'}">Xem chi tiết</a>
+            <div class="note" th:if="${additionalNote != null}" th:text="${additionalNote}">
+                Thông tin bổ sung sẽ hiển thị tại đây.
+            </div>
         </div>
         <div class="footer">
-            <p>&copy; <span th:text="${#temporals.format(#temporals.createNow(), 'yyyy')}">2024</span>
-                <span th:text="${brandName}">IPE IUH</span>. Mọi quyền được bảo lưu.</p>
-            <p>
-                Cần hỗ trợ? <a th:href="${supportUrl}" target="_blank">Liên hệ đội ngũ hỗ trợ</a>
+            <p style="margin: 0 0 6px 0;">
+                &copy; <span th:text="${#temporals.format(#temporals.createNow(), 'yyyy')}">2025</span>
+                <span th:text="${brandName}">IPE IUH</span>. All rights reserved.
+            </p>
+            <p style="margin: 0;">
+                Cần hỗ trợ? <a th:href="${supportUrl}" target="_blank">Liên hệ trung tâm trợ giúp</a> &bull;
+                <a th:href="${brandUrl}" target="_blank" th:text="${brandUrl}">Website</a>
             </p>
         </div>
     </div>

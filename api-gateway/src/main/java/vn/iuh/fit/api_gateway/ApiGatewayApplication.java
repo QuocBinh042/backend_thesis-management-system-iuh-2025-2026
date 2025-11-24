@@ -46,7 +46,7 @@ public class ApiGatewayApplication {
                                 .route(r -> r.path("/api/v1/document-types/**")
                                                 .uri("lb://document-service:8082"))
                                 .route(r -> r.path("/api/v1/notifications/**")
-                                                .uri("lb://notification-service"))
+                                                .uri("lb://notification-service:8085"))
                                 .route(r -> r.path("/api/v1/kafka-test/**")
                                                 .uri("lb://identity-service:8081"))
                                 .build();

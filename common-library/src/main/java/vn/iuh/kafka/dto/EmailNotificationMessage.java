@@ -2,6 +2,7 @@ package vn.iuh.kafka.dto;
 
 import java.io.Serializable;
 import java.time.Instant;
+import java.util.List;
 import java.util.Map;
 
 import lombok.AllArgsConstructor;
@@ -26,6 +27,8 @@ public class EmailNotificationMessage implements Serializable {
     
     @Builder.Default
     private Boolean isHtml = false;
+
+    private List<NotificationAttachment> attachments;
 }
 
 

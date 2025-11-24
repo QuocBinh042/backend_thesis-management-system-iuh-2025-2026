@@ -281,6 +281,105 @@ public class StudentGrpcServer extends StudentServiceGrpc.StudentServiceImplBase
     }
 
     @Override
+    public void getStudentsByFaculty(GetStudentsByFacultyRequest request,
+            StreamObserver<GetStudentsByFacultyResponse> responseObserver) {
+        log.info("Getting student IDs by facultyId={}", request.getFacultyId());
+        userService.getStudentIdsByFaculty(request.getFacultyId())
+                .subscribe(studentIds -> {
+                    responseObserver.onNext(
+                            GetStudentsByFacultyResponse.newBuilder()
+                                    .addAllStudentIds(studentIds)
+                                    .build());
+                    responseObserver.onCompleted();
+                }, error -> {
+                    log.error("Error getting students by facultyId={}: {}", request.getFacultyId(), error.getMessage());
+                    responseObserver.onError(Status.INTERNAL
+                            .withDescription("Failed to get students by faculty")
+                            .withCause(error)
+                            .asRuntimeException());
+                });
+    }
+
+    @Override
+    public void getStudentsByMajor(GetStudentsByMajorRequest request,
+            StreamObserver<GetStudentsByMajorResponse> responseObserver) {
+        log.info("Getting student IDs by majorId={}", request.getMajorId());
+        userService.getStudentIdsByMajor(request.getMajorId())
+                .subscribe(studentIds -> {
+                    responseObserver.onNext(
+                            GetStudentsByMajorResponse.newBuilder()
+                                    .addAllStudentIds(studentIds)
+                                    .build());
+                    responseObserver.onCompleted();
+                }, error -> {
+                    log.error("Error getting students by majorId={}: {}", request.getMajorId(), error.getMessage());
+                    responseObserver.onError(Status.INTERNAL
+                            .withDescription("Failed to get students by major")
+                            .withCause(error)
+                            .asRuntimeException());
+                });
+    }
+
+    @Override
+    public void getStudentsByCohort(GetStudentsByCohortRequest request,
+            StreamObserver<GetStudentsByCohortResponse> responseObserver) {
+        log.info("Getting student IDs by cohortId={}", request.getCohortId());
+        userService.getStudentIdsByCohort(request.getCohortId())
+                .subscribe(studentIds -> {
+                    responseObserver.onNext(
+                            GetStudentsByCohortResponse.newBuilder()
+                                    .addAllStudentIds(studentIds)
+                                    .build());
+                    responseObserver.onCompleted();
+                }, error -> {
+                    log.error("Error getting students by cohortId={}: {}", request.getCohortId(), error.getMessage());
+                    responseObserver.onError(Status.INTERNAL
+                            .withDescription("Failed to get students by cohort")
+                            .withCause(error)
+                            .asRuntimeException());
+                });
+    }
+
+    @Override
+    public void getStudentsByClassGroup(GetStudentsByClassGroupRequest request,
+            StreamObserver<GetStudentsByClassGroupResponse> responseObserver) {
+        log.info("Getting student IDs by classGroupId={}", request.getClassGroupId());
+        userService.getStudentIdsByClassGroup(request.getClassGroupId())
+                .subscribe(studentIds -> {
+                    responseObserver.onNext(
+                            GetStudentsByClassGroupResponse.newBuilder()
+                                    .addAllStudentIds(studentIds)
+                                    .build());
+                    responseObserver.onCompleted();
+                }, error -> {
+                    log.error("Error getting students by classGroupId={}: {}", request.getClassGroupId(), error.getMessage());
+                    responseObserver.onError(Status.INTERNAL
+                            .withDescription("Failed to get students by class group")
+                            .withCause(error)
+                            .asRuntimeException());
+                });
+    }
+
+    @Override
+    public void getAllStudents(GetAllStudentsRequest request, StreamObserver<GetAllStudentsResponse> responseObserver) {
+        log.info("Getting all student IDs");
+        userService.getAllStudentIds()
+                .subscribe(studentIds -> {
+                    responseObserver.onNext(
+                            GetAllStudentsResponse.newBuilder()
+                                    .addAllStudentIds(studentIds)
+                                    .build());
+                    responseObserver.onCompleted();
+                }, error -> {
+                    log.error("Error getting all students: {}", error.getMessage());
+                    responseObserver.onError(Status.INTERNAL
+                            .withDescription("Failed to get all students")
+                            .withCause(error)
+                            .asRuntimeException());
+                });
+    }
+
+    @Override
     public void searchUsers(SearchUsersRequest request, StreamObserver<SearchUsersResponse> responseObserver) {
         final io.grpc.Context ctx = io.grpc.Context.current();
 

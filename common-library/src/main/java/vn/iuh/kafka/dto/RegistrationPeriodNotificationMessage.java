@@ -31,3 +31,4 @@ public class RegistrationPeriodNotificationMessage implements Serializable {
     private UUID createdBy;
     private Instant timestamp;
 }
+

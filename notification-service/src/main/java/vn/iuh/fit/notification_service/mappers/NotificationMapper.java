@@ -1,4 +1,4 @@
-package vn.iuh.fit.notification_service.mapper;
+package vn.iuh.fit.notification_service.mappers;
 
 import org.springframework.stereotype.Component;
 import vn.iuh.fit.notification_service.dto.NotificationCreateRequest;
@@ -8,7 +8,7 @@ import vn.iuh.fit.notification_service.enums.DocumentType;
 
 @Component
 public class NotificationMapper {
-    
+
     public Notification toEntity(NotificationCreateRequest request) {
         return Notification.builder()
                 .audienceType(request.getAudienceType())
@@ -24,7 +24,7 @@ public class NotificationMapper {
                 .isSystem(request.getIsSystem() != null ? request.getIsSystem() : false)
                 .build();
     }
-    
+
     public NotificationResponse toResponse(Notification notification) {
         return NotificationResponse.builder()
                 .id(notification.getId())
@@ -32,8 +32,8 @@ public class NotificationMapper {
                 .audienceId(notification.getAudienceId())
                 .type(notification.getType())
                 .category(notification.getCategory())
-                .documentType(notification.getDocumentType() != null 
-                        ? notification.getDocumentType().name() 
+                .documentType(notification.getDocumentType() != null
+                        ? notification.getDocumentType().name()
                         : null)
                 .title(notification.getTitle())
                 .content(notification.getContent())
@@ -46,7 +46,7 @@ public class NotificationMapper {
                 .isRead(notification.isRead())
                 .build();
     }
-    
+
     private DocumentType mapDocumentType(String documentType) {
         if (documentType == null || documentType.isBlank()) {
             return null;

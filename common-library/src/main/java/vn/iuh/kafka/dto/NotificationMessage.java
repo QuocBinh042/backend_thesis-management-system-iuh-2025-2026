@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 
 import java.io.Serializable;
 import java.time.Instant;
+import java.util.List;
 import java.util.Map;
 
 @Data
@@ -19,6 +20,8 @@ public class NotificationMessage implements Serializable {
     
     private String audienceType;
     private String audienceId;
+    private String audienceScope;
+    private List<String> scopeIds;
     private String type;
     private String category;
     private String documentType;
@@ -29,5 +32,10 @@ public class NotificationMessage implements Serializable {
     private String createdBy;
     private Boolean isSystem;
     private Instant timestamp;
-}
 
+    private Boolean sendEmail;
+    private String emailTemplateCode;
+    private String emailSubject;
+    private Map<String, Object> emailVariables;
+    private List<NotificationAttachment> attachments;
+}

@@ -60,7 +60,8 @@ public class EmailNotificationConsumer {
                 MailTemplateCode.FORGOT_PASSWORD_OTP,
                 notificationMessage.getVariables(),
                 Locale.forLanguageTag("vi"),
-                null
+                null,
+                java.util.List.of()
             );
 
             String trackingId = mailNotificationService.sendEmail(emailRequest);
@@ -152,7 +153,8 @@ public class EmailNotificationConsumer {
                 MailTemplateCode.WELCOME_EMAIL,
                 notificationMessage.getVariables(),
                 Locale.forLanguageTag("vi"),
-                null
+                null,
+                mapAttachments(notificationMessage.getAttachments())
             );
 
             String trackingId = mailNotificationService.sendEmail(emailRequest);
@@ -205,14 +207,26 @@ public class EmailNotificationConsumer {
             }
 
             // Always use Thymeleaf template for rendering
+            java.util.List<vn.iuh.fit.notification_service.dto.AttachmentResource> attachments = new java.util.ArrayList<>();
+            if (message.getAttachments() != null) {
+                for (vn.iuh.kafka.dto.NotificationAttachment att : message.getAttachments()) {
+                    attachments.add(new vn.iuh.fit.notification_service.dto.AttachmentResource(
+                            att.getFilename(),
+                            att.getMimeType(),
+                            att.getData()
+                    ));
+                }
+            }
+
             EmailSendRequest emailRequest = new EmailSendRequest(
-                java.util.List.of(new EmailRecipient(message.getTo(), null)),
-                message.getSubject(),
-                alias,
-                MailTemplateCode.GENERIC_NOTIFICATION, // Always use Thymeleaf template
-                variables,
-                Locale.forLanguageTag("vi"),
-                null
+                    java.util.List.of(new EmailRecipient(message.getTo(), null)),
+                    message.getSubject(),
+                    alias,
+                    MailTemplateCode.GENERIC_NOTIFICATION, // Always use Thymeleaf template
+                    variables,
+                    Locale.forLanguageTag("vi"),
+                    null,
+                    attachments
             );
 
             String trackingId = mailNotificationService.sendEmail(emailRequest);
@@ -227,5 +241,21 @@ public class EmailNotificationConsumer {
                 acknowledgment.acknowledge();
             }
         }
+    }
+
+    private java.util.List<vn.iuh.fit.notification_service.dto.AttachmentResource> mapAttachments(
+            java.util.List<vn.iuh.kafka.dto.NotificationAttachment> attachments) {
+        java.util.List<vn.iuh.fit.notification_service.dto.AttachmentResource> results = new java.util.ArrayList<>();
+        if (attachments == null) {
+            return results;
+        }
+        for (vn.iuh.kafka.dto.NotificationAttachment att : attachments) {
+            results.add(new vn.iuh.fit.notification_service.dto.AttachmentResource(
+                    att.getFilename(),
+                    att.getMimeType(),
+                    att.getData()
+            ));
+        }
+        return results;
     }
 }

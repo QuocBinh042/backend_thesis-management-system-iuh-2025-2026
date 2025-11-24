@@ -15,6 +15,7 @@ public final class KafkaTopics {
     public static final String LOGIN_FAILED = "login.failed";
     
     public static final String NOTIFICATION_CREATE = "notification.create";
+    public static final String NOTIFICATION_BROADCAST = "notification.broadcast";
     public static final String REGISTRATION_PERIOD_CREATED = "registration.period.created";
     public static final String REGISTRATION_PERIOD_UPDATED = "registration.period.updated";
     
@@ -22,5 +23,4 @@ public final class KafkaTopics {
         throw new UnsupportedOperationException("Utility class cannot be instantiated");
     }
 }
-
 

@@ -7,14 +7,20 @@ import net.devh.boot.grpc.server.service.GrpcService;
 import vn.iuh.fit.notification_service.config.NotificationMailProperties;
 import vn.iuh.fit.notification_service.dto.EmailRecipient;
 import vn.iuh.fit.notification_service.dto.EmailSendRequest;
+import vn.iuh.fit.notification_service.dto.NotificationDispatchRequest;
 import vn.iuh.fit.notification_service.model.MailAlias;
 import vn.iuh.fit.notification_service.model.MailTemplateCode;
 import vn.iuh.fit.notification_service.service.MailNotificationService;
+import vn.iuh.fit.notification_service.service.NotificationService;
 import vn.iuh.grpc.NotificationServiceGrpc;
 import vn.iuh.grpc.SendForgotPasswordOtpRequest;
 import vn.iuh.grpc.SendForgotPasswordOtpResponse;
 import vn.iuh.grpc.SendWelcomeEmailRequest;
 import vn.iuh.grpc.SendWelcomeEmailResponse;
+import vn.iuh.grpc.SendNotificationRequest;
+import vn.iuh.grpc.SendNotificationResponse;
+import vn.iuh.fit.notification_service.enums.AudienceScope;
+import vn.iuh.fit.notification_service.enums.NotificationCategory;
 
 import java.util.HashMap;
 import java.util.List;
@@ -28,6 +34,7 @@ public class NotificationGrpcService extends NotificationServiceGrpc.Notificatio
 
     private final MailNotificationService mailNotificationService;
     private final NotificationMailProperties mailProperties;
+    private final NotificationService notificationService;
 
     @Override
     public void sendForgotPasswordOtp(SendForgotPasswordOtpRequest request,
@@ -50,7 +57,8 @@ public class NotificationGrpcService extends NotificationServiceGrpc.Notificatio
                     MailTemplateCode.FORGOT_PASSWORD_OTP,
                     variables,
                     Locale.forLanguageTag("vi"),
-                    null);
+                    null,
+                    List.of());
 
             String trackingId = mailNotificationService.sendEmail(emailRequest);
             log.info("Forgot password OTP email sent successfully. Tracking ID: {}, Email: {}", trackingId, email);
@@ -106,7 +114,8 @@ public class NotificationGrpcService extends NotificationServiceGrpc.Notificatio
                     MailTemplateCode.WELCOME_EMAIL,
                     variables,
                     Locale.forLanguageTag("vi"),
-                    null);
+                    null,
+                    List.of());
 
             String trackingId = mailNotificationService.sendEmail(emailRequest);
             log.info("Welcome email sent successfully. Tracking ID: {}, Email: {}", trackingId, email);
@@ -127,5 +136,63 @@ public class NotificationGrpcService extends NotificationServiceGrpc.Notificatio
             responseObserver.onNext(errorResponse);
             responseObserver.onCompleted();
         }
+    }
+
+    @Override
+    public void sendNotification(SendNotificationRequest request,
+            StreamObserver<SendNotificationResponse> responseObserver) {
+        try {
+            NotificationDispatchRequest dispatchRequest = NotificationDispatchRequest.builder()
+                    .audienceScope(AudienceScope.parse(request.getAudienceScope()))
+                    .scopeIds(request.getScopeIdsList())
+                    .type(request.getType())
+                    .category(NotificationCategory.valueOf(request.getCategory()))
+                    .documentType(request.getDocumentType())
+                    .title(request.getTitle())
+                    .content(request.getContent())
+                    .payload(new HashMap<>(request.getPayloadMap()))
+                    .actionUrl(request.getActionUrl())
+                    .createdBy(request.getCreatedBy())
+                    .isSystem(false)
+                    .sendEmail(request.getSendEmail())
+                    .emailSubject(request.getEmailSubject())
+                    .emailVariables(new HashMap<>(request.getEmailVariablesMap()))
+                    .attachments(convertAttachments(request))
+                    .build();
+
+            long created = notificationService.dispatch(dispatchRequest);
+            SendNotificationResponse response = SendNotificationResponse.newBuilder()
+                    .setSuccess(true)
+                    .setMessage("Notification dispatched")
+                    .setCreatedCount(created)
+                    .build();
+            responseObserver.onNext(response);
+            responseObserver.onCompleted();
+        } catch (Exception ex) {
+            log.error("Failed to send notification via gRPC", ex);
+            SendNotificationResponse response = SendNotificationResponse.newBuilder()
+                    .setSuccess(false)
+                    .setMessage(ex.getMessage())
+                    .setCreatedCount(0)
+                    .build();
+            responseObserver.onNext(response);
+            responseObserver.onCompleted();
+        }
+    }
+
+    private List<vn.iuh.fit.notification_service.dto.AttachmentResource> convertAttachments(SendNotificationRequest request) {
+        if (request.getAttachmentsList().isEmpty()) {
+            return List.of();
+        }
+        List<vn.iuh.fit.notification_service.dto.AttachmentResource> resources = new java.util.ArrayList<>();
+        for (var att : request.getAttachmentsList()) {
+            String base64 = java.util.Base64.getEncoder().encodeToString(att.getData().toByteArray());
+            resources.add(new vn.iuh.fit.notification_service.dto.AttachmentResource(
+                    att.getFilename(),
+                    att.getMimeType(),
+                    base64
+            ));
+        }
+        return resources;
     }
 }
