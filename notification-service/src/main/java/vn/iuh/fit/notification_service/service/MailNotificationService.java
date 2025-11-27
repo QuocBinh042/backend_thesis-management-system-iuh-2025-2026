@@ -39,6 +39,7 @@ public class MailNotificationService {
     private final JavaMailSender mailSender;
     private final MailTemplateRenderer templateRenderer;
     private final NotificationMailProperties mailProperties;
+    private final MarkdownRenderer markdownRenderer;
 
     public String sendEmail(EmailSendRequest request) {
         String trackingId = UUID.randomUUID().toString();
@@ -119,7 +120,19 @@ public class MailNotificationService {
         model.put("supportUrl", mailProperties.supportUrlOrDefault());
         model.put("subject", request.subject());
         model.putAll(request.variablesOrEmpty());
+        convertMarkdownFields(model);
         return model;
+    }
+
+    private void convertMarkdownFields(Map<String, Object> model) {
+        renderIfPresent(model, "message");
+    }
+
+    private void renderIfPresent(Map<String, Object> model, String key) {
+        Object value = model.get(key);
+        if (value instanceof String text && StringUtils.hasText(text)) {
+            model.put(key, markdownRenderer.render(text));
+        }
     }
 
     private void attachInlineFiles(MimeMessageHelper helper, List<AttachmentResource> attachments) {
