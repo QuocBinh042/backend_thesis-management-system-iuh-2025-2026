@@ -14,8 +14,11 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import vn.iuh.fit.notification_service.dto.*;
 import vn.iuh.fit.notification_service.enums.AudienceType;
+import vn.iuh.fit.notification_service.enums.DocumentType;
+import vn.iuh.fit.notification_service.enums.NotificationCategory;
 import vn.iuh.fit.notification_service.service.MailNotificationService;
 import vn.iuh.fit.notification_service.service.NotificationService;
+import vn.iuh.fit.notification_service.service.NotificationSearchService;
 
 import java.util.UUID;
 import java.util.Map;
@@ -30,6 +33,7 @@ public class NotificationController {
 
     private final MailNotificationService mailNotificationService;
     private final NotificationService notificationService;
+    private final NotificationSearchService notificationSearchService;
 
     @PostMapping("/emails")
     public ResponseEntity<EmailDispatchResponse> sendEmail(@Valid @RequestBody EmailSendRequest request) {
@@ -78,7 +82,7 @@ public class NotificationController {
     @GetMapping("/audience/{audienceType}")
     public ResponseEntity<NotificationPageResponse> getByAudienceType(
             @PathVariable("audienceType") AudienceType audienceType,
-            @RequestParam(required = false) String audienceId,
+            @RequestParam(name = "audienceId", required = false) String audienceId,
             @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
 
         NotificationPageResponse response;
@@ -88,6 +92,21 @@ public class NotificationController {
         } else {
             response = notificationService.findByAudienceType(audienceType, pageable);
         }
+
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/search")
+    public ResponseEntity<NotificationPageResponse> search(
+            @RequestParam(name = "searchText", required = false) String searchText,
+            @RequestParam(name = "category", required = false) NotificationCategory category,
+            @RequestParam(name = "documentType", required = false) DocumentType documentType,
+            @RequestParam(name = "audienceType", required = false) AudienceType audienceType,
+            @RequestParam(name = "audienceId", required = false) String audienceId,
+            @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
+
+        NotificationPageResponse response = notificationSearchService.search(
+                searchText, category, documentType, audienceType, audienceId, pageable);
 
         return ResponseEntity.ok(response);
     }
