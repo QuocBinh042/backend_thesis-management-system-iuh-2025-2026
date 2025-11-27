@@ -82,6 +82,9 @@ grpc:
     identity-service:
       address: "static://${MS_IDENTITY_SERVICE_GRPC_HOST:localhost}:${MS_IDENTITY_SERVICE_GRPC_PORT:9998}"
       negotiationType: plaintext
+    document-service:
+      address: "static://${MS_DOCUMENT_SERVICE_GRPC_HOST:document-service}:${MS_DOCUMENT_SERVICE_GRPC_PORT:9090}"
+      negotiationType: plaintext
 
 notification:
   mail:

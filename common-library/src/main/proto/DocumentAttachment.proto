@@ -1,0 +1,30 @@
+syntax = "proto3";
+
+option java_package = "vn.iuh.grpc";
+option java_multiple_files = true;
+
+service AttachmentService {
+  rpc UploadAttachments (UploadAttachmentsRequest) returns (UploadAttachmentsResponse);
+}
+
+message AttachmentResourceRequest {
+  string filename = 1;
+  string mimeType = 2;
+  bytes data = 3;
+}
+
+message StoredAttachment {
+  string id = 1;
+  string filename = 2;
+  string mimeType = 3;
+  int64 fileSize = 4;
+  string fileUrl = 5;
+}
+
+message UploadAttachmentsRequest {
+  repeated AttachmentResourceRequest attachments = 1;
+}
+
+message UploadAttachmentsResponse {
+  repeated StoredAttachment attachments = 1;
+}

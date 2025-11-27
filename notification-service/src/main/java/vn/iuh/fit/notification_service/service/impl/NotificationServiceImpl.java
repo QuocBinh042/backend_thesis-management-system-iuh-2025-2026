@@ -17,7 +17,9 @@ import vn.iuh.fit.notification_service.repository.NotificationRepository;
 import vn.iuh.fit.notification_service.service.MailNotificationService;
 import vn.iuh.fit.notification_service.service.NotificationService;
 import vn.iuh.fit.notification_service.service.RecipientResolver;
+import vn.iuh.fit.notification_service.service.document.DocumentAttachmentGrpcClient;
 import vn.iuh.fit.notification_service.service.grpc.StudentGrpcClient;
+import vn.iuh.grpc.StoredAttachment;
 import vn.iuh.fit.notification_service.dto.NotificationDispatchRequest;
 import vn.iuh.fit.notification_service.dto.AttachmentResource;
 import vn.iuh.fit.notification_service.dto.EmailRecipient;
@@ -43,6 +45,7 @@ public class NotificationServiceImpl implements NotificationService {
     private final RecipientResolver recipientResolver;
     private final StudentGrpcClient studentGrpcClient;
     private final MailNotificationService mailNotificationService;
+    private final DocumentAttachmentGrpcClient documentAttachmentClient;
 
     @Override
     @Transactional
@@ -209,6 +212,9 @@ public class NotificationServiceImpl implements NotificationService {
             return 0L;
         }
 
+        List<StoredAttachment> storedAttachments = documentAttachmentClient.uploadAttachments(request.getAttachments());
+        Map<String, Object> payload = buildPayloadWithAttachments(request.getPayload(), storedAttachments);
+
         List<NotificationCreateRequest> toCreate = recipientIds.stream()
                 .map(id -> NotificationCreateRequest.builder()
                         .audienceType(AudienceType.USER)
@@ -218,7 +224,7 @@ public class NotificationServiceImpl implements NotificationService {
                         .documentType(request.getDocumentType())
                         .title(request.getTitle())
                         .content(request.getContent())
-                        .payload(request.getPayload())
+                        .payload(payload != null ? new java.util.HashMap<>(payload) : null)
                         .actionUrl(request.getActionUrl())
                         .createdBy(request.getCreatedBy())
                         .isSystem(request.isSystem())
@@ -263,7 +269,6 @@ public class NotificationServiceImpl implements NotificationService {
         if (request.getEmailVariables() != null) {
             variables.putAll(request.getEmailVariables());
         }
-        // defaults for generic template
         variables.putIfAbsent("title", request.getTitle());
         variables.putIfAbsent("content", request.getContent());
         variables.putIfAbsent("message", request.getContent());
@@ -289,6 +294,39 @@ public class NotificationServiceImpl implements NotificationService {
             return List.of();
         }
         return attachments;
+    }
+
+    private Map<String, Object> buildPayloadWithAttachments(
+            Map<String, Object> currentPayload,
+            List<StoredAttachment> storedAttachments) {
+        boolean hasPayload = currentPayload != null && !currentPayload.isEmpty();
+        boolean hasAttachments = storedAttachments != null && !storedAttachments.isEmpty();
+
+        if (!hasPayload && !hasAttachments) {
+            return null;
+        }
+
+        Map<String, Object> merged = new java.util.HashMap<>();
+        if (hasPayload) {
+            merged.putAll(currentPayload);
+        }
+
+        if (hasAttachments) {
+            List<Map<String, Object>> attachmentPayload = storedAttachments.stream()
+                    .map(att -> {
+                        Map<String, Object> map = new java.util.HashMap<>();
+                        map.put("id", att.getId());
+                        map.put("filename", att.getFilename());
+                        map.put("mimeType", att.getMimeType());
+                        map.put("fileSize", att.getFileSize());
+                        map.put("fileUrl", att.getFileUrl());
+                        return map;
+                    })
+                    .collect(Collectors.toList());
+            merged.put("attachments", attachmentPayload);
+        }
+
+        return merged;
     }
 
     private NotificationPageResponse emptyPage(Pageable pageable) {
