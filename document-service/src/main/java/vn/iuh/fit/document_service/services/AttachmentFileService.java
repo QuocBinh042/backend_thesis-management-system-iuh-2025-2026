@@ -9,7 +9,7 @@ import java.util.UUID;
 
 public interface AttachmentFileService {
 
-    List<AttachmentUploadResponse> uploadBase64(List<AttachmentUploadRequest> requests);
+    List<AttachmentUploadResponse> uploadAttachments(List<AttachmentUploadRequest> requests);
 
     AttachmentUploadResponse findById(UUID id);
 

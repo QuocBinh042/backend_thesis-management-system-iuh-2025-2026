@@ -207,16 +207,7 @@ public class EmailNotificationConsumer {
             }
 
             // Always use Thymeleaf template for rendering
-            java.util.List<vn.iuh.fit.notification_service.dto.AttachmentResource> attachments = new java.util.ArrayList<>();
-            if (message.getAttachments() != null) {
-                for (vn.iuh.kafka.dto.NotificationAttachment att : message.getAttachments()) {
-                    attachments.add(new vn.iuh.fit.notification_service.dto.AttachmentResource(
-                            att.getFilename(),
-                            att.getMimeType(),
-                            att.getData()
-                    ));
-                }
-            }
+            java.util.List<vn.iuh.fit.notification_service.dto.AttachmentResource> attachments = mapAttachments(message.getAttachments());
 
             EmailSendRequest emailRequest = new EmailSendRequest(
                     java.util.List.of(new EmailRecipient(message.getTo(), null)),
@@ -250,10 +241,13 @@ public class EmailNotificationConsumer {
             return results;
         }
         for (vn.iuh.kafka.dto.NotificationAttachment att : attachments) {
+            byte[] data = att.getData() != null
+                    ? java.util.Base64.getDecoder().decode(att.getData())
+                    : null;
             results.add(new vn.iuh.fit.notification_service.dto.AttachmentResource(
                     att.getFilename(),
                     att.getMimeType(),
-                    att.getData()
+                    data
             ));
         }
         return results;

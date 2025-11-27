@@ -22,7 +22,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 import org.springframework.core.io.ByteArrayResource;
-import java.util.Base64;
 
 import vn.iuh.fit.notification_service.config.NotificationMailProperties;
 import vn.iuh.fit.notification_service.dto.EmailRecipient;
@@ -125,8 +124,10 @@ public class MailNotificationService {
         }
         for (AttachmentResource attachment : attachments) {
             try {
-                byte[] data = Base64.getDecoder().decode(attachment.getBase64Data());
-                ByteArrayResource resource = new ByteArrayResource(data);
+                if (attachment.getData() == null || attachment.getData().length == 0) {
+                    continue;
+                }
+                ByteArrayResource resource = new ByteArrayResource(attachment.getData());
                 helper.addAttachment(attachment.getFilename(), resource, attachment.getMimeType());
             } catch (Exception ex) {
                 log.warn("Skip attachment {} due to decode error: {}", attachment.getFilename(), ex.getMessage());

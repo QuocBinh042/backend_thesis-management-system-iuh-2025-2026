@@ -186,11 +186,10 @@ public class NotificationGrpcService extends NotificationServiceGrpc.Notificatio
         }
         List<vn.iuh.fit.notification_service.dto.AttachmentResource> resources = new java.util.ArrayList<>();
         for (var att : request.getAttachmentsList()) {
-            String base64 = java.util.Base64.getEncoder().encodeToString(att.getData().toByteArray());
             resources.add(new vn.iuh.fit.notification_service.dto.AttachmentResource(
                     att.getFilename(),
                     att.getMimeType(),
-                    base64
+                    att.getData().toByteArray()
             ));
         }
         return resources;

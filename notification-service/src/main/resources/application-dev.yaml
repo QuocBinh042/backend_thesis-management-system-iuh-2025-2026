@@ -71,7 +71,9 @@ management:
       access: unrestricted
 logging:
   level:
-    root: info
+    org.springframework.mail: DEBUG
+    jakarta.mail: DEBUG
+    v.i.f.n.service.MailNotificationService: DEBUG
 
 server:
   port: 8085

@@ -13,7 +13,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 import vn.iuh.fit.document_service.dtos.attachment.AttachmentUploadRequest;
 import vn.iuh.fit.document_service.dtos.attachment.AttachmentUploadResponse;
 import vn.iuh.fit.document_service.services.AttachmentFileService;
@@ -29,10 +31,32 @@ public class AttachmentController {
 
     private final AttachmentFileService attachmentFileService;
 
-    @PostMapping("/upload")
+    @PostMapping(value = "/upload", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<AttachmentUploadResponse>> uploadAttachments(
             @Valid @RequestBody List<AttachmentUploadRequest> requests) {
-        List<AttachmentUploadResponse> responses = attachmentFileService.uploadBase64(requests);
+        List<AttachmentUploadResponse> responses = attachmentFileService.uploadAttachments(requests);
+        return ResponseEntity.status(HttpStatus.CREATED).body(responses);
+    }
+
+    @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<List<AttachmentUploadResponse>> uploadMultipart(
+            @RequestPart(name = "files", required = false) List<MultipartFile> files) {
+        List<MultipartFile> safeFiles = files != null ? files : List.of();
+        List<AttachmentUploadRequest> requests = safeFiles.stream()
+                .filter(file -> file != null && !file.isEmpty())
+                .map(file -> {
+                    try {
+                        return AttachmentUploadRequest.builder()
+                                .filename(file.getOriginalFilename())
+                                .mimeType(file.getContentType())
+                                .data(file.getBytes())
+                                .build();
+                    } catch (Exception ex) {
+                        throw new RuntimeException("Unable to read attachment content", ex);
+                    }
+                })
+                .toList();
+        List<AttachmentUploadResponse> responses = attachmentFileService.uploadAttachments(requests);
         return ResponseEntity.status(HttpStatus.CREATED).body(responses);
     }
 

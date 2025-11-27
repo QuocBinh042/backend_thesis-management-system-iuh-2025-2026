@@ -168,10 +168,13 @@ public class NotificationConsumer {
             return results;
         }
         for (vn.iuh.kafka.dto.NotificationAttachment att : message.getAttachments()) {
+            byte[] data = att.getData() != null
+                    ? java.util.Base64.getDecoder().decode(att.getData())
+                    : null;
             results.add(AttachmentResource.builder()
                     .filename(att.getFilename())
                     .mimeType(att.getMimeType())
-                    .base64Data(att.getData())
+                    .data(data)
                     .build());
         }
         return results;

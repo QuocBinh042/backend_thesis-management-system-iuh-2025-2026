@@ -11,7 +11,6 @@ import vn.iuh.grpc.AttachmentServiceGrpc;
 import vn.iuh.grpc.StoredAttachment;
 import vn.iuh.grpc.UploadAttachmentsRequest;
 
-import java.util.Base64;
 import java.util.List;
 
 @Component
@@ -29,16 +28,15 @@ public class DocumentAttachmentGrpcClient {
 
         UploadAttachmentsRequest.Builder requestBuilder = UploadAttachmentsRequest.newBuilder();
         for (AttachmentResource attachment : attachments) {
-            try {
-                byte[] decoded = Base64.getDecoder().decode(attachment.getBase64Data());
-                requestBuilder.addAttachments(AttachmentResourceRequest.newBuilder()
-                        .setFilename(attachment.getFilename())
-                        .setMimeType(attachment.getMimeType())
-                        .setData(ByteString.copyFrom(decoded))
-                        .build());
-            } catch (IllegalArgumentException ex) {
-                log.warn("Skip invalid attachment {} due to decode error", attachment.getFilename());
+            byte[] data = attachment.getData();
+            if (data == null || data.length == 0) {
+                continue;
             }
+            requestBuilder.addAttachments(AttachmentResourceRequest.newBuilder()
+                    .setFilename(attachment.getFilename())
+                    .setMimeType(attachment.getMimeType())
+                    .setData(ByteString.copyFrom(data))
+                    .build());
         }
 
         if (requestBuilder.getAttachmentsCount() == 0) {

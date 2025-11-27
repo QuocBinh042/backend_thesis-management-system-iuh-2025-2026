@@ -201,10 +201,6 @@ public class NotificationServiceImpl implements NotificationService {
     @Override
     public long dispatch(NotificationDispatchRequest request) {
         AudienceScope scope = request.resolveAudienceScope();
-        System.out.println("resolving recipients for audienceScope: " + scope);
-        System.out.println("request isSendEmail: " + request.isSendEmail());
-        System.out.println("request isSystem: " + request.isSystem());
-        System.out.println("request scopeIds: " + request.getScopeIds());
 
         List<String> recipientIds = recipientResolver.resolve(scope, request.getScopeIds());
         if (recipientIds.isEmpty()) {

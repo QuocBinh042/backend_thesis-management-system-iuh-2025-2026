@@ -8,13 +8,11 @@ import net.devh.boot.grpc.server.service.GrpcService;
 import vn.iuh.fit.document_service.dtos.attachment.AttachmentUploadRequest;
 import vn.iuh.fit.document_service.dtos.attachment.AttachmentUploadResponse;
 import vn.iuh.fit.document_service.services.AttachmentFileService;
-import vn.iuh.grpc.AttachmentServiceGrpc;
 import vn.iuh.grpc.AttachmentResourceRequest;
+import vn.iuh.grpc.AttachmentServiceGrpc;
 import vn.iuh.grpc.StoredAttachment;
 import vn.iuh.grpc.UploadAttachmentsRequest;
 import vn.iuh.grpc.UploadAttachmentsResponse;
-
-import java.util.Base64;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -39,7 +37,7 @@ public class AttachmentGrpcService extends AttachmentServiceGrpc.AttachmentServi
                     .map(this::mapRequest)
                     .collect(Collectors.toList());
 
-            List<AttachmentUploadResponse> stored = attachmentFileService.uploadBase64(uploadRequests);
+            List<AttachmentUploadResponse> stored = attachmentFileService.uploadAttachments(uploadRequests);
 
             UploadAttachmentsResponse response = UploadAttachmentsResponse.newBuilder()
                     .addAllAttachments(stored.stream()
@@ -59,11 +57,10 @@ public class AttachmentGrpcService extends AttachmentServiceGrpc.AttachmentServi
     }
 
     private AttachmentUploadRequest mapRequest(AttachmentResourceRequest attachment) {
-        String base64Data = Base64.getEncoder().encodeToString(attachment.getData().toByteArray());
         return AttachmentUploadRequest.builder()
                 .filename(attachment.getFilename())
                 .mimeType(attachment.getMimeType())
-                .base64Data(base64Data)
+                .data(attachment.getData().toByteArray())
                 .build();
     }
 

@@ -18,8 +18,6 @@ import vn.iuh.fit.document_service.utils.StorageService;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
-import java.util.Base64;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -40,7 +38,7 @@ public class AttachmentFileServiceImpl implements AttachmentFileService {
 
     @Override
     @Transactional
-    public List<AttachmentUploadResponse> uploadBase64(List<AttachmentUploadRequest> requests) {
+    public List<AttachmentUploadResponse> uploadAttachments(List<AttachmentUploadRequest> requests) {
         if (CollectionUtils.isEmpty(requests)) {
             return List.of();
         }
@@ -51,7 +49,10 @@ public class AttachmentFileServiceImpl implements AttachmentFileService {
 
     private AttachmentUploadResponse saveAttachment(AttachmentUploadRequest request) {
         try {
-            byte[] data = Base64.getDecoder().decode(request.getBase64Data().getBytes(StandardCharsets.UTF_8));
+            byte[] data = request.getData();
+            if (data == null || data.length == 0) {
+                throw new IllegalArgumentException("Attachment data is required");
+            }
             String filename = sanitizeFilename(request.getFilename());
             String mimeType = StringUtils.hasText(request.getMimeType())
                     ? request.getMimeType()
