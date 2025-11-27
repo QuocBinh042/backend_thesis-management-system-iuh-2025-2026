@@ -77,7 +77,7 @@ public class NotificationController {
 
     @GetMapping("/audience/{audienceType}")
     public ResponseEntity<NotificationPageResponse> getByAudienceType(
-            @PathVariable AudienceType audienceType,
+            @PathVariable("audienceType") AudienceType audienceType,
             @RequestParam(required = false) String audienceId,
             @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
 
@@ -93,13 +93,13 @@ public class NotificationController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<NotificationResponse> getById(@PathVariable UUID id) {
+    public ResponseEntity<NotificationResponse> getById(@PathVariable("id") UUID id) {
         NotificationResponse response = notificationService.findById(id);
         return ResponseEntity.ok(response);
     }
 
     @PutMapping("/{id}/read")
-    public ResponseEntity<NotificationResponse> markAsRead(@PathVariable UUID id) {
+    public ResponseEntity<NotificationResponse> markAsRead(@PathVariable("id") UUID id) {
         NotificationResponse response = notificationService.markAsRead(id);
         return ResponseEntity.ok(response);
     }
@@ -119,7 +119,7 @@ public class NotificationController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable UUID id) {
+    public ResponseEntity<Void> delete(@PathVariable("id") UUID id) {
         notificationService.delete(id);
         return ResponseEntity.noContent().build();
     }
@@ -136,7 +136,8 @@ public class NotificationController {
             try {
                 resources.add(AttachmentResource.builder()
                         .filename(file.getOriginalFilename() != null ? file.getOriginalFilename() : file.getName())
-                        .mimeType(file.getContentType() != null ? file.getContentType() : MediaType.APPLICATION_OCTET_STREAM_VALUE)
+                        .mimeType(file.getContentType() != null ? file.getContentType()
+                                : MediaType.APPLICATION_OCTET_STREAM_VALUE)
                         .data(file.getBytes())
                         .build());
             } catch (Exception ex) {
