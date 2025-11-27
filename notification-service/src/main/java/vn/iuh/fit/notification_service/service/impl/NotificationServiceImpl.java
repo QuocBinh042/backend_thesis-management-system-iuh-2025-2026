@@ -12,7 +12,6 @@ import vn.iuh.fit.notification_service.dto.NotificationResponse;
 import vn.iuh.fit.notification_service.entity.Notification;
 import vn.iuh.fit.notification_service.enums.AudienceScope;
 import vn.iuh.fit.notification_service.enums.AudienceType;
-import vn.iuh.fit.notification_service.enums.NotificationCategory;
 import vn.iuh.fit.notification_service.mappers.NotificationMapper;
 import vn.iuh.fit.notification_service.repository.NotificationRepository;
 import vn.iuh.fit.notification_service.service.MailNotificationService;
