@@ -23,6 +23,8 @@ import lombok.Setter;
 import vn.iuh.fit.notification_service.enums.AudienceType;
 import vn.iuh.fit.notification_service.enums.DocumentType;
 import vn.iuh.fit.notification_service.enums.NotificationCategory;
+import vn.iuh.fit.notification_service.enums.DegreeLevel;
+import vn.iuh.fit.notification_service.enums.MasterTrack;
 
 @Entity
 @Table(
@@ -40,7 +42,9 @@ import vn.iuh.fit.notification_service.enums.NotificationCategory;
         @Index(name = "idx_notifications_category", columnList = "category"),
         @Index(name = "idx_notifications_created_at", columnList = "created_at"),
         @Index(name = "idx_notifications_read_at", columnList = "read_at"),
-        @Index(name = "idx_notifications_is_system", columnList = "is_system")
+        @Index(name = "idx_notifications_is_system", columnList = "is_system"),
+        @Index(name = "idx_notifications_degree_level", columnList = "degree_level"),
+        @Index(name = "idx_notifications_master_track", columnList = "master_track")
     }
 )
 @Getter
@@ -73,6 +77,14 @@ public class Notification {
     @Enumerated(EnumType.STRING)
     @Column(name = "document_type", length = 50)
     private DocumentType documentType;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "degree_level", length = 20)
+    private DegreeLevel degreeLevel;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "master_track", length = 20)
+    private MasterTrack masterTrack;
 
     @Column(name = "title", nullable = false, columnDefinition = "TEXT")
     private String title;
@@ -111,6 +123,3 @@ public class Notification {
         }
     }
 }
-
-
-

@@ -63,6 +63,45 @@ public class StudentGrpcClient {
         }
     }
 
+    public List<String> getByDegreeLevel(String degreeLevel) {
+        try {
+            GetStudentsByDegreeLevelResponse response = studentServiceBlockingStub
+                    .getStudentsByDegreeLevel(GetStudentsByDegreeLevelRequest.newBuilder()
+                            .setDegreeLevel(degreeLevel).build());
+            return response.getStudentIdsList();
+        } catch (Exception ex) {
+            log.error("Failed to fetch students by degreeLevel={} via gRPC: {}", degreeLevel, ex.getMessage());
+            return Collections.emptyList();
+        }
+    }
+
+    public List<String> getByMasterTrack(String masterTrack) {
+        try {
+            GetStudentsByMasterTrackResponse response = studentServiceBlockingStub
+                    .getStudentsByMasterTrack(GetStudentsByMasterTrackRequest.newBuilder()
+                            .setMasterTrack(masterTrack).build());
+            return response.getStudentIdsList();
+        } catch (Exception ex) {
+            log.error("Failed to fetch students by masterTrack={} via gRPC: {}", masterTrack, ex.getMessage());
+            return Collections.emptyList();
+        }
+    }
+
+    public List<String> getByDegreeLevelAndMasterTrack(String degreeLevel, String masterTrack) {
+        try {
+            GetStudentsByDegreeLevelAndMasterTrackResponse response = studentServiceBlockingStub
+                    .getStudentsByDegreeLevelAndMasterTrack(GetStudentsByDegreeLevelAndMasterTrackRequest.newBuilder()
+                            .setDegreeLevel(degreeLevel)
+                            .setMasterTrack(masterTrack)
+                            .build());
+            return response.getStudentIdsList();
+        } catch (Exception ex) {
+            log.error("Failed to fetch students by degreeLevel={}, masterTrack={} via gRPC: {}", 
+                    degreeLevel, masterTrack, ex.getMessage());
+            return Collections.emptyList();
+        }
+    }
+
     private List<String> fetchByIds(List<String> ids, java.util.function.Function<String, List<String>> fetcher) {
         if (ids == null || ids.isEmpty()) {
             return Collections.emptyList();

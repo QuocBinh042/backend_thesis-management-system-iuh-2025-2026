@@ -158,6 +158,9 @@ public interface UserService {
         Mono<List<String>> getStudentIdsByCohort(String cohortId);
         Mono<List<String>> getStudentIdsByClassGroup(String classGroupId);
         Mono<List<String>> getAllStudentIds();
+        Mono<List<String>> getStudentIdsByDegreeLevel(String degreeLevel);
+        Mono<List<String>> getStudentIdsByMasterTrack(String masterTrack);
+        Mono<List<String>> getStudentIdsByDegreeLevelAndMasterTrack(String degreeLevel, String masterTrack);
 
         Mono<ResUserByEmailDTO> findByEmail(String email);
 

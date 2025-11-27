@@ -59,6 +59,10 @@ public class NotificationDispatchRequest {
 
     private List<AttachmentResource> attachments;
 
+    private String degreeLevel;
+
+    private String masterTrack;
+
     public AudienceScope resolveAudienceScope() {
         return this.audienceScope != null ? this.audienceScope : AudienceScope.USER_LIST;
     }

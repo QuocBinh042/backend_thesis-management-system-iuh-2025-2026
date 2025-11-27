@@ -202,9 +202,11 @@ public class NotificationServiceImpl implements NotificationService {
     public long dispatch(NotificationDispatchRequest request) {
         AudienceScope scope = request.resolveAudienceScope();
 
-        List<String> recipientIds = recipientResolver.resolve(scope, request.getScopeIds());
+        List<String> recipientIds = recipientResolver.resolve(scope, request.getScopeIds(), 
+                request.getDegreeLevel(), request.getMasterTrack());
         if (recipientIds.isEmpty()) {
-            log.warn("No recipients resolved for audienceScope={}, scopeIds={}", scope, request.getScopeIds());
+            log.warn("No recipients resolved for audienceScope={}, scopeIds={}, degreeLevel={}, masterTrack={}", 
+                    scope, request.getScopeIds(), request.getDegreeLevel(), request.getMasterTrack());
             return 0L;
         }
 
@@ -224,6 +226,8 @@ public class NotificationServiceImpl implements NotificationService {
                         .actionUrl(request.getActionUrl())
                         .createdBy(request.getCreatedBy())
                         .isSystem(request.isSystem())
+                        .degreeLevel(request.getDegreeLevel())
+                        .masterTrack(request.getMasterTrack())
                         .build())
                 .collect(Collectors.toList());
 

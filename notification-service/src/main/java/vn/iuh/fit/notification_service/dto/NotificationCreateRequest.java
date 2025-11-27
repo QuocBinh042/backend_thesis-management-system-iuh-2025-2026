@@ -44,4 +44,8 @@ public class NotificationCreateRequest {
 
     @Builder.Default
     private Boolean isSystem = false;
+
+    private String degreeLevel;
+
+    private String masterTrack;
 }
