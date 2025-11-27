@@ -9,6 +9,7 @@ import lombok.NoArgsConstructor;
 import vn.iuh.fit.notification_service.enums.AudienceType;
 import vn.iuh.fit.notification_service.enums.NotificationCategory;
 
+import java.util.List;
 import java.util.Map;
 
 @Data
@@ -48,4 +49,6 @@ public class NotificationCreateRequest {
     private String degreeLevel;
 
     private String masterTrack;
+
+    private List<AttachmentResource> attachments;
 }

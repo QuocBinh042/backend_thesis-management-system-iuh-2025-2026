@@ -12,7 +12,7 @@ import java.util.UUID;
 
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.InternetAddress;
-
+import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -51,21 +51,42 @@ public class MailNotificationService {
         String body = templateRenderer.render(templateCode, locale, model);
 
         try {
+            MimeMessage[] messages = buildMessagesPerRecipient(
+                    request, body, aliasProperties, Date.from(Instant.now()));
+            mailSender.send(messages);
+            log.info("Email [{}] dispatched to {} recipients via alias {}", trackingId, request.to().size(),
+                    aliasProperties.address());
+            return trackingId;
+        } catch (MessagingException | UnsupportedEncodingException ex) {
+            throw new EmailDeliveryException("Unable to send email", ex);
+        }
+    }
+
+    private MimeMessage[] buildMessagesPerRecipient(
+            EmailSendRequest request,
+            String body,
+            NotificationMailProperties.AliasProperties aliasProperties,
+            Date sentDate) throws MessagingException, UnsupportedEncodingException {
+        List<EmailRecipient> recipients = request.to();
+        if (CollectionUtils.isEmpty(recipients)) {
+            throw new IllegalArgumentException("At least one recipient is required");
+        }
+        MimeMessage[] messages = new MimeMessage[recipients.size()];
+        for (int i = 0; i < recipients.size(); i++) {
             var mimeMessage = mailSender.createMimeMessage();
             var helper = new MimeMessageHelper(
-                mimeMessage,
-                MimeMessageHelper.MULTIPART_MODE_MIXED_RELATED,
-                StandardCharsets.UTF_8.name()
-            );
+                    mimeMessage,
+                    MimeMessageHelper.MULTIPART_MODE_MIXED_RELATED,
+                    StandardCharsets.UTF_8.name());
 
             helper.setSubject(request.subject().strip());
             helper.setText(body, true);
-            helper.setSentDate(Date.from(Instant.now()));
+            helper.setSentDate(sentDate);
             helper.setFrom(aliasProperties.address(), aliasProperties.personal());
-            helper.setTo(convertRecipients(request.to()));
+            helper.setTo(buildAddress(recipients.get(i).email(), recipients.get(i).name()));
 
-            if (request.replyTo() != null) {
-                EmailRecipient replyTo = request.replyTo();
+            EmailRecipient replyTo = request.replyTo();
+            if (replyTo != null) {
                 if (StringUtils.hasText(replyTo.name())) {
                     helper.setReplyTo(replyTo.email(), replyTo.name());
                 } else {
@@ -74,26 +95,9 @@ public class MailNotificationService {
             }
 
             attachInlineFiles(helper, request.attachmentsOrEmpty());
-
-            mailSender.send(mimeMessage);
-            log.info("Email [{}] dispatched to {} recipients via alias {}", trackingId, request.to().size(), aliasProperties.address());
-            return trackingId;
-        } catch (MessagingException | UnsupportedEncodingException ex) {
-            throw new EmailDeliveryException("Unable to send email", ex);
+            messages[i] = mimeMessage;
         }
-    }
-
-    private InternetAddress[] convertRecipients(List<EmailRecipient> recipients) {
-        if (CollectionUtils.isEmpty(recipients)) {
-            throw new IllegalArgumentException("At least one recipient is required");
-        }
-
-        InternetAddress[] addresses = new InternetAddress[recipients.size()];
-        for (int i = 0; i < recipients.size(); i++) {
-            EmailRecipient recipient = recipients.get(i);
-            addresses[i] = buildAddress(recipient.email(), recipient.name());
-        }
-        return addresses;
+        return messages;
     }
 
     private InternetAddress buildAddress(String email, String personal) {

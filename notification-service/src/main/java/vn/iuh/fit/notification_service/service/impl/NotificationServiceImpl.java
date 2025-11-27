@@ -54,6 +54,11 @@ public class NotificationServiceImpl implements NotificationService {
                 request.getType(), request.getAudienceType(), request.getAudienceId());
 
         Notification notification = notificationMapper.toEntity(request);
+        List<StoredAttachment> storedAttachments = documentAttachmentClient.uploadAttachments(request.getAttachments());
+        Map<String, Object> payloadWithAttachments = buildPayloadWithAttachments(
+                notification.getPayload(), storedAttachments);
+        notification.setPayload(payloadWithAttachments);
+
         Notification saved = notificationRepository.save(notification);
 
         log.info("Notification created: id={}", saved.getId());

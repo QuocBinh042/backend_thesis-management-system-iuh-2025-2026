@@ -42,8 +42,20 @@ public class NotificationController {
         return ResponseEntity.accepted().body(response);
     }
 
-    @PostMapping
+    @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<NotificationResponse> create(@Valid @RequestBody NotificationCreateRequest request) {
+        NotificationResponse response = notificationService.create(request);
+        return ResponseEntity.ok(response);
+    }
+
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<NotificationResponse> createMultipart(
+            @Valid @RequestPart("payload") NotificationCreateRequest request,
+            @RequestPart(name = "attachments", required = false) List<MultipartFile> files) {
+        List<AttachmentResource> attachmentResources = convertMultipartFiles(files);
+        if (!attachmentResources.isEmpty()) {
+            request.setAttachments(attachmentResources);
+        }
         NotificationResponse response = notificationService.create(request);
         return ResponseEntity.ok(response);
     }
