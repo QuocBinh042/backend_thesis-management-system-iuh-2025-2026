@@ -21,7 +21,7 @@ spring:
       properties:
         spring.json.trusted.packages: "*"
   datasource:
-    url: jdbc:postgresql://192.168.2.27:5432/document_db_dev
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/document_db_dev
     username: ${POSTGRES_USER}
     password: ${POSTGRES_PASSWORD}
     driver-class-name: org.postgresql.Driver
@@ -69,7 +69,7 @@ minio:
   access:
     name: ${MINIO_ROOT_USER}
     secret: ${MINIO_ROOT_PASSWORD}
-    endpoint: http://192.168.2.27:9000
+    endpoint: ${MINIO_ENDPOINT:http://localhost:9000}
   bucket: documents-dev
 
 server:
