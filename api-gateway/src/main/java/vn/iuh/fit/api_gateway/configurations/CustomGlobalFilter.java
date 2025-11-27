@@ -48,6 +48,7 @@ public class CustomGlobalFilter implements GlobalFilter, Ordered {
             "/api/v1/auth/introspect",
             "/api/v1/auth/roles-to-permissions",
             "/api/v1/document-types.*",
+            "/api/v1/kafka-test.*"
     };
 
     /**

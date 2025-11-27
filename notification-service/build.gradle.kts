@@ -48,7 +48,8 @@ dependencies {
     implementation("org.mapstruct:mapstruct:1.5.5.Final")
     annotationProcessor("org.mapstruct:mapstruct-processor:1.5.5.Final")
 
-    implementation("net.devh:grpc-spring-boot-starter:2.15.0.RELEASE")
+    implementation("net.devh:grpc-spring-boot-starter:3.1.0.RELEASE")
+    implementation("com.google.protobuf:protobuf-java:3.25.3")
     implementation("org.springframework.kafka:spring-kafka")
     testImplementation("org.springframework.kafka:spring-kafka-test")
     implementation("io.hypersistence:hypersistence-utils-hibernate-60:3.9.4")

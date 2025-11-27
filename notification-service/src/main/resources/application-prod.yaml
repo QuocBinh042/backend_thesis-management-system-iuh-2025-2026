@@ -8,15 +8,15 @@ spring:
     ansi:
       enabled: ALWAYS
   datasource:
-    url: jdbc:postgresql://postgres/notification_db
+    url: jdbc:postgresql://postgres_prod:5432/notification_db
     username: ${POSTGRES_USER}
     password: ${POSTGRES_PASSWORD}
     driver-class-name: org.postgresql.Driver
     hikari:
-      connection-timeout: 20000
-      minimum-idle: 1
-      maximum-pool-size: 3
-      idle-timeout: 300000
+      connection-timeout: 30000
+      minimum-idle: 3
+      maximum-pool-size: 10
+      idle-timeout: 600000
       max-lifetime: 1800000
       auto-commit: true
   jpa:
@@ -33,7 +33,7 @@ spring:
         "[order_inserts]": true
         "[order_updates]": true
   kafka:
-    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:kafka-1:9092}
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:kafka-1:19092}
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
@@ -54,12 +54,13 @@ spring:
       mail.smtp.starttls.enable: false
 eureka:
   instance:
-    lease-renewal-interval-in-seconds: 5
-    lease-expiration-duration-in-seconds: 10
+    prefer-ip-address: true
+    lease-renewal-interval-in-seconds: 10
+    lease-expiration-duration-in-seconds: 30
   client:
-    registry-fetch-interval-seconds: 5
+    registry-fetch-interval-seconds: 10
     service-url:
-      defaultZone: ${MS_SERVICE_REGISTRY_URL:http://localhost:8761/eureka}
+      defaultZone: ${MS_SERVICE_REGISTRY_URL:http://${MS_SERVICE_REGISTRY_HOST:ms-service-registry}:${MS_SERVICE_REGISTRY_PORT:8761}/eureka}
 management:
   endpoints:
     web:

@@ -6,6 +6,7 @@ option java_multiple_files = true;
 service NotificationService {
   rpc SendForgotPasswordOtp (SendForgotPasswordOtpRequest) returns (SendForgotPasswordOtpResponse);
   rpc SendWelcomeEmail (SendWelcomeEmailRequest) returns (SendWelcomeEmailResponse);
+  rpc SendNotification (SendNotificationRequest) returns (SendNotificationResponse);
 }
 
 message SendForgotPasswordOtpRequest {
@@ -38,3 +39,32 @@ message SendWelcomeEmailResponse {
   string message = 2;
 }
 
+message NotificationAttachment {
+  string filename = 1;
+  string mimeType = 2;
+  bytes data = 3;
+}
+
+message SendNotificationRequest {
+  string title = 1;
+  string content = 2;
+  string type = 3;
+  string category = 4;
+  string documentType = 5;
+  string actionUrl = 6;
+  string createdBy = 7;
+  string audienceScope = 8;
+  repeated string scopeIds = 9;
+  bool sendEmail = 10;
+  string emailTemplateCode = 11;
+  string emailSubject = 12;
+  map<string, string> payload = 13;
+  map<string, string> emailVariables = 14;
+  repeated NotificationAttachment attachments = 15;
+}
+
+message SendNotificationResponse {
+  bool success = 1;
+  string message = 2;
+  int64 createdCount = 3;
+}

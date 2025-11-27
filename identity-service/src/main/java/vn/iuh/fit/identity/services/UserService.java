@@ -153,6 +153,11 @@ public interface UserService {
         Mono<Boolean> updateCommitteeMemberStatus(ReqUpdateCommitteeMemberDTO request);
 
         Mono<List<String>> getStudentIdsByCohortAndMajor(String cohortId, String majorId);
+        Mono<List<String>> getStudentIdsByFaculty(String facultyId);
+        Mono<List<String>> getStudentIdsByMajor(String majorId);
+        Mono<List<String>> getStudentIdsByCohort(String cohortId);
+        Mono<List<String>> getStudentIdsByClassGroup(String classGroupId);
+        Mono<List<String>> getAllStudentIds();
 
         Mono<ResUserByEmailDTO> findByEmail(String email);
 

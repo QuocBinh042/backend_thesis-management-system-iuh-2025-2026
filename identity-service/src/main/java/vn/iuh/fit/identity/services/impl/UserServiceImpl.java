@@ -282,6 +282,60 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public Mono<List<String>> getStudentIdsByFaculty(String facultyId) {
+        log.info("Getting student IDs by facultyId={}", facultyId);
+        return userRepository.findByFacultyId(facultyId)
+                .map(User::getId)
+                .collectList()
+                .doOnNext(ids -> log.info("Found {} students for facultyId={}", ids.size(), facultyId))
+                .doOnError(error -> log.error("Error getting students by facultyId={}: {}", facultyId, error.getMessage()));
+    }
+
+    @Override
+    public Mono<List<String>> getStudentIdsByMajor(String majorId) {
+        log.info("Getting student IDs by majorId={}", majorId);
+        return userRepository.findByMajorId(majorId)
+                .map(User::getId)
+                .collectList()
+                .doOnNext(ids -> log.info("Found {} students for majorId={}", ids.size(), majorId))
+                .doOnError(error -> log.error("Error getting students by majorId={}: {}", majorId, error.getMessage()));
+    }
+
+    @Override
+    public Mono<List<String>> getStudentIdsByCohort(String cohortId) {
+        log.info("Getting student IDs by cohortId={}", cohortId);
+        return userRepository.findByCohortId(cohortId)
+                .map(User::getId)
+                .collectList()
+                .doOnNext(ids -> log.info("Found {} students for cohortId={}", ids.size(), cohortId))
+                .doOnError(error -> log.error("Error getting students by cohortId={}: {}", cohortId, error.getMessage()));
+    }
+
+    @Override
+    public Mono<List<String>> getStudentIdsByClassGroup(String classGroupId) {
+        log.info("Getting student IDs by classGroupId={}", classGroupId);
+        return userRepository.findByClassGroupId(classGroupId)
+                .map(User::getId)
+                .collectList()
+                .doOnNext(ids -> log.info("Found {} students for classGroupId={}", ids.size(), classGroupId))
+                .doOnError(error -> log.error("Error getting students by classGroupId={}: {}", classGroupId, error.getMessage()));
+    }
+
+    @Override
+    public Mono<List<String>> getAllStudentIds() {
+        log.info("Getting all student IDs");
+        // Use role filter if available; fallback to all users with cohortId present
+        return userRepository.findAllByRolesContaining("STUDENT")
+                .map(User::getId)
+                .switchIfEmpty(userRepository.findAll()
+                        .filter(u -> u.getCohortId() != null)
+                        .map(User::getId))
+                .collectList()
+                .doOnNext(ids -> log.info("Found {} students in total", ids.size()))
+                .doOnError(error -> log.error("Error getting all student IDs: {}", error.getMessage()));
+    }
+
+    @Override
     public Mono<ResCreateUserDto> saveStudent(ReqCreateUserDto reqCreateUserDto) {
         return studentService.saveStudent(reqCreateUserDto);
     }
@@ -354,7 +408,24 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public Mono<ResUserFindByIdDTO> findById(String id) {
-        return instructorService.findById(id);
+        return userRepository.findById(id)
+                .switchIfEmpty(Mono.error(new UserNotFoundException("Không tìm thấy giảng viên với ID: " + id)))
+                .map(userMapper::toResUserFindByIdDTO)
+                .flatMap(dto -> Mono.fromCallable(() -> {
+                            FacultyFindByIdRequest facultyRequest = FacultyFindByIdRequest.newBuilder()
+                                    .setId(dto.getFacultyId())
+                                    .build();
+                            return facultyServiceStub.findById(facultyRequest);
+                        })
+                        .map(faculty -> {
+                            dto.setFacultyName(faculty.getName());
+                            dto.setFacultyCode(faculty.getCode());
+                            return dto;
+                        })
+                        .onErrorResume(e -> {
+                            log.warn("Faculty service unavailable for id {}: {}", dto.getFacultyId(), e.getMessage());
+                            return Mono.just(dto);
+                        }));
     }
 
     @Override

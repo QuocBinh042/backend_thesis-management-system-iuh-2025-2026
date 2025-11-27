@@ -25,7 +25,8 @@ public class CorsGlobalConfig {
     public CorsWebFilter corsWebFilter() {
         CorsConfiguration config = new CorsConfiguration();
         config.setAllowCredentials(true);
-        config.setAllowedOrigins(List.of("http://localhost:3000", "http://ipe-iuh.com/", "https://ipe-iuh.com/"));
+        config.setAllowedOrigins(List.of("http://localhost:3000", "http://ipe-iuh.com/", "https://ipe-iuh.com/",
+                "https://www.ipe-iuh.com/"));
         config.setAllowedHeaders(List.of("*"));
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
         config.setExposedHeaders(List.of("Authorization", "Content-Type"));

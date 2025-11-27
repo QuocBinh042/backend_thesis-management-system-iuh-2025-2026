@@ -34,6 +34,7 @@ import vn.fit.iuh.thesis_service.repositories.registration.InstructorAssignmentR
 import vn.fit.iuh.thesis_service.repositories.registration.StudentRegistrationRepository;
 import vn.fit.iuh.thesis_service.services.UserTransformationService;
 import vn.fit.iuh.thesis_service.services.PaginationService;
+import vn.fit.iuh.thesis_service.services.kafka.NotificationKafkaProducer;
 
 import java.time.Instant;
 import java.util.*;
@@ -59,6 +60,7 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
     private final StudentRegistrationRepository studentRegistrationRepository;
     private final UserTransformationService transformationService;
     private final PaginationService paginationService;
+    private final NotificationKafkaProducer notificationKafkaProducer;
 
     @Override
     public InstructorRegistrationPeriodCreateResponse create(InstructorRegistrationPeriodCreateRequest request) {
@@ -87,6 +89,25 @@ public class InstructorRegistrationPeriodServiceImpl implements InstructorRegist
         InstructorRegistrationPeriod newInstructorPeriod = instructorRegistrationPeriodMapper.toEntity(request);
         InstructorRegistrationPeriod createdInstructorPeriod = instructorRegistrationPeriodRepository.save(newInstructorPeriod);
         log.info("[CREATE-PERIOD] Created successfully: {}", createdInstructorPeriod.getId());
+        
+        try {
+            notificationKafkaProducer.sendRegistrationPeriodCreated(
+                    createdInstructorPeriod.getId(),
+                    createdInstructorPeriod.getName(),
+                    createdInstructorPeriod.getMajorId(),
+                    createdInstructorPeriod.getCohortId(),
+                    createdInstructorPeriod.getMasterTrack() != null ? createdInstructorPeriod.getMasterTrack().name() : null,
+                    createdInstructorPeriod.getStartDate(),
+                    createdInstructorPeriod.getEndDate(),
+                    createdInstructorPeriod.getStudentIds(),
+                    createdInstructorPeriod.getInstructorIds(),
+                    null
+            );
+            log.info("[CREATE-PERIOD] Notification sent for period: {}", createdInstructorPeriod.getId());
+        } catch (Exception e) {
+            log.error("[CREATE-PERIOD] Failed to send notification for period: {}", createdInstructorPeriod.getId(), e);
+        }
+        
         return instructorRegistrationPeriodMapper.toResponseCreate(createdInstructorPeriod);
     }
 

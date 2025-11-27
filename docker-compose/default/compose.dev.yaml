@@ -48,6 +48,7 @@ services:
       - MS_IDENTITY_SERVICE_GRPC_PORT=${MS_IDENTITY_SERVICE_GRPC_PORT}
       - MS_THESIS_SERVICE_GRPC_HOST=${MS_THESIS_SERVICE_GRPC_HOST}
       - MS_THESIS_SERVICE_GRPC_PORT=${MS_THESIS_SERVICE_GRPC_PORT}
+      - KAFKA_BOOTSTRAP_SERVERS=${KAFKA_BOOTSTRAP_SERVERS:-kafka-1:19092}
     depends_on:
       - ms-service-registry
     networks:
@@ -68,6 +69,7 @@ services:
       - MS_THESIS_SERVICE_GRPC_PORT=${MS_THESIS_SERVICE_GRPC_PORT}
       - MS_IDENTITY_SERVICE_GRPC_HOST=${MS_IDENTITY_SERVICE_GRPC_HOST}
       - MS_IDENTITY_SERVICE_GRPC_PORT=${MS_IDENTITY_SERVICE_GRPC_PORT}
+      - KAFKA_BOOTSTRAP_SERVERS=${KAFKA_BOOTSTRAP_SERVERS:-kafka-1:19092}
     depends_on:
       - ms-service-registry
     networks:
@@ -84,17 +86,44 @@ services:
       - MS_SERVICE_REGISTRY_URL=${MS_SERVICE_REGISTRY_URL:-http://ms-service-registry:8761/eureka/}
       - POSTGRES_USER=${POSTGRES_USER}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_HOST=${POSTGRES_HOST:-localhost}
+      - POSTGRES_PORT=${POSTGRES_PORT:-5432}
       - MINIO_ROOT_USER=${MINIO_ROOT_USER}
       - MINIO_ROOT_PASSWORD=${MINIO_ROOT_PASSWORD}
+      - MINIO_ENDPOINT=${MINIO_ENDPOINT:-http://localhost:9000}
       - MS_DOCUMENT_SERVICE_GRPC_PORT=${MS_DOCUMENT_SERVICE_GRPC_PORT}
       - MS_THESIS_SERVICE_GRPC_HOST=${MS_THESIS_SERVICE_GRPC_HOST}
       - MS_THESIS_SERVICE_GRPC_PORT=${MS_THESIS_SERVICE_GRPC_PORT}
       - MS_IDENTITY_SERVICE_GRPC_HOST=${MS_IDENTITY_SERVICE_GRPC_HOST}
       - MS_IDENTITY_SERVICE_GRPC_PORT=${MS_IDENTITY_SERVICE_GRPC_PORT}
+      - KAFKA_BOOTSTRAP_SERVERS=${KAFKA_BOOTSTRAP_SERVERS:-kafka-1:19092}
+    depends_on:
+      - ms-service-registry
+    networks:
+      - app-network
+  ms-notification-service:
+    build:
+      context: ../../
+      dockerfile: notification-service/docker/Dockerfile.dev
+    container_name: ${MS_NOTIFICATION_SERVICE_HOST:-ms-notification-service}
+    ports:
+      - "${MS_NOTIFICATION_SERVICE_PORT:-8085}:8085"
+    environment:
+      - MS_NOTIFICATION_SERVICE_PORT=${MS_NOTIFICATION_SERVICE_PORT:-8085}
+      - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE:-dev}
+      - MS_SERVICE_REGISTRY_URL=${MS_SERVICE_REGISTRY_URL:-http://ms-service-registry:8761/eureka/}
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_HOST=${POSTGRES_HOST:-localhost}
+      - POSTGRES_PORT=${POSTGRES_PORT:-5432}
+      - MS_IDENTITY_SERVICE_GRPC_HOST=${MS_IDENTITY_SERVICE_GRPC_HOST}
+      - MS_IDENTITY_SERVICE_GRPC_PORT=${MS_IDENTITY_SERVICE_GRPC_PORT}
+      - KAFKA_BOOTSTRAP_SERVERS=${KAFKA_BOOTSTRAP_SERVERS:-kafka-1:19092}
     depends_on:
       - ms-service-registry
     networks:
       - app-network
 networks:
   app-network:
-    external: true
+    driver: bridge
+    name: app-network

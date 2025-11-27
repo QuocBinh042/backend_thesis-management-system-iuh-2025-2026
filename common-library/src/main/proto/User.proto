@@ -15,6 +15,11 @@ service StudentService {
   rpc CheckUsersExistByFacultyId (CheckUsersExistByFacultyIdRequest) returns (CheckUsersExistByFacultyIdResponse);
   rpc GetStudentsByCohortAndMajor (GetStudentsByCohortAndMajorRequest) returns (GetStudentsByCohortAndMajorResponse);
   rpc SearchUsers (SearchUsersRequest) returns (SearchUsersResponse);
+  rpc GetStudentsByFaculty (GetStudentsByFacultyRequest) returns (GetStudentsByFacultyResponse);
+  rpc GetStudentsByMajor (GetStudentsByMajorRequest) returns (GetStudentsByMajorResponse);
+  rpc GetStudentsByCohort (GetStudentsByCohortRequest) returns (GetStudentsByCohortResponse);
+  rpc GetStudentsByClassGroup (GetStudentsByClassGroupRequest) returns (GetStudentsByClassGroupResponse);
+  rpc GetAllStudents (GetAllStudentsRequest) returns (GetAllStudentsResponse);
 }
 
 message StudentRequest {
@@ -168,4 +173,42 @@ message UserSummary {
 
 message SearchUsersResponse {
   repeated UserSummary users = 1;
+}
+
+message GetStudentsByFacultyRequest {
+  string facultyId = 1;
+}
+
+message GetStudentsByFacultyResponse {
+  repeated string studentIds = 1;
+}
+
+message GetStudentsByMajorRequest {
+  string majorId = 1;
+}
+
+message GetStudentsByMajorResponse {
+  repeated string studentIds = 1;
+}
+
+message GetStudentsByCohortRequest {
+  string cohortId = 1;
+}
+
+message GetStudentsByCohortResponse {
+  repeated string studentIds = 1;
+}
+
+message GetStudentsByClassGroupRequest {
+  string classGroupId = 1;
+}
+
+message GetStudentsByClassGroupResponse {
+  repeated string studentIds = 1;
+}
+
+message GetAllStudentsRequest {}
+
+message GetAllStudentsResponse {
+  repeated string studentIds = 1;
 }

@@ -18,7 +18,8 @@ public record EmailSendRequest(
         MailTemplateCode template,
         Map<String, Object> variables,
         Locale locale,
-        @Valid EmailRecipient replyTo) {
+        @Valid EmailRecipient replyTo,
+        List<AttachmentResource> attachments) {
 
     public MailAlias aliasOrNull() {
         return senderAlias;
@@ -34,5 +35,9 @@ public record EmailSendRequest(
 
     public Map<String, Object> variablesOrEmpty() {
         return variables != null ? variables : Map.of();
+    }
+
+    public List<AttachmentResource> attachmentsOrEmpty() {
+        return attachments != null ? attachments : List.of();
     }
 }

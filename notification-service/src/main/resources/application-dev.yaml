@@ -8,17 +8,17 @@ spring:
     ansi:
       enabled: ALWAYS
   datasource:
-    url: jdbc:postgresql://192.168.2.27:5432/notification_db_dev
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/notification_db_dev
     username: ${POSTGRES_USER}
     password: ${POSTGRES_PASSWORD}
     driver-class-name: org.postgresql.Driver
-    hikari:
-      connection-timeout: 20000
-      minimum-idle: 1
-      maximum-pool-size: 3
-      idle-timeout: 300000
-      max-lifetime: 1800000
-      auto-commit: true
+    # hikari:
+    #   connection-timeout: 20000
+    #   minimum-idle: 1
+    #   maximum-pool-size: 3
+    #   idle-timeout: 300000
+    #   max-lifetime: 1800000
+    #   auto-commit: true
   jpa:
     hibernate:
       ddl-auto: update
@@ -54,12 +54,13 @@ spring:
       mail.smtp.starttls.enable: false
 eureka:
   instance:
+    prefer-ip-address: true
     lease-renewal-interval-in-seconds: 5
     lease-expiration-duration-in-seconds: 10
   client:
     registry-fetch-interval-seconds: 5
     service-url:
-      defaultZone: ${MS_SERVICE_REGISTRY_URL:http://localhost:8761/eureka}
+      defaultZone: ${MS_SERVICE_REGISTRY_URL:http://${MS_SERVICE_REGISTRY_HOST:localhost}:${MS_SERVICE_REGISTRY_PORT:8761}/eureka}
 management:
   endpoints:
     web:
