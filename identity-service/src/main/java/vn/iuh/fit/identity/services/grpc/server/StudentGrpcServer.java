@@ -380,6 +380,67 @@ public class StudentGrpcServer extends StudentServiceGrpc.StudentServiceImplBase
     }
 
     @Override
+    public void getStudentsByDegreeLevel(GetStudentsByDegreeLevelRequest request,
+            StreamObserver<GetStudentsByDegreeLevelResponse> responseObserver) {
+        log.info("Getting student IDs by degreeLevel={}", request.getDegreeLevel());
+        userService.getStudentIdsByDegreeLevel(request.getDegreeLevel())
+                .subscribe(studentIds -> {
+                    responseObserver.onNext(
+                            GetStudentsByDegreeLevelResponse.newBuilder()
+                                    .addAllStudentIds(studentIds)
+                                    .build());
+                    responseObserver.onCompleted();
+                }, error -> {
+                    log.error("Error getting students by degreeLevel={}: {}", request.getDegreeLevel(), error.getMessage());
+                    responseObserver.onError(Status.INTERNAL
+                            .withDescription("Failed to get students by degree level")
+                            .withCause(error)
+                            .asRuntimeException());
+                });
+    }
+
+    @Override
+    public void getStudentsByMasterTrack(GetStudentsByMasterTrackRequest request,
+            StreamObserver<GetStudentsByMasterTrackResponse> responseObserver) {
+        log.info("Getting student IDs by masterTrack={}", request.getMasterTrack());
+        userService.getStudentIdsByMasterTrack(request.getMasterTrack())
+                .subscribe(studentIds -> {
+                    responseObserver.onNext(
+                            GetStudentsByMasterTrackResponse.newBuilder()
+                                    .addAllStudentIds(studentIds)
+                                    .build());
+                    responseObserver.onCompleted();
+                }, error -> {
+                    log.error("Error getting students by masterTrack={}: {}", request.getMasterTrack(), error.getMessage());
+                    responseObserver.onError(Status.INTERNAL
+                            .withDescription("Failed to get students by master track")
+                            .withCause(error)
+                            .asRuntimeException());
+                });
+    }
+
+    @Override
+    public void getStudentsByDegreeLevelAndMasterTrack(GetStudentsByDegreeLevelAndMasterTrackRequest request,
+            StreamObserver<GetStudentsByDegreeLevelAndMasterTrackResponse> responseObserver) {
+        log.info("Getting student IDs by degreeLevel={}, masterTrack={}", request.getDegreeLevel(), request.getMasterTrack());
+        userService.getStudentIdsByDegreeLevelAndMasterTrack(request.getDegreeLevel(), request.getMasterTrack())
+                .subscribe(studentIds -> {
+                    responseObserver.onNext(
+                            GetStudentsByDegreeLevelAndMasterTrackResponse.newBuilder()
+                                    .addAllStudentIds(studentIds)
+                                    .build());
+                    responseObserver.onCompleted();
+                }, error -> {
+                    log.error("Error getting students by degreeLevel={}, masterTrack={}: {}", 
+                            request.getDegreeLevel(), request.getMasterTrack(), error.getMessage());
+                    responseObserver.onError(Status.INTERNAL
+                            .withDescription("Failed to get students by degree level and master track")
+                            .withCause(error)
+                            .asRuntimeException());
+                });
+    }
+
+    @Override
     public void searchUsers(SearchUsersRequest request, StreamObserver<SearchUsersResponse> responseObserver) {
         final io.grpc.Context ctx = io.grpc.Context.current();
 

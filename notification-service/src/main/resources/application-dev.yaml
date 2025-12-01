@@ -7,18 +7,24 @@ spring:
   output:
     ansi:
       enabled: ALWAYS
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 50MB
+      max-request-size: 500MB
+      file-size-threshold: 2KB
   datasource:
     url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/notification_db_dev
     username: ${POSTGRES_USER}
     password: ${POSTGRES_PASSWORD}
     driver-class-name: org.postgresql.Driver
-    # hikari:
-    #   connection-timeout: 20000
-    #   minimum-idle: 1
-    #   maximum-pool-size: 3
-    #   idle-timeout: 300000
-    #   max-lifetime: 1800000
-    #   auto-commit: true
+    hikari:
+      connection-timeout: 20000
+      minimum-idle: 1
+      maximum-pool-size: 3
+      idle-timeout: 300000
+      max-lifetime: 1800000
+      auto-commit: true
   jpa:
     hibernate:
       ddl-auto: update
@@ -71,7 +77,9 @@ management:
       access: unrestricted
 logging:
   level:
-    root: info
+    org.springframework.mail: DEBUG
+    jakarta.mail: DEBUG
+    v.i.f.n.service.MailNotificationService: DEBUG
 
 server:
   port: 8085
@@ -81,6 +89,9 @@ grpc:
   client:
     identity-service:
       address: "static://${MS_IDENTITY_SERVICE_GRPC_HOST:localhost}:${MS_IDENTITY_SERVICE_GRPC_PORT:9998}"
+      negotiationType: plaintext
+    document-service:
+      address: "static://${MS_DOCUMENT_SERVICE_GRPC_HOST:localhost}:${MS_DOCUMENT_SERVICE_GRPC_PORT:9090}"
       negotiationType: plaintext
 
 notification:

@@ -55,6 +55,7 @@ dependencies {
     implementation("io.hypersistence:hypersistence-utils-hibernate-60:3.9.4")
 	implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310")
 	implementation("com.github.ben-manes.caffeine:caffeine:3.1.7")
+    implementation("com.vladsch.flexmark:flexmark-all:0.64.8")
 }
 
 dependencyManagement {

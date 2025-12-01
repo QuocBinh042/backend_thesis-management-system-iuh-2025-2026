@@ -20,6 +20,9 @@ service StudentService {
   rpc GetStudentsByCohort (GetStudentsByCohortRequest) returns (GetStudentsByCohortResponse);
   rpc GetStudentsByClassGroup (GetStudentsByClassGroupRequest) returns (GetStudentsByClassGroupResponse);
   rpc GetAllStudents (GetAllStudentsRequest) returns (GetAllStudentsResponse);
+  rpc GetStudentsByDegreeLevel (GetStudentsByDegreeLevelRequest) returns (GetStudentsByDegreeLevelResponse);
+  rpc GetStudentsByMasterTrack (GetStudentsByMasterTrackRequest) returns (GetStudentsByMasterTrackResponse);
+  rpc GetStudentsByDegreeLevelAndMasterTrack (GetStudentsByDegreeLevelAndMasterTrackRequest) returns (GetStudentsByDegreeLevelAndMasterTrackResponse);
 }
 
 message StudentRequest {
@@ -210,5 +213,30 @@ message GetStudentsByClassGroupResponse {
 message GetAllStudentsRequest {}
 
 message GetAllStudentsResponse {
+  repeated string studentIds = 1;
+}
+
+message GetStudentsByDegreeLevelRequest {
+  string degreeLevel = 1; // MASTER or DOCTORAL
+}
+
+message GetStudentsByDegreeLevelResponse {
+  repeated string studentIds = 1;
+}
+
+message GetStudentsByMasterTrackRequest {
+  string masterTrack = 1; // RESEARCH or APPLICATION
+}
+
+message GetStudentsByMasterTrackResponse {
+  repeated string studentIds = 1;
+}
+
+message GetStudentsByDegreeLevelAndMasterTrackRequest {
+  string degreeLevel = 1; // MASTER or DOCTORAL
+  string masterTrack = 2; // RESEARCH or APPLICATION
+}
+
+message GetStudentsByDegreeLevelAndMasterTrackResponse {
   repeated string studentIds = 1;
 }

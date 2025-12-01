@@ -7,6 +7,12 @@ spring:
   output:
     ansi:
       enabled: ALWAYS
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 50MB
+      max-request-size: 500MB
+      file-size-threshold: 2KB
   datasource:
     url: jdbc:postgresql://postgres_prod:5432/notification_db
     username: ${POSTGRES_USER}
@@ -81,6 +87,9 @@ grpc:
   client:
     identity-service:
       address: "static://${MS_IDENTITY_SERVICE_GRPC_HOST:localhost}:${MS_IDENTITY_SERVICE_GRPC_PORT:9998}"
+      negotiationType: plaintext
+    document-service:
+      address: "static://${MS_DOCUMENT_SERVICE_GRPC_HOST:document-service}:${MS_DOCUMENT_SERVICE_GRPC_PORT:9090}"
       negotiationType: plaintext
 
 notification:

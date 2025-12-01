@@ -5,6 +5,8 @@ import vn.iuh.fit.notification_service.dto.NotificationCreateRequest;
 import vn.iuh.fit.notification_service.dto.NotificationResponse;
 import vn.iuh.fit.notification_service.entity.Notification;
 import vn.iuh.fit.notification_service.enums.DocumentType;
+import vn.iuh.fit.notification_service.enums.DegreeLevel;
+import vn.iuh.fit.notification_service.enums.MasterTrack;
 
 @Component
 public class NotificationMapper {
@@ -22,6 +24,8 @@ public class NotificationMapper {
                 .actionUrl(request.getActionUrl())
                 .createdBy(request.getCreatedBy())
                 .isSystem(request.getIsSystem() != null ? request.getIsSystem() : false)
+                .degreeLevel(mapDegreeLevel(request.getDegreeLevel()))
+                .masterTrack(mapMasterTrack(request.getMasterTrack()))
                 .build();
     }
 
@@ -55,6 +59,28 @@ public class NotificationMapper {
             return DocumentType.valueOf(documentType.trim().toUpperCase());
         } catch (IllegalArgumentException ex) {
             return DocumentType.OTHER;
+        }
+    }
+
+    private DegreeLevel mapDegreeLevel(String degreeLevel) {
+        if (degreeLevel == null || degreeLevel.isBlank()) {
+            return null;
+        }
+        try {
+            return DegreeLevel.valueOf(degreeLevel.trim().toUpperCase());
+        } catch (IllegalArgumentException ex) {
+            return null;
+        }
+    }
+
+    private MasterTrack mapMasterTrack(String masterTrack) {
+        if (masterTrack == null || masterTrack.isBlank()) {
+            return null;
+        }
+        try {
+            return MasterTrack.valueOf(masterTrack.trim().toUpperCase());
+        } catch (IllegalArgumentException ex) {
+            return null;
         }
     }
 }

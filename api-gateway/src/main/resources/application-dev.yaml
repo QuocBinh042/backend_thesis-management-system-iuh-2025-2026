@@ -4,11 +4,19 @@ spring:
   config:
     activate:
       on-profile: dev
-  # cloud:
-  #   gateway:
-  #     httpclient:
-  #       connect-timeout: 5000
-  #       response-timeout: 10s
+  codec:
+    max-in-memory-size: 209715200
+  cloud:
+    gateway:
+      httpclient:
+        connect-timeout: 5000
+        response-timeout: 60s
+        max-header-size: 16384
+        max-initial-line-length: 16384
+server:
+  port: 8080
+  tomcat:
+    max-http-form-post-size: 209715200
 info:
   app:
     name: api-gateway
@@ -41,5 +49,3 @@ logging:
   level:
     org:
       springframework: INFO
-server:
-  port: 8080

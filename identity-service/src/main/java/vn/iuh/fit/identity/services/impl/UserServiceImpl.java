@@ -336,6 +336,55 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public Mono<List<String>> getStudentIdsByDegreeLevel(String degreeLevel) {
+        log.info("Getting student IDs by degreeLevel={}", degreeLevel);
+        String role = "STUDENT_" + degreeLevel.toUpperCase();
+        return userRepository.findAllByRolesContaining(role)
+                .map(User::getId)
+                .collectList()
+                .doOnNext(ids -> log.info("Found {} students for degreeLevel={}", ids.size(), degreeLevel))
+                .doOnError(error -> log.error("Error getting students by degreeLevel={}: {}", degreeLevel, error.getMessage()));
+    }
+
+    @Override
+    public Mono<List<String>> getStudentIdsByMasterTrack(String masterTrack) {
+        log.info("Getting student IDs by masterTrack={}", masterTrack);
+        try {
+            vn.iuh.fit.identity.constants.MasterTrack track = vn.iuh.fit.identity.constants.MasterTrack.valueOf(masterTrack.toUpperCase());
+            return userRepository.findAllByRolesContaining("STUDENT_MASTER")
+                    .filter(u -> u.getMasterTrack() != null && u.getMasterTrack().equals(track))
+                    .map(User::getId)
+                    .collectList()
+                    .doOnNext(ids -> log.info("Found {} students for masterTrack={}", ids.size(), masterTrack))
+                    .doOnError(error -> log.error("Error getting students by masterTrack={}: {}", masterTrack, error.getMessage()));
+        } catch (IllegalArgumentException e) {
+            log.error("Invalid masterTrack value: {}", masterTrack);
+            return Mono.just(Collections.emptyList());
+        }
+    }
+
+    @Override
+    public Mono<List<String>> getStudentIdsByDegreeLevelAndMasterTrack(String degreeLevel, String masterTrack) {
+        log.info("Getting student IDs by degreeLevel={}, masterTrack={}", degreeLevel, masterTrack);
+        if (!"MASTER".equalsIgnoreCase(degreeLevel)) {
+            log.warn("masterTrack filter is only applicable for MASTER degree level");
+            return getStudentIdsByDegreeLevel(degreeLevel);
+        }
+        try {
+            vn.iuh.fit.identity.constants.MasterTrack track = vn.iuh.fit.identity.constants.MasterTrack.valueOf(masterTrack.toUpperCase());
+            return userRepository.findAllByRolesContaining("STUDENT_MASTER")
+                    .filter(u -> u.getMasterTrack() != null && u.getMasterTrack().equals(track))
+                    .map(User::getId)
+                    .collectList()
+                    .doOnNext(ids -> log.info("Found {} students for degreeLevel={}, masterTrack={}", ids.size(), degreeLevel, masterTrack))
+                    .doOnError(error -> log.error("Error getting students by degreeLevel={}, masterTrack={}: {}", degreeLevel, masterTrack, error.getMessage()));
+        } catch (IllegalArgumentException e) {
+            log.error("Invalid masterTrack value: {}", masterTrack);
+            return Mono.just(Collections.emptyList());
+        }
+    }
+
+    @Override
     public Mono<ResCreateUserDto> saveStudent(ReqCreateUserDto reqCreateUserDto) {
         return studentService.saveStudent(reqCreateUserDto);
     }
