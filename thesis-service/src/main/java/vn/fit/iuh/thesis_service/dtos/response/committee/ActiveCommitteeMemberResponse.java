@@ -20,5 +20,5 @@ public class ActiveCommitteeMemberResponse {
     private String organization;
     private Boolean isInternal;
     private List<String> degrees;
-    private List<String> availableSchedules;
+    private List<AvailableScheduleResponse> availableSchedules;
 }

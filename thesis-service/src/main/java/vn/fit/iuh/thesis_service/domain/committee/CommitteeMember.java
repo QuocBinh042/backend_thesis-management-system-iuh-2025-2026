@@ -44,5 +44,5 @@ public class CommitteeMember {
 
     @Field(name = "available_schedules")
     @Builder.Default
-    private List<String> availableSchedules = new ArrayList<>();
+    private List<AvailableSchedule> availableSchedules = new ArrayList<>();
 }

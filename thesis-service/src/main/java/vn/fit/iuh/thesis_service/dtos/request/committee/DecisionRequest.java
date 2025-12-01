@@ -44,6 +44,8 @@ public class DecisionRequest {
 
     private String evidence;
 
+    private String content;
+
     private Instant createdAt = Instant.now();
     
     /**

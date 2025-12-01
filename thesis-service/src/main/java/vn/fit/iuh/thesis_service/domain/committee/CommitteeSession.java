@@ -48,5 +48,11 @@ public class CommitteeSession {
     @Field(name = "final_result")
     private SessionResult finalResult;
     
-    private String notes;
+    private String notes;  // Schedule notes (scheduledTime)
+    
+    @Field(name = "scoring_notes")
+    private String scoringNotes;  // Scoring notes (ghi chú đánh giá)
+    
+    @Field(name = "protocol_file_id")
+    private String protocolFileId;  // File biên bản - minh chứng
 }

@@ -36,5 +36,5 @@ public class CommitteeMemberWithDetailsResponse {
     private MemberStatus status;
     private LocalDateTime invitedAt;
     private String notes;
-    private List<String> availableSchedules;
+    private List<AvailableScheduleResponse> availableSchedules;
 }

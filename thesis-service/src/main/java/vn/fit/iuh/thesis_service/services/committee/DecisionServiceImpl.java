@@ -132,16 +132,13 @@ public class DecisionServiceImpl implements DecisionService {
             }
         }
         
-        // Handle PROPOSAL_APPROVAL logic for RESULT decisions
         if (DecisionType.RESULT.equals(request.getDecisionType())) {
-            log.info("RESULT decision created, processing PROPOSAL_APPROVAL logic for period: {}", request.getPeriodId());
+            log.info("RESULT decision created, marking committees and sessions as COMPLETED for period: {}", request.getPeriodId());
             try {
-                handleProposalApprovalLogicForResult(saved.getId(), request);
+                markCommitteesAndSessionsAsCompleted(request.getPeriodId());
             } catch (Exception e) {
                 log.error("Error processing RESULT decision logic: {}", e.getMessage());
             }
-
-            markCommitteesAndSessionsAsCompleted(request.getPeriodId());
         }
         
         if (DecisionType.ASSIGNMENT.equals(request.getDecisionType())) {
@@ -185,83 +182,6 @@ public class DecisionServiceImpl implements DecisionService {
         }
     }
     
-    private void handleProposalApprovalLogicForResult(String decisionId, DecisionRequest request) {
-        log.info("[PROPOSAL-APPROVAL-RESULT] Checking period type for period: {}", request.getPeriodId());
-        
-        try {
-            Optional<CommitteeRegistrationPeriod> periodOpt = committeeRegistrationPeriodRepository.findById(request.getPeriodId());
-            
-            if (periodOpt.isEmpty()) {
-                log.warn("[PROPOSAL-APPROVAL-RESULT] Period not found: {}", request.getPeriodId());
-                return;
-            }
-            
-            CommitteeRegistrationPeriod period = periodOpt.get();
-            CommitteeType periodType = period.getType();
-            
-            log.info("[PROPOSAL-APPROVAL-RESULT] Period type: {}", periodType);
-            
-            if (periodType == CommitteeType.PROPOSAL_APPROVAL) {
-                handleProposalApprovalLogic(decisionId, request, period);
-            } else {
-                log.debug("[PROPOSAL-APPROVAL-RESULT] Period type {} does not require additional processing", periodType);
-            }
-            
-        } catch (Exception e) {
-            log.error("[PROPOSAL-APPROVAL-RESULT] Error processing PROPOSAL_APPROVAL result logic: {}", e.getMessage(), e);
-        }
-    }
-    
-    private void handleProposalApprovalLogic(String decisionId, DecisionRequest request, CommitteeRegistrationPeriod period) {
-        log.info("[PROPOSAL-APPROVAL] Processing decision for PROPOSAL_APPROVAL committee");
-        
-        try {
-            // Get the list of passed students from the request
-            List<String> passedStudentIds = request.getPassedStudentIds();
-            
-            if (passedStudentIds == null || passedStudentIds.isEmpty()) {
-                log.warn("[PROPOSAL-APPROVAL] No passed students provided in request for period: {}", request.getPeriodId());
-                return;
-            }
-            
-            log.info("[PROPOSAL-APPROVAL] Processing {} passed students with decisionId: {}", 
-                    passedStudentIds.size(), decisionId);
-            
-            // Mark students as OFFICIAL and assign decision ID
-            for (String studentId : passedStudentIds) {
-                try {
-                    List<StudentRegistration> registrations = studentRegistrationRepository.findByStudentId(studentId);
-                    
-                    if (registrations.isEmpty()) {
-                        log.warn("[PROPOSAL-APPROVAL] No registration found for studentId: {}", studentId);
-                        continue;
-                    }
-                    
-                    StudentRegistration registration = registrations.get(0);
-                    registration.setDecisionId(decisionId);
-                    registration.setAssignedDate(request.getDecisionDate());
-                    studentRegistrationRepository.save(registration);
-                    
-                    log.debug("[PROPOSAL-APPROVAL] Assigned decisionId {} to student {}", decisionId, studentId);
-                    
-                } catch (Exception e) {
-                    log.error("[PROPOSAL-APPROVAL] Error updating studentId {}: {}", studentId, e.getMessage());
-                }
-            }
-            
-            // Mark students as OFFICIAL
-            studentRegistrationService.markStudentsAsOfficial(passedStudentIds, request.getDecisionDate());
-            
-            // Mark instructor assignments as OFFICIAL
-            instructorAssignmentService.markAssignmentsAsOfficial(passedStudentIds, request.getIssuedBy());
-            
-            log.info("[PROPOSAL-APPROVAL] Successfully processed {} passed students", passedStudentIds.size());
-            
-        } catch (Exception e) {
-            log.error("[PROPOSAL-APPROVAL] Error processing PROPOSAL_APPROVAL logic: {}", e.getMessage(), e);
-        }
-    }
-    
     private void handleAssignmentLogicForProposalApproval(String decisionId, DecisionRequest request) {
         log.info("[ASSIGNMENT] Processing ASSIGNMENT decision for period: {}", request.getPeriodId());
         
@@ -291,7 +211,6 @@ public class DecisionServiceImpl implements DecisionService {
                 return;
             }
             
-            // Filter to only include students with APPROVED CommitteeApproval
             List<String> approvedStudentIds = getApprovedStudentIds(request.getPeriodId(), periodType);
             List<String> filteredStudentIds = passedStudentIds.stream()
                     .filter(approvedStudentIds::contains)
@@ -327,11 +246,7 @@ public class DecisionServiceImpl implements DecisionService {
             }
             
             studentRegistrationService.markStudentsAsOfficial(filteredStudentIds, request.getDecisionDate());
-            
-            // Mark instructor assignments as OFFICIAL
             instructorAssignmentService.markAssignmentsAsOfficial(filteredStudentIds, request.getIssuedBy());
-            
-            // Mark topics as APPROVED
             markTopicsAsApproved(filteredStudentIds, request.getIssuedBy());
             
             log.info("[ASSIGNMENT] Successfully assigned decisionId and marked {} approved students as OFFICIAL", filteredStudentIds.size());
@@ -370,7 +285,6 @@ public class DecisionServiceImpl implements DecisionService {
                     continue;
                 }
                 
-                // Skip if topic already processed (multiple students can have same topic)
                 if (processedTopicIds.contains(topicId)) {
                     log.debug("[ASSIGNMENT-TOPICS] Topic {} already processed, skipping", topicId);
                     continue;
@@ -460,7 +374,6 @@ public class DecisionServiceImpl implements DecisionService {
                 return;
             }
             
-            // Filter to only include students with APPROVED CommitteeApproval
             List<String> approvedStudentIds = getApprovedStudentIds(request.getPeriodId(), period.getType());
             List<String> filteredStudentIds = studentIds.stream()
                     .filter(approvedStudentIds::contains)
@@ -477,8 +390,6 @@ public class DecisionServiceImpl implements DecisionService {
             studentRegistrationService.markStudentsAsEnded(filteredStudentIds, request.getDecisionDate());
             
             instructorAssignmentService.endAssignmentsAndDecrementCounts(filteredStudentIds, request.getIssuedBy());
-            
-            // Mark topics as ENDED
             markTopicsAsEnded(filteredStudentIds, request.getIssuedBy());
             
             log.info("[DEFENSE] Successfully processed {} approved students", filteredStudentIds.size());
@@ -538,7 +449,6 @@ public class DecisionServiceImpl implements DecisionService {
                     continue;
                 }
                 
-                // Skip if topic already processed (multiple students can have same topic)
                 if (processedTopicIds.contains(topicId)) {
                     log.debug("[DEFENSE-TOPICS] Topic {} already processed, skipping", topicId);
                     continue;
@@ -582,12 +492,139 @@ public class DecisionServiceImpl implements DecisionService {
     }
 
     @Override
+    @Transactional
     public void delete(String id) {
-        log.info("Deleting decision with id: {}", id);
-        if (!decisionRepository.existsById(id)) {
-            throw new RuntimeException("Decision not found with id: " + id);
+        log.info("[DELETE-DECISION] Deleting decision with id: {}", id);
+        
+        Decision decision = decisionRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Decision not found with id: " + id));
+        
+        DecisionType decisionType = decision.getDecisionType();
+        String periodId = decision.getPeriodId();
+        
+        log.info("[DELETE-DECISION] Decision type: {}, periodId: {}", decisionType, periodId);
+        
+        // Check if can delete (must delete in reverse order: ASSIGNMENT -> RESULT -> ESTABLISHMENT)
+        if (DecisionType.ESTABLISHMENT.equals(decisionType)) {
+            List<Decision> otherDecisions = decisionRepository.findByPeriodId(periodId);
+            boolean hasResultOrAssignment = otherDecisions.stream()
+                    .anyMatch(d -> !d.getId().equals(id) && 
+                            (DecisionType.RESULT.equals(d.getDecisionType()) || 
+                             DecisionType.ASSIGNMENT.equals(d.getDecisionType())));
+            
+            if (hasResultOrAssignment) {
+                throw new RuntimeException("Không thể xóa quyết định thành lập khi đã có quyết định kết quả hoặc phân công. Vui lòng xóa các quyết định sau trước.");
+            }
         }
+        
+        if (DecisionType.RESULT.equals(decisionType)) {
+            List<Decision> otherDecisions = decisionRepository.findByPeriodId(periodId);
+            boolean hasAssignment = otherDecisions.stream()
+                    .anyMatch(d -> !d.getId().equals(id) && DecisionType.ASSIGNMENT.equals(d.getDecisionType()));
+            
+            if (hasAssignment) {
+                throw new RuntimeException("Không thể xóa quyết định kết quả khi đã có quyết định phân công. Vui lòng xóa quyết định phân công trước.");
+            }
+        }
+        
+        // Rollback logic based on decision type
+        try {
+            if (DecisionType.ESTABLISHMENT.equals(decisionType)) {
+                rollbackEstablishmentDecision(periodId);
+            } else if (DecisionType.RESULT.equals(decisionType)) {
+                rollbackResultDecision(periodId);
+            } else if (DecisionType.ASSIGNMENT.equals(decisionType)) {
+                rollbackAssignmentDecision(decision, periodId);
+            }
+        } catch (Exception e) {
+            log.error("[DELETE-DECISION] Error during rollback for decision {}: {}", id, e.getMessage(), e);
+            throw new RuntimeException("Lỗi khi rollback dữ liệu: " + e.getMessage());
+        }
+        
+        // Remove decisionId from student registrations
+        List<StudentRegistration> registrations = studentRegistrationRepository.findAll().stream()
+                .filter(r -> id.equals(r.getDecisionId()))
+                .toList();
+        
+        for (StudentRegistration registration : registrations) {
+            registration.setDecisionId(null);
+            registration.setAssignedDate(null);
+            studentRegistrationRepository.save(registration);
+        }
+        
+        // Delete the decision
         decisionRepository.deleteById(id);
+        log.info("[DELETE-DECISION] Successfully deleted decision {}", id);
+    }
+    
+    private void rollbackEstablishmentDecision(String periodId) {
+        log.info("[ROLLBACK-ESTABLISHMENT] Rolling back ESTABLISHMENT decision for period: {}", periodId);
+        
+        List<Committee> activeCommittees = committeeRepository.findByPeriodIdAndStatus(periodId, CommitteeStatus.ACTIVE);
+        
+        for (Committee committee : activeCommittees) {
+            committee.setStatus(CommitteeStatus.DRAFT);
+            committeeRepository.save(committee);
+            log.info("[ROLLBACK-ESTABLISHMENT] Rolled back committee {} from ACTIVE to DRAFT", committee.getId());
+            
+            List<CommitteeMember> members = committeeMemberRepository.findByCommitteeId(committee.getId());
+            for (CommitteeMember member : members) {
+                if (MemberStatus.ACTIVE.equals(member.getStatus())) {
+                    member.setStatus(MemberStatus.DRAFT);
+                    committeeMemberRepository.save(member);
+                    log.info("[ROLLBACK-ESTABLISHMENT] Rolled back member {} from ACTIVE to DRAFT", member.getId());
+                }
+            }
+            
+            List<CommitteeSession> sessions = committeeSessionRepository.findByCommitteeId(committee.getId());
+            for (CommitteeSession session : sessions) {
+                if (SessionStatus.ACTIVE.equals(session.getStatus())) {
+                    session.setStatus(SessionStatus.DRAFT);
+                    committeeSessionRepository.save(session);
+                    log.info("[ROLLBACK-ESTABLISHMENT] Rolled back session {} from ACTIVE to DRAFT", session.getId());
+                }
+            }
+        }
+        
+        log.info("[ROLLBACK-ESTABLISHMENT] Completed rollback for period: {}", periodId);
+    }
+    
+    private void rollbackResultDecision(String periodId) {
+        log.info("[ROLLBACK-RESULT] Rolling back RESULT decision for period: {}", periodId);
+        
+        List<Committee> completedCommittees = committeeRepository.findByPeriodId(periodId);
+        
+        for (Committee committee : completedCommittees) {
+            if (CommitteeStatus.COMPLETED.equals(committee.getStatus())) {
+                committee.setStatus(CommitteeStatus.ACTIVE);
+                committeeRepository.save(committee);
+                log.info("[ROLLBACK-RESULT] Rolled back committee {} from COMPLETED to ACTIVE", committee.getId());
+            }
+            
+            List<CommitteeSession> sessions = committeeSessionRepository.findByCommitteeId(committee.getId());
+            for (CommitteeSession session : sessions) {
+                if (SessionStatus.COMPLETED.equals(session.getStatus())) {
+                    session.setStatus(SessionStatus.ACTIVE);
+                    committeeSessionRepository.save(session);
+                    log.info("[ROLLBACK-RESULT] Rolled back session {} from COMPLETED to ACTIVE", session.getId());
+                }
+            }
+        }
+        
+        log.info("[ROLLBACK-RESULT] Completed rollback for period: {}", periodId);
+    }
+    
+    private void rollbackAssignmentDecision(Decision decision, String periodId) {
+        log.info("[ROLLBACK-ASSIGNMENT] Rolling back ASSIGNMENT decision for period: {}", periodId);
+        
+        // Rollback committees/sessions from COMPLETED to ACTIVE
+        rollbackResultDecision(periodId);
+        
+        // Note: Student/assignment/topic rollback is complex and may require manual intervention
+        // For now, we only rollback committee/session status
+        // Students/assignments/topics status should be handled separately if needed
+        
+        log.info("[ROLLBACK-ASSIGNMENT] Completed rollback for period: {}", periodId);
     }
 
     @Override

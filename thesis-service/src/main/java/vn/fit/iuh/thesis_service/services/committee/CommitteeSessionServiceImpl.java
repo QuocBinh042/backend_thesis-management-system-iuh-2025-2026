@@ -230,6 +230,12 @@ public class CommitteeSessionServiceImpl implements CommitteeSessionService {
                                 request.getCommitteeId() + " and " + studentResult.getStudentId()));
 
                 session.setFinalResult(studentResult.getFinalResult());
+                if (studentResult.getScoringNotes() != null) {
+                    session.setScoringNotes(studentResult.getScoringNotes());
+                }
+                if (studentResult.getProtocolFileId() != null) {
+                    session.setProtocolFileId(studentResult.getProtocolFileId());
+                }
                 CommitteeSession updatedSession = committeeSessionRepository.save(session);
 
                 CommitteeSessionResponse sessionResponse = committeeSessionMapper.toResponse(updatedSession);
@@ -305,6 +311,13 @@ public class CommitteeSessionServiceImpl implements CommitteeSessionService {
                     
                     log.info("[BULK-UPDATE-MEMBER-SCORES] Calculated finalScore={}, finalResult={} for studentId={}", 
                         avg, session.getFinalResult(), studentScore.getStudentId());
+                }
+                
+                if (studentScore.getScoringNotes() != null) {
+                    session.setScoringNotes(studentScore.getScoringNotes());
+                }
+                if (studentScore.getProtocolFileId() != null) {
+                    session.setProtocolFileId(studentScore.getProtocolFileId());
                 }
                 
                 CommitteeSession updatedSession = committeeSessionRepository.save(session);

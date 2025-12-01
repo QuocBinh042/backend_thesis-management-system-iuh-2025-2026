@@ -4,6 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import vn.fit.iuh.thesis_service.constants.enums.ScheduleStatus;
+import vn.fit.iuh.thesis_service.constants.enums.TimeSlot;
 
 import java.time.LocalDate;
 
@@ -13,6 +14,8 @@ import java.time.LocalDate;
 public class ScheduleInfoUpdateRequest {
 
     private LocalDate scheduledDate;
+
+    private TimeSlot timeSlot;
 
     private ScheduleStatus status;
 }
