@@ -46,6 +46,8 @@ public class Decision {
 
     private String evidence;
 
+    private String content;
+
     @CreatedDate
     @Field("created_at")
     private Instant createdAt;

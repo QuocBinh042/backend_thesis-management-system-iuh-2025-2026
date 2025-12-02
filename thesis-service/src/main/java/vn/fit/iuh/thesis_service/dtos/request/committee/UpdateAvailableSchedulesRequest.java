@@ -10,5 +10,5 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class UpdateAvailableSchedulesRequest {
-    private List<String> availableSchedules;
+    private List<AvailableScheduleRequest> availableSchedules;
 }

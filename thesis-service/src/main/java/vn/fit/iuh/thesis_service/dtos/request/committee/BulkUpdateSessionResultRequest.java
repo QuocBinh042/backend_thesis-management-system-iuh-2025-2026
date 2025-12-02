@@ -20,6 +20,8 @@ public class BulkUpdateSessionResultRequest {
     public static class StudentResult {
         private String studentId;
         private SessionResult finalResult;
+        private String scoringNotes;  // Ghi chú đánh giá
+        private String protocolFileId;  // File biên bản - minh chứng
     }
 }
 

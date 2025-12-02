@@ -32,4 +32,7 @@ public class CommitteeSessionResponse {
     private SessionStatus status;
     private Double finalScore;
     private SessionResult finalResult;
+    private String notes;  // Schedule notes (scheduledTime)
+    private String scoringNotes;  // Scoring notes (ghi chú đánh giá)
+    private String protocolFileId;  // File biên bản - minh chứng
 }

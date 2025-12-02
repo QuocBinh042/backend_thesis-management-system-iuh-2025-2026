@@ -5,6 +5,7 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
 import vn.fit.iuh.thesis_service.constants.enums.ScheduleStatus;
+import vn.fit.iuh.thesis_service.constants.enums.TimeSlot;
 
 import java.time.LocalDate;
 
@@ -32,6 +33,9 @@ public class ScheduleInfo {
 
     @Field(name = "scheduled_date")
     private LocalDate scheduledDate;
+
+    @Field(name = "time_slot")
+    private TimeSlot timeSlot;
 
     private ScheduleStatus status;
 }

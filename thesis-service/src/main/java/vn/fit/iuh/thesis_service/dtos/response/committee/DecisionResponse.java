@@ -30,5 +30,6 @@ public class DecisionResponse {
     private LocalDate decisionDate;
     private String issuedBy;
     private String evidence;
+    private String content;
     private Instant createdAt;
 }

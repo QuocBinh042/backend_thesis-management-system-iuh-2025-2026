@@ -17,8 +17,10 @@ import vn.fit.iuh.thesis_service.dtos.request.committee.UpdateAvailableSchedules
 import vn.fit.iuh.thesis_service.dtos.request.committee.BulkUpdateAvailableSchedulesRequest;
 import vn.fit.iuh.thesis_service.dtos.response.committee.BulkUpdateAvailableSchedulesResponse;
 import vn.fit.iuh.thesis_service.dtos.response.committee.ActiveCommitteeMemberResponse;
+import vn.fit.iuh.thesis_service.dtos.response.committee.AvailableScheduleResponse;
 import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;
 import vn.fit.iuh.thesis_service.exceptions.ValidationException;
+import vn.fit.iuh.thesis_service.mappers.committee.AvailableScheduleMapper;
 import vn.fit.iuh.thesis_service.repositories.committee.CommitteeRepository;
 import vn.fit.iuh.thesis_service.repositories.committee.CommitteeMemberRepository;
 import vn.fit.iuh.thesis_service.services.EstablishmentDecisionHelper;
@@ -50,6 +52,7 @@ public class CommitteeMemberServiceImpl implements CommitteeMemberService {
     private final CommitteeRepository committeeRepository;
     private final EstablishmentDecisionHelper establishmentDecisionHelper;
     private final UserTransformationService transformationService;
+    private final AvailableScheduleMapper availableScheduleMapper;
 
     @Override
     @Transactional
@@ -313,7 +316,9 @@ public class CommitteeMemberServiceImpl implements CommitteeMemberService {
                             .status(member.getStatus())
                             .invitedAt(member.getInvitedAt())
                             .notes(member.getNotes())
-                            .availableSchedules(member.getAvailableSchedules())
+                            .availableSchedules(member.getAvailableSchedules().stream()
+                                    .map(availableScheduleMapper::toResponse)
+                                    .toList())
                             .build();
                 })
                 .filter(Objects::nonNull)
@@ -354,7 +359,9 @@ public class CommitteeMemberServiceImpl implements CommitteeMemberService {
                     response.setOrganization(instructorInfo.getOrganization());
                     response.setIsInternal(instructorInfo.getIsInternal());
                     response.setDegrees(instructorInfo.getDegrees());
-                    response.setAvailableSchedules(member.getAvailableSchedules());
+                    response.setAvailableSchedules(member.getAvailableSchedules().stream()
+                            .map(availableScheduleMapper::toResponse)
+                            .toList());
                     return response;
                 })
                 .filter(Objects::nonNull)
@@ -394,7 +401,11 @@ public class CommitteeMemberServiceImpl implements CommitteeMemberService {
         }
         CommitteeMember member = members.get(0);
 
-        member.setAvailableSchedules(request.getAvailableSchedules());
+        // Map AvailableScheduleRequest -> AvailableSchedule domain
+        List<vn.fit.iuh.thesis_service.domain.committee.AvailableSchedule> availableSchedules = request.getAvailableSchedules().stream()
+                .map(availableScheduleMapper::toEntity)
+                .toList();
+        member.setAvailableSchedules(availableSchedules);
         CommitteeMember updatedMember = committeeMemberRepository.save(member);
 
         log.info("[UPDATE-AVAILABLE-SCHEDULES] Successfully updated available schedules for user {}", userId);
@@ -419,7 +430,11 @@ public class CommitteeMemberServiceImpl implements CommitteeMemberService {
                                 "committeeId and userId", 
                                 request.getCommitteeId() + " and " + memberSchedule.getUserId()));
 
-                member.setAvailableSchedules(memberSchedule.getAvailableSchedules());
+                // Map AvailableScheduleRequest -> AvailableSchedule domain
+                List<vn.fit.iuh.thesis_service.domain.committee.AvailableSchedule> availableSchedules = memberSchedule.getAvailableSchedules().stream()
+                        .map(availableScheduleMapper::toEntity)
+                        .toList();
+                member.setAvailableSchedules(availableSchedules);
                 CommitteeMember updatedMember = committeeMemberRepository.save(member);
 
                 CommitteeMemberResponse memberResponse = mapToResponse(updatedMember);
@@ -469,7 +484,10 @@ public class CommitteeMemberServiceImpl implements CommitteeMemberService {
         response.setStatus(member.getStatus());
         response.setInvitedAt(member.getInvitedAt());
         response.setNotes(member.getNotes());
-        response.setAvailableSchedules(member.getAvailableSchedules());
+        List<AvailableScheduleResponse> availableSchedules = member.getAvailableSchedules().stream()
+                .map(availableScheduleMapper::toResponse)
+                .toList();
+        response.setAvailableSchedules(availableSchedules);
         return response;
     }
 

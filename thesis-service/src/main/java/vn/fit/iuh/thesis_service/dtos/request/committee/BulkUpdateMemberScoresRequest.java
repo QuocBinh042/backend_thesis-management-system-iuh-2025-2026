@@ -17,6 +17,8 @@ public class BulkUpdateMemberScoresRequest {
         private String studentId;
         @NotNull
         private List<MemberScore> memberScores;
+        private String scoringNotes;  // Ghi chú đánh giá
+        private String protocolFileId;  // File biên bản - minh chứng
 
         @Data
         public static class MemberScore {

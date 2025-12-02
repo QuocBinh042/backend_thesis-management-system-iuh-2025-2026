@@ -90,12 +90,12 @@ public class CommitteeRegistrationPeriodServiceImpl implements CommitteeRegistra
         boolean hasOverlap;
         if (request.getMasterTrack() != null) {
             hasOverlap = committeeRegistrationPeriodRepository
-                    .existsByTypeAndMasterTrackAndMajorIdAndCohortIdAndStartDateLessThanAndEndDateGreaterThan(
+                    .existsByTypeAndMasterTrackAndMajorIdAndCohortIdAndEnabledTrueAndStartDateLessThanAndEndDateGreaterThan(
                             request.getType(), request.getMasterTrack(), request.getMajorId(), 
                             request.getCohortId(), endDate, startDate);
         } else {
             hasOverlap = committeeRegistrationPeriodRepository
-                    .existsByTypeAndMajorIdAndCohortIdAndStartDateLessThanAndEndDateGreaterThan(
+                    .existsByTypeAndMajorIdAndCohortIdAndEnabledTrueAndStartDateLessThanAndEndDateGreaterThan(
                             request.getType(), request.getMajorId(), request.getCohortId(), endDate, startDate);
         }
         
@@ -128,17 +128,28 @@ public class CommitteeRegistrationPeriodServiceImpl implements CommitteeRegistra
         Instant endDate = request.getEndDate();
         validateDateRange(startDate, endDate);
 
+        boolean isEnabling = request.getEnabled() != null && request.getEnabled() && !committeePeriod.getEnabled();
+        
+        if (request.getEnabled() != null && request.getEnabled()) {
+            Instant now = Instant.now();
+            if (endDate.isBefore(now) || endDate.equals(now)) {
+                log.warn("[UPDATE] cannot_enable_expired_period id={}, endDate={}, now={}", id, endDate, now);
+                throw new ConflictException("Không thể mở đợt đã hết hạn. Ngày kết thúc phải sau ngày hiện tại");
+            }
+        }
+
         boolean scopeChanged = hasScopeChanged(committeePeriod, request, startDate, endDate);
-        if (scopeChanged) {
+        
+        if (scopeChanged || isEnabling) {
             boolean hasOverlap;
             if (request.getMasterTrack() != null) {
                 hasOverlap = committeeRegistrationPeriodRepository
-                        .existsByTypeAndMasterTrackAndMajorIdAndCohortIdAndStartDateLessThanAndEndDateGreaterThanAndIdNot(
+                        .existsByTypeAndMasterTrackAndMajorIdAndCohortIdAndEnabledTrueAndStartDateLessThanAndEndDateGreaterThanAndIdNot(
                                 request.getType(), request.getMasterTrack(), request.getMajorId(), 
                                 request.getCohortId(), endDate, startDate, id);
             } else {
                 hasOverlap = committeeRegistrationPeriodRepository
-                        .existsByTypeAndMajorIdAndCohortIdAndStartDateLessThanAndEndDateGreaterThanAndIdNot(
+                        .existsByTypeAndMajorIdAndCohortIdAndEnabledTrueAndStartDateLessThanAndEndDateGreaterThanAndIdNot(
                                 request.getType(), request.getMajorId(), request.getCohortId(), endDate, startDate, id);
             }
             

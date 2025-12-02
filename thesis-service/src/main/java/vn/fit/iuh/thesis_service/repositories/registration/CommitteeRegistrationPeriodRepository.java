@@ -72,6 +72,44 @@ public interface CommitteeRegistrationPeriodRepository extends MongoRepository<C
             Instant startDate,
             String id
     );
+
+    // Methods with enabled = true filter for overlap checking
+    boolean existsByTypeAndMajorIdAndCohortIdAndEnabledTrueAndStartDateLessThanAndEndDateGreaterThan(
+            CommitteeType type,
+            String majorId,
+            String cohortId,
+            Instant endDate,
+            Instant startDate
+    );
+
+    boolean existsByTypeAndMajorIdAndCohortIdAndEnabledTrueAndStartDateLessThanAndEndDateGreaterThanAndIdNot(
+            CommitteeType type,
+            String majorId,
+            String cohortId,
+            Instant endDate,
+            Instant startDate,
+            String id
+    );
+
+    boolean existsByTypeAndMasterTrackAndMajorIdAndCohortIdAndEnabledTrueAndStartDateLessThanAndEndDateGreaterThan(
+            CommitteeType type,
+            MasterTrack masterTrack,
+            String majorId,
+            String cohortId,
+            Instant endDate,
+            Instant startDate
+    );
+
+    boolean existsByTypeAndMasterTrackAndMajorIdAndCohortIdAndEnabledTrueAndStartDateLessThanAndEndDateGreaterThanAndIdNot(
+            CommitteeType type,
+            MasterTrack masterTrack,
+            String majorId,
+            String cohortId,
+            Instant endDate,
+            Instant startDate,
+            String id
+    );
+
     Page<CommitteeRegistrationPeriod> findAllByMajorId(String majorId, Pageable pageable);
 
     Page<CommitteeRegistrationPeriod> findAllByTypeAndMajorId(
