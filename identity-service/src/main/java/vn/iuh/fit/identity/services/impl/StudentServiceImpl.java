@@ -322,6 +322,9 @@ public class StudentServiceImpl implements StudentService {
                     existingStudent.setFacultyId(reqUpdateStudentDto.getFacultyId());
                     existingStudent.setMajorId(reqUpdateStudentDto.getMajorId());
                     existingStudent.setMasterTrack(reqUpdateStudentDto.getMasterTrack());
+                    if (reqUpdateStudentDto.getEnabled() != null) {
+                        existingStudent.setEnabled(reqUpdateStudentDto.getEnabled());
+                    }
                     return userRepository.save(existingStudent);
                 })
                 .flatMap(user -> Mono.just(userMapper.toResStudentFindByIdDTO(user)));

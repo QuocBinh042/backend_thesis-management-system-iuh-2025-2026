@@ -105,27 +105,37 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public Flux<ResUserByIdDTO> getAllUsers(String sortBy, Direction direction) {
+    public Flux<ResUserByIdDTO> getAllUsers(String sortBy, Direction direction, String role) {
         return roleRepository.findAll()
                 .collectList()
-                .flatMapMany(allRoles -> userRepository.findAll(Sort.by(direction, sortBy))
-                        .map(user -> {
-                            ResUserByIdDTO dto = userMapper.toResUserByIdDTO(user);
+                .flatMapMany(allRoles -> {
+                    Flux<User> users;
+                    if (role != null && !role.isEmpty()) {
+                        users = userRepository.findAllByRolesContaining(role.toUpperCase(), Sort.by(direction, sortBy));
+                    } else {
+                        users = userRepository.findAll(Sort.by(direction, sortBy));
+                    }
+                    
+                    return users.map(user -> {
+                        ResUserByIdDTO dto = userMapper.toResUserByIdDTO(user);
 
-                            Set<String> permissionNames = allRoles.stream()
-                                    .filter(role -> dto.getRoles().contains(role.getName()))
-                                    .flatMap(role -> role.getPermissions().stream())
-                                    .map(String::toUpperCase)
-                                    .collect(Collectors.toSet());
+                        Set<String> userRoles = dto.getRoles() != null ? dto.getRoles() : Collections.emptySet();
 
-                            Set<String> roleNames = dto.getRoles().stream()
-                                    .map(String::toUpperCase)
-                                    .collect(Collectors.toSet());
+                        Set<String> permissionNames = allRoles.stream()
+                                .filter(r -> userRoles.contains(r.getName()))
+                                .flatMap(r -> r.getPermissions().stream())
+                                .map(String::toUpperCase)
+                                .collect(Collectors.toSet());
 
-                            dto.setPermissions(permissionNames);
-                            dto.setRoles(roleNames);
-                            return dto;
-                        }));
+                        Set<String> roleNames = userRoles.stream()
+                                .map(String::toUpperCase)
+                                .collect(Collectors.toSet());
+
+                        dto.setPermissions(permissionNames);
+                        dto.setRoles(roleNames);
+                        return dto;
+                    });
+                });
     }
 
     @Override

@@ -83,7 +83,7 @@ public interface UserService {
 
         Mono<Boolean> incrementInstructorStudentCount(String instructorId, double addValue, boolean isDoctoral);
 
-        Flux<ResUserByIdDTO> getAllUsers(String sortBy, Sort.Direction direction);
+        Flux<ResUserByIdDTO> getAllUsers(String sortBy, Sort.Direction direction, String role);
 
         Mono<Boolean> checkUsersExistByCohortId(String cohortId);
 
