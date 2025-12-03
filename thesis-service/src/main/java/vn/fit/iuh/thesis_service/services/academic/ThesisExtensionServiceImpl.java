@@ -5,6 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import vn.fit.iuh.thesis_service.constants.enums.ExtensionStatus;
+import vn.fit.iuh.thesis_service.constants.enums.MasterTrack;
 import vn.fit.iuh.thesis_service.constants.enums.StageKey;
 import vn.fit.iuh.thesis_service.domain.academic.Cohort;
 import vn.fit.iuh.thesis_service.domain.academic.ExtensionRule;
@@ -13,7 +14,6 @@ import vn.fit.iuh.thesis_service.domain.academic.ProgramVersionInfo;
 import vn.fit.iuh.thesis_service.domain.academic.StageMeta;
 import vn.fit.iuh.thesis_service.domain.academic.ThesisExtension;
 import vn.fit.iuh.thesis_service.domain.academic.ThesisExtensionHistory;
-import vn.fit.iuh.thesis_service.domain.registration.InstructorRegistrationPeriod;
 import vn.fit.iuh.thesis_service.domain.registration.StudentRegistration;
 import vn.fit.iuh.thesis_service.dtos.request.academic.ThesisExtensionDecisionRequest;
 import vn.fit.iuh.thesis_service.dtos.request.academic.ThesisExtensionSubmitRequest;
@@ -28,10 +28,19 @@ import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;
 import vn.fit.iuh.thesis_service.repositories.academic.CohortRepository;
 import vn.fit.iuh.thesis_service.repositories.academic.ProgramVersionRepository;
 import vn.fit.iuh.thesis_service.repositories.academic.ThesisExtensionRepository;
+import vn.fit.iuh.thesis_service.repositories.academic.ClassGroupRepository;
+import vn.fit.iuh.thesis_service.domain.academic.ClassGroup;
 import vn.fit.iuh.thesis_service.repositories.registration.StudentRegistrationRepository;
 import vn.fit.iuh.thesis_service.repositories.registration.InstructorRegistrationPeriodRepository;
+import vn.fit.iuh.thesis_service.repositories.committee.DecisionRepository;
+import vn.fit.iuh.thesis_service.domain.committee.Decision;
 import vn.fit.iuh.thesis_service.services.PaginationService;
 import vn.fit.iuh.thesis_service.services.UserTransformationService;
+import vn.fit.iuh.thesis_service.services.EstablishmentDecisionHelper;
+import vn.iuh.grpc.FetcherUserByIdRequest;
+import vn.iuh.grpc.FetcherUserByIdResponse;
+import net.devh.boot.grpc.client.inject.GrpcClient;
+import vn.iuh.grpc.StudentServiceGrpc;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -65,8 +74,14 @@ public class ThesisExtensionServiceImpl implements ThesisExtensionService {
     private final InstructorRegistrationPeriodRepository instructorRegistrationPeriodRepository;
     private final CohortRepository cohortRepository;
     private final ProgramVersionRepository programVersionRepository;
+    private final ClassGroupRepository classGroupRepository;
+    private final DecisionRepository decisionRepository;
+    private final EstablishmentDecisionHelper establishmentDecisionHelper;
     private final PaginationService paginationService;
     private final UserTransformationService userTransformationService;
+
+    @GrpcClient("identity-service")
+    private StudentServiceGrpc.StudentServiceBlockingStub userGrpcClientStudentServiceBlockingStub;
 
     @Override
     public PaginationResponse<ThesisExtensionResponse> getExtensions(
@@ -335,6 +350,8 @@ public class ThesisExtensionServiceImpl implements ThesisExtensionService {
                 ? new ArrayList<>(thesisExtension.getDocumentIds())
                 : Collections.emptyList();
 
+        LocalDate deadline = calculateDeadline(registration, context.programVersion(), thesisExtension.getType());
+
         return ThesisExtensionResponse.builder()
                 .id(thesisExtension.getId())
                 .studentId(thesisExtension.getStudentId())
@@ -350,7 +367,46 @@ public class ThesisExtensionServiceImpl implements ThesisExtensionService {
                 .thesisWorkDirection(thesisWorkDirection)
                 .instructors(instructors)
                 .histories(historyResponses)
+                .deadline(deadline)
                 .build();
+    }
+
+    private LocalDate calculateDeadline(StudentRegistration registration, ProgramVersion programVersion, StageKey stageKey) {
+        if (registration == null || programVersion == null || programVersion.getStageMeta() == null) {
+            return null;
+        }
+
+        LocalDate decisionDateTemp = null;
+        
+        if (registration.getDecisionId() != null && !registration.getDecisionId().isEmpty()) {
+            Optional<Decision> decisionOpt = decisionRepository.findById(registration.getDecisionId());
+            if (decisionOpt.isPresent()) {
+                decisionDateTemp = decisionOpt.get().getDecisionDate();
+                log.debug("[CALCULATE-DEADLINE] Using decisionDate from decision: {} for registration {}", 
+                        decisionDateTemp, registration.getId());
+            }
+        }
+        
+        if (decisionDateTemp == null && registration.getRegistrationPeriodId() != null) {
+            decisionDateTemp = establishmentDecisionHelper.getEstablishmentDecisionDate(registration.getRegistrationPeriodId());
+            log.debug("[CALCULATE-DEADLINE] Using decisionDate from establishment decision: {} for registration {}", 
+                    decisionDateTemp, registration.getId());
+        }
+        
+        final LocalDate decisionDate = decisionDateTemp;
+        
+        if (decisionDate == null) {
+            log.warn("[CALCULATE-DEADLINE] No decisionDate found for registration {}", registration.getId());
+            return null;
+        }
+
+        return programVersion.getStageMeta().stream()
+                .filter(meta -> meta.getStageKey() == stageKey)
+                .map(StageMeta::getDuration)
+                .filter(Objects::nonNull)
+                .findFirst()
+                .map(duration -> decisionDate.plusDays(duration))
+                .orElse(null);
     }
 
     private ExtensionContext loadExtensionContext(String studentId, StageKey stageKey) {
@@ -384,45 +440,97 @@ public class ThesisExtensionServiceImpl implements ThesisExtensionService {
     }
 
     private Optional<ProgramVersion> resolveProgramVersion(StudentRegistration registration) {
-        if (registration.getRegistrationPeriodId() == null || registration.getRegistrationPeriodId().isBlank()) {
+        String studentId = registration.getStudentId();
+        log.info("[RESOLVE-PROGRAM-VERSION] Resolving program version for registrationId={}, studentId={}", 
+                registration.getId(), studentId);
+        
+        FetcherUserByIdResponse student = null;
+        try {
+            student = userGrpcClientStudentServiceBlockingStub
+                    .fetcherUserById(FetcherUserByIdRequest.newBuilder().setId(studentId).build());
+        } catch (Exception e) {
+            log.error("[RESOLVE-PROGRAM-VERSION] Error fetching student info, studentId={}, error={}", studentId, e.getMessage());
+            return Optional.empty();
+        }
+        
+        if (student == null) {
+            log.warn("[RESOLVE-PROGRAM-VERSION] Student not found, studentId={}", studentId);
+            return Optional.empty();
+        }
+        
+        String cohortId = student.getCohortId();
+        if (cohortId == null || cohortId.isBlank()) {
+            log.warn("[RESOLVE-PROGRAM-VERSION] Student missing cohortId, studentId={}", studentId);
+            return Optional.empty();
+        }
+        
+        Cohort cohort = cohortRepository.findById(cohortId).orElse(null);
+        if (cohort == null) {
+            log.warn("[RESOLVE-PROGRAM-VERSION] Cohort not found, cohortId={}", cohortId);
+            return Optional.empty();
+        }
+        
+        if (cohort.getProgramVersionInfo() == null || cohort.getProgramVersionInfo().isEmpty()) {
+            log.warn("[RESOLVE-PROGRAM-VERSION] Cohort missing ProgramVersionInfo, cohortId={}", cohortId);
             return Optional.empty();
         }
 
-        InstructorRegistrationPeriod period = instructorRegistrationPeriodRepository
-                .findById(registration.getRegistrationPeriodId())
-                .orElse(null);
-        if (period == null || period.getCohortId() == null) {
-            return Optional.empty();
-        }
-
-        Cohort cohort = cohortRepository.findById(period.getCohortId()).orElse(null);
-        if (cohort == null || cohort.getProgramVersionInfo() == null || cohort.getProgramVersionInfo().isEmpty()) {
-            return Optional.empty();
+        MasterTrack studentMasterTrack = null;
+        if (student.getClassGroupId() != null && !student.getClassGroupId().isBlank()) {
+            String classGroupId = student.getClassGroupId();
+            ClassGroup classGroup = classGroupRepository.findById(classGroupId).orElse(null);
+            if (classGroup != null) {
+                studentMasterTrack = classGroup.getMasterTrack();
+                log.info("[RESOLVE-PROGRAM-VERSION] Found masterTrack from ClassGroup, classGroupId={}, masterTrack={}", 
+                        classGroupId, studentMasterTrack);
+            } else {
+                log.warn("[RESOLVE-PROGRAM-VERSION] ClassGroup not found, classGroupId={}", classGroupId);
+            }
+        } else {
+            log.warn("[RESOLVE-PROGRAM-VERSION] Student missing classGroupId, studentId={}", studentId);
         }
 
         List<ProgramVersionInfo> infos = cohort.getProgramVersionInfo();
+        log.info("[RESOLVE-PROGRAM-VERSION] Found {} ProgramVersionInfo entries, studentMasterTrack={}", 
+                infos.size(), studentMasterTrack);
+        
         for (ProgramVersionInfo info : infos) {
             if (info.getProgramVersionId() == null || info.getProgramVersionId().isBlank()) {
+                log.debug("[RESOLVE-PROGRAM-VERSION] Skipping ProgramVersionInfo with null/blank programVersionId");
                 continue;
             }
             Optional<ProgramVersion> programVersionOpt = programVersionRepository.findById(info.getProgramVersionId());
             if (programVersionOpt.isEmpty()) {
+                log.warn("[RESOLVE-PROGRAM-VERSION] ProgramVersion not found, programVersionId={}", info.getProgramVersionId());
                 continue;
             }
             ProgramVersion programVersion = programVersionOpt.get();
-            if (period.getMasterTrack() == null
+            log.debug("[RESOLVE-PROGRAM-VERSION] Checking ProgramVersion, id={}, track={}, studentTrack={}", 
+                    programVersion.getId(), programVersion.getTrack(), studentMasterTrack);
+            
+            if (studentMasterTrack == null
                     || programVersion.getTrack() == null
-                    || programVersion.getTrack() == period.getMasterTrack()) {
+                    || programVersion.getTrack() == studentMasterTrack) {
+                log.info("[RESOLVE-PROGRAM-VERSION] Found matching ProgramVersion, id={}, track={}", 
+                        programVersion.getId(), programVersion.getTrack());
                 return Optional.of(programVersion);
             }
         }
 
+        log.info("[RESOLVE-PROGRAM-VERSION] No matching ProgramVersion found, using fallback");
         ProgramVersionInfo fallback = infos.get(0);
         if (fallback.getProgramVersionId() == null || fallback.getProgramVersionId().isBlank()) {
+            log.warn("[RESOLVE-PROGRAM-VERSION] Fallback ProgramVersionInfo has null/blank programVersionId");
             return Optional.empty();
         }
 
-        return programVersionRepository.findById(fallback.getProgramVersionId());
+        Optional<ProgramVersion> fallbackVersion = programVersionRepository.findById(fallback.getProgramVersionId());
+        if (fallbackVersion.isPresent()) {
+            log.info("[RESOLVE-PROGRAM-VERSION] Using fallback ProgramVersion, id={}", fallback.getProgramVersionId());
+        } else {
+            log.warn("[RESOLVE-PROGRAM-VERSION] Fallback ProgramVersion not found, programVersionId={}", fallback.getProgramVersionId());
+        }
+        return fallbackVersion;
     }
 
     private List<ThesisExtension> fetchExtensions(ExtensionStatus status, StageKey type) {

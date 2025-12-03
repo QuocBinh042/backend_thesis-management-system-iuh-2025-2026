@@ -10,6 +10,7 @@ import vn.fit.iuh.thesis_service.constants.enums.StageKey;
 import vn.fit.iuh.thesis_service.dtos.response.user.InstructorAssignmentInfo;
 import vn.fit.iuh.thesis_service.dtos.response.user.StudentInfoResponse;
 
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -43,5 +44,7 @@ public class ThesisExtensionResponse {
     private List<InstructorAssignmentInfo> instructors;
 
     private List<ThesisExtensionHistoryResponse> histories;
+    
+    private LocalDate deadline;
 }
 
