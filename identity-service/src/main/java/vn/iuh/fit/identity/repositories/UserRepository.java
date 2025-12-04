@@ -35,6 +35,8 @@ public interface UserRepository extends ReactiveMongoRepository<User, String> {
 
     Flux<User> findAllByRolesContaining(String role);
 
+    Flux<User> findAllByRolesContaining(String role, Sort sort);
+
     Flux<User> findAllByRolesContainingAndFacultyId(String role, String facultyId);
 
     Flux<User> findAllByRolesAndFacultyIdAndFullNameContainingIgnoreCaseOrUsernameContainingIgnoreCase(String role, String facultyId, String keyword, String keyword2, Sort sort);

@@ -39,4 +39,5 @@ public class ReqCreateUserDto {
     private String facultyId;
     private String majorId;
     private MasterTrack masterTrack;
+    private Boolean enabled;
 }

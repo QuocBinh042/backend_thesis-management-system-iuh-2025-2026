@@ -1205,7 +1205,10 @@ public class CommitteeServiceImpl implements CommitteeService {
                     }
                 }
                 
-                // Filter by date if session exists
+                if (session == null) {
+                    continue;
+                }
+                
                 if (fromDate != null || toDate != null) {
                     if (scheduleInfo == null || scheduleInfo.getScheduledDate() == null) {
                         continue;
@@ -1218,7 +1221,6 @@ public class CommitteeServiceImpl implements CommitteeService {
                     }
                 }
                 
-                // Get student registration for decision info
                 List<StudentRegistration> registrations = studentRegistrationRepository
                         .findByStudentId(studentId);
                 StudentRegistration registration = registrations.isEmpty() ? null : registrations.get(0);
