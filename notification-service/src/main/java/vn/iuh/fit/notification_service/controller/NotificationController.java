@@ -115,10 +115,12 @@ public class NotificationController {
             @RequestParam(name = "documentType", required = false) DocumentType documentType,
             @RequestParam(name = "audienceType", required = false) AudienceType audienceType,
             @RequestParam(name = "audienceId", required = false) String audienceId,
+            @RequestParam(name = "degreeLevel", required = false) String degreeLevel,
+            @RequestParam(name = "cohortId", required = false) String cohortId,
             @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
 
         NotificationPageResponse response = notificationSearchService.search(
-                searchText, category, documentType, audienceType, audienceId, pageable);
+                searchText, category, documentType, audienceType, audienceId, degreeLevel, cohortId, pageable);
 
         return ResponseEntity.ok(response);
     }

@@ -13,6 +13,7 @@ import vn.iuh.fit.notification_service.entity.Notification;
 import vn.iuh.fit.notification_service.enums.AudienceType;
 import vn.iuh.fit.notification_service.enums.DocumentType;
 import vn.iuh.fit.notification_service.enums.NotificationCategory;
+import vn.iuh.fit.notification_service.enums.DegreeLevel;
 import vn.iuh.fit.notification_service.mappers.NotificationMapper;
 import vn.iuh.fit.notification_service.repository.NotificationRepository;
 import vn.iuh.fit.notification_service.service.NotificationSearchService;
@@ -38,6 +39,8 @@ public class NotificationSearchServiceImpl implements NotificationSearchService 
             DocumentType documentType,
             AudienceType audienceType,
             String audienceId,
+            String degreeLevel,
+            String cohortId,
             Pageable pageable) {
 
         Specification<Notification> spec = (root, query, cb) -> {
@@ -60,6 +63,24 @@ public class NotificationSearchServiceImpl implements NotificationSearchService 
 
             if (documentType != null) {
                 predicates.add(cb.equal(root.get("documentType"), documentType));
+            }
+
+            if (StringUtils.hasText(degreeLevel)) {
+                try {
+                    DegreeLevel level = DegreeLevel.valueOf(degreeLevel.toUpperCase());
+                    predicates.add(cb.equal(root.get("degreeLevel"), level));
+                } catch (IllegalArgumentException e) {
+                    log.warn("Invalid degreeLevel value: {}", degreeLevel);
+                }
+            }
+
+            if (StringUtils.hasText(cohortId)) {
+                // Filter by cohortId in payload using PostgreSQL JSONB operator
+                predicates.add(cb.equal(
+                    cb.function("jsonb_extract_path_text", String.class, 
+                        root.get("payload"), cb.literal("cohortId")),
+                    cohortId
+                ));
             }
 
             if (StringUtils.hasText(searchText)) {
