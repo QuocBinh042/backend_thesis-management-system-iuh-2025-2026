@@ -12,59 +12,50 @@ import org.springframework.stereotype.Repository;
 import vn.iuh.fit.document_service.entity.DocumentTemplate;
 import vn.iuh.fit.document_service.enums.CommitteeType;
 import vn.iuh.fit.document_service.enums.DegreeLevel;
-import vn.iuh.fit.document_service.enums.EntityStatus;
 import vn.iuh.fit.document_service.enums.TemplateType;
 
 @Repository
 public interface DocumentTemplateRepository extends JpaRepository<DocumentTemplate, UUID> {
 
-    @Query("SELECT dt FROM DocumentTemplate dt WHERE dt.status = :status ORDER BY dt.createdAt DESC")
-    List<DocumentTemplate> findAllByStatus(@Param("status") EntityStatus status);
+    @Query("SELECT dt FROM DocumentTemplate dt")
+    List<DocumentTemplate> findAll();
 
-    @Query("SELECT dt FROM DocumentTemplate dt WHERE dt.templateType = :templateType AND dt.status = :status ORDER BY dt.createdAt DESC")
-    List<DocumentTemplate> findAllByTemplateTypeAndStatus(
-            @Param("templateType") TemplateType templateType,
-            @Param("status") EntityStatus status);
+    @Query("SELECT dt FROM DocumentTemplate dt WHERE dt.templateType = :templateType")
+    List<DocumentTemplate> findAllByTemplateType(@Param("templateType") TemplateType templateType);
 
     @Query("SELECT dt FROM DocumentTemplate dt WHERE dt.templateType = :templateType " +
-           "AND dt.degreeLevel = :degreeLevel AND dt.status = :status")
-    Optional<DocumentTemplate> findByTemplateTypeAndDegreeLevelAndStatus(
+           "AND dt.degreeLevel = :degreeLevel")
+    Optional<DocumentTemplate> findByTemplateTypeAndDegreeLevel(
             @Param("templateType") TemplateType templateType,
-            @Param("degreeLevel") DegreeLevel degreeLevel,
-            @Param("status") EntityStatus status);
+            @Param("degreeLevel") DegreeLevel degreeLevel);
 
-    @Query("SELECT dt FROM DocumentTemplate dt WHERE dt.committeeType = :committeeType AND dt.status = :status")
-    Optional<DocumentTemplate> findByCommitteeTypeAndStatus(
-            @Param("committeeType") CommitteeType committeeType,
-            @Param("status") EntityStatus status);
+    @Query("SELECT dt FROM DocumentTemplate dt WHERE dt.committeeType = :committeeType")
+    Optional<DocumentTemplate> findByCommitteeType(@Param("committeeType") CommitteeType committeeType);
 
     @Query("SELECT dt FROM DocumentTemplate dt WHERE dt.committeeType = :committeeType " +
-           "AND dt.degreeLevel = :degreeLevel AND dt.status = :status")
-    Optional<DocumentTemplate> findByCommitteeTypeAndDegreeLevelAndStatus(
+           "AND dt.degreeLevel = :degreeLevel")
+    Optional<DocumentTemplate> findByCommitteeTypeAndDegreeLevel(
             @Param("committeeType") CommitteeType committeeType,
-            @Param("degreeLevel") DegreeLevel degreeLevel,
-            @Param("status") EntityStatus status);
+            @Param("degreeLevel") DegreeLevel degreeLevel);
 
     @Query("SELECT dt FROM DocumentTemplate dt WHERE " +
            "(:templateType IS NULL OR dt.templateType = :templateType) " +
            "AND (:committeeType IS NULL OR dt.committeeType = :committeeType) " +
-           "AND (:degreeLevel IS NULL OR dt.degreeLevel = :degreeLevel) " +
-           "AND dt.status = :status ORDER BY dt.createdAt DESC")
+           "AND (:degreeLevel IS NULL OR dt.degreeLevel = :degreeLevel OR dt.degreeLevel IS NULL) " +
+           "AND (:cohortId IS NULL OR :cohortId MEMBER OF dt.cohortIds OR dt.cohortIds IS EMPTY)")
     List<DocumentTemplate> findAllByFilters(
             @Param("templateType") TemplateType templateType,
             @Param("committeeType") CommitteeType committeeType,
             @Param("degreeLevel") DegreeLevel degreeLevel,
-            @Param("status") EntityStatus status);
+            @Param("cohortId") String cohortId);
 
-    boolean existsByTemplateTypeAndCommitteeTypeAndDegreeLevelAndStatus(
+    boolean existsByTemplateTypeAndCommitteeTypeAndDegreeLevel(
             TemplateType templateType,
             CommitteeType committeeType, 
-            DegreeLevel degreeLevel, 
-            EntityStatus status);
+            DegreeLevel degreeLevel);
 
-    boolean existsByTemplateTypeAndDegreeLevelAndStatusAndCommitteeTypeIsNull(
+    boolean existsByTemplateTypeAndDegreeLevelAndCommitteeTypeIsNull(
             TemplateType templateType,
-            DegreeLevel degreeLevel,
-            EntityStatus status);
+            DegreeLevel degreeLevel);
 }
 

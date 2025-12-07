@@ -67,10 +67,8 @@ public class StudentSubmissionDocumentServiceImpl implements StudentSubmissionDo
                 .title(document.getTitle())
                 .fileName(document.getFileName())
                 .fileUrl(document.getFileUrl())
-                .fileId(null) // Có thể thêm sau nếu cần
+                .fileId(null)
                 .studentId(document.getStudentId())
-                .status(null) // Không có status vì không extend AuditableEntity
-                .createdAt(null) // Không có createdAt vì không extend AuditableEntity
                 .build();
     }
 }

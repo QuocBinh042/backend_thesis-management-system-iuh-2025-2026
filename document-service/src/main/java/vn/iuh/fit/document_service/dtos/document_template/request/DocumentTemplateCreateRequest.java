@@ -1,5 +1,7 @@
 package vn.iuh.fit.document_service.dtos.document_template.request;
 
+import java.util.List;
+
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -8,6 +10,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import vn.iuh.fit.document_service.enums.CommitteeType;
 import vn.iuh.fit.document_service.enums.DegreeLevel;
+import vn.iuh.fit.document_service.enums.MasterTrack;
 import vn.iuh.fit.document_service.enums.TemplateType;
 
 @Data
@@ -28,8 +31,8 @@ public class DocumentTemplateCreateRequest {
 
     private DegreeLevel degreeLevel;
 
-    private String fileName;
+    private List<String> cohortIds;
 
-    private String fileUrl;
+    private MasterTrack masterTrack;
 }
 

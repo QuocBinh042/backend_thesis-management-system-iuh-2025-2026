@@ -5,8 +5,6 @@ import java.util.UUID;
 
 import org.springframework.web.multipart.MultipartFile;
 
-import vn.iuh.fit.document_service.dtos.document_template.request.DocumentTemplateCreateRequest;
-import vn.iuh.fit.document_service.dtos.document_template.request.DocumentTemplateUpdateRequest;
 import vn.iuh.fit.document_service.dtos.document_template.response.DocumentTemplateResponse;
 import vn.iuh.fit.document_service.enums.CommitteeType;
 import vn.iuh.fit.document_service.enums.DegreeLevel;
@@ -14,9 +12,9 @@ import vn.iuh.fit.document_service.enums.TemplateType;
 
 public interface DocumentTemplateService {
 
-    DocumentTemplateResponse create(DocumentTemplateCreateRequest request, MultipartFile file);
+    DocumentTemplateResponse create(String metadataJson, MultipartFile file);
 
-    DocumentTemplateResponse update(UUID id, DocumentTemplateUpdateRequest request, MultipartFile file);
+    DocumentTemplateResponse update(UUID id, String metadataJson, MultipartFile file);
 
     void delete(UUID id);
 
@@ -26,7 +24,7 @@ public interface DocumentTemplateService {
 
     List<DocumentTemplateResponse> findByTemplateType(TemplateType templateType);
 
-    List<DocumentTemplateResponse> findByFilters(TemplateType templateType, CommitteeType committeeType, DegreeLevel degreeLevel);
+    List<DocumentTemplateResponse> findByFilters(TemplateType templateType, CommitteeType committeeType, DegreeLevel degreeLevel, String cohortId);
 
     DocumentTemplateResponse findByCommitteeType(CommitteeType committeeType);
 
@@ -37,5 +35,7 @@ public interface DocumentTemplateService {
     byte[] downloadFile(UUID id);
 
     byte[] previewFile(UUID id);
+
+    String getContentType(UUID id);
 }
 

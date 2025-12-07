@@ -1,24 +1,25 @@
 package vn.iuh.fit.document_service.entity;
 
-import java.util.UUID;
+import java.util.List;
 
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
 import jakarta.persistence.Index;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.experimental.SuperBuilder;
 import vn.iuh.fit.document_service.enums.CommitteeType;
 import vn.iuh.fit.document_service.enums.DegreeLevel;
+import vn.iuh.fit.document_service.enums.MasterTrack;
 import vn.iuh.fit.document_service.enums.TemplateType;
 
 @Entity
@@ -27,20 +28,15 @@ import vn.iuh.fit.document_service.enums.TemplateType;
         @UniqueConstraint(columnNames = {"template_type", "committee_type", "degree_level"})
     },
     indexes = {
-        @Index(name = "idx_template_type", columnList = "template_type"),
-        @Index(name = "idx_template_status", columnList = "status")
+        @Index(name = "idx_template_type", columnList = "template_type")
     }
 )
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
-public class DocumentTemplate extends AuditableEntity {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    private UUID id;
+@SuperBuilder
+public class DocumentTemplate extends BaseFileEntity {
 
     @Column(nullable = false)
     private String title;
@@ -60,22 +56,13 @@ public class DocumentTemplate extends AuditableEntity {
     @Enumerated(EnumType.STRING)
     private DegreeLevel degreeLevel;
 
-    @Column(name = "file_name")
-    private String fileName;
+    @ElementCollection
+    @CollectionTable(name = "document_template_cohorts", joinColumns = @JoinColumn(name = "template_id"))
+    @Column(name = "cohort_id")
+    private List<String> cohortIds;
 
-    @Column(name = "file_url")
-    private String fileUrl;
-
-    @Column(name = "bucket_name")
-    private String bucketName;
-
-    @Column(name = "object_name")
-    private String objectName;
-
-    @Column(name = "content_type")
-    private String contentType;
-
-    @Column(name = "file_size")
-    private Long fileSize;
+    @Column(name = "master_track")
+    @Enumerated(EnumType.STRING)
+    private MasterTrack masterTrack;
 }
 
