@@ -221,6 +221,18 @@ public class StudentDocumentServiceImpl implements StudentDocumentService {
 
     @Override
     @Transactional(readOnly = true)
+    public List<StudentDocumentResponse> findByTemplateTypeAndDegreeLevel(TemplateType templateType, DegreeLevel degreeLevel) {
+        log.info("[FIND-BY-TYPE-AND-DEGREE] templateType={}, degreeLevel={}", templateType, degreeLevel);
+        List<StudentDocumentResponse> responses = studentDocumentRepository.findByTemplateTypeAndDegreeLevel(templateType, degreeLevel).stream()
+                .map(this::mapToResponse)
+                .collect(Collectors.toList());
+        log.info("[FIND-BY-TYPE-AND-DEGREE] success templateType={}, degreeLevel={}, count={}", 
+                templateType, degreeLevel, responses.size());
+        return responses;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public byte[] downloadFile(UUID id) {
         log.info("[DOWNLOAD-FILE] id={}", id);
         StudentDocument document = studentDocumentRepository.findById(id)

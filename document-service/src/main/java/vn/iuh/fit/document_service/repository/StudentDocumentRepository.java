@@ -29,5 +29,10 @@ public interface StudentDocumentRepository extends JpaRepository<StudentDocument
 
     @Query("SELECT sd FROM StudentDocument sd WHERE sd.templateType = :templateType")
     List<StudentDocument> findByTemplateType(@Param("templateType") TemplateType templateType);
+
+    @Query("SELECT sd FROM StudentDocument sd WHERE sd.templateType = :templateType AND sd.degreeLevel = :degreeLevel")
+    List<StudentDocument> findByTemplateTypeAndDegreeLevel(
+            @Param("templateType") TemplateType templateType,
+            @Param("degreeLevel") DegreeLevel degreeLevel);
 }
 

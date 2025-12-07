@@ -28,6 +28,8 @@ public interface StudentDocumentService {
 
     List<StudentDocumentResponse> findByDegreeLevelAndMasterTrack(DegreeLevel degreeLevel, MasterTrack masterTrack);
 
+    List<StudentDocumentResponse> findByTemplateTypeAndDegreeLevel(TemplateType templateType, DegreeLevel degreeLevel);
+
     byte[] downloadFile(UUID id);
 
     byte[] previewFile(UUID id);

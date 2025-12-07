@@ -66,6 +66,9 @@ public class StudentDocumentController {
             @RequestParam(value = "templateType", required = false) TemplateType templateType,
             @RequestParam(value = "degreeLevel", required = false) DegreeLevel degreeLevel,
             @RequestParam(value = "masterTrack", required = false) MasterTrack masterTrack) {
+        if (templateType != null && degreeLevel != null) {
+            return ResponseEntity.ok(studentDocumentService.findByTemplateTypeAndDegreeLevel(templateType, degreeLevel));
+        }
         if (templateType != null) {
             return ResponseEntity.ok(studentDocumentService.findByTemplateType(templateType));
         }
