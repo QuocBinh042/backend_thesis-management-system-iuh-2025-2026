@@ -18,10 +18,7 @@ import lombok.experimental.SuperBuilder;
 @SuperBuilder
 public class StudentSubmissionDocument extends BaseFileEntity {
 
-    @Column(nullable = false)
-    private String title;
-
-    @Column(name = "student_id", nullable = false)
-    private String studentId;
+    @Column(columnDefinition = "TEXT")
+    private String description;
 }
 

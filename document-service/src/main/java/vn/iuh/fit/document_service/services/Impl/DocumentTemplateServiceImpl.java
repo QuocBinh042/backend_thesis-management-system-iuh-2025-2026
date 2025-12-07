@@ -15,15 +15,12 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import vn.iuh.fit.document_service.dtos.document_template.request.DocumentTemplateCreateRequest;
-import vn.iuh.fit.document_service.dtos.document_template.request.DocumentTemplateUpdateRequest;
-import vn.iuh.fit.document_service.dtos.document_template.response.DocumentTemplateResponse;
+import lombok.extern.log4j.Log4j2;
+import vn.iuh.fit.document_service.dtos.request.DocumentTemplateCreateRequest;
+import vn.iuh.fit.document_service.dtos.request.DocumentTemplateUpdateRequest;
+import vn.iuh.fit.document_service.dtos.response.DocumentTemplateResponse;
 import vn.iuh.fit.document_service.entity.DocumentTemplate;
-import vn.iuh.fit.document_service.enums.CommitteeType;
-import vn.iuh.fit.document_service.enums.DegreeLevel;
 import vn.iuh.fit.document_service.enums.TemplateType;
-import vn.iuh.fit.document_service.exceptions.ConflictException;
 import vn.iuh.fit.document_service.exceptions.NotFoundException;
 import vn.iuh.fit.document_service.exceptions.ValidationException;
 import vn.iuh.fit.document_service.repository.DocumentTemplateRepository;
@@ -32,7 +29,7 @@ import vn.iuh.fit.document_service.utils.StorageService;
 
 @Service
 @RequiredArgsConstructor
-@Slf4j
+@Log4j2
 public class DocumentTemplateServiceImpl implements DocumentTemplateService {
 
     private final DocumentTemplateRepository documentTemplateRepository;
@@ -48,33 +45,22 @@ public class DocumentTemplateServiceImpl implements DocumentTemplateService {
     @Override
     @Transactional
     public DocumentTemplateResponse create(String metadataJson, MultipartFile file) {
+        log.info("[CREATE] Creating document template");
         DocumentTemplateCreateRequest request;
         try {
             request = objectMapper.readValue(metadataJson, DocumentTemplateCreateRequest.class);
+            log.info("[CREATE] title={}, templateType={}",
+                    request.getTitle(), request.getTemplateType());
         } catch (JsonProcessingException e) {
-            log.error("Error parsing JSON when creating document template: {}", e.getMessage());
+            log.error("[CREATE] json_parse_error error={}", e.getMessage());
             throw new ValidationException("Dữ liệu không hợp lệ");
         }
-        if (request.getCommitteeType() != null) {
-                if (documentTemplateRepository.existsByTemplateTypeAndCommitteeTypeAndDegreeLevel(
-                        request.getTemplateType(), request.getCommitteeType(), request.getDegreeLevel())) {
-                    throw new ConflictException("Template cho loại này đã tồn tại");
-                }
-            } else {
-                if (documentTemplateRepository.existsByTemplateTypeAndDegreeLevelAndCommitteeTypeIsNull(
-                        request.getTemplateType(), request.getDegreeLevel())) {
-                    throw new ConflictException("Template cho loại này đã tồn tại");
-                }
-            }
 
         DocumentTemplate template = DocumentTemplate.builder()
                 .title(request.getTitle())
                 .description(request.getDescription())
                 .templateType(request.getTemplateType())
-                .committeeType(request.getCommitteeType())
-                .degreeLevel(request.getDegreeLevel())
-                .cohortIds(request.getCohortIds())
-                .masterTrack(request.getMasterTrack())
+                .status(true)
                 .build();
 
         if (file != null && !file.isEmpty()) {
@@ -88,15 +74,21 @@ public class DocumentTemplateServiceImpl implements DocumentTemplateService {
     @Override
     @Transactional
     public DocumentTemplateResponse update(UUID id, String metadataJson, MultipartFile file) {
+        log.info("[UPDATE] id={}", id);
         DocumentTemplateUpdateRequest request;
         try {
             request = objectMapper.readValue(metadataJson, DocumentTemplateUpdateRequest.class);
+            log.info("[UPDATE] title={}, templateType={}",
+                    request.getTitle(), request.getTemplateType());
         } catch (JsonProcessingException e) {
-            log.error("Error parsing JSON when updating document template: {}", e.getMessage());
+            log.error("[UPDATE] json_parse_error id={}, error={}", id, e.getMessage());
             throw new ValidationException("Dữ liệu không hợp lệ");
         }
         DocumentTemplate template = documentTemplateRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Không tìm thấy template với id: " + id));
+                .orElseThrow(() -> {
+                    log.error("[UPDATE] not_found id={}", id);
+                    return new NotFoundException("Không tìm thấy template với id: " + id);
+                });
 
         if (StringUtils.hasText(request.getTitle())) {
             template.setTitle(request.getTitle());
@@ -107,17 +99,8 @@ public class DocumentTemplateServiceImpl implements DocumentTemplateService {
         if (request.getTemplateType() != null) {
             template.setTemplateType(request.getTemplateType());
         }
-        if (request.getCommitteeType() != null) {
-            template.setCommitteeType(request.getCommitteeType());
-        }
-        if (request.getDegreeLevel() != null) {
-            template.setDegreeLevel(request.getDegreeLevel());
-        }
-        if (request.getCohortIds() != null) {
-            template.setCohortIds(request.getCohortIds());
-        }
-        if (request.getMasterTrack() != null) {
-            template.setMasterTrack(request.getMasterTrack());
+        if (request.getStatus() != null) {
+            template.setStatus(request.getStatus());
         }
 
         if (file != null && !file.isEmpty()) {
@@ -132,97 +115,92 @@ public class DocumentTemplateServiceImpl implements DocumentTemplateService {
         }
 
         DocumentTemplate saved = documentTemplateRepository.save(template);
-        return mapToResponse(saved);
+        DocumentTemplateResponse response = mapToResponse(saved);
+        log.info("[UPDATE] success id={}", response.getId());
+        return response;
     }
 
     @Override
     @Transactional
     public void delete(UUID id) {
+        log.info("[DELETE] id={}", id);
         DocumentTemplate template = documentTemplateRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Không tìm thấy template với id: " + id));
+                .orElseThrow(() -> {
+                    log.error("[DELETE] not_found id={}", id);
+                    return new NotFoundException("Không tìm thấy template với id: " + id);
+                });
 
         if (StringUtils.hasText(template.getObjectName())) {
             try {
                 storageService.deleteFile(template.getBucketName(), template.getObjectName());
             } catch (Exception e) {
-                log.warn("Không thể xóa file từ MinIO: {}", e.getMessage());
+                log.warn("[DELETE] minio_delete_failed id={}, error={}", id, e.getMessage());
             }
         }
 
         documentTemplateRepository.delete(template);
+        log.info("[DELETE] success id={}", id);
     }
 
     @Override
     @Transactional(readOnly = true)
     public DocumentTemplateResponse findById(UUID id) {
+        log.info("[FIND-BY-ID] id={}", id);
         DocumentTemplate template = documentTemplateRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Không tìm thấy template với id: " + id));
-        return mapToResponse(template);
+                .orElseThrow(() -> {
+                    log.error("[FIND-BY-ID] not_found id={}", id);
+                    return new NotFoundException("Không tìm thấy template với id: " + id);
+                });
+        DocumentTemplateResponse response = mapToResponse(template);
+        log.info("[FIND-BY-ID] success id={}", id);
+        return response;
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<DocumentTemplateResponse> findAll() {
-        return documentTemplateRepository.findAll().stream()
+        log.info("[FIND-ALL] Finding all document templates");
+        List<DocumentTemplateResponse> responses = documentTemplateRepository.findAll().stream()
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());
+        log.info("[FIND-ALL] success count={}", responses.size());
+        return responses;
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<DocumentTemplateResponse> findByTemplateType(TemplateType templateType) {
-        return documentTemplateRepository.findAllByTemplateType(templateType).stream()
+        log.info("[FIND-BY-TYPE] templateType={}", templateType);
+        List<DocumentTemplateResponse> responses = documentTemplateRepository.findAllByTemplateType(templateType).stream()
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());
+        log.info("[FIND-BY-TYPE] success templateType={}, count={}", templateType, responses.size());
+        return responses;
     }
 
-    @Override
-    @Transactional(readOnly = true)
-    public List<DocumentTemplateResponse> findByFilters(TemplateType templateType, CommitteeType committeeType, DegreeLevel degreeLevel, String cohortId) {
-        return documentTemplateRepository.findAllByFilters(templateType, committeeType, degreeLevel, cohortId).stream()
-                .map(this::mapToResponse)
-                .collect(Collectors.toList());
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public DocumentTemplateResponse findByCommitteeType(CommitteeType committeeType) {
-        return documentTemplateRepository.findByCommitteeType(committeeType)
-                .map(this::mapToResponse)
-                .orElse(null);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public DocumentTemplateResponse findByCommitteeTypeAndDegreeLevel(CommitteeType committeeType, DegreeLevel degreeLevel) {
-        return documentTemplateRepository.findByCommitteeTypeAndDegreeLevel(committeeType, degreeLevel)
-                .map(this::mapToResponse)
-                .orElse(null);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public DocumentTemplateResponse findByTemplateTypeAndDegreeLevel(TemplateType templateType, DegreeLevel degreeLevel) {
-        return documentTemplateRepository.findByTemplateTypeAndDegreeLevel(templateType, degreeLevel)
-                .map(this::mapToResponse)
-                .orElse(null);
-    }
 
     @Override
     @Transactional(readOnly = true)
     public byte[] downloadFile(UUID id) {
+        log.info("[DOWNLOAD-FILE] id={}", id);
         DocumentTemplate template = documentTemplateRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Không tìm thấy template với id: " + id));
+                .orElseThrow(() -> {
+                    log.error("[DOWNLOAD-FILE] not_found id={}", id);
+                    return new NotFoundException("Không tìm thấy template với id: " + id);
+                });
 
         if (!StringUtils.hasText(template.getObjectName())) {
+            log.warn("[DOWNLOAD-FILE] no_file id={}", id);
             throw new NotFoundException("Template không có file đính kèm");
         }
 
         try {
             InputStream stream = storageService.downloadFile(template.getBucketName(), template.getObjectName());
-            return stream.readAllBytes();
+            byte[] data = stream.readAllBytes();
+            log.info("[DOWNLOAD-FILE] success id={}, size={}", id, data.length);
+            return data;
         } catch (Exception e) {
-            log.error("Lỗi khi tải file template {}: {}", id, e.getMessage());
+            log.error("[DOWNLOAD-FILE] failed id={}, error={}", id, e.getMessage());
             throw new NotFoundException("Không thể tải file template");
         }
     }
@@ -230,24 +208,35 @@ public class DocumentTemplateServiceImpl implements DocumentTemplateService {
     @Override
     @Transactional(readOnly = true)
     public byte[] previewFile(UUID id) {
-        return downloadFile(id);
+        log.info("[PREVIEW-FILE] id={}", id);
+        byte[] data = downloadFile(id);
+        log.info("[PREVIEW-FILE] success id={}", id);
+        return data;
     }
 
     @Override
     @Transactional(readOnly = true)
     public String getContentType(UUID id) {
+        log.info("[GET-CONTENT-TYPE] id={}", id);
         DocumentTemplate template = documentTemplateRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Không tìm thấy template với id: " + id));
-        return template.getContentType() != null 
+                .orElseThrow(() -> {
+                    log.error("[GET-CONTENT-TYPE] not_found id={}", id);
+                    return new NotFoundException("Không tìm thấy template với id: " + id);
+                });
+        String contentType = template.getContentType() != null 
                 ? template.getContentType() 
                 : "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+        log.info("[GET-CONTENT-TYPE] success id={}, contentType={}", id, contentType);
+        return contentType;
     }
+
 
     private void uploadFile(DocumentTemplate template, MultipartFile file) {
         try {
             String originalFilename = file.getOriginalFilename();
             String sanitizedFilename = sanitizeFilename(originalFilename);
             String objectName = buildObjectName(template.getTemplateType(), sanitizedFilename);
+            log.info("[UPLOAD-FILE] fileName={}, objectName={}, size={}", originalFilename, objectName, file.getSize());
 
             try (InputStream inputStream = file.getInputStream()) {
                 storageService.uploadFile(bucketName, objectName, inputStream, file.getContentType(), file.getSize());
@@ -261,8 +250,9 @@ public class DocumentTemplateServiceImpl implements DocumentTemplateService {
             template.setObjectName(objectName);
             template.setContentType(file.getContentType());
             template.setFileSize(file.getSize());
+            log.info("[UPLOAD-FILE] success fileName={}, fileUrl={}", originalFilename, fileUrl);
         } catch (Exception e) {
-            log.error("Lỗi khi upload file template: {}", e.getMessage());
+            log.error("[UPLOAD-FILE] failed fileName={}, error={}", file.getOriginalFilename(), e.getMessage());
             throw new ValidationException("Không thể upload file template");
         }
     }
@@ -285,12 +275,10 @@ public class DocumentTemplateServiceImpl implements DocumentTemplateService {
                 .title(template.getTitle())
                 .description(template.getDescription())
                 .templateType(template.getTemplateType())
-                .committeeType(template.getCommitteeType())
-                .degreeLevel(template.getDegreeLevel())
-                .cohortIds(template.getCohortIds())
-                .masterTrack(template.getMasterTrack())
                 .fileName(template.getFileName())
                 .fileUrl(template.getFileUrl())
+                .createdAt(template.getCreatedAt())
+                .status(template.getStatus())
                 .build();
     }
 }

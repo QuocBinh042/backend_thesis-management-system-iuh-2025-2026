@@ -1,4 +1,4 @@
-package vn.iuh.fit.document_service.dtos.student_submission_document.request;
+package vn.iuh.fit.document_service.dtos.request;
 
 import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
@@ -17,7 +17,9 @@ public class StudentSubmissionDocumentCreateRequest {
     @NotBlank(message = "Tiêu đề không được để trống")
     private String title;
 
-    @NotBlank(message = "Student ID không được để trống")
-    private String studentId;
+    private String description;
+
+    @NotBlank(message = "Created by không được để trống")
+    private String createdBy;
 }
 

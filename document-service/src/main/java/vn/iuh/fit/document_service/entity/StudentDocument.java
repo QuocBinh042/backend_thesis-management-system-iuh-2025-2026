@@ -18,10 +18,12 @@ import lombok.Setter;
 import lombok.experimental.SuperBuilder;
 import vn.iuh.fit.document_service.enums.DegreeLevel;
 import vn.iuh.fit.document_service.enums.MasterTrack;
+import vn.iuh.fit.document_service.enums.TemplateType;
 
 @Entity
 @Table(name = "student_documents",
     indexes = {
+        @Index(name = "idx_student_doc_template_type", columnList = "template_type"),
         @Index(name = "idx_student_doc_degree_level", columnList = "degree_level"),
         @Index(name = "idx_student_doc_master_track", columnList = "master_track")
     }
@@ -33,11 +35,12 @@ import vn.iuh.fit.document_service.enums.MasterTrack;
 @SuperBuilder
 public class StudentDocument extends BaseFileEntity {
 
-    @Column(nullable = false)
-    private String title;
-
     @Column(columnDefinition = "TEXT")
     private String description;
+
+    @Column(name = "template_type", nullable = false)
+    @Enumerated(EnumType.STRING)
+    private TemplateType templateType;
 
     @Column(name = "degree_level")
     @Enumerated(EnumType.STRING)
@@ -51,5 +54,9 @@ public class StudentDocument extends BaseFileEntity {
     @Column(name = "master_track")
     @Enumerated(EnumType.STRING)
     private MasterTrack masterTrack;
+
+    @Column(name = "status", nullable = false)
+    @lombok.Builder.Default
+    private Boolean status = true;
 }
 

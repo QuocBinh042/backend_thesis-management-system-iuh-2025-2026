@@ -5,7 +5,7 @@ import java.util.UUID;
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.web.multipart.MultipartFile;
 
-import vn.iuh.fit.document_service.dtos.file.response.FileUploadResponse;
+import vn.iuh.fit.document_service.dtos.response.FileUploadResponse;
 
 public interface FileUploadService {
 

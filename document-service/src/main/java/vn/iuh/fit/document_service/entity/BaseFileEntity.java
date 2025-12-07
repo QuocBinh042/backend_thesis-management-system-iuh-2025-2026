@@ -1,6 +1,9 @@
 package vn.iuh.fit.document_service.entity;
 
+import java.time.LocalDateTime;
 import java.util.UUID;
+
+import org.hibernate.annotations.CreationTimestamp;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.GeneratedValue;
@@ -42,5 +45,15 @@ public abstract class BaseFileEntity {
 
     @Column(name = "file_size")
     private Long fileSize;
+
+    @Column(nullable = false)
+    private String title;
+
+    @Column(name = "created_at", nullable = false, updatable = false)
+    @CreationTimestamp
+    private LocalDateTime createdAt;
+
+    @Column(name = "created_by")
+    private String createdBy;
 }
 

@@ -20,9 +20,9 @@ import org.springframework.web.multipart.MultipartFile;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import vn.iuh.fit.document_service.dtos.file.response.FileUploadResponse;
-import vn.iuh.fit.document_service.dtos.student_submission_document.request.StudentSubmissionDocumentCreateRequest;
-import vn.iuh.fit.document_service.dtos.student_submission_document.response.StudentSubmissionDocumentResponse;
+import vn.iuh.fit.document_service.dtos.response.FileUploadResponse;
+import vn.iuh.fit.document_service.dtos.request.StudentSubmissionDocumentCreateRequest;
+import vn.iuh.fit.document_service.dtos.response.StudentSubmissionDocumentResponse;
 import vn.iuh.fit.document_service.entity.StudentSubmissionDocument;
 import vn.iuh.fit.document_service.exceptions.NotFoundException;
 import vn.iuh.fit.document_service.repository.StudentSubmissionDocumentRepository;
@@ -81,10 +81,10 @@ public class FileUploadController {
         return ResponseEntity.ok(studentSubmissionDocumentService.findById(id));
     }
 
-    @GetMapping("/student-submission-documents/student/{studentId}")
-    public ResponseEntity<List<StudentSubmissionDocumentResponse>> getSubmissionDocumentsByStudentId(
-            @PathVariable("studentId") String studentId) {
-        return ResponseEntity.ok(studentSubmissionDocumentService.findByStudentId(studentId));
+    @GetMapping("/student-submission-documents/created-by/{createdBy}")
+    public ResponseEntity<List<StudentSubmissionDocumentResponse>> getSubmissionDocumentsByCreatedBy(
+            @PathVariable("createdBy") String createdBy) {
+        return ResponseEntity.ok(studentSubmissionDocumentService.findByCreatedBy(createdBy));
     }
 
     @GetMapping("/student-submission-documents/ids")

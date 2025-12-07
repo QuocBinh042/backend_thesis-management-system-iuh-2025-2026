@@ -20,9 +20,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import vn.iuh.fit.document_service.dtos.document_template.response.DocumentTemplateResponse;
-import vn.iuh.fit.document_service.enums.CommitteeType;
-import vn.iuh.fit.document_service.enums.DegreeLevel;
+import vn.iuh.fit.document_service.dtos.response.DocumentTemplateResponse;
 import vn.iuh.fit.document_service.enums.TemplateType;
 import vn.iuh.fit.document_service.services.DocumentTemplateService;
 
@@ -63,47 +61,17 @@ public class DocumentTemplateController {
 
     @GetMapping
     public ResponseEntity<List<DocumentTemplateResponse>> findAll(
-            @RequestParam(value = "templateType", required = false) TemplateType templateType,
-            @RequestParam(value = "committeeType", required = false) CommitteeType committeeType,
-            @RequestParam(value = "degreeLevel", required = false) DegreeLevel degreeLevel,
-            @RequestParam(value = "cohortId", required = false) String cohortId) {
-        if (templateType == null && committeeType == null && degreeLevel == null && cohortId == null) {
+            @RequestParam(value = "templateType", required = false) TemplateType templateType) {
+        if (templateType == null) {
             return ResponseEntity.ok(documentTemplateService.findAll());
         }
-        return ResponseEntity.ok(documentTemplateService.findByFilters(templateType, committeeType, degreeLevel, cohortId));
+        return ResponseEntity.ok(documentTemplateService.findByTemplateType(templateType));
     }
 
     @GetMapping("/by-type")
     public ResponseEntity<List<DocumentTemplateResponse>> findByTemplateType(
             @RequestParam("templateType") TemplateType templateType) {
         return ResponseEntity.ok(documentTemplateService.findByTemplateType(templateType));
-    }
-
-    @GetMapping("/by-committee-type")
-    public ResponseEntity<DocumentTemplateResponse> findByCommitteeType(
-            @RequestParam("committeeType") CommitteeType committeeType,
-            @RequestParam(value = "degreeLevel", required = false) DegreeLevel degreeLevel) {
-        DocumentTemplateResponse response;
-        if (degreeLevel != null) {
-            response = documentTemplateService.findByCommitteeTypeAndDegreeLevel(committeeType, degreeLevel);
-        } else {
-            response = documentTemplateService.findByCommitteeType(committeeType);
-        }
-        if (response == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(response);
-    }
-
-    @GetMapping("/by-template-type")
-    public ResponseEntity<DocumentTemplateResponse> findByTemplateTypeAndDegreeLevel(
-            @RequestParam("templateType") TemplateType templateType,
-            @RequestParam(value = "degreeLevel", required = false) DegreeLevel degreeLevel) {
-        DocumentTemplateResponse response = documentTemplateService.findByTemplateTypeAndDegreeLevel(templateType, degreeLevel);
-        if (response == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/{id}/download")
