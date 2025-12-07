@@ -15,8 +15,11 @@ public interface NotificationSearchService {
             DocumentType documentType,
             AudienceType audienceType,
             String audienceId,
+            String degreeLevel,
+            String cohortId,
             Pageable pageable);
 }
+
 
 
 

@@ -207,10 +207,10 @@ public class NotificationServiceImpl implements NotificationService {
     public long dispatch(NotificationDispatchRequest request) {
         AudienceScope scope = request.resolveAudienceScope();
 
-        List<String> recipientIds = recipientResolver.resolve(scope, request.getScopeIds(), 
+        List<String> recipientIds = recipientResolver.resolve(scope, request.getScopeIds(),
                 request.getDegreeLevel(), request.getMasterTrack());
         if (recipientIds.isEmpty()) {
-            log.warn("No recipients resolved for audienceScope={}, scopeIds={}, degreeLevel={}, masterTrack={}", 
+            log.warn("No recipients resolved for audienceScope={}, scopeIds={}, degreeLevel={}, masterTrack={}",
                     scope, request.getScopeIds(), request.getDegreeLevel(), request.getMasterTrack());
             return 0L;
         }
@@ -218,6 +218,23 @@ public class NotificationServiceImpl implements NotificationService {
         List<StoredAttachment> storedAttachments = documentAttachmentClient.uploadAttachments(request.getAttachments());
         Map<String, Object> payload = buildPayloadWithAttachments(request.getPayload(), storedAttachments);
 
+        if (payload == null) {
+            payload = new java.util.HashMap<>();
+        }
+
+        if (scope == AudienceScope.COHORT && request.getScopeIds() != null && !request.getScopeIds().isEmpty()) {
+            payload.put("cohortId", request.getScopeIds().get(0));
+        }
+
+        if (request.getPayload() != null && request.getPayload().containsKey("cohortId")) {
+            payload.put("cohortId", request.getPayload().get("cohortId"));
+        }
+
+        if (request.getDegreeLevel() != null && !request.getDegreeLevel().isEmpty()) {
+            payload.put("degreeLevel", request.getDegreeLevel());
+        }
+
+        final Map<String, Object> finalPayload = payload;
         List<NotificationCreateRequest> toCreate = recipientIds.stream()
                 .map(id -> NotificationCreateRequest.builder()
                         .audienceType(AudienceType.USER)
@@ -227,7 +244,7 @@ public class NotificationServiceImpl implements NotificationService {
                         .documentType(request.getDocumentType())
                         .title(request.getTitle())
                         .content(request.getContent())
-                        .payload(payload != null ? new java.util.HashMap<>(payload) : null)
+                        .payload(new java.util.HashMap<>(finalPayload))
                         .actionUrl(request.getActionUrl())
                         .createdBy(request.getCreatedBy())
                         .isSystem(request.isSystem())
