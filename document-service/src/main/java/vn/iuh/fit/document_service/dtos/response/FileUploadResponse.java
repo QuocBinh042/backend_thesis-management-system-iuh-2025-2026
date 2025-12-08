@@ -1,4 +1,4 @@
-package vn.iuh.fit.document_service.dtos.file.response;
+package vn.iuh.fit.document_service.dtos.response;
 
 import java.util.UUID;
 
@@ -24,12 +24,4 @@ public class FileUploadResponse {
     private String fileUrl;
     private String message;
 }
-
-
-
-
-
-
-
-
 

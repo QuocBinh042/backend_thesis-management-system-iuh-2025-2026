@@ -1,22 +1,21 @@
-package vn.iuh.fit.document_service.dtos.student_document.request;
+package vn.iuh.fit.document_service.dtos.request;
 
 import java.util.List;
-import java.util.UUID;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.Getter;
+import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
+import vn.iuh.fit.document_service.enums.DegreeLevel;
 import vn.iuh.fit.document_service.enums.MasterTrack;
+import vn.iuh.fit.document_service.enums.TemplateType;
 
-@Getter
-@Setter
+@Data
+@Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
 public class StudentDocumentCreateRequest {
 
     @NotBlank(message = "Tiêu đề không được để trống")
@@ -24,14 +23,15 @@ public class StudentDocumentCreateRequest {
 
     private String description;
 
-    @NotNull(message = "Phải chọn loại tài liệu")
-    private UUID categoryId;
+    @NotNull(message = "Loại template không được để trống")
+    private TemplateType templateType;
+
+    private DegreeLevel degreeLevel;
+
+    private List<String> cohortIds;
 
     private MasterTrack masterTrack;
 
-    private String fileName;
-    private String fileUrl;
-
-    private List<String> cohorts;
+    private Boolean status;
 }
 

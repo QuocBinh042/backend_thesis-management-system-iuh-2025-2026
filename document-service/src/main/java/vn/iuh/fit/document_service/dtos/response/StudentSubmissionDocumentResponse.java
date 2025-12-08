@@ -1,6 +1,6 @@
-package vn.iuh.fit.document_service.dtos.student_submission_document.response;
+package vn.iuh.fit.document_service.dtos.response;
 
-import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 import lombok.AllArgsConstructor;
@@ -18,11 +18,11 @@ public class StudentSubmissionDocumentResponse {
 
     private UUID id;
     private String title;
+    private String description;
     private String fileName;
     private String fileUrl;
     private UUID fileId;
-    private String studentId;
-    private String status;
-    private Instant createdAt;
+    private String createdBy;
+    private LocalDateTime createdAt;
 }
 

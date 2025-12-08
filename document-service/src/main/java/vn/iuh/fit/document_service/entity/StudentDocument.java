@@ -1,68 +1,62 @@
 package vn.iuh.fit.document_service.entity;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 
-import jakarta.persistence.CascadeType;
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.experimental.SuperBuilder;
+import vn.iuh.fit.document_service.enums.DegreeLevel;
 import vn.iuh.fit.document_service.enums.MasterTrack;
+import vn.iuh.fit.document_service.enums.TemplateType;
 
 @Entity
-@Table(name = "student_documents")
+@Table(name = "student_documents",
+    indexes = {
+        @Index(name = "idx_student_doc_template_type", columnList = "template_type"),
+        @Index(name = "idx_student_doc_degree_level", columnList = "degree_level"),
+        @Index(name = "idx_student_doc_master_track", columnList = "master_track")
+    }
+)
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
-public class StudentDocument extends AuditableEntity {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    private UUID id;
-
-    @Column(nullable = false)
-    private String title;
+@SuperBuilder
+public class StudentDocument extends BaseFileEntity {
 
     @Column(columnDefinition = "TEXT")
     private String description;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "category_id", nullable = false)
-    private DocumentCategory category;
+    @Column(name = "template_type", nullable = false)
+    @Enumerated(EnumType.STRING)
+    private TemplateType templateType;
+
+    @Column(name = "degree_level")
+    @Enumerated(EnumType.STRING)
+    private DegreeLevel degreeLevel;
+
+    @ElementCollection
+    @CollectionTable(name = "student_document_cohorts", joinColumns = @JoinColumn(name = "document_id"))
+    @Column(name = "cohort_id")
+    private List<String> cohortIds;
 
     @Column(name = "master_track")
     @Enumerated(EnumType.STRING)
     private MasterTrack masterTrack;
 
-    @Column(name = "file_name")
-    private String fileName;
-
-    @Column(name = "file_url")
-    private String fileUrl;
-
-    @OneToMany(mappedBy = "studentDocument", cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
-    @Builder.Default
-    private List<StudentDocumentRole> roles = new ArrayList<>();
-
-    @OneToMany(mappedBy = "studentDocument", cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
-    @Builder.Default
-    private List<StudentDocumentCohort> cohorts = new ArrayList<>();
+    @Column(name = "status", nullable = false)
+    @lombok.Builder.Default
+    private Boolean status = true;
 }
 

@@ -1,21 +1,22 @@
-package vn.iuh.fit.document_service.dtos.document_template.response;
+package vn.iuh.fit.document_service.dtos.response;
 
-import java.time.Instant;
+import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import vn.iuh.fit.document_service.enums.CommitteeType;
 import vn.iuh.fit.document_service.enums.DegreeLevel;
+import vn.iuh.fit.document_service.enums.MasterTrack;
 import vn.iuh.fit.document_service.enums.TemplateType;
 
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class DocumentTemplateResponse {
+public class StudentDocumentResponse {
 
     private UUID id;
 
@@ -25,22 +26,18 @@ public class DocumentTemplateResponse {
 
     private TemplateType templateType;
 
-    private CommitteeType committeeType;
-
-    private DegreeLevel degreeLevel;
-
     private String fileName;
 
     private String fileUrl;
 
-    private Long fileSize;
+    private LocalDateTime createdAt;
 
-    private String contentType;
+    private Boolean status;
 
-    private String status;
+    private DegreeLevel degreeLevel;
 
-    private Instant createdAt;
+    private List<String> cohortIds;
 
-    private Instant updatedAt;
+    private MasterTrack masterTrack;
 }
 

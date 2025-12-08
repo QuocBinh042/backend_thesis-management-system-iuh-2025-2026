@@ -1,4 +1,4 @@
-package vn.iuh.fit.document_service.dtos;
+package vn.iuh.fit.document_service.dtos.response;
 
 import java.util.List;
 
@@ -19,3 +19,4 @@ public class PaginationResponse<T> {
     private int size;
     private List<T> content;
 }
+
