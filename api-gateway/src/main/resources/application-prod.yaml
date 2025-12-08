@@ -5,7 +5,7 @@ spring:
     activate:
       on-profile: prod
   codec:
-    max-in-memory-size: 209715200
+    max-in-memory-size: 524288000
   cloud:
     gateway:
       httpclient:
@@ -16,7 +16,7 @@ spring:
 server:
   port: 8080
   tomcat:
-    max-http-form-post-size: 209715200
+    max-http-form-post-size: 524288000
 info:
   app:
     name: api-gateway

@@ -60,20 +60,32 @@ public class NotificationController {
         return ResponseEntity.ok(response);
     }
 
-    @PostMapping(value = "/broadcast", consumes = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Map<String, Object>> broadcast(@Valid @RequestBody NotificationDispatchRequest request) {
-        long created = notificationService.dispatch(request);
-        return ResponseEntity.ok(Map.of("created", created));
-    }
+    // @PostMapping(value = "/broadcast", consumes =
+    // MediaType.APPLICATION_JSON_VALUE)
+    // public ResponseEntity<Map<String, Object>> broadcast(@Valid @RequestBody
+    // NotificationDispatchRequest request) {
+    // long created = notificationService.dispatch(request);
+    // return ResponseEntity.ok(Map.of("created", created));
+    // }
 
     @PostMapping(value = "/broadcast", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<Map<String, Object>> broadcastMultipart(
             @Valid @RequestPart("payload") NotificationDispatchRequest request,
             @RequestPart(name = "attachments", required = false) List<MultipartFile> files) {
+        log.info("Received broadcastMultipart request - targetAudienceType: '{}', audienceScope: '{}', scopeIds: {}",
+                request.getTargetAudienceType(), request.getAudienceScope(), request.getScopeIds());
         List<AttachmentResource> attachmentResources = convertMultipartFiles(files);
         if (!attachmentResources.isEmpty()) {
             request.setAttachments(attachmentResources);
         }
+        long created = notificationService.dispatch(request);
+        return ResponseEntity.ok(Map.of("created", created));
+    }
+
+    @PostMapping(value = "/broadcast", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Map<String, Object>> broadcast(@Valid @RequestBody NotificationDispatchRequest request) {
+        log.info("Received broadcast JSON request - targetAudienceType: '{}', audienceScope: '{}', scopeIds: {}",
+                request.getTargetAudienceType(), request.getAudienceScope(), request.getScopeIds());
         long created = notificationService.dispatch(request);
         return ResponseEntity.ok(Map.of("created", created));
     }

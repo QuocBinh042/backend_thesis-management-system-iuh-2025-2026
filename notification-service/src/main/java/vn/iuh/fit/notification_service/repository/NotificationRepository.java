@@ -29,16 +29,25 @@ public interface NotificationRepository extends JpaRepository<Notification, UUID
     Page<Notification> findByAudienceTypeOrderByCreatedAtDesc(
             AudienceType audienceType, Pageable pageable);
     
-    @Query("SELECT n FROM Notification n WHERE n.audienceType = :audienceType " +
-           "AND (cast(n.audienceId as string) = :audienceId OR n.audienceType = 'GLOBAL') " +
+    @Query("SELECT n FROM Notification n WHERE " +
+           "(" +
+           "  (n.audienceType = :audienceType AND cast(n.audienceId as string) = :audienceId) " +
+           "  OR (n.audienceType = 'GLOBAL') " +
+           "  OR (:audienceType = 'FACULTY' AND n.audienceType = 'ALL_FACULTIES') " +
+           ") " +
            "ORDER BY n.createdAt DESC")
     Page<Notification> findByAudienceWithGlobal(
             @Param("audienceType") AudienceType audienceType,
             @Param("audienceId") String audienceId,
             Pageable pageable);
     
-    @Query("SELECT COUNT(n) FROM Notification n WHERE n.audienceType = :audienceType " +
-           "AND cast(n.audienceId as string) = :audienceId AND n.readAt IS NULL")
+    @Query("SELECT COUNT(n) FROM Notification n WHERE " +
+           "(" +
+           "  (n.audienceType = :audienceType AND cast(n.audienceId as string) = :audienceId) " +
+           "  OR (n.audienceType = 'GLOBAL') " +
+           "  OR (:audienceType = 'FACULTY' AND n.audienceType = 'ALL_FACULTIES') " +
+           ") " +
+           "AND n.readAt IS NULL")
     long countByAudienceTypeAndAudienceIdAndReadAtIsNull(
             @Param("audienceType") AudienceType audienceType,
             @Param("audienceId") String audienceId);

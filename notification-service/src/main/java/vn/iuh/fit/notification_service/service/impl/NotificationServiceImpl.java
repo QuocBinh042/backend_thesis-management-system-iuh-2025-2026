@@ -207,14 +207,6 @@ public class NotificationServiceImpl implements NotificationService {
     public long dispatch(NotificationDispatchRequest request) {
         AudienceScope scope = request.resolveAudienceScope();
 
-        List<String> recipientIds = recipientResolver.resolve(scope, request.getScopeIds(),
-                request.getDegreeLevel(), request.getMasterTrack());
-        if (recipientIds.isEmpty()) {
-            log.warn("No recipients resolved for audienceScope={}, scopeIds={}, degreeLevel={}, masterTrack={}",
-                    scope, request.getScopeIds(), request.getDegreeLevel(), request.getMasterTrack());
-            return 0L;
-        }
-
         List<StoredAttachment> storedAttachments = documentAttachmentClient.uploadAttachments(request.getAttachments());
         Map<String, Object> payload = buildPayloadWithAttachments(request.getPayload(), storedAttachments);
 
@@ -222,6 +214,7 @@ public class NotificationServiceImpl implements NotificationService {
             payload = new java.util.HashMap<>();
         }
 
+        // Lưu cohortId vào payload nếu có (cho student notifications)
         if (scope == AudienceScope.COHORT && request.getScopeIds() != null && !request.getScopeIds().isEmpty()) {
             payload.put("cohortId", request.getScopeIds().get(0));
         }
@@ -230,35 +223,206 @@ public class NotificationServiceImpl implements NotificationService {
             payload.put("cohortId", request.getPayload().get("cohortId"));
         }
 
-        if (request.getDegreeLevel() != null && !request.getDegreeLevel().isEmpty()) {
-            payload.put("degreeLevel", request.getDegreeLevel());
+        // Lưu targetAudienceType vào payload để có thể filter khi query danh sách
+        if (request.getTargetAudienceType() != null && !request.getTargetAudienceType().isBlank()) {
+            payload.put("targetAudienceType", request.getTargetAudienceType().toUpperCase());
         }
 
         final Map<String, Object> finalPayload = payload;
-        List<NotificationCreateRequest> toCreate = recipientIds.stream()
-                .map(id -> NotificationCreateRequest.builder()
-                        .audienceType(AudienceType.USER)
-                        .audienceId(id)
+        
+        // Xác định audienceType dựa trên targetAudienceType
+        // LOG để debug - CHI TIẾT HƠN
+        String rawTargetAudienceType = request.getTargetAudienceType();
+        log.info("=== DISPATCH NOTIFICATION DEBUG ===");
+        log.info("Raw targetAudienceType from request: '{}' (null: {}, blank: {})", 
+                rawTargetAudienceType, 
+                rawTargetAudienceType == null, 
+                rawTargetAudienceType != null && rawTargetAudienceType.isBlank());
+        log.info("audienceScope: '{}', scopeIds: {}", 
+                request.getAudienceScope(), request.getScopeIds());
+        
+        AudienceType finalAudienceType;
+        if (rawTargetAudienceType != null && !rawTargetAudienceType.isBlank()) {
+            try {
+                String normalized = rawTargetAudienceType.trim().toUpperCase();
+                log.info("Normalized targetAudienceType: '{}'", normalized);
+                finalAudienceType = AudienceType.valueOf(normalized);
+                log.info("Successfully parsed targetAudienceType to: {}", finalAudienceType);
+            } catch (IllegalArgumentException e) {
+                log.error("ERROR: Invalid targetAudienceType: '{}'. Available values: {}", 
+                        rawTargetAudienceType, 
+                        java.util.Arrays.toString(AudienceType.values()), e);
+                log.warn("Defaulting to USER due to parsing error");
+                finalAudienceType = AudienceType.USER;
+            }
+        } else {
+            // Mặc định là USER (cho học viên) nếu không có targetAudienceType
+            log.warn("WARNING: targetAudienceType is null or blank, defaulting to USER for student notifications");
+            finalAudienceType = AudienceType.USER;
+        }
+        
+        log.info("Final audienceType decision: {}", finalAudienceType);
+        log.info("=== END DEBUG ===");
+        
+        List<NotificationCreateRequest> toCreate;
+        List<String> recipientIdsForEmail = new ArrayList<>(); // Dùng để gửi email sau
+        
+        // Xử lý gửi cho khoa (FACULTY hoặc ALL_FACULTIES)
+        // - FACULTY: gửi cho khoa cụ thể (scopeIds chứa facultyIds)
+        // - ALL_FACULTIES: gửi cho tất cả khoa
+        if (finalAudienceType == AudienceType.FACULTY || finalAudienceType == AudienceType.ALL_FACULTIES) {
+            // KHÔNG cần gọi recipientResolver vì không cần lấy danh sách user IDs
+            // Chỉ lưu notification với audienceType = FACULTY và audienceId = facultyId
+            // Các user thuộc khoa đó sẽ tự động thấy notification khi filter
+            
+            if (finalAudienceType == AudienceType.ALL_FACULTIES) {
+                // Gửi cho tất cả khoa - tạo 1 notification với audienceType = ALL_FACULTIES, audienceId = null
+                toCreate = List.of(NotificationCreateRequest.builder()
+                        .audienceType(AudienceType.ALL_FACULTIES)
+                        .audienceId(null)
                         .type(request.getType())
                         .category(request.getCategory())
                         .documentType(request.getDocumentType())
                         .title(request.getTitle())
                         .content(request.getContent())
                         .payload(new java.util.HashMap<>(finalPayload))
-                        .actionUrl(request.getActionUrl())
-                        .createdBy(request.getCreatedBy())
-                        .isSystem(request.isSystem())
-                        .degreeLevel(request.getDegreeLevel())
-                        .masterTrack(request.getMasterTrack())
-                        .build())
-                .collect(Collectors.toList());
+                                .actionUrl(request.getActionUrl())
+                                .createdBy(request.getCreatedBy())
+                                .isSystem(request.isSystem())
+                                .build());
+            } else {
+                // Gửi cho khoa cụ thể - tạo notification cho mỗi facultyId
+                List<String> facultyIds = request.getScopeIds() != null ? request.getScopeIds() : List.of();
+                if (facultyIds.isEmpty()) {
+                    log.error("ERROR: No faculty IDs provided for FACULTY audience type. scopeIds: {}", request.getScopeIds());
+                    return 0L;
+                }
+                
+                log.info("Creating FACULTY notifications for {} faculties: {}", facultyIds.size(), facultyIds);
+                toCreate = facultyIds.stream()
+                        .map(facultyId -> {
+                            NotificationCreateRequest req = NotificationCreateRequest.builder()
+                                    .audienceType(AudienceType.FACULTY)  // QUAN TRỌNG: Set audienceType = FACULTY
+                                    .audienceId(facultyId)
+                                    .type(request.getType())
+                                    .category(request.getCategory())
+                                    .documentType(request.getDocumentType())
+                                    .title(request.getTitle())
+                                    .content(request.getContent())
+                                    .payload(new java.util.HashMap<>(finalPayload))
+                                    .actionUrl(request.getActionUrl())
+                                    .createdBy(request.getCreatedBy())
+                                    .isSystem(request.isSystem())
+                                    .build();
+                            log.info("Created FACULTY notification request: audienceType={}, audienceId={}, title={}", 
+                                    req.getAudienceType(), req.getAudienceId(), req.getTitle());
+                            return req;
+                        })
+                        .collect(Collectors.toList());
+            }
+        } else {
+            // Gửi cho học viên (USER hoặc ALL_STUDENTS)
+            // CẦN gọi recipientResolver để lấy danh sách student IDs
+            // RecipientResolver sẽ filter theo:
+            // - Cohort (nếu audienceScope = COHORT)
+            // - Tất cả học viên (nếu audienceScope = ALL_STUDENTS)
+            // - Danh sách học viên cụ thể (nếu audienceScope = USER_LIST)
+            // KHÔNG filter theo degreeLevel và masterTrack nữa (đã bỏ)
+            recipientIdsForEmail = recipientResolver.resolve(scope, request.getScopeIds(), null, null);
+            if (recipientIdsForEmail.isEmpty()) {
+                log.warn("No recipients resolved for audienceScope={}, scopeIds={}",
+                        scope, request.getScopeIds());
+                return 0L;
+            }
+            
+            log.info("Resolved {} student recipients for scope={}, cohortIds={}, targetAudienceType={}",
+                    recipientIdsForEmail.size(), scope, request.getScopeIds(), finalAudienceType);
+            
+            // Nếu targetAudienceType là ALL_STUDENTS, tạo thêm một notification summary
+            // với audienceType = ALL_STUDENTS để có thể filter trong danh sách
+            if (finalAudienceType == AudienceType.ALL_STUDENTS) {
+                List<NotificationCreateRequest> summaryAndUserNotifications = new ArrayList<>();
+                
+                // Notification summary với audienceType = ALL_STUDENTS
+                summaryAndUserNotifications.add(NotificationCreateRequest.builder()
+                        .audienceType(AudienceType.ALL_STUDENTS)
+                        .audienceId(null) // null vì gửi cho tất cả students
+                        .type(request.getType())
+                        .category(request.getCategory())
+                        .documentType(request.getDocumentType())
+                        .title(request.getTitle())
+                        .content(request.getContent())
+                        .payload(new java.util.HashMap<>(finalPayload))
+                                .actionUrl(request.getActionUrl())
+                                .createdBy(request.getCreatedBy())
+                                .isSystem(request.isSystem())
+                                .build());
+                
+                // Các notifications riêng cho từng student với audienceType = USER
+                List<NotificationCreateRequest> userNotifications = recipientIdsForEmail.stream()
+                        .map(id -> NotificationCreateRequest.builder()
+                                .audienceType(AudienceType.USER)
+                                .audienceId(id)
+                                .type(request.getType())
+                                .category(request.getCategory())
+                                .documentType(request.getDocumentType())
+                                .title(request.getTitle())
+                                .content(request.getContent())
+                                .payload(new java.util.HashMap<>(finalPayload))
+                                .actionUrl(request.getActionUrl())
+                                .createdBy(request.getCreatedBy())
+                                .isSystem(request.isSystem())
+                                .build())
+                        .collect(Collectors.toList());
+                
+                summaryAndUserNotifications.addAll(userNotifications);
+                toCreate = summaryAndUserNotifications;
+            } else {
+                // Với các trường hợp khác (USER thông thường), chỉ tạo notifications riêng
+                // Lưu với audienceType = USER và audienceId = studentId
+                // Payload đã chứa cohortId, degreeLevel và targetAudienceType để có thể filter sau
+                toCreate = recipientIdsForEmail.stream()
+                        .map(id -> NotificationCreateRequest.builder()
+                                .audienceType(AudienceType.USER)
+                                .audienceId(id)
+                                .type(request.getType())
+                                .category(request.getCategory())
+                                .documentType(request.getDocumentType())
+                                .title(request.getTitle())
+                                .content(request.getContent())
+                                .payload(new java.util.HashMap<>(finalPayload))
+                                .actionUrl(request.getActionUrl())
+                                .createdBy(request.getCreatedBy())
+                                .isSystem(request.isSystem())
+                                .build())
+                        .collect(Collectors.toList());
+            }
+        }
 
+        log.info("About to create {} notifications with audienceTypes: {}", 
+                toCreate.size(), 
+                toCreate.stream().map(NotificationCreateRequest::getAudienceType).collect(Collectors.toList()));
+        
         List<NotificationResponse> created = createBatch(toCreate);
-        log.info("Dispatched notifications: {} entries", created.size());
+        
+        log.info("Successfully dispatched {} notifications. Final audienceType decision was: {}", 
+                created.size(), finalAudienceType);
+        
+        // Verify created notifications have correct audienceType
+        if (!created.isEmpty()) {
+            log.info("First notification created: id={}, audienceType={}, audienceId={}", 
+                    created.get(0).getId(), 
+                    created.get(0).getAudienceType(), 
+                    created.get(0).getAudienceId());
+        }
 
-        if (request.isSendEmail()) {
-            System.out.println("Sending email to " + recipientIds.size() + " recipients.");
-            sendEmailForRecipients(request, recipientIds);
+        // Chỉ gửi email cho học viên (khi có recipientIdsForEmail)
+        // Đối với khoa, có thể implement logic gửi email riêng sau nếu cần
+        if (request.isSendEmail() && !recipientIdsForEmail.isEmpty()) {
+            System.out.println("Sending email to " + recipientIdsForEmail.size() + " recipients.");
+            sendEmailForRecipients(request, recipientIdsForEmail);
+        } else if (request.isSendEmail() && (finalAudienceType == AudienceType.FACULTY || finalAudienceType == AudienceType.ALL_FACULTIES)) {
+            log.warn("Email sending for FACULTY audience type is not yet implemented. Notification saved but email not sent.");
         }
 
         return created.size();

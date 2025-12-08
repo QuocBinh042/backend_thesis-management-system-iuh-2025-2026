@@ -43,14 +43,53 @@ public class NotificationSearchServiceImpl implements NotificationSearchService 
             String cohortId,
             Pageable pageable) {
 
+        log.info("Searching notifications - audienceType: {}, audienceId: {}, degreeLevel: {}, cohortId: {}", 
+                audienceType, audienceId, degreeLevel, cohortId);
+        
         Specification<Notification> spec = (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
 
             if (audienceType != null) {
-                predicates.add(cb.equal(root.get("audienceType"), audienceType));
+                // Nếu audienceType là FACULTY và có audienceId, cần filter cả FACULTY và ALL_FACULTIES
+                if (audienceType == AudienceType.FACULTY && StringUtils.hasText(audienceId)) {
+                    predicates.add(cb.or(
+                        // Notification gửi cho khoa cụ thể (audienceType = FACULTY và audienceId khớp)
+                        cb.and(
+                            cb.equal(root.get("audienceType"), AudienceType.FACULTY),
+                            cb.equal(root.get("audienceId"), audienceId)
+                        ),
+                        // Notification gửi cho tất cả khoa (audienceType = ALL_FACULTIES)
+                        cb.equal(root.get("audienceType"), AudienceType.ALL_FACULTIES)
+                    ));
+                } else if (audienceType == AudienceType.FACULTY) {
+                    // Query cho FACULTY mà không có audienceId → lấy cả FACULTY và ALL_FACULTIES
+                    predicates.add(cb.or(
+                        cb.equal(root.get("audienceType"), AudienceType.FACULTY),
+                        cb.equal(root.get("audienceType"), AudienceType.ALL_FACULTIES)
+                    ));
+                } else if (audienceType == AudienceType.USER) {
+                    // Query cho USER → lấy cả USER và ALL_STUDENTS (summary notifications)
+                    predicates.add(cb.or(
+                        cb.equal(root.get("audienceType"), AudienceType.USER),
+                        cb.equal(root.get("audienceType"), AudienceType.ALL_STUDENTS)
+                    ));
+                } else {
+                    // Các trường hợp khác: filter đúng audienceType
+                    predicates.add(cb.equal(root.get("audienceType"), audienceType));
+                }
+            } else {
+                // Nếu không có audienceType filter, nhưng có audienceId → filter theo audienceId và GLOBAL
+                if (StringUtils.hasText(audienceId)) {
+                    predicates.add(cb.or(
+                        cb.equal(root.get("audienceId"), audienceId),
+                        cb.equal(root.get("audienceType"), AudienceType.GLOBAL)
+                    ));
+                }
             }
 
-            if (StringUtils.hasText(audienceId)) {
+            // Logic cũ cho audienceId (nếu không xử lý ở trên)
+            if (StringUtils.hasText(audienceId) && audienceType != null && audienceType != AudienceType.FACULTY) {
+                // Chỉ áp dụng logic này nếu không phải là FACULTY (đã xử lý ở trên)
                 predicates.add(cb.or(
                     cb.equal(root.get("audienceId"), audienceId),
                     cb.equal(root.get("audienceType"), AudienceType.GLOBAL)

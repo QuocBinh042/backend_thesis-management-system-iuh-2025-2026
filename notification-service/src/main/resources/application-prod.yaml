@@ -91,6 +91,9 @@ grpc:
     document-service:
       address: "static://${MS_DOCUMENT_SERVICE_GRPC_HOST:document-service}:${MS_DOCUMENT_SERVICE_GRPC_PORT:9090}"
       negotiationType: plaintext
+    thesis-service:
+      address: "static://${MS_THESIS_SERVICE_GRPC_HOST:ms-thesis-service}:${MS_THESIS_SERVICE_GRPC_PORT:9999}"
+      negotiationType: plaintext
 
 notification:
   mail:
@@ -114,3 +117,15 @@ notification:
       NOREPLY:
         address: noreply@ipe-iuh.com
         personal: IPE IUH Notifications
+
+thesis:
+  reminder:
+    enabled: true
+    cron: ${THESIS_REMINDER_CRON:0 0 6 * * *}
+    warn-days: ${THESIS_REMINDER_WARN_DAYS:30,14,7,3,1,0,-3}
+    look-ahead-days: ${THESIS_REMINDER_LOOK_AHEAD:120}
+    cohort-ids: ${THESIS_REMINDER_COHORT_IDS:}
+    send-email: ${THESIS_REMINDER_SEND_EMAIL:true}
+    email-template: ${THESIS_REMINDER_EMAIL_TEMPLATE:GENERIC_NOTIFICATION}
+    email-subject: ${THESIS_REMINDER_EMAIL_SUBJECT:Nhắc hạn: %s còn %d ngày}
+    notification-type: ${THESIS_REMINDER_TYPE:THESIS_STAGE_REMINDER}
