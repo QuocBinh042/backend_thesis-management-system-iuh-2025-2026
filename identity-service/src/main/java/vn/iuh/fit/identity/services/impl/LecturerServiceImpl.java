@@ -409,7 +409,9 @@ public class LecturerServiceImpl implements LecturerService {
                         user.setEmail(reqUpdateDetailsInstructorDTO.getEmail());
                         user.setFullName(reqUpdateDetailsInstructorDTO.getFullName());
                         user.setPhoneNumber(reqUpdateDetailsInstructorDTO.getPhoneNumber());
-                        user.setEnabled(reqUpdateDetailsInstructorDTO.getEnabled());
+                        if (reqUpdateDetailsInstructorDTO.getEnabled() != null) {
+                            user.setEnabled(reqUpdateDetailsInstructorDTO.getEnabled());
+                        }
                         user.setIsInternal(reqUpdateDetailsInstructorDTO.getIsInternal());
                         user.setFacultyId(reqUpdateDetailsInstructorDTO.getFacultyId());
                         if (reqUpdateDetailsInstructorDTO.getThesisWorkDirection() != null) {

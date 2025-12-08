@@ -71,9 +71,9 @@ public interface CommitteeService {
     List<InstructorCommitteeSummaryResponse> getMyCommittees();
     
     /**
-     * Get committee detail for current instructor
+     * Get committee detail for current instructor or specified member
      */
-    InstructorCommitteeDetailResponse getMyCommitteeDetail(String committeeId);
+    InstructorCommitteeDetailResponse getMyCommitteeDetail(String committeeId, String memberId);
     
     /**
      * Get committee participant statistics summary

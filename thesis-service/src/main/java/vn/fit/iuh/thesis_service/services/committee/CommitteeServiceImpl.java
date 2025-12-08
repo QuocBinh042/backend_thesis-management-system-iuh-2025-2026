@@ -418,11 +418,19 @@ public class CommitteeServiceImpl implements CommitteeService {
         
         List<Committee> committees = committeeRepository.findAllById(committeeIds);
         return committees.stream()
-                .map(committee -> CommitteeBasicInfo.builder()
-                        .id(committee.getId())
-                        .name(committee.getName())
-                        .periodId(committee.getPeriodId())
-                        .build())
+                .map(committee -> {
+                    String periodName = null;
+                    if (committee.getPeriodId() != null) {
+                        Optional<CommitteeRegistrationPeriod> periodOpt = committeeRegistrationPeriodRepository.findById(committee.getPeriodId());
+                        periodName = periodOpt.map(CommitteeRegistrationPeriod::getName).orElse(null);
+                    }
+                    return CommitteeBasicInfo.builder()
+                            .id(committee.getId())
+                            .name(committee.getName())
+                            .periodId(committee.getPeriodId())
+                            .periodName(periodName)
+                            .build();
+                })
                 .collect(Collectors.toList());
     }
     
@@ -847,14 +855,14 @@ public class CommitteeServiceImpl implements CommitteeService {
     
     @Override
     @Transactional(readOnly = true)
-    public InstructorCommitteeDetailResponse getMyCommitteeDetail(String committeeId) {
-        String userId = userContextUtil.getCurrentUserId();
+    public InstructorCommitteeDetailResponse getMyCommitteeDetail(String committeeId, String memberId) {
+        String userId = memberId != null ? memberId : userContextUtil.getCurrentUserId();
         if (userId == null) {
             log.warn("[GET-MY-COMMITTEE-DETAIL] No current user found");
             throw new ResourceNotFoundException("User", "id", "current user");
         }
         
-        log.info("[GET-MY-COMMITTEE-DETAIL] Getting committee detail for user {}, committeeId={}", userId, committeeId);
+        log.info("[GET-MY-COMMITTEE-DETAIL] Getting committee detail for user {}, committeeId={}, memberId={}", userId, committeeId, memberId);
         
         List<CommitteeMember> members = committeeMemberRepository.findByUserId(userId);
         CommitteeMember member = members.stream()
@@ -998,6 +1006,7 @@ public class CommitteeServiceImpl implements CommitteeService {
                                 .assignedRole(currentInstructorAssignment != null ? currentInstructorAssignment.getRole() : null)
                                 .sessionStatus(session.getStatus())
                                 .scheduledDate(scheduleInfo != null ? scheduleInfo.getScheduledDate() : null)
+                                .timeSlot(scheduleInfo != null ? scheduleInfo.getTimeSlot() : null)
                                 .scheduleInfoId(session.getScheduleInfoId())
                                 .committeeMembers(committeeMembers)
                                 .build();
