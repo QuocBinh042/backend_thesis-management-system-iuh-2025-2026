@@ -3,35 +3,37 @@ package vn.iuh.fit.document_service.services;
 import java.util.List;
 import java.util.UUID;
 
-import org.springframework.data.domain.Pageable;
+import org.springframework.web.multipart.MultipartFile;
 
-import vn.iuh.fit.document_service.dtos.PaginationResponse;
-import vn.iuh.fit.document_service.dtos.student_document.request.StudentDocumentAssignCohortsRequest;
-import vn.iuh.fit.document_service.dtos.student_document.request.StudentDocumentCreateRequest;
-import vn.iuh.fit.document_service.dtos.student_document.request.StudentDocumentUpdateRequest;
-import vn.iuh.fit.document_service.dtos.student_document.response.StudentDocumentResponse;
-import vn.iuh.fit.document_service.enums.EntityStatus;
+import vn.iuh.fit.document_service.dtos.response.StudentDocumentResponse;
+import vn.iuh.fit.document_service.enums.DegreeLevel;
+import vn.iuh.fit.document_service.enums.MasterTrack;
+import vn.iuh.fit.document_service.enums.TemplateType;
 
 public interface StudentDocumentService {
 
-    StudentDocumentResponse create(StudentDocumentCreateRequest request);
+    StudentDocumentResponse create(String metadataJson, MultipartFile file);
 
-    StudentDocumentResponse update(UUID id, StudentDocumentUpdateRequest request);
+    StudentDocumentResponse update(UUID id, String metadataJson, MultipartFile file);
 
     void delete(UUID id);
 
     StudentDocumentResponse findById(UUID id);
 
-    PaginationResponse<StudentDocumentResponse> findAll(String keyword, UUID categoryId, EntityStatus status, String cohortId, int page, int size);
+    List<StudentDocumentResponse> findAll();
 
-    StudentDocumentResponse toggleStatus(UUID id, EntityStatus status);
+    List<StudentDocumentResponse> findByTemplateType(TemplateType templateType);
 
-    StudentDocumentResponse copy(UUID id);
+    List<StudentDocumentResponse> findByDegreeLevel(DegreeLevel degreeLevel);
 
-    StudentDocumentResponse assignCohorts(UUID id, StudentDocumentAssignCohortsRequest request);
+    List<StudentDocumentResponse> findByDegreeLevelAndMasterTrack(DegreeLevel degreeLevel, MasterTrack masterTrack);
 
-    List<StudentDocumentResponse> findAllByCategoryId(UUID categoryId);
+    List<StudentDocumentResponse> findByTemplateTypeAndDegreeLevel(TemplateType templateType, DegreeLevel degreeLevel);
 
-    PaginationResponse<StudentDocumentResponse> findMyDocuments(String keyword, UUID categoryId, String cohortId, int page, int size);
+    byte[] downloadFile(UUID id);
+
+    byte[] previewFile(UUID id);
+
+    String getContentType(UUID id);
 }
 

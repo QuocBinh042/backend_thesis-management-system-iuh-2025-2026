@@ -3,46 +3,51 @@ package vn.iuh.fit.document_service.controller;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import vn.iuh.fit.document_service.dtos.PaginationResponse;
-import vn.iuh.fit.document_service.dtos.student_document.request.StudentDocumentAssignCohortsRequest;
-import vn.iuh.fit.document_service.dtos.student_document.request.StudentDocumentCreateRequest;
-import vn.iuh.fit.document_service.dtos.student_document.request.StudentDocumentUpdateRequest;
-import vn.iuh.fit.document_service.dtos.student_document.response.StudentDocumentResponse;
-import vn.iuh.fit.document_service.enums.EntityStatus;
+import lombok.extern.slf4j.Slf4j;
+import vn.iuh.fit.document_service.dtos.response.StudentDocumentResponse;
+import vn.iuh.fit.document_service.enums.DegreeLevel;
+import vn.iuh.fit.document_service.enums.MasterTrack;
+import vn.iuh.fit.document_service.enums.TemplateType;
 import vn.iuh.fit.document_service.services.StudentDocumentService;
 
 @RestController
 @RequestMapping("/api/v1/student-documents")
 @RequiredArgsConstructor
+@Slf4j
 public class StudentDocumentController {
 
     private final StudentDocumentService studentDocumentService;
 
-    @PostMapping
-    public ResponseEntity<StudentDocumentResponse> create(@Valid @RequestBody StudentDocumentCreateRequest request) {
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<StudentDocumentResponse> create(
+            @RequestPart("metadata") String metadataJson,
+            @RequestPart(value = "file", required = false) MultipartFile file) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(studentDocumentService.create(request));
+                .body(studentDocumentService.create(metadataJson, file));
     }
 
-    @PutMapping("/{id}")
+    @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<StudentDocumentResponse> update(
             @PathVariable("id") UUID id,
-            @Valid @RequestBody StudentDocumentUpdateRequest request) {
-        return ResponseEntity.ok(studentDocumentService.update(id, request));
+            @RequestPart("metadata") String metadataJson,
+            @RequestPart(value = "file", required = false) MultipartFile file) {
+        return ResponseEntity.ok(studentDocumentService.update(id, metadataJson, file));
     }
 
     @DeleteMapping("/{id}")
@@ -57,57 +62,51 @@ public class StudentDocumentController {
     }
 
     @GetMapping
-    public ResponseEntity<PaginationResponse<StudentDocumentResponse>> findAll(
-            @RequestParam(value = "keyword", required = false) String keyword,
-            @RequestParam(value = "categoryId", required = false) UUID categoryId,
-            @RequestParam(value = "status", required = false) String status,
-            @RequestParam(value = "cohortId", required = false) String cohortId,
-            @RequestParam(value = "page", defaultValue = "1") int page,
-            @RequestParam(value = "size", defaultValue = "10") int size) {
-        EntityStatus entityStatus = null;
-        if (status != null && !status.trim().isEmpty()) {
-            try {
-                entityStatus = EntityStatus.valueOf(status.toUpperCase());
-            } catch (IllegalArgumentException e) {
-            }
+    public ResponseEntity<List<StudentDocumentResponse>> findAll(
+            @RequestParam(value = "templateType", required = false) TemplateType templateType,
+            @RequestParam(value = "degreeLevel", required = false) DegreeLevel degreeLevel,
+            @RequestParam(value = "masterTrack", required = false) MasterTrack masterTrack) {
+        if (templateType != null && degreeLevel != null) {
+            return ResponseEntity.ok(studentDocumentService.findByTemplateTypeAndDegreeLevel(templateType, degreeLevel));
         }
-        return ResponseEntity.ok(studentDocumentService.findAll(keyword, categoryId, entityStatus, cohortId, page, size));
+        if (templateType != null) {
+            return ResponseEntity.ok(studentDocumentService.findByTemplateType(templateType));
+        }
+        if (degreeLevel != null && masterTrack != null) {
+            return ResponseEntity.ok(studentDocumentService.findByDegreeLevelAndMasterTrack(degreeLevel, masterTrack));
+        }
+        if (degreeLevel != null) {
+            return ResponseEntity.ok(studentDocumentService.findByDegreeLevel(degreeLevel));
+        }
+        return ResponseEntity.ok(studentDocumentService.findAll());
     }
 
-    @PutMapping("/{id}/status")
-    public ResponseEntity<StudentDocumentResponse> toggleStatus(
-            @PathVariable("id") UUID id,
-            @RequestParam("status") String status) {
-        EntityStatus entityStatus = EntityStatus.valueOf(status.toUpperCase());
-        return ResponseEntity.ok(studentDocumentService.toggleStatus(id, entityStatus));
+    @GetMapping("/{id}/download")
+    public ResponseEntity<byte[]> download(@PathVariable("id") UUID id) {
+        StudentDocumentResponse document = studentDocumentService.findById(id);
+        byte[] fileData = studentDocumentService.downloadFile(id);
+        String contentType = studentDocumentService.getContentType(id);
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=\"" + document.getFileName() + "\"")
+                .contentType(MediaType.parseMediaType(contentType))
+                .contentLength(fileData.length)
+                .body(fileData);
     }
 
-    @PostMapping("/{id}/copy")
-    public ResponseEntity<StudentDocumentResponse> copy(@PathVariable("id") UUID id) {
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(studentDocumentService.copy(id));
-    }
+    @GetMapping("/{id}/preview")
+    public ResponseEntity<byte[]> preview(@PathVariable("id") UUID id) {
+        StudentDocumentResponse document = studentDocumentService.findById(id);
+        byte[] fileData = studentDocumentService.previewFile(id);
+        String contentType = studentDocumentService.getContentType(id);
 
-    @PutMapping("/{id}/cohorts")
-    public ResponseEntity<StudentDocumentResponse> assignCohorts(
-            @PathVariable("id") UUID id,
-            @Valid @RequestBody StudentDocumentAssignCohortsRequest request) {
-        return ResponseEntity.ok(studentDocumentService.assignCohorts(id, request));
-    }
-
-    @GetMapping("/category/{categoryId}")
-    public ResponseEntity<List<StudentDocumentResponse>> findAllByCategoryId(@PathVariable("categoryId") UUID categoryId) {
-        return ResponseEntity.ok(studentDocumentService.findAllByCategoryId(categoryId));
-    }
-
-    @GetMapping("/my")
-    public ResponseEntity<PaginationResponse<StudentDocumentResponse>> findMyDocuments(
-            @RequestParam(value = "keyword", required = false) String keyword,
-            @RequestParam(value = "categoryId", required = false) UUID categoryId,
-            @RequestParam(value = "cohortId", required = false) String cohortId,
-            @RequestParam(value = "page", defaultValue = "1") int page,
-            @RequestParam(value = "size", defaultValue = "20") int size) {
-        return ResponseEntity.ok(studentDocumentService.findMyDocuments(keyword, categoryId, cohortId, page, size));
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        "inline; filename=\"" + document.getFileName() + "\"")
+                .contentType(MediaType.parseMediaType(contentType))
+                .contentLength(fileData.length)
+                .body(fileData);
     }
 }
 
