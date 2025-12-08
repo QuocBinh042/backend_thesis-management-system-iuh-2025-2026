@@ -8,6 +8,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import vn.iuh.fit.notification_service.enums.AudienceScope;
+import vn.iuh.fit.notification_service.enums.AudienceType;
 import vn.iuh.fit.notification_service.enums.NotificationCategory;
 import vn.iuh.fit.notification_service.model.MailTemplateCode;
 import vn.iuh.fit.notification_service.json.AudienceScopeDeserializer;
@@ -26,6 +27,8 @@ public class NotificationDispatchRequest {
     private AudienceScope audienceScope;
 
     private List<String> scopeIds;
+
+    private String targetAudienceType; // FACULTY, ALL_FACULTIES, ALL_STUDENTS, USER, GLOBAL
 
     @NotBlank
     private String type;

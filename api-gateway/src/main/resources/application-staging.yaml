@@ -2,11 +2,15 @@ spring:
   config:
     activate:
       on-profile: ${SPRING_PROFILES_ACTIVE:staging}
+  codec:
+    max-in-memory-size: 524288000
   cloud:
     gateway:
       httpclient:
         connect-timeout: 5000
-        response-timeout: 10s
+        response-timeout: 60s
+        max-header-size: 16384
+        max-initial-line-length: 16384
 #    kubernetes:
 #      discovery:
 #        enabled: true
@@ -41,3 +45,5 @@ redis:
   password: ${REDIS_PASSWORD}
 server:
   port: ${MS_API_GATEWAY_PORT}
+  tomcat:
+    max-http-form-post-size: 524288000
