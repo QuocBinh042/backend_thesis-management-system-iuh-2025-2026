@@ -998,6 +998,7 @@ public class CommitteeServiceImpl implements CommitteeService {
                                 .assignedRole(currentInstructorAssignment != null ? currentInstructorAssignment.getRole() : null)
                                 .sessionStatus(session.getStatus())
                                 .scheduledDate(scheduleInfo != null ? scheduleInfo.getScheduledDate() : null)
+                                .timeSlot(scheduleInfo != null ? scheduleInfo.getTimeSlot() : null)
                                 .scheduleInfoId(session.getScheduleInfoId())
                                 .committeeMembers(committeeMembers)
                                 .build();
