@@ -210,10 +210,11 @@ public class UserHandler {
                 String sortBy = request.queryParam("sortBy").orElse("createdAt");
                 String dir = request.queryParam("dir").orElse("desc");
                 String role = request.queryParam("role").orElse(null);
+                String keyword = request.queryParam("keyword").orElse(null);
                 Sort.Direction direction = "asc".equalsIgnoreCase(dir) ? Sort.Direction.ASC : Sort.Direction.DESC;
 
                 return paginationService.paginateReactive(
-                                userService.getAllUsers(sortBy, direction, role), page, size)
+                                userService.getAllUsers(sortBy, direction, role, keyword), page, size)
                                 .flatMap(res -> ServerResponse.ok().bodyValue(res));
         }
 

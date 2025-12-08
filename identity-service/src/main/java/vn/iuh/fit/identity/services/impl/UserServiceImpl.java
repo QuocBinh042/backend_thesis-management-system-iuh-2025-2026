@@ -105,7 +105,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public Flux<ResUserByIdDTO> getAllUsers(String sortBy, Direction direction, String role) {
+    public Flux<ResUserByIdDTO> getAllUsers(String sortBy, Direction direction, String role, String keyword) {
         return roleRepository.findAll()
                 .collectList()
                 .flatMapMany(allRoles -> {
@@ -114,6 +114,15 @@ public class UserServiceImpl implements UserService {
                         users = userRepository.findAllByRolesContaining(role.toUpperCase(), Sort.by(direction, sortBy));
                     } else {
                         users = userRepository.findAll(Sort.by(direction, sortBy));
+                    }
+                    
+                    if (keyword != null && !keyword.trim().isEmpty()) {
+                        String normalizedKeyword = keyword.toLowerCase().trim();
+                        users = users.filter(user -> {
+                            String fullName = user.getFullName() != null ? user.getFullName().toLowerCase() : "";
+                            String username = user.getUsername() != null ? user.getUsername().toLowerCase() : "";
+                            return fullName.contains(normalizedKeyword) || username.contains(normalizedKeyword);
+                        });
                     }
                     
                     return users.map(user -> {
@@ -144,20 +153,8 @@ public class UserServiceImpl implements UserService {
                 .switchIfEmpty(Mono.error(new UserNotFoundException("Không tìm thấy người dùng với ID: " + userId)))
                 .flatMap(existingUser -> {
                     if (reqUpdateUserDTO.getRoleName() != null && !reqUpdateUserDTO.getRoleName().isEmpty()) {
-                        Set<String> existingRoles = existingUser.getRoles();
-                        List<String> newRoles = reqUpdateUserDTO.getRoleName();
-
-                        List<String> duplicated = newRoles.stream()
-                                .filter(existingRoles::contains)
-                                .toList();
-
-                        if (!duplicated.isEmpty()) {
-                            return Mono.error(new IllegalArgumentException(
-                                    "Các role đã tồn tại: " + String.join(", ", duplicated)));
-                        }
-
-                        existingRoles.addAll(newRoles);
-                        existingUser.setRoles(existingRoles);
+                        Set<String> newRoles = new HashSet<>(reqUpdateUserDTO.getRoleName());
+                        existingUser.setRoles(newRoles);
                     }
 
                     return userRepository.save(existingUser);

@@ -8,6 +8,7 @@ import vn.fit.iuh.thesis_service.constants.enums.CommitteeRole;
 import vn.fit.iuh.thesis_service.constants.enums.CommitteeStatus;
 import vn.fit.iuh.thesis_service.constants.enums.CommitteeType;
 import vn.fit.iuh.thesis_service.constants.enums.SessionStatus;
+import vn.fit.iuh.thesis_service.constants.enums.TimeSlot;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -40,6 +41,7 @@ public class InstructorCommitteeResponse {
         private CommitteeRole assignedRole;
         private SessionStatus sessionStatus;
         private LocalDate scheduledDate;
+        private TimeSlot timeSlot;
         private String scheduleInfoId;
     }
 
@@ -50,6 +52,7 @@ public class InstructorCommitteeResponse {
     public static class ScheduleInfo {
         private String id;
         private LocalDate scheduledDate;
+        private TimeSlot timeSlot;
         private String status;
     }
 }
