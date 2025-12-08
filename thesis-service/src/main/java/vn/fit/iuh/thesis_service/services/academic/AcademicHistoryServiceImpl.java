@@ -11,8 +11,10 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import vn.fit.iuh.thesis_service.domain.academic.AcademicHistory;
 import vn.fit.iuh.thesis_service.dtos.request.academic.AcademicCreateRequest;
+import vn.fit.iuh.thesis_service.dtos.request.academic.AcademicUpdateRequest;
 import vn.fit.iuh.thesis_service.dtos.response.academic.AcademicCreateResponse;
 import vn.fit.iuh.thesis_service.dtos.response.academic.AcademicHistoryResponse;
+import vn.fit.iuh.thesis_service.exceptions.ResourceNotFoundException;
 import vn.fit.iuh.thesis_service.mappers.academic.AcademicMapper;
 import vn.fit.iuh.thesis_service.repositories.academic.AcademicHistoryRepository;
 
@@ -65,6 +67,32 @@ public class AcademicHistoryServiceImpl implements AcademicHistoryService {
         return histories.stream()
                 .map(academicMapper::toAcademicHistoryResponse)
                 .toList();
+    }
+
+    @Override
+    public AcademicHistoryResponse update(String id, AcademicUpdateRequest request) {
+        log.info("[UPDATE-ACADEMIC-HISTORY] Updating academic history with id={}", id);
+        
+        AcademicHistory academicHistory = academicHistoryRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("AcademicHistory", "id", id));
+        
+        if (request.getEffectiveDate() != null) {
+            academicHistory.setEffectiveDate(request.getEffectiveDate());
+        }
+        if (request.getOrganization() != null) {
+            academicHistory.setOrganization(request.getOrganization());
+        }
+        if (request.getPosition() != null) {
+            academicHistory.setPosition(request.getPosition());
+        }
+        if (request.getDegrees() != null) {
+            academicHistory.setDegrees(request.getDegrees());
+        }
+        
+        AcademicHistory updated = academicHistoryRepository.save(academicHistory);
+        log.info("[UPDATE-ACADEMIC-HISTORY] Successfully updated academic history with id={}", id);
+        
+        return academicMapper.toAcademicHistoryResponse(updated);
     }
 
 }

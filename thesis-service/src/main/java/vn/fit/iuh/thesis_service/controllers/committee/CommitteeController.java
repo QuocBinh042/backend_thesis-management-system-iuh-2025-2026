@@ -147,7 +147,8 @@ public class CommitteeController {
     
     @GetMapping("/my-committees/{committeeId}/detail")
     public ResponseEntity<InstructorCommitteeDetailResponse> getMyCommitteeDetail(
-            @PathVariable("committeeId") String committeeId) {
-        return ResponseEntity.ok(committeeService.getMyCommitteeDetail(committeeId));
+            @PathVariable("committeeId") String committeeId,
+            @RequestParam(value = "memberId", required = false) String memberId) {
+        return ResponseEntity.ok(committeeService.getMyCommitteeDetail(committeeId, memberId));
     }
 }

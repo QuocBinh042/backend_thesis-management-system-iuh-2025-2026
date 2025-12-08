@@ -13,4 +13,5 @@ public class CommitteeBasicInfo {
     private String id;
     private String name;
     private String periodId;
+    private String periodName;
 }
