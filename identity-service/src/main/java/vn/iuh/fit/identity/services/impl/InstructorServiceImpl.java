@@ -263,6 +263,12 @@ public class InstructorServiceImpl implements InstructorService {
                         double current = user.getMasterStudentCount() != null ? user.getMasterStudentCount() : 0.0;
                         user.setMasterStudentCount(current + addValue);
                     }
+                    
+                    if (user.getIsInternal() == null || !user.getIsInternal()) {
+                        user.setIsApproved(true);
+                        log.info("[INCREMENT-COUNT] Set is_approved=true for external instructor, instructorId={}", instructorId);
+                    }
+                    
                     return userRepository.save(user).thenReturn(true);
                 })
                 .defaultIfEmpty(false);
