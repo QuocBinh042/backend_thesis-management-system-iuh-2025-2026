@@ -230,11 +230,13 @@ public class CommitteeSessionServiceImpl implements CommitteeSessionService {
                                 request.getCommitteeId() + " and " + studentResult.getStudentId()));
 
                 session.setFinalResult(studentResult.getFinalResult());
-                if (studentResult.getScoringNotes() != null) {
-                    session.setScoringNotes(studentResult.getScoringNotes());
+                
+                if (studentResult.getScoringNotes() != null && !studentResult.getScoringNotes().trim().isEmpty()) {
+                    session.setScoringNotes(studentResult.getScoringNotes().trim());
                 }
-                if (studentResult.getProtocolFileId() != null) {
-                    session.setProtocolFileId(studentResult.getProtocolFileId());
+                
+                if (studentResult.getProtocolFileId() != null && !studentResult.getProtocolFileId().trim().isEmpty()) {
+                    session.setProtocolFileId(studentResult.getProtocolFileId().trim());
                 }
                 CommitteeSession updatedSession = committeeSessionRepository.save(session);
 
@@ -272,6 +274,8 @@ public class CommitteeSessionServiceImpl implements CommitteeSessionService {
         String committeeId, 
         java.util.List<vn.fit.iuh.thesis_service.dtos.request.committee.BulkUpdateMemberScoresRequest.StudentMemberScores> studentScores
     ) {
+        log.info("[BULK-UPDATE-MEMBER-SCORES] Starting bulk update for committee {} with {} student scores", 
+            committeeId, studentScores.size());
         java.util.List<BulkUpdateSessionResultResponse.UpdateResult> results = new java.util.ArrayList<>();
         int totalUpdated = 0;
         int totalFailed = 0;
@@ -327,12 +331,16 @@ public class CommitteeSessionServiceImpl implements CommitteeSessionService {
                 ));
                 totalUpdated++;
             } catch (Exception e) {
+                log.error("[BULK-UPDATE-MEMBER-SCORES] Failed to update scores for student {} in committee {}: {}", 
+                    studentScore.getStudentId(), committeeId, e.getMessage(), e);
                 results.add(new BulkUpdateSessionResultResponse.UpdateResult(
                     studentScore.getStudentId(), false, e.getMessage(), null
                 ));
                 totalFailed++;
             }
         }
+        log.info("[BULK-UPDATE-MEMBER-SCORES] Completed bulk update for committee {}: {} successful, {} failed", 
+            committeeId, totalUpdated, totalFailed);
         return new BulkUpdateSessionResultResponse(totalUpdated, totalFailed, results);
     }
 }
