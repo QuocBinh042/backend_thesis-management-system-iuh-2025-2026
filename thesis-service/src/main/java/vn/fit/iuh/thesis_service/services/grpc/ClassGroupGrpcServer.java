@@ -79,13 +79,18 @@ public class ClassGroupGrpcServer extends ClassGroupServiceGrpc.ClassGroupServic
                 return;
             }
 
-            ClassGroupFindByIdResponse response = ClassGroupFindByIdResponse.newBuilder()
+            ClassGroupFindByIdResponse.Builder responseBuilder = ClassGroupFindByIdResponse.newBuilder()
                     .setId(resDto.getId())
                     .setCode(resDto.getCode())
                     .setName(resDto.getName())
                     .setCohortId(resDto.getCohortId())
-                    .setMajorId(resDto.getMajorId())
-                    .build();
+                    .setMajorId(resDto.getMajorId());
+            
+            if (resDto.getMasterTrack() != null) {
+                responseBuilder.setMasterTrack(resDto.getMasterTrack().name());
+            }
+            
+            ClassGroupFindByIdResponse response = responseBuilder.build();
 
             responseObserver.onNext(response);
             responseObserver.onCompleted();

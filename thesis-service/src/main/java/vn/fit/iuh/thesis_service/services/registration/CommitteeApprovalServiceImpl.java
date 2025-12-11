@@ -22,6 +22,7 @@ import vn.fit.iuh.thesis_service.services.PaginationService;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
@@ -49,10 +50,55 @@ public class CommitteeApprovalServiceImpl implements CommitteeApprovalService {
         log.info("[CREATE] Creating committee approval for studentId={}, periodId={}", 
                 request.getStudentId(), request.getPeriodId());
 
-        if (committeeApprovalRepository.existsByStudentIdAndPeriodId(
-                request.getStudentId(), request.getPeriodId())) {
-            throw new DuplicateResourceException(
-                    "Committee approval already exists for this student and period");
+        Optional<CommitteeApproval> existingApprovalOpt = committeeApprovalRepository
+                .findByStudentIdAndPeriodId(request.getStudentId(), request.getPeriodId());
+        
+        if (existingApprovalOpt.isPresent()) {
+            CommitteeApproval existingApproval = existingApprovalOpt.get();
+            
+            if (existingApproval.getStatus() == AssignmentStatus.REJECTED) {
+                log.info("[CREATE] Found rejected approval, allowing re-registration, approvalId={}, studentId={}, periodId={}", 
+                        existingApproval.getId(), request.getStudentId(), request.getPeriodId());
+                
+                existingApproval.setSubmitData(request.getSubmitData());
+                existingApproval.setStatus(AssignmentStatus.PENDING);
+                
+                List<ApprovalHistory> historyList = existingApproval.getHistory();
+                if (historyList == null) {
+                    historyList = new ArrayList<>();
+                }
+                ApprovalHistory reRegisterRecord = ApprovalHistory.builder()
+                        .action(ActionType.CREATED)
+                        .actorId(request.getStudentId())
+                        .previousStatus(AssignmentStatus.REJECTED)
+                        .newStatus(AssignmentStatus.PENDING)
+                        .note("Đăng ký lại sau khi bị từ chối")
+                        .createdAt(Instant.now())
+                        .build();
+                historyList.add(reRegisterRecord);
+                existingApproval.setHistory(historyList);
+                
+                CommitteeApproval savedApproval = committeeApprovalRepository.save(existingApproval);
+                
+                try {
+                    committeeRegistrationPeriodService.addStudentToPeriod(
+                            request.getPeriodId(), 
+                            request.getStudentId());
+                    log.info("[CREATE] Successfully added studentId={} to periodId={} (re-registration)", 
+                            request.getStudentId(), request.getPeriodId());
+                } catch (Exception e) {
+                    log.warn("[CREATE] Failed to add studentId={} to periodId={} (re-registration), error={}. Approval was still updated.", 
+                            request.getStudentId(), request.getPeriodId(), e.getMessage());
+                }
+                
+                CommitteeApprovalResponse response = committeeApprovalMapper.toResponse(savedApproval);
+                
+                log.info("[CREATE] Successfully re-registered committee approval with id={}", response.getId());
+                return response;
+            } else {
+                throw new DuplicateResourceException(
+                        "Committee approval already exists for this student and period with status: " + existingApproval.getStatus());
+            }
         }
 
         CommitteeApproval approval = committeeApprovalMapper.toEntity(request);

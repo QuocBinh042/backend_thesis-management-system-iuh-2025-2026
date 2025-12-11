@@ -30,4 +30,5 @@ message ClassGroupFindByIdResponse {
   string cohortId = 4;
   string majorId = 5;
   bool active = 6;
+  string masterTrack = 7;
 }

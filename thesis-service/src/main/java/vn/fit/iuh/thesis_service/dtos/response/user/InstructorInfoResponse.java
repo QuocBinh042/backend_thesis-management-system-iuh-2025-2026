@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 import java.util.List;
 
 @Data
-@Builder
+@Builder(toBuilder = false)
 @NoArgsConstructor
 @AllArgsConstructor
 public class InstructorInfoResponse {
@@ -20,6 +20,7 @@ public class InstructorInfoResponse {
     private String organization;
     private String position;
     private Boolean isInternal;
+    private Boolean isApproved;
     private List<String> degrees;
     private Double masterStudentCount;
     private Double doctoralStudentCount;

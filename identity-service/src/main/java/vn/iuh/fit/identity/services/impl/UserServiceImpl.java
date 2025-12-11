@@ -22,6 +22,9 @@ import vn.iuh.fit.identity.services.*;
 import vn.iuh.grpc.FacultyFindByIdRequest;
 import vn.iuh.grpc.FacultyFindByIdResponse;
 import vn.iuh.grpc.FacultyServiceGrpc;
+import vn.iuh.grpc.ClassGroupServiceGrpc;
+import vn.iuh.grpc.ClassGroupFIndByIdRequest;
+import vn.iuh.grpc.ClassGroupFindByIdResponse;
 
 import javax.management.relation.RoleNotFoundException;
 import java.time.Year;
@@ -56,6 +59,9 @@ public class UserServiceImpl implements UserService {
 
     @GrpcClient("thesis-service")
     private FacultyServiceGrpc.FacultyServiceBlockingStub facultyServiceStub;
+    
+    @GrpcClient("thesis-service")
+    private ClassGroupServiceGrpc.ClassGroupServiceBlockingStub classGroupServiceStub;
 
     @Override
     public Mono<User> getUserByUsernameReactive(String username) {
@@ -70,6 +76,40 @@ public class UserServiceImpl implements UserService {
         return userRepository.findById(id)
                 .switchIfEmpty(Mono.error(new UserNotFoundException("Không tìm thấy người dùng với ID: " + id)))
                 .map(userMapper::toResUserByIdDTO)
+                .flatMap(dto -> {
+                    // Enrich masterTrack from classgroup for STUDENT_MASTER if masterTrack is null
+                    boolean isStudentMaster = dto.getRoles() != null && 
+                            dto.getRoles().stream()
+                                    .anyMatch(role -> "STUDENT_MASTER".equalsIgnoreCase(role));
+                    
+                    if (isStudentMaster && dto.getMasterTrack() == null && dto.getClassGroupId() != null && !dto.getClassGroupId().isBlank()) {
+                        log.info("User {} is STUDENT_MASTER with null masterTrack, fetching from classgroup: {}", id, dto.getClassGroupId());
+                        
+                        ClassGroupFIndByIdRequest classGroupRequest = ClassGroupFIndByIdRequest.newBuilder()
+                                .setId(dto.getClassGroupId())
+                                .build();
+                        
+                        return Mono.fromCallable(() -> classGroupServiceStub.findById(classGroupRequest))
+                                .map(classGroupResponse -> {
+                                    if (classGroupResponse != null && !classGroupResponse.getMasterTrack().isEmpty()) {
+                                        try {
+                                            vn.iuh.fit.identity.constants.MasterTrack masterTrack = 
+                                                    vn.iuh.fit.identity.constants.MasterTrack.valueOf(classGroupResponse.getMasterTrack());
+                                            dto.setMasterTrack(masterTrack);
+                                            log.info("Set masterTrack from classgroup for user {}: {}", id, masterTrack);
+                                        } catch (IllegalArgumentException e) {
+                                            log.warn("Invalid masterTrack value from classgroup for user {}: {}", id, classGroupResponse.getMasterTrack());
+                                        }
+                                    }
+                                    return dto;
+                                })
+                                .onErrorResume(error -> {
+                                    log.warn("Failed to fetch classgroup for user {}: {}", id, error.getMessage());
+                                    return Mono.just(dto);
+                                });
+                    }
+                    return Mono.just(dto);
+                })
                 .flatMap(dto -> roleRepository.findAllByNameIn(dto.getRoles())
                         .collectList()
                         .map(roles -> {

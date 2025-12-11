@@ -87,6 +87,15 @@ public class InstructorAssignmentServiceImpl implements InstructorAssignmentServ
                     request.getStudentId(), savedAssignment.getId(), e.getMessage());
         }
         
+        try {
+            if (!instructorInfo.getIsInternal()) {
+                grpcUtil.incrementInstructorStudentCount(request.getInstructorId(), 0.0, false);
+            }
+        } catch (Exception e) {
+            log.warn("[CREATE] Failed to update instructor isApproved, instructorId={}, error={}", 
+                    request.getInstructorId(), e.getMessage());
+        }
+        
         log.info("[CREATE] Created successfully, assignmentId={}", savedAssignment.getId());
         return instructorAssignmentMapper.toResponse(savedAssignment);
     }
@@ -1093,6 +1102,7 @@ public class InstructorAssignmentServiceImpl implements InstructorAssignmentServ
                 
                 if (request.isAutoApprove()) {
                     InstructorAssignmentUpdateRequest updateReq = new InstructorAssignmentUpdateRequest();
+                    updateReq.setStatus(AssignmentStatus.APPROVED);
                     updateReq.setMode(detail.getMode());
                     updateReq.setUpdatedBy(request.getActorId());
                     updateReq.setNote(request.getNote());
@@ -1208,11 +1218,11 @@ public class InstructorAssignmentServiceImpl implements InstructorAssignmentServ
                 createReq.setInstructorId(detail.getInstructorId());
                 createReq.setMode(detail.getMode());
 
-                // Create new assignment (without pre-approval validation and duplicate check)
                 InstructorAssignmentResponse assignment = createWithoutPreApprovalForReplace(createReq);
                 
                 if (request.isAutoApprove()) {
                     InstructorAssignmentUpdateRequest updateReq = new InstructorAssignmentUpdateRequest();
+                    updateReq.setStatus(AssignmentStatus.APPROVED);
                     updateReq.setMode(detail.getMode());
                     updateReq.setUpdatedBy(request.getActorId());
                     updateReq.setNote("Thay thế người hướng dẫn");

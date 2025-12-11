@@ -26,6 +26,7 @@ import vn.fit.iuh.thesis_service.domain.academic.ProgramVersion;
 import vn.fit.iuh.thesis_service.domain.academic.ProgramVersionInfo;
 import vn.fit.iuh.thesis_service.domain.academic.StageMeta;
 import vn.fit.iuh.thesis_service.domain.academic.Topic;
+import vn.fit.iuh.thesis_service.domain.committee.Decision;
 import vn.fit.iuh.thesis_service.domain.registration.InstructorAssignment;
 import vn.fit.iuh.thesis_service.domain.registration.StudentRegistration;
 import vn.fit.iuh.thesis_service.repositories.academic.CohortRepository;
@@ -130,6 +131,7 @@ public class UserTransformationService {
                 .organization(instructor.getOrganization())
                 .position(instructor.getPosition())
                 .isInternal(instructor.getIsInternal())
+                .isApproved(instructor.getIsApproved())
                 .degrees(instructor.getDegreesList())
                 .masterStudentCount(instructor.getMasterStudentCount())
                 .doctoralStudentCount(instructor.getDoctoralStudentCount())
@@ -177,6 +179,7 @@ public class UserTransformationService {
                 .position(historySnapshot.getPosition() != null ? historySnapshot.getPosition()
                         : instructor.getPosition())
                 .isInternal(instructor.getIsInternal())
+                .isApproved(instructor.getIsApproved())
                 .degrees(degreeStrings != null ? degreeStrings : instructor.getDegreesList())
                 .masterStudentCount(instructor.getMasterStudentCount())
                 .doctoralStudentCount(instructor.getDoctoralStudentCount())
@@ -309,7 +312,7 @@ public class UserTransformationService {
         LocalDate decisionDateTemp = null;
         if (studentRegistration.getDecisionId() != null && !studentRegistration.getDecisionId().isEmpty()) {
             try {
-                Optional<vn.fit.iuh.thesis_service.domain.committee.Decision> decisionOpt = 
+                Optional<Decision> decisionOpt =
                         decisionRepository.findById(studentRegistration.getDecisionId());
                 if (decisionOpt.isPresent()) {
                     decisionDateTemp = decisionOpt.get().getDecisionDate();
@@ -322,7 +325,6 @@ public class UserTransformationService {
             }
         }
         
-        // Fallback to establishment decision date if no RESULT decision found
         if (decisionDateTemp == null) {
             decisionDateTemp = establishmentDecisionHelper
                     .getEstablishmentDecisionDate(studentRegistration.getRegistrationPeriodId());
