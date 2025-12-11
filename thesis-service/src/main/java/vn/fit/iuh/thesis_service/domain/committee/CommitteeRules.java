@@ -3,9 +3,7 @@ package vn.fit.iuh.thesis_service.domain.committee;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
-import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 import vn.fit.iuh.thesis_service.constants.enums.StageKey;
 import org.springframework.data.mongodb.core.mapping.Field;
 import java.util.List;
@@ -35,4 +33,6 @@ public class CommitteeRules {
     private List<CommitteeRoleRule> roles;
     private String note;
     private String label;
+    @Field(name = "allow_instructor_as_member")
+    private Boolean allowInstructorAsMember;
 }

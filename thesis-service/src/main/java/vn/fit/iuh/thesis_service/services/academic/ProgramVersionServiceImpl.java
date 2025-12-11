@@ -313,6 +313,7 @@ public class ProgramVersionServiceImpl implements ProgramVersionService {
                 .maxMemberCount(committeeRules.getMaxMemberCount())
                 .note(committeeRules.getNote())
                 .label(committeeRules.getLabel())
+                .allowInstructorAsMember(committeeRules.getAllowInstructorAsMember())
                 .roles(committeeRules.getRoles() != null ? 
                         committeeRules.getRoles().stream()
                                 .map(this::mapToRoleRule)
