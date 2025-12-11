@@ -166,6 +166,7 @@ public class InstructorServiceImpl implements InstructorService {
                                 }
 
                                 q.addCriteria(Criteria.where("roles").is(Roles.INSTRUCTOR.toString()));
+                                q.addCriteria(Criteria.where("isApproved").ne(false));
 
                                 if (sortBy != null && direction != null && allowedSortFields.contains(sortBy)) {
                                     q.with(Sort.by(direction, sortBy));
@@ -220,6 +221,8 @@ public class InstructorServiceImpl implements InstructorService {
             users = userRepository.findAllByRolesContaining(Roles.INSTRUCTOR.toString());
         }
 
+        users = users.filter(user -> user.getIsApproved() == null || user.getIsApproved());
+
         return users.flatMap(user -> {
             FacultyFindByIdRequest facultyRequest = FacultyFindByIdRequest.newBuilder()
                     .setId(user.getFacultyId())
@@ -264,9 +267,9 @@ public class InstructorServiceImpl implements InstructorService {
                         user.setMasterStudentCount(current + addValue);
                     }
                     
-                    if (user.getIsInternal() == null || !user.getIsInternal()) {
+                    Boolean isInternal = user.getIsInternal();
+                    if ((isInternal == null || !isInternal) && addValue == 0.0) {
                         user.setIsApproved(true);
-                        log.info("[INCREMENT-COUNT] Set is_approved=true for external instructor, instructorId={}", instructorId);
                     }
                     
                     return userRepository.save(user).thenReturn(true);
@@ -302,6 +305,10 @@ public class InstructorServiceImpl implements InstructorService {
                     Flux<User> filtered = baseFlux
                             .filter(u -> u.getId() != null && !excludedIds.contains(u.getId()))
                             .filter(u -> {
+                                if (u.getIsApproved() != null && !u.getIsApproved()) {
+                                    return false;
+                                }
+                                
                                 boolean ok = true;
                                 if (keyword != null && !keyword.trim().isEmpty()) {
                                     String normalizedKeyword = NameUtils.normalizeVietnamese(keyword);
@@ -381,7 +388,7 @@ public class InstructorServiceImpl implements InstructorService {
                     roles.add(Roles.INSTRUCTOR.toString());
                     user.setRoles(roles);
                     user.setEnabled(true);
-                    user.setIsApproved(false); // Mặc định false cho external instructor
+                    user.setIsApproved(null);
 
                     String rawPassword = "Iuh@" + reqCreateInstructor.getUsername() + Year.now().getValue();
                     user.setPassword(passwordEncoder.encode(rawPassword));
