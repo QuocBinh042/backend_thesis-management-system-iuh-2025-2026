@@ -28,6 +28,7 @@ public class CommitteeRulesResponse {
     private List<RoleRule> roles;
     private String note;
     private String label;
+    private Boolean allowInstructorAsMember;
 
     @Getter
     @Setter

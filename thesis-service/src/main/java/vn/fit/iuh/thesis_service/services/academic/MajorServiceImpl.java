@@ -180,10 +180,21 @@ public class MajorServiceImpl implements MajorService {
     @Override
     public PaginationResponse<MajorResponse> findAll(int page, int pageSize) {
         Pageable pageable = paginationService.createPageable(page, pageSize);
-        Page<Major> majors = majorRepository.findAll(pageable);
+        
+        String effectiveFacultyId = userContextUtil.getCurrentUserFacultyId();
+        
+        Page<Major> majors;
+        if (effectiveFacultyId != null && !effectiveFacultyId.isBlank()) {
+            majors = majorRepository.findByFacultyId(effectiveFacultyId, pageable);
+            log.info("Listed majors by facultyId={} with pagination: page={}, size={}, total={}", 
+                    effectiveFacultyId, page, pageSize, majors.getTotalElements());
+        } else {
+            majors = majorRepository.findAll(pageable);
+            log.info("Listed all majors with pagination: page={}, size={}, total={}", 
+                    page, pageSize, majors.getTotalElements());
+        }
+        
         PaginationResponse<MajorResponse> response = paginationService.paginate(majors.map(majorMapper::toResponse));
-        log.info("Listed majors with pagination: page={}, size={}, total={}", page, pageSize,
-                response.getTotalElements());
         return response;
     }
 
@@ -221,13 +232,42 @@ public class MajorServiceImpl implements MajorService {
     @Override
     public PaginationResponse<MajorResponse> search(String keyword, int page, int pageSize) {
         log.info("Searching majors with keyword: {}, page: {}, size: {}", keyword, page, pageSize);
+        
+        String effectiveFacultyId = userContextUtil.getCurrentUserFacultyId();
+        
         Pageable pageable = paginationService.createPageable(page, pageSize);
-
         Page<Major> majorPage;
-        if (keyword != null && !keyword.trim().isEmpty()) {
-            majorPage = majorRepository.search(keyword, pageable);
+
+        if (effectiveFacultyId != null && !effectiveFacultyId.isBlank()) {
+            List<Criteria> crits = new ArrayList<>();
+            
+            crits.add(Criteria.where("facultyId").is(effectiveFacultyId));
+            
+            if (keyword != null && !keyword.trim().isEmpty()) {
+                Pattern rx = Pattern.compile(Pattern.quote(keyword.trim()), Pattern.CASE_INSENSITIVE);
+                crits.add(new Criteria().orOperator(
+                        Criteria.where("code").regex(rx),
+                        Criteria.where("name").regex(rx)));
+            }
+
+            Query q = new Query();
+            if (!crits.isEmpty()) {
+                q.addCriteria(new Criteria().andOperator(crits.toArray(new Criteria[0])));
+            }
+
+            long total = mongo.count(q, Major.class);
+            q.with(pageable);
+            List<Major> majors = mongo.find(q, Major.class);
+            majorPage = new PageImpl<>(majors, pageable, total);
+            log.info("Listed majors by facultyId={} with keyword={}, total={}", effectiveFacultyId, keyword, total);
         } else {
-            majorPage = majorRepository.findAll(pageable);
+            // If user doesn't have facultyId, get all majors
+            if (keyword != null && !keyword.trim().isEmpty()) {
+                majorPage = majorRepository.search(keyword, pageable);
+            } else {
+                majorPage = majorRepository.findAll(pageable);
+            }
+            log.info("Listed all majors with keyword={}, total={}", keyword, majorPage.getTotalElements());
         }
 
         return paginationService.paginate(majorPage.map(majorMapper::toResponse));
