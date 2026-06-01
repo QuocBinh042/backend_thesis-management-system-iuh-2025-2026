@@ -197,23 +197,15 @@ public class AuthHandler {
 
                                                                 return authService.refreshToken(jti, sub, exp)
                                                                                 .flatMap(resSignInDTO -> {
-                                                                                        ResponseCookie accessCookie = ResponseCookie
-                                                                                                        .from("access_token",
-                                                                                                                        resSignInDTO.getAccessToken())
-                                                                                                        .httpOnly(true)
-                                                                                                        .path("/")
-                                                                                                        .secure(false)
-                                                                                                        .maxAge(accessTokenValidityInSeconds)
-                                                                                                        .build();
+                                                                                        ResponseCookie accessCookie = buildTokenCookie(
+                                                                                                        "access_token",
+                                                                                                        resSignInDTO.getAccessToken(),
+                                                                                                        accessTokenValidityInSeconds);
 
-                                                                                        ResponseCookie refreshCookie = ResponseCookie
-                                                                                                        .from("refresh_token",
-                                                                                                                        resSignInDTO.getRefreshToken())
-                                                                                                        .httpOnly(true)
-                                                                                                        .path("/")
-                                                                                                        .secure(false)
-                                                                                                        .maxAge(refreshTokenValidityInSeconds)
-                                                                                                        .build();
+                                                                                        ResponseCookie refreshCookie = buildTokenCookie(
+                                                                                                        "refresh_token",
+                                                                                                        resSignInDTO.getRefreshToken(),
+                                                                                                        refreshTokenValidityInSeconds);
 
                                                                                         return ServerResponse.ok()
                                                                                                         .cookie(accessCookie)

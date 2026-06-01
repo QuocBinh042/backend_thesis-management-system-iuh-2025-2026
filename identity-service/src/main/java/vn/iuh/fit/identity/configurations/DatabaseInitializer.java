@@ -1,8 +1,8 @@
 package vn.iuh.fit.identity.configurations;
 
 import org.springframework.boot.CommandLineRunner;
-import org.springframework.context.annotation.ComponentScan;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Component;
 
 import lombok.RequiredArgsConstructor;
 
@@ -21,7 +21,7 @@ import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
 
-@ComponentScan
+@Component
 @RequiredArgsConstructor
 public class DatabaseInitializer implements CommandLineRunner {
         private static final Logger logger = LoggerFactory.getLogger(DatabaseInitializer.class);
@@ -35,7 +35,7 @@ public class DatabaseInitializer implements CommandLineRunner {
                 System.out.println("Initializing database...");
                 // addRoleIfNotExists("LECTURER", "Giảng viên", Set.of());
                 initializeRoles()
-                                .then(initializeUsers())
+                                .then(initializeDefaultUsers())
                                 .then(initializePermissions())
                                 .subscribe(
                                                 null,
@@ -396,6 +396,40 @@ public class DatabaseInitializer implements CommandLineRunner {
                                                                                 .then();
                                                         });
                                 });
+        }
+
+        private Mono<Void> initializeDefaultUsers() {
+                Mono<Void> defaultAdmin = roleRepository.findByName("SUPER_ADMIN")
+                                .switchIfEmpty(Mono.error(new RuntimeException("Role not found: SUPER_ADMIN")))
+                                .then(roleRepository.findByName("POSTGRADUATE_STAFF"))
+                                .switchIfEmpty(Mono.error(new RuntimeException("Role not found: POSTGRADUATE_STAFF")))
+                                .then(userRepository.findByUsername("admin")
+                                                .switchIfEmpty(userRepository.save(User.builder()
+                                                                .username("admin")
+                                                                .fullName("Administrator")
+                                                                .password(passwordEncoder.encode("123456"))
+                                                                .enabled(true)
+                                                                .roles(Set.of("SUPER_ADMIN", "POSTGRADUATE_STAFF"))
+                                                                .build()))
+                                                .then());
+
+                Mono<Void> defaultStudent = roleRepository.findByName("STUDENT")
+                                .switchIfEmpty(Mono.error(new RuntimeException("Role not found: STUDENT")))
+                                .then(userRepository.findByUsername("22734501")
+                                                .switchIfEmpty(userRepository.save(User.builder()
+                                                                .username("22734501")
+                                                                .fullName("Phan Thá»‹ Äáº¡m HÆ°Æ¡ng")
+                                                                .email("tantienquoc@gmail.com")
+                                                                .dateOfBirth(LocalDate.of(1983, 11, 28))
+                                                                .gender(false)
+                                                                .enabled(true)
+                                                                .password(passwordEncoder.encode("123456"))
+                                                                .masterTrack(MasterTrack.APPLICATION)
+                                                                .roles(Set.of("STUDENT"))
+                                                                .build()))
+                                                .then());
+
+                return Mono.when(defaultAdmin, defaultStudent);
         }
 
         private Mono<Void> initializeUsers() {

@@ -86,6 +86,6 @@ application:
     otp-ttl-seconds: 600
     resend-cooldown-seconds: 60
   cookie:
-    domain: "ipe-iuh.com"
-    secure: true
-    same-site: None
+    domain: ${APPLICATION_COOKIE_DOMAIN:}
+    secure: ${APPLICATION_COOKIE_SECURE:false}
+    same-site: ${APPLICATION_COOKIE_SAME_SITE:Lax}
