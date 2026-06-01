@@ -2,6 +2,7 @@ package vn.iuh.fit.identity.configurations;
 
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.http.HttpCookie;
+import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.AbstractAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -9,8 +10,6 @@ import org.springframework.security.oauth2.jwt.ReactiveJwtDecoder;
 import org.springframework.security.web.server.authentication.ServerAuthenticationConverter;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
-
-import java.util.Objects;
 
 /**
  * @author IUH Software Development Team
@@ -35,10 +34,23 @@ public class CookieServerAuthenticationConverter implements ServerAuthentication
 
     @Override
     public Mono<Authentication> convert(ServerWebExchange exchange) {
-        return Mono.justOrEmpty(exchange.getRequest().getCookies().getFirst(COOKIE_NAME))
-                .map(HttpCookie::getValue)
+        return Mono.justOrEmpty(extractToken(exchange))
                 .filter(token -> token != null && !token.isBlank())
                 .flatMap(token -> jwtDecoder.decode(token).onErrorResume(e -> Mono.empty()))
                 .flatMap(jwtAuthenticationConverter::convert);
+    }
+
+    private String extractToken(ServerWebExchange exchange) {
+        HttpCookie cookie = exchange.getRequest().getCookies().getFirst(COOKIE_NAME);
+        if (cookie != null && cookie.getValue() != null && !cookie.getValue().isBlank()) {
+            return cookie.getValue();
+        }
+
+        String authorization = exchange.getRequest().getHeaders().getFirst(HttpHeaders.AUTHORIZATION);
+        if (authorization != null && authorization.startsWith("Bearer ")) {
+            return authorization.substring(7);
+        }
+
+        return null;
     }
 }
